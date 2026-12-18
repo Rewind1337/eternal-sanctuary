@@ -142,7 +142,7 @@ These are initial test values and should be tuned through simulations.
 - When a skill allows target selection, autoplay uses simple, role-based priorities to select an eligible target. The behaviour should be deterministic and understandable rather than elaborate.
 - Aspect matchup advantage may be one targeting priority when relevant. Other possible priorities include lowest Health, highest threat, or an ally most in need of support; exact role priorities remain open.
 - Skills that explicitly target random units remain random by design; the AI must not silently replace their random pattern with a preferred target.
-- During active play, the player may optionally override the automatically selected target for skills that allow a selectable target.
+- During active play, the player may optionally choose or override the target for a skill that supports direct target selection. This does not let the player activate or delay a skill; it only changes who the automatic action targets.
 
 **Open:** Exact Speed timing formula, role-to-target priority rules, tie-breaking, handling of defeated targets and the limits of manual target override.
 
