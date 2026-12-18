@@ -230,14 +230,14 @@ The full order and stacking behaviour of damage modifiers should be tested in th
 
 There are six primary statuses: one for each Aspect and one Physical status. Their purposes are deliberately distinct so they cover different parts of combat.
 
-| Source | Status | Unique mechanic | Initial effect proposal |
+| Source | Status | Unique mechanic | Current effect |
 |---|---|---|---|
 | Verdant | **Rooted** | Action frequency | Reduces Speed by **10% for 1 Turn**. |
 | Tidal | **Soaked** | Damage mitigation | Reduces Defence by **10% for 1 Turn**. |
 | Machine | **Jammed** | Ultimate resource generation | Reduces Ultimate gauge gained by the target from all sources by **50% for 1 Turn**. It does not remove gauge the target already has. |
 | Hollow | **Unravelled** | Status resistance | Reduces Effect Resistance by **20 percentage points for 1 Turn**. |
 | Radiant | **Soulmarked** | Target-linked life leech | Heroes dealing damage to the Soulmarked target restore Health equal to **10% of damage dealt for 1 Turn**. |
-| Physical | **Bleed** | Guaranteed damage over time | Bleed is always applied when a skill specifies it. At the start of the affected unit's next Turn, before it acts, it deals damage equal to **20% of the applying skill's scaling stat**. |
+| Physical | **Bleed** | Guaranteed damage over time | Bleed is always applied when a skill specifies it. At the start of each of the affected unit's Turns while Bleed is active, before it acts, it deals damage equal to **20% of the applying skill's scaling stat**. |
 
 The status names are decided. Rooted, Soaked, Jammed and Unravelled use the effects shown above as the current baseline. Soulmarked and ordinary Bleed retain their stated effects; balance values can still be revisited through playtesting.
 
@@ -557,7 +557,7 @@ The following questions are deliberately ordered by implementation dependency. T
 - **Secondary stats:** Health, Defence, Speed, Critical Rate, Critical Damage, Effect Accuracy and Effect Resistance. Attack and Accuracy are removed.
 - **Status chance:** Base chance + attacker Effect Accuracy − target Effect Resistance, clamped to 0–100% for chance-based statuses. Bleed is guaranteed and ignores this formula.
 - **Aspects:** Verdant, Tidal, Machine, Hollow, Radiant; fundamental affinities shared by multiple cultures. Apply the attacker's Aspect matchup separately to each target hit.
-- **Primary statuses:** Rooted (-10% Speed), Soaked (-10% Defence), Jammed (-50% Ultimate gauge gained), Unravelled (-20 percentage points Effect Resistance), Soulmarked (10% damage-to-Health return) and guaranteed Bleed (20% scaling-stat damage at the start of the target's next Turn).
+- **Primary statuses:** Rooted (-10% Speed), Soaked (-10% Defence), Jammed (-50% Ultimate gauge gained), Unravelled (-20 percentage points Effect Resistance), Soulmarked (10% damage-to-Health return) and guaranteed Bleed (20% scaling-stat damage at the start of each affected Turn while active).
 - **Status duration:** Effects last a number of the affected unit's own Turns. Direct statuses in the first 25-hero roster last 1 Turn. Reapplication outside reactions replaces an existing status only when the new duration is longer.
 - **Reactions:** 21 total pairings: 15 different-status combinations, five same-Aspect repeat reactions and Bleed + Bleed. Both triggering applications are consumed; Bleed + Bleed creates 1-Turn Hemorrhage, a 150% scaling-stat True Damage tick.
 - **Reaction damage:** No Aspect matchup multiplier; target Defence and other normal damage modifiers still apply. Hemorrhage is unmodifiable True Damage.
