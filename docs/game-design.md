@@ -33,29 +33,41 @@
 - **Magic**
 - **Focus**
 
-Each skill explicitly declares its own scaling source. The intended default is the hero's **Primary Attribute**, but an individual skill may deliberately choose another of Power, Magic or Focus. A skill's scaling source is independent of its damage classification: Physical does not automatically mean Power, and Elemental does not automatically mean Magic.
+Each skill explicitly declares a scaling source. The hero's Primary Attribute is the intended default, but an individual skill may deliberately use another primary attribute. A small number of future skills may scale from Health or Speed, but those are not used in the initial roster.
 
-**Still open:** The exact mechanical identities and formulas for the three attributes. Using **Health** or **Speed** as special scaling sources for selected skills is a possible future option, but is not approved for the initial roster.
+The skill coefficient is applied directly to the chosen stat. For example, a skill dealing **200% Focus damage** uses:
+
+`Base Damage = Hero Focus × 2.00`
+
+A hero with 150 Focus therefore starts with 300 base damage before Aspect matchups, Defence, critical hits and other modifiers. There is no separate Attack conversion stat or formula.
 
 ### Secondary combat stats
 
-The following secondary stats have been discussed:
+**Keep:**
+- **Health** — determines how much damage a unit can survive.
+- **Defence** — reduces incoming damage.
+- **Speed** — determines how quickly a unit returns to the continuous action queue.
+- **Critical Rate** — chance for direct damage to critically hit.
+- **Critical Damage** — damage multiplier when a critical hit occurs.
+- **Effect Accuracy** — percentage points added to the skill's displayed chance to apply a status.
+- **Effect Resistance** — percentage points subtracted from the attacker's chance to apply a status.
 
-- Health
-- Attack
-- Defence
-- Speed
-- Critical Rate
-- Critical Damage
-- Accuracy
-- Effect Accuracy
-- Effect Resistance (available for a future pass, but not required for the first implementation).
+**Removed from the current combat-stat model:**
+- **Attack** — unnecessary because skills scale directly from Power, Magic, Focus, or a future Health/Speed exception.
+- **Accuracy** — attacks do not miss in the current design.
 
-**Attack stat note:** Attack remains in the current base-stat reference, but hero skills now explicitly scale from Power, Magic or Focus instead. Attack's final purpose in the combat formula is therefore open and should be reviewed before implementation.
+**Shared starting baselines:**
+- Critical Rate: **10%** for all heroes.
+- Critical Damage: **150%** for all heroes.
+- Effect Accuracy and Effect Resistance: **0% by default** unless a hero, item or other mechanic explicitly changes them. This is a working baseline.
 
-**Shared starting baselines:** All heroes begin with **10% Critical Rate** and **150% Critical Damage**. Other secondary stats beyond Health, Attack, Defence and Speed can wait until the combat model needs them.
+**Status application chance:**
 
-**Working proposal:** Keep stats such as Health, Defence, and Speed separate from the three primary attributes rather than making them direct consequences of those attributes. Their exact formulas are open.
+`Final Chance = clamp(Base Chance + Attacker Effect Accuracy − Target Effect Resistance, 0%, 100%)`
+
+The values are additive percentage points. For example, a skill with a 40% base chance, used by a hero with +5% Effect Accuracy against a target with 0% Effect Resistance, has a 45% chance to apply its status. A target with 5% Effect Resistance would reduce that chance to 40%.
+
+All attacks hit their selected targets in the current design. Effect Accuracy and Effect Resistance only affect status application, not whether an attack hits.
 
 ### Hero identity
 
@@ -109,13 +121,14 @@ Every hero has two required skills:
 ### Skill properties and scaling
 
 Each skill explicitly defines:
-- Damage classification: **Physical**, **Elemental**, or **no damage**.
-- Scaling source: normally the hero's Primary Attribute (Power, Magic or Focus); a skill may explicitly select a different primary attribute.
-- Targeting pattern and target count.
-- Damage, healing, shielding, buff, debuff, control or another supported effect.
-- Status application chance and duration, where relevant.
+- **Scaling source:** Power, Magic or Focus (normally the hero's Primary Attribute). Health and Speed are possible special sources for future skills, but are not used in the first roster.
+- **Targeting pattern:** One target, multiple selected targets, random targets, all enemies, one or more allies, all allies, and similar reusable patterns.
+- **Effect:** Damage, healing, shielding, buff, debuff, control or another supported effect.
+- **Status application:** Status type, base chance and duration, where relevant.
 
-Damage classification and scaling source are independent. For example, a Physical skill can scale from Magic or Focus, and an Elemental skill can scale from Power. **Health and Speed may become special scaling sources for selected skills in the future, but this remains open and is not assumed for the initial roster.**
+There is **no Physical / Elemental / no-damage classification**. Damage is a single common value. A skill may independently apply one of the five Aspect statuses or the Physical status Bleed. Applying Bleed does not turn the skill's damage into a separate damage type.
+
+A skill that says **200% Focus damage** deals twice the acting hero's Focus as its base damage. Healing and shields similarly use the chosen scaling stat and coefficient, but do not pass through the enemy Defence or Aspect damage multiplier.
 
 ### Ultimate gauge
 
@@ -148,138 +161,158 @@ These are initial test values and should be tuned through simulations.
 
 **Open:** Exact Speed timing formula, role-to-target priority rules, tie-breaking, handling of defeated targets and the limits of manual target override.
 
-## 1.5 Damage types and Aspects
+## 1.5 Damage calculation and Aspect matchups
 
-These concepts must remain distinct:
+### Damage has no type
 
-- **Aspect:** A hero's affinity (Verdant, Tidal, Machine, Hollow, or Radiant).
-- **Damage type:** Physical, Elemental, or no damage.
-- **Scaling attribute:** The attribute used to calculate a skill's effectiveness.
-- **Status effect:** A condition a skill applies to a target.
+- There is only one common damage value; no Physical or Elemental damage type.
+- Skills may apply Rooted, Soaked, Jammed, Unravelled, Soulmarked or Bleed. The applied status is independent of the damage calculation.
+- Any hero can apply Bleed. The status applied by a skill does not change the damage type, because damage has no type.
+- The acting hero's **Aspect** is used for the matchup calculation against the target's Aspect, regardless of which status the skill applies. This is the intended consistent rule for the first implementation.
 
-### Physical damage
+### Base damage
 
-- Physical is a **damage type**, not a sixth Aspect.
-- Any hero can use Physical skills, regardless of their Aspect.
-- Physical skills can apply the Physical baseline status, Bleed.
+Every damaging skill declares a scaling stat and coefficient:
 
-### Elemental damage
+`Base Damage = Scaling Stat × (Coefficient ÷ 100)`
 
-- Elemental damage is associated with one of the five Aspects.
-- A hero's Aspect is relevant to their elemental affinity, but does not restrict them from using Physical or non-damaging skills.
+Examples:
+- 100% Power = 1.00 × the hero's Power.
+- 150% Magic = 1.50 × the hero's Magic.
+- 200% Focus = 2.00 × the hero's Focus.
 
-### Non-damaging skills
+### Defence mitigation
 
-- Skills can deal no damage and instead heal, shield, buff, debuff, control, or provide another utility effect.
-- Such skills are neither Physical nor Elemental damage skills.
+**Working formula proposal:**
 
-## 1.6 Aspect matchup system
+`Damage After Defence = Incoming Damage × (100 ÷ (100 + Target Defence))`
 
-**Decided matchup structure:**
+For example, 50 Defence allows 66.7% of incoming damage through, reducing it by approximately 33.3%. This is a simple starting curve; the constant and curve should be tested against the roster's current Defence values.
 
-- Verdant is strong against Tidal.
-- Tidal is strong against Machine.
-- Machine is strong against Verdant.
-- Hollow and Radiant are mutually strong against each other.
-- The three-Aspect cycle (Verdant, Tidal, Machine) has neutral matchups against Hollow and Radiant.
+### Aspect matchup
 
-**Decided damage multipliers:**
+The acting hero's Aspect is compared with the target's Aspect:
+- Advantage: **×1.50**
+- Neutral: **×1.00**
+- Disadvantage: **×0.75**
 
-- Advantage: **150%** damage.
-- Neutral: **100%** damage.
-- Disadvantage: **75%** damage.
+The existing matchup structure remains:
+- Verdant > Tidal
+- Tidal > Machine
+- Machine > Verdant
+- Hollow ↔ Radiant
+- Verdant, Tidal and Machine are neutral against Hollow and Radiant.
 
-This matchup system is separate from status-effect reactions.
+### Critical hits and other modifiers
+
+- Critical Rate determines whether direct damage critically hits.
+- Critical Damage is the direct-damage multiplier on a critical hit; the shared baseline of 150% means ×1.50.
+- Buffs, debuffs, reaction modifiers and other applicable effects are applied as additional damage modifiers.
+- Apply the final Defence and Aspect calculations, then round the final damage to a whole number. Exact ordering and stacking rules for multiple modifiers remain open.
+- Healing and shielding use their skill's scaling stat and coefficient, then applicable healing or shield modifiers. They do not use enemy Defence or Aspect matchup multipliers.
+- Critical hits on healing and shields are not part of the current baseline; whether they should ever be possible remains open.
+
+The full order and stacking behaviour of damage modifiers should be tested in the combat simulator, but the base attribute calculation is direct and does not require an Attack conversion formula.
 
 ## 1.7 Status effects
 
-### Baseline statuses
+There are six primary statuses: one for each Aspect and one Physical status. Their purposes are deliberately distinct so they cover different parts of combat.
 
-The current concept is one baseline status for each Aspect, plus one Physical status.
-
-| Source / affinity | Status | Current working effect | Status of design |
+| Source | Status | Unique mechanic | Initial effect proposal |
 |---|---|---|---|
-| Verdant | **Rooted** | Reduces Speed by 15% while active. | Working proposal |
-| Tidal | **Soaked** | Increases incoming Physical damage by 10% while active. | Working proposal |
-| Machine | **Jammed** | Prevents the target from gaining Ultimate gauge while active. | Working proposal |
-| Hollow | **Unravelled** | Reduces resistance to status applications by 20% while active. | Working proposal |
-| Radiant | **Soulmarked** | Damage dealt to the target restores a small amount of HP to the attacking team while active. | Working proposal |
-| Physical | **Bleed** | Deals damage over time while active. | Status name decided; exact values open |
+| Verdant | **Rooted** | Action frequency | Reduces Speed by **15% for 1 Turn**. |
+| Tidal | **Soaked** | Damage mitigation | Reduces Defence by **15% for 1 Turn**. |
+| Machine | **Jammed** | Ultimate resource generation | Prevents the target from gaining Ultimate gauge for **1 Turn**. |
+| Hollow | **Unravelled** | Status resistance | Reduces Effect Resistance by **20 percentage points for 1 Turn**. |
+| Radiant | **Soulmarked** | Target-linked life leech | Heroes dealing damage to the Soulmarked target restore Health equal to **10% of damage dealt for 1 Turn**. |
+| Physical | **Bleed** | Damage over time | Deals damage equal to **20% of the applying skill's scaling stat** after the affected unit's next action. |
+
+The status names are decided. The numerical effects above are initial balance proposals and can be tuned.
 
 ### Duration, reapplication and removal
 
-- All buffs, debuffs and control effects use durations measured in the **affected unit's own Turns**, not global rounds.
-- A duration decreases after the affected unit completes a skill action, whether Basic Attack or Ultimate. Example: 3 Turns → 2 → 1 → expires.
-- Every direct status application in the first 25-hero roster lasts **1 Turn**. This is the chosen starting duration for this batch, not a permanent restriction on future heroes or effects.
-- A faster unit may consume its own status durations more frequently by taking actions more often.
-- Reapplication and stacking rules beyond the same-Aspect reaction proposal remain open; effects may refresh, stack, replace or follow individual status rules.
+- Status durations are measured in the **affected unit's own Turns**, not global rounds.
+- A duration decreases after the affected unit completes a skill action, whether it used a Basic Attack or Ultimate.
+- Every direct status application in the first 25-hero roster lasts **1 Turn**.
+- A 1-Turn Bleed deals its damage when the affected unit completes its next action, then expires.
+- Exact reapplication and stacking rules remain open. Same-status reapplication is handled by the same-Aspect reaction rules below when the status is successfully applied.
 - Some future effects may be explicitly non-removable, but non-removable effects are out of scope for the initial hero roster.
-- Bleed is the chosen Physical status. Any Aspect can apply it through a suitable Physical skill.
-- The exact mechanics and values of the five Aspect statuses and Bleed remain to be finalized.
+- A faster unit may consume its own status durations more frequently by taking actions more often.
+
+These six statuses operate on different combat mechanics: Speed, Defence, Ultimate gauge, Effect Resistance, life leech against a marked target, and damage over time. They should not be collapsed into interchangeable damage or stat debuffs.
 
 ## 1.8 Status reactions
 
-**Decided direction — core feature:** The 15 mixed-status reactions are part of the combat design and are intended to be implemented; they are not shelved. There are ten unique pairs among the five Aspect statuses, plus the five pairings between Bleed and an Aspect status. In addition, five same-Aspect repeat-application reactions are proposed below, which would bring the total to 20 if approved. Reactions should reward team composition while remaining fully automatic.
+**Core direction:** Reactions are a central combat feature. The complete system contains **21 pairings**:
+- 10 combinations between two different Aspect statuses.
+- 5 combinations between an Aspect status and Bleed.
+- 5 same-Aspect repeat-application reactions.
+- 1 Bleed + Bleed reaction.
 
-### Reaction resolution — partly decided, partly open
+### Shared trigger rules
 
-**Decided:**
-- A reaction consumes the two primary statuses that triggered it.
-- All 15 mixed-status pairings remain part of the intended combat system. Five same-Aspect repeat-application pairings are additionally proposed below.
+- A reaction triggers only when the second status application is **successful**. A failed chance roll does not trigger a reaction.
+- For two different statuses, the affected unit must already have one status when the other is successfully applied.
+- For same-status reactions, the affected unit must already have that status when another successful application of the same status is attempted.
+- Both triggering applications are consumed. **No copy of either status remains** after the reaction.
+- The reaction resolves once per affected unit. Multi-target skills can trigger separate reactions on multiple eligible targets.
+- Reactions are not damage types; they are effect events caused by status combinations.
+- The five same-Aspect reactions apply their beneficial effect to the **hero/unit that successfully applied the second status**. They do not affect the whole team.
+- Whether reactions can also trigger on allies, and whether enemy-applied statuses can trigger reactions against the player's team, remains open.
+- Some mixed reactions may apply a new primary status as part of their effect. This is intentional and should be limited to specifically defined reactions. Whether a newly applied status can immediately trigger another reaction remains open; avoid accidental or infinite chains.
 
-**Still to define:**
-- A reaction is expected to trigger when a second, different primary status is successfully applied to a unit that already has the other required status. Pair order is intended to be irrelevant.
-- The catalogue is primarily written around enemies carrying the required statuses. Whether reactions can also trigger on allies, and whether enemy-applied statuses can trigger reactions against the player's team, remain open.
-- Some selected reactions may apply a new primary Aspect status after consuming the two triggering statuses. This is an intentional design possibility that can reinforce Aspect identity; it should be reserved for specific reactions, not used everywhere. Breaker Wave's Soaked application is an existing example. The proposed same-Aspect reactions are triggered by reapplying an existing Aspect status and consume both the existing and incoming application.
-- Whether a status reapplied by a reaction can immediately trigger another reaction, or only participate in a later ordinary application, remains open. Avoid accidental or infinite reaction chains.
-- Reactions resolve per affected unit; multi-target skills can trigger separate reactions on multiple eligible units.
-- Exact timing, status-consumption edge cases and values remain open.
+### 10 different-Aspect pairings
 
-### Reaction catalogue
+All values below are **working effect proposals** for the first balance pass.
 
-All effects below are **working concepts**, not final balance values. Each pairing should have a distinct tactical purpose.
-
-| Primary statuses | Reaction | Intended effect |
+| Status combination | Reaction | Effect |
 |---|---|---|
-| Rooted + Soaked | **Mirebloom** | Deals reaction damage, applies a short damage-over-time effect, and further reduces the target's Speed. |
-| Rooted + Jammed | **Rootbreaker** | Deals burst damage, removes part of the target's shield, and reduces its Defence. |
-| Rooted + Unravelled | **Nightbloom** | Applies damage over time; a portion of the damage dealt is converted into healing for the ally with the lowest Health. |
-| Rooted + Soulmarked | **Soulbloom** | Heals the team and cleanses one negative status from each ally. |
-| Soaked + Jammed | **Corrosion** | Applies damage over time and significantly reduces the target's Defence. |
-| Soaked + Unravelled | **Black Tide** | Removes one enemy buff and delays the target's next action. |
-| Soaked + Soulmarked | **Soultide** | Grants the team temporary life leech when attacking the affected target. |
-| Jammed + Unravelled | **Overdrive** | Increases team Speed and grants Ultimate gauge to allies. This replaces the earlier cooldown-advance concept, because Ultimates now use a charge gauge. |
-| Jammed + Soulmarked | **Soulforge** | Grants the team a shield. The scaling attribute and shield amount are still undecided. |
-| Unravelled + Soulmarked | **Eclipse** | Removes one enemy buff and transfers a weakened version to the team; if no buff can be removed, it deals bonus damage instead. |
-| Bleed + Rooted | **Splinterburst** | Deals burst damage and applies a short additional Bleed effect. |
-| Bleed + Soaked | **Breaker Wave** | Deals area damage and applies Soaked to enemies hit. |
-| Bleed + Jammed | **Shatterpoint** | Breaks or heavily damages the target's shield and reduces its Defence. |
-| Bleed + Unravelled | **Nullstrike** | Removes one enemy buff and prevents the target from receiving new buffs briefly. |
-| Bleed + Soulmarked | **Last Rite** | Converts a portion of damage dealt into healing for the ally with the lowest Health and grants that ally Ultimate gauge. |
+| Rooted + Soaked | **Mirebloom** | Deals bonus damage equal to **100% of the triggering skill's scaling stat** to the affected target. |
+| Rooted + Jammed | **Rootbreaker** | Removes the target's shield up to an amount equal to **25% of its Max Health**. |
+| Rooted + Unravelled | **Nightbloom** | Reduces the target's Critical Rate by **15 percentage points for 1 Turn**. |
+| Rooted + Soulmarked | **Soulbloom** | Removes **1 negative status** from the triggering hero. |
+| Soaked + Jammed | **Corrosion** | Reduces the target's damage dealt by **20% for 1 Turn**. |
+| Soaked + Unravelled | **Black Tide** | Removes **1 positive buff** from the target. |
+| Soaked + Soulmarked | **Soultide** | The triggering hero gains **15% Life Leech for 1 Turn**. |
+| Jammed + Unravelled | **Overdrive** | Grants the triggering hero **25 Ultimate gauge** immediately. |
+| Jammed + Soulmarked | **Soulforge** | Grants the triggering hero **+20% Defence for 1 Turn**. |
+| Unravelled + Soulmarked | **Eclipse** | Copies **1 positive buff** from the target to the triggering hero. The copied buff retains its remaining duration. |
 
-### Proposed same-Aspect reactions — five additional pairings
+### 5 Aspect + Bleed pairings
 
-**Recommendation:** Add one repeat-application reaction for each of the five Aspect statuses. This would expand the reaction catalogue from 15 mixed-status pairings to **20 total reactions**. These five additions are proposals for approval, not yet locked decisions.
-
-**Proposed trigger rule:** If a unit already has an Aspect status and the same status is successfully applied to it again, consume the existing status and the new application, then trigger that Aspect's same-Aspect reaction. The status does not refresh or stack in this case. The reaction benefits the team that applied the second status, subject to a later decision about ally/enemy reaction scope.
-
-| Repeated status | Reaction | Proposed team benefit |
+| Status combination | Reaction | Effect |
 |---|---|---|
-| Rooted + Rooted | **Verdant Renewal** | Restores **10% of each ally's Max Health**. |
-| Soaked + Soaked | **Rising Tide** | Grants all allies **+10% Evasion for 1 Turn**. |
-| Jammed + Jammed | **Reinforced Circuit** | Grants each ally a shield equal to **10% of their Max Health for 1 Turn**. |
-| Unravelled + Unravelled | **Veil Alignment** | Grants all allies **+10% Effect Accuracy for 1 Turn**. |
-| Soulmarked + Soulmarked | **Dawn's Favor** | Grants all allies **+10% Life Leech for 1 Turn**. |
+| Bleed + Rooted | **Splinterburst** | Deals bonus damage equal to **125% of the triggering skill's scaling stat** to the affected target, ignoring **25% of its Defence**. |
+| Bleed + Soaked | **Breaker Wave** | Deals damage equal to **60% of the triggering skill's scaling stat** to all enemies. |
+| Bleed + Jammed | **Shatterpoint** | Removes **30 Ultimate gauge** from the affected target. |
+| Bleed + Unravelled | **Nullstrike** | Prevents the affected target from receiving positive buffs for **1 Turn**. |
+| Bleed + Soulmarked | **Last Rite** | Heals the allied unit with the lowest current Health for **20% of the triggering hero's scaling stat**. |
 
-These effects are deliberately simple and mostly beneficial to the team. The names, effects and numbers are initial proposals and can be changed before implementation.
+### 5 same-Aspect repeat-application reactions
 
-**Balance and implementation notes:**
+These use the exact effect recipients and values below. The beneficial effect is applied only to the **hero that successfully applied the second status**.
 
-- Reactions should be impactful enough to reward team composition, but simple enough to resolve automatically and predictably.
-- The 15 mixed-status reactions are core requirements. The five same-Aspect repeat-application reactions are an additional proposal; if approved, the implementation should support all 20 pairings. Exact coefficients and durations can be tuned later.
-- Exact damage, healing, shield values, durations, buff-steal rules, action-delay behaviour and Ultimate-gauge gains need a later balance pass.
-- Reactions should use reusable effect definitions rather than 15–20 unrelated hard-coded combat routines.
-- Individual hero Basic Attacks and Ultimates can apply primary statuses, while reaction logic remains shared across the roster.
+| Repeated status | Reaction | Effect |
+|---|---|---|
+| Rooted + Rooted | **Verdant Renewal** | Immediately heals the triggering hero for **10% of their Max Health**. This is a reaction effect, not a status. |
+| Soaked + Soaked | **Rising Tide** | Applies the **Rising Tide** status to the triggering hero: **+25% Speed for 1 Turn**. |
+| Jammed + Jammed | **Reinforced Circuit** | Immediately grants the triggering hero a shield equal to **10% of their Max Health**. This is a reaction effect, not a status. |
+| Unravelled + Unravelled | **Veil Alignment** | Applies the **Veil Alignment** status to the triggering hero: **+10 percentage points Effect Accuracy for 1 Turn**. |
+| Soulmarked + Soulmarked | **Dawn's Favor** | Applies the **Dawn's Favor** status to the triggering hero: **+10% Life Leech for 1 Turn**. |
+
+### Bleed + Bleed
+
+| Repeated status | Reaction | Effect |
+|---|---|---|
+| Bleed + Bleed | **Hemorrhage** | Deals bonus damage equal to **150% of the triggering skill's scaling stat** to the affected target, ignoring **50% of its Defence**. |
+
+**Status versus reaction clarification:**
+- **Verdant Renewal** is an immediate healing event, not a status.
+- **Reinforced Circuit** is an immediate shield grant, not a status. The shield follows the general shield rules.
+- **Rising Tide**, **Veil Alignment** and **Dawn's Favor** are actual beneficial statuses applied to the triggering hero for 1 Turn.
+- The rest of the reactions are effect events or explicitly described temporary effects, not new primary Aspect statuses.
+
+The 21 reaction concepts are intended to cover different outcomes: direct damage, Defence bypass, shield removal, buffs, debuffs, dispels, cleansing, healing, shielding, gauge manipulation and damage prevention. All coefficients and values are first-pass proposals and need simulation.
 
 ## 1.9 Team composition and resonance
 
@@ -451,18 +484,18 @@ The following questions are deliberately ordered by implementation dependency. T
 
 ## 3.1 Combat questions to clarify first
 
-1. **Continuous queue timing:** What is the exact Speed-to-action-delay formula? How should initial order, equal-Speed ties and queued actions after a unit is defeated be handled?
-2. **Skill scaling formula:** How should Power, Magic and Focus convert into damage, healing and shields? Should most skills use the hero's Primary Attribute by default? When should a skill deliberately scale from another primary attribute? Should Health or Speed ever be valid special scaling sources?
-3. **Role-based targeting:** What simple target priority belongs to each combat role? Should Aspect advantage be a priority? Which skills allow a manual target override during active play, and what happens if a target is defeated before resolution?
-4. **Ultimate gauge details:** The universal baseline is 100 maximum, +25 after a Basic Attack and +10 when hit. Should an Ultimate reset the gauge to zero? Can passives, Promotion effects or equipment modify generation later? Can charge be blocked, removed or overflow?
-5. **Status effects:** What are the exact effects, application chances, durations and resistance checks for Rooted, Soaked, Jammed, Unravelled, Soulmarked and Bleed? Can different statuses coexist? Which reapplication rules apply to each status?
-6. **Reaction scope and chaining:** Reactions consume both triggering statuses. Do they trigger on allies as well as enemies? Can enemy-applied statuses trigger reactions? Which selected mixed reactions should reapply a base status, and can that new status trigger another reaction? Should the five proposed same-Aspect reactions be included, and should their suggested team buffs/numbers change?
-7. **Reaction catalogue and tuning:** Are the 15 names and concepts acceptable as the initial set? Which effects resolve immediately versus last for Turns? What are their coefficients, durations and exact effect definitions?
-8. **Aspect matchups:** Confirm the 150% / 100% / 75% matchup multiplier for Elemental skills. Do Physical and non-damaging skills ignore Aspect matchups?
-9. **Critical hits and secondary stats:** Do Critical Rate and Critical Damage affect every damaging skill, including reaction damage? Can healing or shields critically scale? Which secondary stats are needed for the first combat prototype?
-10. **Rank balance:** Keep C/B/A/S primary-attribute budgets at 90 / 105 / 120 / 140 as the current baseline, with room for adjustment. How should skill coefficients be recalibrated for explicit attribute scaling?
-
-
+1. **Defence curve:** Is the proposed mitigation formula `100 / (100 + Defence)` a suitable starting point for the current Defence range? Should the constant 100 be tuned?
+2. **Aspect damage matchup:** Confirm that the acting hero's Aspect determines the advantage multiplier for every damaging skill, even when the skill applies Bleed.
+3. **Modifier order:** Should critical hits, Aspect multipliers and buffs/debuffs all multiply independently? Are there any desired additive modifiers or caps?
+4. **Criticals:** Should healing and shields remain unable to critically hit, or should a future character/build be able to crit-heal?
+5. **Status baseline numbers:** Are the proposed primary status values acceptable: Rooted -15% Speed; Soaked -15% Defence; Jammed blocks Ultimate gain; Unravelled -20 percentage points Effect Resistance; Soulmarked returns 10% of damage dealt as Health; Bleed deals 20% of the applying skill's scaling stat after the target's next action?
+6. **Status reapplication:** Outside the reaction triggers, should reapplication of a status ever refresh or stack it? What happens if an application is attempted while the target already has the status but the application chance succeeds?
+7. **Reaction scope:** Can reactions trigger on allies, or only on enemies? Can enemy-applied statuses trigger reactions against the player's team?
+8. **Reaction chaining:** Can statuses reapplied by a reaction trigger another reaction immediately, or should reactions resolve only once per original skill action?
+9. **Reaction tuning:** Are the 21 reaction names and effect concepts acceptable? Which values should be adjusted before implementation?
+10. **Effect Accuracy / Resistance:** Should the proposed additive percentage-point formula be used universally, with a final chance clamped between 0% and 100%?
+11. **Speed queue:** What is the exact Speed-to-action-delay formula, tie-breaking behaviour and handling of defeated units?
+12. **Targeting:** What target priorities should each role use, and which skill patterns permit manual target override during active play?
 
 ## 3.2 Progression and game-loop questions
 
@@ -493,13 +526,15 @@ The following questions are deliberately ordered by implementation dependency. T
 - **Hub:** One expandable sanctuary town.
 - **Core buildings:** Hero Hall, Forge, Conservatory, Harbour, Grand Archive, Alchemical Laboratory, Spirit Sanctuary, Spirit Inn / Shrine.
 - **Primary attributes:** Power, Magic and Focus. Every skill explicitly selects its scaling source; the hero's Primary Attribute is the intended default.
-- **Possible special scaling:** Health or Speed may be considered later; not approved for the initial roster.
+- **Damage model:** One common damage value; no Physical/Elemental damage types. Base damage is scaling stat × coefficient ÷ 100.
+- **Possible special scaling:** Health or Speed may be considered later; not used in the initial roster.
+- **Secondary stats:** Health, Defence, Speed, Critical Rate, Critical Damage, Effect Accuracy and Effect Resistance. Attack and Accuracy are removed.
+- **Status chance:** Base chance + attacker Effect Accuracy − target Effect Resistance, clamped to 0–100%.
 - **Aspects:** Verdant, Tidal, Machine, Hollow, Radiant; fundamental affinities shared by multiple cultures.
-- **Damage types:** Physical, Elemental, or no damage.
-- **Physical baseline status:** Bleed.
-- **Aspect statuses:** Rooted, Soaked, Jammed, Unravelled, Soulmarked.
-- **Status duration:** Buffs, debuffs and control effects last a number of the affected unit's own Turns and tick down after that unit uses a skill. All direct status applications in the first 25-hero roster last 1 Turn.
-- **Status reactions:** All 15 mixed-status combinations are intended core features. Both triggering statuses are consumed; selected reactions may reapply another primary status. Five additional same-Aspect repeat-application reactions are proposed, which would bring the total to 20 if approved.
+- **Primary statuses:** Rooted, Soaked, Jammed, Unravelled, Soulmarked and Bleed. Their mechanics target six different combat systems.
+- **Status duration:** Effects last a number of the affected unit's own Turns. Direct statuses in the first 25-hero roster last 1 Turn.
+- **Reactions:** 21 total pairings: 15 different-status combinations, five same-Aspect repeat reactions and Bleed + Bleed. Both triggering applications are consumed.
+- **Same-Aspect reaction recipients:** Verdant Renewal, Rising Tide, Reinforced Circuit, Veil Alignment and Dawn's Favor affect the hero that applied the second status.
 - **Hero kit:** One Basic Attack and one automatically triggered Ultimate; no additional active skills. Passives may be introduced later; the first 25 heroes have none.
 - **Turn system:** Continuous action queue; Speed controls the delay until a unit acts again. No global rounds.
 - **Targeting:** Role-based autoplay priorities with skill-defined target patterns; manual target override during active play is a possible convenience.
@@ -507,7 +542,6 @@ The following questions are deliberately ordered by implementation dependency. T
 - **Critical baselines:** 10% Critical Rate and 150% Critical Damage for all heroes.
 - **Aspect advantage multipliers:** 150% / 100% / 75% for advantage / neutral / disadvantage.
 - **Team size:** Five regular heroes; a companion may eventually occupy a sixth slot.
-- **Aspect resonance:** Three-of-an-Aspect bonuses for Verdant, Tidal, Machine, Hollow and Radiant, plus a minor mixed-Aspect bonus.
 - **Starting ranks:** C, B, A, S, with S as the highest power tier; lower-rank heroes are intended to be promotable.
 - **Rank stat budgets:** Current starting baseline: C 90, B 105, A 120, S 140 total Power + Magic + Focus.
 - **Level growth:** Linear increases per level, plus a separate resource-funded upgrade unlocked every 10 levels. Promotion is a separate system.
