@@ -29,12 +29,13 @@
 ### Primary attributes
 
 **Decided attribute names:**
+- **Power**
+- **Magic**
+- **Focus**
 
-- **Power** — intended to represent physical strength and offensive capability.
-- **Magic** — intended to represent magical, elemental, and supernatural capability.
-- **Focus** — intended to represent precision, control, concentration, and technical execution.
+Each skill explicitly declares its own scaling source. The intended default is the hero's **Primary Attribute**, but an individual skill may deliberately choose another of Power, Magic or Focus. A skill's scaling source is independent of its damage classification: Physical does not automatically mean Power, and Elemental does not automatically mean Magic.
 
-The exact mechanical effects of these attributes and how skills scale from them are **open**. These descriptions are starting directions, not final formulas.
+**Still open:** The exact mechanical identities and formulas for the three attributes. Using **Health** or **Speed** as special scaling sources for selected skills is a possible future option, but is not approved for the initial roster.
 
 ### Secondary combat stats
 
@@ -79,65 +80,71 @@ The following secondary stats have been discussed:
 
 ### Level progression
 
-**Working proposal:**
-
+**Current direction:**
 - Heroes begin at level 1.
-- A hero can initially level up to level 10.
-- Reaching the cap allows the player to spend resources earned through adventuring or exploration to upgrade / ascend the hero and raise the level cap.
-- This level-and-ascension cycle repeats as the hero progresses.
-- **Normal level growth:** Power, Magic, Focus and relevant secondary stats are intended to increase by fixed, linear amounts with each hero level. Exact per-level gains are open.
-- **10-level milestone upgrade:** Every 10 levels, heroes receive a separate upgrade that multiplicatively improves stats. This is distinct from normal linear level growth and from Rank Promotion; its name, exact multiplier and effects are open.
-- Promotion is intended to raise a hero's Rank; its process and effects are not designed yet.
-- **Open:** Later level caps, exact milestone-upgrade effects, promotion stages, required materials, and costs.
+- The initial level cap and later cap increases are still to be finalized; the earlier level-10 cap is only a first progression sketch.
+- Normal level-ups increase Power, Magic, Focus and relevant secondary stats by fixed, linear amounts. Exact per-level gains are open.
+- Every 10 levels unlocks a **separate upgrade** that requires resources. A multiplicative stat improvement is the current direction, but its name, exact effects, multiplier and cost are open.
+- Resources for these milestone upgrades may come from Expeditions, combat rewards and sanctuary activities such as the Conservatory / Greenhouse.
+- Milestone upgrades are separate from normal linear growth and from **Rank Promotion**.
+- Heroes are intended to be promotable from lower ranks toward S. Promotion rules, costs and effects are not designed yet.
+
+**Open:** Level caps, per-level gains, milestone upgrade effects and resource costs, promotion stages and promotion materials.
 
 ## 1.4 Skills and combat kits
 
 ### Hero skill slots
 
-**Revised direction:** Every hero has two required skills:
+Every hero has two required skills:
+1. **Basic Attack** — used automatically when the hero acts and their Ultimate gauge is not full.
+2. **Ultimate** — automatically replaces the Basic Attack when the gauge is full.
 
-1. **Basic Attack** — used automatically whenever the hero takes a turn and their Ultimate is not ready.
-2. **Ultimate** — used automatically instead of the Basic Attack when the hero's Ultimate gauge is full.
+- No other active skills. The player never has to choose, trigger or time a skill.
+- Passives may exist later, including passives gained through a hero's kit, Promotion or equipment. The first 25-hero batch has no passives.
+- Combat must always be fully idle-able.
+- During active play, the player may optionally override the target of a skill that supports direct target selection. This is a targeting convenience, not manual skill activation and is not required for autoplay.
 
-- No additional active skills.
-- Passive skills are optional for a later design pass; the first 25-hero batch has no passives.
-- There are **no additional active skills**. The player does not choose, trigger or time skills; combat should be fully idle-able from start to finish.
+### Skill properties and scaling
 
-### Skill properties
+Each skill explicitly defines:
+- Damage classification: **Physical**, **Elemental**, or **no damage**.
+- Scaling source: normally the hero's Primary Attribute (Power, Magic or Focus); a skill may explicitly select a different primary attribute.
+- Targeting pattern and target count.
+- Damage, healing, shielding, buff, debuff, control or another supported effect.
+- Status application chance and duration, where relevant.
 
-Each skill can define its own:
-
-- Damage classification: Physical, Elemental, or no damage.
-- Scaling attribute: Power, Magic, Focus, or a later-defined combination.
-- Targeting rules and target count.
-- Damage, healing, shielding, or another simple effect.
-- Status-effect application chance and effect.
-
-Damage classification and scaling attribute are separate concepts. For example, a Physical skill does not have to scale from Power, and an Elemental skill does not automatically have to scale from Magic. The exact contribution of Power, Magic and Focus to skill output remains open.
+Damage classification and scaling source are independent. For example, a Physical skill can scale from Magic or Focus, and an Elemental skill can scale from Power. **Health and Speed may become special scaling sources for selected skills in the future, but this remains open and is not assumed for the initial roster.**
 
 ### Ultimate gauge
 
-**Working starting proposal:**
-
+**Universal starting baseline:**
 - Each hero has an individual Ultimate gauge with a maximum of **100 points**.
 - A Basic Attack grants **25 gauge**.
-- Taking an enemy hit grants **10 gauge**.
+- Receiving an enemy attack grants **10 gauge**.
 - When the gauge reaches 100, the Ultimate automatically replaces that hero's next Basic Attack.
-- After the Ultimate is used, the gauge resets to 0.
-- No separate Ultimate cooldown is needed.
+- The expected baseline is to reset the gauge after the Ultimate is used; exact reset and overflow handling should be verified in the combat prototype.
+- Future passives, Promotion effects or equipment may modify or improve gauge generation. The values above are the shared baseline for every hero.
 
-These values are initial test values and should be tuned through simulations. Gauge rules should remain shared and predictable unless a future hero design has a strong reason to modify them.
+These are initial test values and should be tuned through simulations.
 
-### Turn order and automation
+### Turn queue, actions and automation
 
-**Decided direction:**
+**Decided: Continuous action queue — no global rounds.**
+- Each unit takes an action, then returns to the queue after a delay determined by Speed.
+- Higher Speed should generally let a unit act more frequently, not merely act earlier in a repeating round.
+- A unit's **Turn** means one action taken by that unit.
+- Buff, debuff and control durations decrease after the affected unit completes an action, whether it used a Basic Attack or Ultimate. A 3-Turn effect becomes 2 after that unit acts, then 1 after its next action, and expires after the following action.
+- This per-unit Turn countdown applies to buffs, debuffs, control effects and damage-over-time effects unless an effect explicitly defines an exception.
+- The Speed-to-delay formula, initial queue order, ties and event timing remain open.
 
-- Turn order is determined by Speed.
-- Higher-Speed heroes act before lower-Speed heroes.
-- On each hero's turn, the game automatically chooses between Basic Attack and Ultimate based only on whether the Ultimate gauge is full.
-- Target selection is also automatic and should use simple, shared rules.
+**Automatic targeting — decided direction:**
+- Each skill defines a targeting pattern, such as one selected enemy, a random enemy, multiple random enemies, all enemies, one or more random allies, or all allies.
+- When a skill allows target selection, autoplay uses simple, role-based priorities to select an eligible target. The behaviour should be deterministic and understandable rather than elaborate.
+- Aspect matchup advantage may be one targeting priority when relevant. Other possible priorities include lowest Health, highest threat, or an ally most in need of support; exact role priorities remain open.
+- Skills that explicitly target random units remain random by design; the AI must not silently replace their random pattern with a preferred target.
+- During active play, the player may optionally override the automatically selected target for skills that allow a selectable target.
 
-**Open:** Exact round structure, enemy turns, tie-breaking for equal Speed, target-selection rules, and status-duration timing.
+**Open:** Exact Speed timing formula, role-to-target priority rules, tie-breaking, handling of defeated targets and the limits of manual target override.
 
 ## 1.5 Damage types and Aspects
 
@@ -190,34 +197,40 @@ The current concept is one baseline status for each Aspect, plus one Physical st
 
 | Source / affinity | Status | Current working effect | Status of design |
 |---|---|---|---|
-| Verdant | **Rooted** | Reduces Speed by 15% for 2 turns. | Working proposal |
-| Tidal | **Soaked** | Current suggested version: increases incoming Physical damage by 10% for 2 turns. | Working proposal; exact effect not approved |
-| Machine | **Jammed** | Prevents the target from gaining Ultimate gauge for 1 turn. | Working proposal; updated for the gauge system |
-| Hollow | **Unravelled** | Reduces resistance to status applications by 20% for 2 turns. | Working proposal |
-| Radiant | **Soulmarked** | For 2 turns, damage dealt to the target restores a small amount of HP to the attacking team. | Working proposal |
+| Verdant | **Rooted** | Reduces Speed by 15% for 2 Turns. | Working proposal |
+| Tidal | **Soaked** | Increases incoming Physical damage by 10% for 2 Turns. | Working proposal; exact effect not approved |
+| Machine | **Jammed** | Prevents the target from gaining Ultimate gauge for 1 Turn. | Working proposal; exact effect not approved |
+| Hollow | **Unravelled** | Reduces resistance to status applications by 20% for 2 Turns. | Working proposal |
+| Radiant | **Soulmarked** | For 2 Turns, damage dealt to the target restores a small amount of HP to the attacking team. | Working proposal |
 | Physical | **Bleed** | Deals damage over time. | Status name decided; exact values and rules open |
 
-Additional notes:
+### Duration, reapplication and removal
 
-- **Bleed is the chosen Physical status**, replacing the previously discussed Staggered status.
-- Any hero can apply Bleed through an appropriate Physical skill, regardless of their Aspect.
-- Bleed's damage, duration, refresh behaviour, and stacking rules are still open.
-- The exact mechanics and numbers for the five Aspect statuses are not locked.
+- All buffs, debuffs and control effects use durations measured in the **affected unit's own Turns**, not global rounds.
+- A duration decreases after the affected unit completes a skill action, whether Basic Attack or Ultimate. Example: 3 Turns → 2 → 1 → expires.
+- The distinction matters because combat uses a continuous action queue. A faster unit may consume its own status durations more frequently by taking actions more often.
+- Exact duration and reapplication rules are still open: effects may refresh, stack, replace or follow individual status rules.
+- Some future effects may be explicitly non-removable, but non-removable effects are out of scope for the initial hero roster.
+- Bleed is the chosen Physical status. Any Aspect can apply it through a suitable Physical skill.
+- The exact mechanics and values of the five Aspect statuses and Bleed remain to be finalized.
 
 ## 1.8 Status reactions
 
 **Decided direction — retained core feature:** Status-combination reactions are part of the combat design and are intended to be implemented; they are not shelved. There are 15 planned pairings: the ten unique pairs among the five Aspect statuses, plus the five pairings between Bleed and an Aspect status. The reactions should reward team composition while remaining fully automatic.
 
-### Working trigger rules
+### Reaction resolution — partly decided, partly open
 
-- A reaction triggers when a second, different primary status is successfully applied to an enemy that already has the other status.
-- Pair order does not matter; Rooted followed by Soaked is the same reaction as Soaked followed by Rooted.
-- Both triggering primary statuses are consumed when the reaction resolves.
-- Reapplying the same status refreshes its duration by default rather than stacking it.
-- Reactions resolve separately for each enemy. An area attack can therefore trigger reactions on multiple targets.
-- Reactions do not automatically chain into further reactions. Reaction effects may deal damage, heal, shield, or apply temporary effects, but they do not themselves count as new primary statuses unless explicitly designed later.
-- These trigger rules are the current implementation proposal; exact timing edge cases and numbers remain open for testing.
-- The current concept applies reactions to an enemy when that enemy has both required primary statuses. Whether the same system should also trigger on player-controlled allies, or from enemy-applied statuses, needs confirmation.
+**Decided:**
+- A reaction consumes the two primary statuses that triggered it.
+- All 15 planned pairings remain part of the intended combat system.
+
+**Still to define:**
+- A reaction is expected to trigger when a second, different primary status is successfully applied to a unit that already has the other required status. Pair order is intended to be irrelevant.
+- The catalogue is primarily written around enemies carrying the required statuses. Whether reactions can also trigger on allies, and whether enemy-applied statuses can trigger reactions against the player's team, remain open.
+- Some selected reactions may apply a new primary Aspect status after consuming the two triggering statuses. This is an intentional design possibility that can reinforce Aspect identity; it should be reserved for specific reactions, not used everywhere. Breaker Wave's Soaked application is an existing example.
+- Whether a status reapplied by a reaction can immediately trigger another reaction, or only participate in a later ordinary application, remains open. Avoid accidental or infinite reaction chains.
+- Reactions resolve per affected unit; multi-target skills can trigger separate reactions on multiple eligible units.
+- Exact timing, status-consumption edge cases and values remain open.
 
 ### Reaction catalogue
 
@@ -253,12 +266,12 @@ All effects below are **working concepts**, not final balance values. Each pairi
 
 ### Team size
 
-- **Preferred starting team size:** Four regular heroes.
-- A possible fifth slot for a pet, companion, or other special unit has been considered, but is not decided.
+- **Decided:** The regular combat team has **five hero slots**.
+- A companion may eventually occupy an additional **sixth slot** and act as a special team member. Whether it acts like a full hero, how it gains actions, and whether it affects Aspect resonance are open.
 
 ### Team resonance
 
-**Strongly favoured baseline concept:** Team composition provides bonuses based on Aspect combinations.
+**Retained baseline concept:** Team composition provides bonuses based on Aspect combinations.
 
 - **3 Verdant:** Increased regeneration.
 - **3 Tidal:** Increased evasion.
@@ -267,7 +280,7 @@ All effects below are **working concepts**, not final balance values. Each pairi
 - **3 Radiant:** Increased life leech.
 - **Two different Aspects:** A minor combined bonus.
 
-Exact values, thresholds beyond these examples, and how the four-hero team interacts with the resonance rules are open.
+The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bonus is calculated, and how a possible sixth-slot companion interacts with resonance remain open.
 
 ## 1.10 Sanctuary and hero assignments
 
@@ -297,6 +310,47 @@ The current proposed roster has **eight buildings**. Only the first two are dedi
 The Hero Hall handles **which gear a hero wears**; the Forge handles **the gear itself**. This separation avoids duplicating equipment management. The Forge may carry Machine-inspired visual language, but it is not restricted to Machine heroes.
 
 **Open:** Exact job lists, assignment slots, resource rates, proficiency formulas, building upgrade paths, construction costs, and how Aspect affinity interacts with individual jobs. The eight-building list is a current plan and can be adjusted as systems become concrete.
+
+---
+
+## 1.11 Campaign progression and offline resources
+
+### Campaign structure
+
+**Decided direction:**
+- The player progresses through a predefined campaign made of **Chapters**, each containing multiple **Stages**.
+- Each Stage contains **1–3 Waves** of enemies.
+- Each Wave can contain up to **five enemies**.
+- Chapter, Stage, Wave and enemy layouts are predefined authored content, not randomly generated encounters.
+- The initial plan is for **Chapter 1 to contain 10 Stages**. The structure and stage count of later Chapters remain open.
+- The player's five-hero team may face fewer than five enemies in early campaign content; this is an intentional early-game ramp.
+
+### Chapter 1 — initial enemy ramp
+
+The following opening structure has been specified:
+
+| Stages | Enemies per Wave | Waves per Stage | Status |
+|---|---:|---:|---|
+| Stage 1 | 1 | 3 | Decided |
+| Stages 2–3 | 2 | 3 | Decided |
+| Stages 4–8 | 3 | 3 | Working interpretation of the stated five-stage ramp |
+| Stages 9–10 | Not yet specified | Not yet specified | Open; Stage 10 is still a Boss Stage |
+
+Every fifth Stage (5, 10, 15, and so on) is intended to be a **Boss Stage**:
+- One enemy on the final Wave is designated as the boss.
+- The boss uses the normal enemy design plus a substantial stat increase.
+- Initial boss-stat concept: **+100% Health and primary attributes (Power, Magic and Focus)**, approximately **+25% Speed**, and a modest increase to Critical Rate.
+- These modifiers are proposals for the first balance pass, not final values. Whether Attack, Defence or other stats receive separate modifiers remains open.
+
+The precise Chapter 1 layouts for Stages 9–10, all boss identities and future Chapter layouts need to be authored later.
+
+### Campaign rewards and offline progression
+
+- Campaign progress determines the player's ongoing idle-resource output.
+- Intended resource categories include a hero EXP resource (the current "food" concept), currency such as Gold, and additional resource types introduced later.
+- Resource output is expected to improve as the player advances through the campaign. Whether rates use the currently reached Stage, highest cleared Stage, current Chapter or another checkpoint is open.
+- Expeditions, combat and sanctuary activities (including the Conservatory / Greenhouse) are potential sources of resources used for the separate 10-level hero upgrades.
+- **Open:** Offline combat simulation, how campaign progress is translated into per-time resource rates, whether offline rewards require combat simulation or are calculated from a reward table, and the maximum offline time cap. No offline cap has been selected.
 
 ---
 
@@ -376,25 +430,32 @@ The following questions are deliberately ordered by implementation dependency. T
 
 ## 3.1 Combat questions to clarify first
 
-1. **Turn structure:** Is combat divided into rounds (each living unit acts once in Speed order), or is it a continuous action queue? When do ties resolve, and when exactly do statuses tick and expire?
-2. **Primary attribute formula:** What do Power, Magic and Focus each contribute? Do they directly scale damage/healing/shields, modify the Attack stat, or serve other functions? How do they combine with the skill's Attack coefficient?
-3. **Targeting:** Should each skill have a fixed target rule, selected from a small shared list (one enemy, lowest-Health enemy, two enemies, all enemies, lowest-Health ally, all allies)? What happens when a chosen target is defeated before resolution?
-4. **Ultimate gauge:** Are the current test values (100 maximum, +25 after a Basic Attack, +10 when hit) acceptable as a starting point? Does charge gained from a Basic Attack or reaction allow an Ultimate during the same turn, or only on the hero's next turn? Can gauge be reduced, blocked or overflow?
-5. **Primary status rules:** What are the exact effects, durations, proc chances, refresh/stack rules and resistance checks for Rooted, Soaked, Jammed, Unravelled, Soulmarked and Bleed? Can multiple different statuses coexist on the same target?
-6. **Reaction trigger and scope:** Confirm whether a reaction consumes both triggering statuses, whether it triggers only on enemies, and whether statuses applied by enemies can trigger reactions too. Should reaction effects be able to apply ordinary statuses, or should they remain separate effects with no reaction chaining?
-7. **Reaction catalogue and tuning:** Are all 15 current reaction names and effect concepts acceptable as the initial set? Which effects should resolve immediately, and which should be temporary buffs/debuffs? Exact coefficients can be tuned after the trigger rules are confirmed.
-8. **Aspect matchups and damage:** Is the 150% / 100% / 75% multiplier applied based on the attacking skill's Elemental Aspect versus the target's Aspect? Should Physical and non-damaging skills ignore Aspect matchups?
-9. **Critical hits and secondary stats:** Do Critical Rate and Critical Damage affect every damaging skill, including reaction damage? Can healing or shields critically scale, or are they always fixed? Which secondary stats are needed for the first combat prototype?
-10. **Rank balance:** Are the starting primary-attribute budgets (90 / 105 / 120 / 140) and rank coefficient ranges a suitable baseline? Should rank affect only starting stats and kit complexity, or also skill coefficients and effect strength?
+1. **Continuous queue timing:** What is the exact Speed-to-action-delay formula? How should initial order, equal-Speed ties and queued actions after a unit is defeated be handled?
+2. **Skill scaling formula:** How should Power, Magic and Focus convert into damage, healing and shields? Should most skills use the hero's Primary Attribute by default? When should a skill deliberately scale from another primary attribute? Should Health or Speed ever be valid special scaling sources?
+3. **Role-based targeting:** What simple target priority belongs to each combat role? Should Aspect advantage be a priority? Which skills allow a manual target override during active play, and what happens if a target is defeated before resolution?
+4. **Ultimate gauge details:** The universal baseline is 100 maximum, +25 after a Basic Attack and +10 when hit. Should an Ultimate reset the gauge to zero? Can passives, Promotion effects or equipment modify generation later? Can charge be blocked, removed or overflow?
+5. **Status effects:** What are the exact effects, application chances, durations and resistance checks for Rooted, Soaked, Jammed, Unravelled, Soulmarked and Bleed? Can different statuses coexist? Which reapplication rules apply to each status?
+6. **Reaction scope and chaining:** Reactions consume both triggering statuses. Do they trigger on allies as well as enemies? Can enemy-applied statuses trigger reactions? Which selected reactions should reapply a base status, and can that new status trigger another reaction?
+7. **Reaction catalogue and tuning:** Are the 15 names and concepts acceptable as the initial set? Which effects resolve immediately versus last for Turns? What are their coefficients, durations and exact effect definitions?
+8. **Aspect matchups:** Confirm the 150% / 100% / 75% matchup multiplier for Elemental skills. Do Physical and non-damaging skills ignore Aspect matchups?
+9. **Critical hits and secondary stats:** Do Critical Rate and Critical Damage affect every damaging skill, including reaction damage? Can healing or shields critically scale? Which secondary stats are needed for the first combat prototype?
+10. **Rank balance:** Keep C/B/A/S primary-attribute budgets at 90 / 105 / 120 / 140 as the current baseline, with room for adjustment. How should skill coefficients be recalibrated for explicit attribute scaling?
+
+
 
 ## 3.2 Progression and game-loop questions
 
-11. **Hero growth:** What are the per-level linear gains, level caps, and 10-level milestone upgrade effects? How does Promotion change stats and skills, and can it change a hero's rank without changing their identity?
-12. **Team size and resonance:** Is four the fixed initial team size? How exactly should three-of-an-Aspect and mixed-Aspect resonance work in a four-hero team?
-13. **Sanctuary jobs:** Which jobs belong to each of the proposed eight buildings? How should Aspect affinity, proficiency, hero rank and building upgrades affect output?
-14. **Building progression:** Are all eight proposed buildings intended for the initial version, or should some unlock later? Which buildings introduce core systems versus optional production?
-15. **Idle/offline progress:** Which activities continue offline, how is offline time capped, and are combat encounters simulated individually or summarized?
-16. **Gacha and hero acquisition:** What summon rates, pity rules, duplicate handling and non-gacha acquisition sources should exist?
+11. **Hero growth and milestone resources:** What are the exact linear gains per level, level caps and separate 10-level upgrade effects? Which resources and quantities do milestone upgrades require, and how are those resources split between Expeditions, combat and sanctuary production?
+12. **Promotion:** How does Promotion change a hero's stats, skills and rank? How often can C/B/A heroes promote, and what materials are required?
+13. **Team resonance and companion:** What are the exact five-hero resonance rules and mixed-Aspect bonuses? What role does the possible sixth-slot companion play, and does it act on the continuous queue?
+14. **Campaign authoring:** What are the exact enemy formations for Chapter 1 Stages 9–10, the boss identities and modifiers, and the layouts of later Chapters? Will every Chapter use 10 Stages?
+15. **Campaign idle rewards:** Are reward rates based on the currently reached Stage, highest cleared Stage or another checkpoint? Which resources are included at launch, and how do rates scale?
+16. **Offline combat:** Is offline progress simulated as individual battles, summarized in bulk, or calculated from predefined campaign reward tables? What happens on a loss, and is there an offline time cap?
+17. **Sanctuary jobs:** Which jobs belong to each of the eight buildings? How should Aspect affinity, proficiency, hero rank and building upgrades affect output?
+18. **Building progression:** Are all eight buildings available from the beginning, or should some unlock through campaign progress? Which buildings introduce core systems versus optional production?
+19. **Gacha and hero acquisition:** What summon rates, pity rules, duplicate handling and non-gacha acquisition sources should exist?
+
+
 
 ## 3.3 Implementation questions
 
@@ -407,24 +468,30 @@ The following questions are deliberately ordered by implementation dependency. T
 # 4. Quick Reference — Decisions So Far
 
 - **Working project name:** Eternal Sanctuary (not confirmed as the final public title).
-- **Game structure:** Gacha RPG with fully automated, idle-able turn-based combat and an idle sanctuary-management layer.
+- **Game structure:** Gacha RPG with fully automated, idle-able combat and a sanctuary-management layer.
 - **Hub:** One expandable sanctuary town.
 - **Core buildings:** Hero Hall, Forge, Conservatory, Harbour, Grand Archive, Alchemical Laboratory, Spirit Sanctuary, Spirit Inn / Shrine.
-- **Primary attributes:** Power, Magic, Focus.
-- **Aspects:** Verdant, Tidal, Machine, Hollow, Radiant.
-- **Aspect scope:** Fundamental affinities shared by multiple cultures, not factions.
+- **Primary attributes:** Power, Magic and Focus. Every skill explicitly selects its scaling source; the hero's Primary Attribute is the intended default.
+- **Possible special scaling:** Health or Speed may be considered later; not approved for the initial roster.
+- **Aspects:** Verdant, Tidal, Machine, Hollow, Radiant; fundamental affinities shared by multiple cultures.
 - **Damage types:** Physical, Elemental, or no damage.
 - **Physical baseline status:** Bleed.
 - **Aspect statuses:** Rooted, Soaked, Jammed, Unravelled, Soulmarked.
-- **Status reactions:** All 15 two-status combinations are intended core combat features (not shelved); exact trigger edge cases and balance values remain open.
-- **Hero kit:** One Basic Attack and one automatically triggered Ultimate; no additional active skills. Passives are optional later; the first 25 heroes have none.
-- **Turn order:** Higher Speed acts first.
-- **Ultimate use:** Automatically replaces the Basic Attack when the individual Ultimate gauge is full; no separate cooldown.
+- **Status duration:** Buffs, debuffs and control effects last a number of the affected unit's own Turns and tick down after that unit uses a skill.
+- **Status reactions:** All 15 two-status combinations are intended core features. Both triggering statuses are consumed; selected reactions may reapply another primary status. Exact scope and chaining rules remain open.
+- **Hero kit:** One Basic Attack and one automatically triggered Ultimate; no additional active skills. Passives may be introduced later; the first 25 heroes have none.
+- **Turn system:** Continuous action queue; Speed controls the delay until a unit acts again. No global rounds.
+- **Targeting:** Role-based autoplay priorities with skill-defined target patterns; manual target override during active play is a possible convenience.
+- **Ultimate gauge:** 100 maximum, +25 after a Basic Attack, +10 when hit. Future passives, Promotion effects and equipment may modify the baseline.
 - **Critical baselines:** 10% Critical Rate and 150% Critical Damage for all heroes.
 - **Aspect advantage multipliers:** 150% / 100% / 75% for advantage / neutral / disadvantage.
-- **Preferred team size:** Four regular heroes.
+- **Team size:** Five regular heroes; a companion may eventually occupy a sixth slot.
+- **Aspect resonance:** Three-of-an-Aspect bonuses for Verdant, Tidal, Machine, Hollow and Radiant, plus a minor mixed-Aspect bonus.
 - **Starting ranks:** C, B, A, S, with S as the highest power tier; lower-rank heroes are intended to be promotable.
-- **Level growth:** Linear increases per level, plus a separate multiplicative milestone upgrade every 10 levels. Promotion is a separate system.
+- **Rank stat budgets:** Current starting baseline: C 90, B 105, A 120, S 140 total Power + Magic + Focus.
+- **Level growth:** Linear increases per level, plus a separate resource-funded upgrade unlocked every 10 levels. Promotion is a separate system.
+- **Campaign:** Predefined Chapters, Stages and Waves; Chapter 1 is planned for 10 Stages, with up to 5 enemies per Wave and Boss Stages every 5 Stages. Exact layouts are still being authored.
+- **Offline rewards:** Campaign progress determines idle-resource output; reward calculation and offline cap remain open.
 - **Hero roster:** 25 first-batch heroes; see [`hero-roster.md`](hero-roster.md).
 - **Art direction:** Simplified 2D comicbook / cel-shaded style, bold full-silhouette outlines, limited shading and transparent character backgrounds.
 - **Technology direction:** React + Vite + JavaScript; keep combat logic in a framework-independent pure JavaScript engine.
