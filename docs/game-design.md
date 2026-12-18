@@ -231,7 +231,7 @@ A skill that says **200% Focus damage** deals twice the acting hero's Focus as i
 - Each hero has an individual Ultimate gauge with a maximum of **100 points**.
 - A Basic Attack grants **25 gauge**.
 - Receiving an enemy attack grants **10 gauge**.
-- When the gauge reaches 100, the Ultimate automatically replaces that hero's next Basic Attack.
+- When the gauge reaches the hero's current Ultimate activation threshold, the Ultimate automatically replaces that hero's next Basic Attack. The starting threshold is **100**; Ultimate skill-upgrade nodes may reduce an individual hero's threshold while the gauge maximum remains 100.
 - The expected baseline is to reset the gauge after the Ultimate is used; exact reset and overflow handling should be verified in the combat prototype.
 - Future passives, Promotion effects or equipment may modify or improve gauge generation. The values above are the shared baseline for every hero.
 
@@ -678,7 +678,7 @@ These explanations are flavour, not additional combat rules.
 - Character assets should be isolated on genuinely transparent backgrounds (alpha channel), without scenery, backdrop effects, frames or text.
 - Aspect colours and motifs can inform a character's design, but heroes sharing an Aspect should still have distinct silhouettes, cultures and archetypes.
 
-This art direction should be reused across heroes and, where appropriate, monsters, equipment and other illustrated assets.
+This art direction should be reused across heroes and, where appropriate, monsters, equipment and other illustrated assets. The planned sprite inventory and crop-ready image-generation prompts for heroes, buildings, items, resources, town scenes and backgrounds are listed in [`prompting.txt`](prompting.txt).
 
 ## 2.6 Character relationships
 
@@ -747,7 +747,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Hero kit:** One Basic Attack and one automatically triggered Ultimate; no additional active skills. Passives may be introduced later; the first 25 heroes have none.
 - **Turn system:** Continuous action queue; Speed controls the delay until a unit acts again. No global rounds.
 - **Targeting:** Role-based autoplay priorities with skill-defined target patterns; manual target override during active play is a possible convenience.
-- **Ultimate gauge:** 100 maximum, +25 after a Basic Attack, +10 when hit. Future passives, Promotion effects and equipment may modify the baseline.
+- **Ultimate gauge:** 100 maximum, +25 after a Basic Attack, +10 when hit. The starting Ultimate activation threshold is 100; an individual Ultimate's skill-upgrade track may lower that threshold.
 - **Critical baseline:** 10% Critical Rate and 150% Critical Damage for all heroes. Healing, shields, Bleed and Hemorrhage cannot critically hit.
 - **Aspect advantage multipliers:** 150% / 100% / 75% for advantage / neutral / disadvantage.
 - **Team size:** Five regular heroes; a companion may eventually occupy a sixth slot.
