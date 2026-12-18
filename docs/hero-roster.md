@@ -66,6 +66,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Hero enhancement:** Each hero has one forced, linear path of eight upgrades. Odd-numbered upgrades provide numerical/stat improvements; even-numbered upgrades add a meaningful mechanical effect. Proposed level gates are 40, 60, 80 and 100, unlocking two upgrades at each gate.
 - **Skill progression:** Basic Attack and Ultimate each have their own independent eight-node path using shared upgrade templates and level gates. Nodes 1/5 improve coefficients, 3/7 improve status chance or an effect-specific numerical fallback, and 2/4/6/8 adjust Ultimate gauge economy. Skill upgrades use manuals matching the skill's scaling attribute.
 - **Hero enhancement:** Every hero uses the same eight-node template. Primary-attribute nodes resolve from the hero's Primary Attribute; all other nodes are shared across the roster. See `game-design.md` for the node table and effects.
+- **Sprite prompts:** Use the multi-crop prompt workflow in [`prompting.txt`](prompting.txt) to generate one reusable image sheet per hero, from which the full-body sprite, bust portrait and face close-up can be cropped.
 - **Promotion:** Every hero can eventually be promoted to S. Promotion is separate from levels and breakthroughs and uses Aethermarks, rank materials and hero-specific fragments. Duplicate summons become fragments but are not mandatory.
 - **Scaling source:** Every skill explicitly names its scaling source and all coefficients use that stat directly. The hero's Primary Attribute is the default; a skill may deliberately choose another of Power, Magic or Focus. Health and Speed are possible special scaling sources for future skills, but are not used in this first batch.
 - **Base calculation:** A skill dealing 200% Focus damage uses the hero's Focus × 2.00 as its starting value. There is no Attack conversion stat.
@@ -77,7 +78,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - Each hero has an individual gauge with a maximum of 100.
 - A Basic Attack grants 25 gauge.
 - Taking an enemy hit grants 10 gauge.
-- When the gauge reaches 100, the Ultimate automatically replaces the hero's next Basic Attack.
+- When the gauge reaches the hero's current Ultimate activation threshold, the Ultimate automatically replaces the hero's next Basic Attack. The starting threshold is 100; Ultimate skill-upgrade nodes may lower an individual hero's threshold while the gauge maximum remains 100.
 - The gauge is expected to reset after the Ultimate is used; confirm exact reset and overflow behaviour during the combat prototype.
 - Future passives, Promotion effects or equipment may modify or improve gauge generation. The values above are the shared baseline for the first roster.
 
