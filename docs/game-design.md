@@ -67,7 +67,9 @@ A hero with 150 Focus therefore starts with 300 base damage before Aspect matchu
 
 The values are additive percentage points. For example, a skill with a 40% base chance, used by a hero with +5% Effect Accuracy against a target with 0% Effect Resistance, has a 45% chance to apply its status. A target with 5% Effect Resistance would reduce that chance to 40%.
 
-All attacks hit their selected targets in the current design. Effect Accuracy and Effect Resistance only affect status application, not whether an attack hits.
+This chance formula applies to chance-based status applications. **Bleed is guaranteed whenever a skill specifies it** and does not use a chance roll, Effect Accuracy or Effect Resistance.
+
+All attacks hit their selected targets in the current design. Effect Accuracy and Effect Resistance only affect chance-based status application, not whether an attack hits.
 
 ### Hero identity
 
@@ -124,7 +126,7 @@ Each skill explicitly defines:
 - **Scaling source:** Power, Magic or Focus (normally the hero's Primary Attribute). Health and Speed are possible special sources for future skills, but are not used in the first roster.
 - **Targeting pattern:** One target, multiple selected targets, random targets, all enemies, one or more allies, all allies, and similar reusable patterns.
 - **Effect:** Damage, healing, shielding, buff, debuff, control or another supported effect.
-- **Status application:** Status type, base chance and duration, where relevant.
+- **Status application:** Status type, base chance and duration, where relevant. Bleed is guaranteed when listed; it has no application chance.
 
 There is **no Physical / Elemental / no-damage classification**. Damage is a single common value. A skill may independently apply one of the five Aspect statuses or the Physical status Bleed. Applying Bleed does not turn the skill's damage into a separate damage type.
 
@@ -168,7 +170,8 @@ These are initial test values and should be tuned through simulations.
 - There is only one common damage value; no Physical or Elemental damage type.
 - Skills may apply Rooted, Soaked, Jammed, Unravelled, Soulmarked or Bleed. The applied status is independent of the damage calculation.
 - Any hero can apply Bleed. The status applied by a skill does not change the damage type, because damage has no type.
-- The acting hero's **Aspect** is used for the matchup calculation against the target's Aspect, regardless of which status the skill applies. This is the intended consistent rule for the first implementation.
+- The acting hero's **Aspect** is compared with each target's Aspect for every damage instance, regardless of which status the skill applies.
+- Damage is resolved separately for each target. An area attack that hits enemies of different Aspects can therefore deal a different final amount to each one.
 
 ### Base damage
 
@@ -183,11 +186,11 @@ Examples:
 
 ### Defence mitigation
 
-**Working formula proposal:**
+**Selected baseline formula:**
 
 `Damage After Defence = Incoming Damage × (100 ÷ (100 + Target Defence))`
 
-For example, 50 Defence allows 66.7% of incoming damage through, reducing it by approximately 33.3%. This is a simple starting curve; the constant and curve should be tested against the roster's current Defence values.
+For example, 50 Defence allows 66.7% of incoming damage through, reducing it by approximately 33.3%. Use this formula going forward. The constant 100 can still be revisited later if playtesting demonstrates a need to tune it.
 
 ### Combined direct-damage formula
 
@@ -229,14 +232,14 @@ There are six primary statuses: one for each Aspect and one Physical status. The
 
 | Source | Status | Unique mechanic | Initial effect proposal |
 |---|---|---|---|
-| Verdant | **Rooted** | Action frequency | Reduces Speed by **15% for 1 Turn**. |
-| Tidal | **Soaked** | Damage mitigation | Reduces Defence by **15% for 1 Turn**. |
-| Machine | **Jammed** | Ultimate resource generation | Prevents the target from gaining Ultimate gauge for **1 Turn**. |
+| Verdant | **Rooted** | Action frequency | Reduces Speed by **10% for 1 Turn**. |
+| Tidal | **Soaked** | Damage mitigation | Reduces Defence by **10% for 1 Turn**. |
+| Machine | **Jammed** | Ultimate resource generation | Reduces Ultimate gauge gained by the target from all sources by **50% for 1 Turn**. It does not remove gauge the target already has. |
 | Hollow | **Unravelled** | Status resistance | Reduces Effect Resistance by **20 percentage points for 1 Turn**. |
 | Radiant | **Soulmarked** | Target-linked life leech | Heroes dealing damage to the Soulmarked target restore Health equal to **10% of damage dealt for 1 Turn**. |
-| Physical | **Bleed** | Damage over time | Deals damage equal to **20% of the applying skill's scaling stat** after the affected unit's next action. |
+| Physical | **Bleed** | Guaranteed damage over time | Bleed is always applied when a skill specifies it. At the start of the affected unit's next Turn, before it acts, it deals damage equal to **20% of the applying skill's scaling stat**. |
 
-The status names are decided. The numerical effects above are initial balance proposals and can be tuned.
+The status names are decided. Rooted, Soaked, Jammed and Unravelled use the effects shown above as the current baseline. Soulmarked and ordinary Bleed retain their stated effects; balance values can still be revisited through playtesting.
 
 ### Shields
 
@@ -251,8 +254,9 @@ The status names are decided. The numerical effects above are initial balance pr
 - Status durations are measured in the **affected unit's own Turns**, not global rounds.
 - A duration decreases after the affected unit completes a skill action, whether it used a Basic Attack or Ultimate.
 - Every direct status application in the first 25-hero roster lasts **1 Turn**.
-- A 1-Turn Bleed deals its damage when the affected unit completes its next action, then expires.
-- Exact reapplication and stacking rules remain open. Same-Aspect repeat applications and Bleed + Bleed are handled by the same-status reaction rules below when the status is successfully applied.
+- A 1-Turn Bleed deals its damage at the start of the affected unit's next Turn, before that unit takes its action. It then expires after that Turn's action.
+- When the same ordinary status is successfully applied again outside a reaction, compare durations: the new application replaces the existing one only if its duration is longer. An equal or shorter application does not refresh, shorten or stack the existing status.
+- Same-Aspect repeats and Bleed + Bleed are handled by their reaction rules below rather than ordinary reapplication.
 - Some future effects may be explicitly non-removable, but non-removable effects are out of scope for the initial hero roster.
 - A faster unit may consume its own status durations more frequently by taking actions more often.
 
@@ -268,15 +272,22 @@ These six statuses operate on different combat mechanics: Speed, Defence, Ultima
 
 ### Shared trigger rules
 
-- A reaction triggers only when the second status application is **successful**. A failed chance roll does not trigger a reaction.
+- A reaction triggers when the second status application is successful. A failed chance roll does not trigger a reaction; Bleed has no chance roll and is always successfully applied when specified.
 - For two different statuses, the affected unit must already have one status when the other is successfully applied.
 - For same-status reactions, the affected unit must already have that status when another successful application of the same status is attempted.
 - Both triggering applications are consumed. **No copy of either status remains** after the reaction.
 - The reaction resolves once per affected unit. Multi-target skills can trigger separate reactions on multiple eligible targets.
 - Reactions are not damage types; they are effect events caused by status combinations.
 - The five same-Aspect reactions apply their beneficial effect to the **hero/unit that successfully applied the second status**. They do not affect the whole team.
-- Whether reactions can also trigger on allies, and whether enemy-applied statuses can trigger reactions against the player's team, remains open.
+- Skills used by heroes on the player's team apply primary status effects to enemies, not allies. Therefore, the player's own status-combination reactions currently trigger on enemies. A reaction's result may still grant a beneficial status or other effect to an ally, including the hero that triggered it.
+- Enemy skills and whether enemy-applied statuses can trigger reactions against the player's team are not yet designed.
 - Some mixed reactions may apply a new primary status as part of their effect. This is intentional and should be limited to specifically defined reactions. Whether a newly applied status can immediately trigger another reaction remains open; avoid accidental or infinite chains.
+
+### Reaction damage
+
+- Damage dealt directly by a reaction does **not** use an Aspect matchup multiplier. It receives no Advantage, Neutral or Disadvantage multiplier.
+- Reaction damage still goes through the target's Defence mitigation and other normal damage processing, including applicable critical, buff, debuff and damage modifiers.
+- For a reaction that damages multiple targets, resolve Defence and other applicable modifiers separately for each target.
 
 ### 10 different-Aspect pairings
 
@@ -321,15 +332,16 @@ These use the exact effect recipients and values below. The beneficial effect is
 
 | Repeated status | Reaction | Effect |
 |---|---|---|
-| Bleed + Bleed | **Hemorrhage** | Deals bonus damage equal to **150% of the triggering skill's scaling stat** to the affected target, ignoring **50% of its Defence**. |
+| Bleed + Bleed | **Hemorrhage** | Consumes both Bleed applications and applies **Hemorrhage** to the affected target for **1 Turn**. At the start of that target's next Turn, before it acts, Hemorrhage deals **150% of the triggering skill's scaling stat as True Damage**. |
 
 **Status versus reaction clarification:**
 - **Verdant Renewal** is an immediate healing event, not a status.
 - **Reinforced Circuit** is an immediate shield grant, not a status. The shield follows the general shield rules.
 - **Rising Tide**, **Veil Alignment**, **Dawn's Favor** and **Soultide** are actual beneficial statuses applied to the triggering hero for 1 Turn.
+- **Hemorrhage** is an amplified Bleed status applied to the affected target for 1 Turn. Its True Damage amount cannot be changed by Defence, Aspect matchups, critical hits, buffs, debuffs, shields or any other damage modifier; the full stated amount is dealt directly.
 - The rest of the reactions are effect events or explicitly described temporary effects, not new primary Aspect statuses.
 
-The 21 reaction concepts are intended to cover different outcomes: direct damage, Defence bypass, shield removal, buffs, debuffs, dispels, cleansing, healing, shielding, gauge manipulation and damage prevention. All coefficients and values are first-pass proposals and need simulation.
+The 21 reaction concepts are intended to cover different outcomes: direct damage, True Damage, shield removal, buffs, debuffs, dispels, cleansing, healing, shielding, gauge manipulation and damage prevention. Damage-dealing reactions use Defence and normal damage modifiers but skip Aspect matchups; Hemorrhage is the explicit True Damage exception. All coefficients and values are first-pass proposals and need simulation.
 
 ## 1.8 Team composition and resonance
 
@@ -499,40 +511,37 @@ This art direction should be reused across heroes and, where appropriate, monste
 
 The following questions are deliberately ordered by implementation dependency. The first group should be answered before the combat engine is balanced; the remaining systems can be designed afterward.
 
-## 3.1 Combat questions to clarify first
+## 3.1 Remaining combat questions
 
-1. **Defence curve:** Is the proposed mitigation formula `100 / (100 + Defence)` a suitable starting point for the current Defence range? Should the constant 100 be tuned?
-2. **Aspect damage matchup:** Confirm that the acting hero's Aspect determines the advantage multiplier for every damaging skill, even when the skill applies Bleed.
-3. **Modifier order:** Should critical hits, Aspect multipliers and buffs/debuffs all multiply independently? Are there any desired additive modifiers or caps?
-4. **Criticals:** Should healing and shields remain unable to critically hit, or should a future character/build be able to crit-heal?
-5. **Status baseline numbers:** Are the proposed primary status values acceptable: Rooted -15% Speed; Soaked -15% Defence; Jammed blocks Ultimate gain; Unravelled -20 percentage points Effect Resistance; Soulmarked returns 10% of damage dealt as Health; Bleed deals 20% of the applying skill's scaling stat after the target's next action?
-6. **Status reapplication:** Outside the reaction triggers, should reapplication of a status ever refresh or stack it? What happens if an application is attempted while the target already has the status but the application chance succeeds?
-7. **Reaction scope:** Can reactions trigger on allies, or only on enemies? Can enemy-applied statuses trigger reactions against the player's team?
-8. **Reaction chaining:** Can statuses reapplied by a reaction trigger another reaction immediately, or should reactions resolve only once per original skill action?
-9. **Reaction tuning:** Are the 21 reaction names and effect concepts acceptable? Which values should be adjusted before implementation?
-10. **Effect Accuracy / Resistance:** Should the proposed additive percentage-point formula be used universally, with a final chance clamped between 0% and 100%?
-11. **Speed queue:** What is the exact Speed-to-action-delay formula, tie-breaking behaviour and handling of defeated units?
-12. **Targeting:** What target priorities should each role use, and which skill patterns permit manual target override during active play?
+1. **Modifier order:** Should critical hits, buffs/debuffs and other normal modifiers multiply independently? Are there desired additive modifiers, stacking rules or caps?
+2. **Critical healing and shields:** Should healing and shields remain unable to critically hit, or should a future character/build be able to crit-heal?
+3. **Reaction chaining:** Can statuses applied by a reaction trigger another reaction immediately, or should reactions resolve only once per original skill action?
+4. **Reaction tuning:** Are the 21 reaction names and effect concepts acceptable? Which individual values should be adjusted before implementation?
+5. **Ordinary Bleed damage:** Does a normal Bleed tick use the target's Defence, the applying hero's Aspect matchup and critical/damage modifiers, or should some of those be excluded? Hemorrhage is already defined as fixed True Damage.
+6. **Hemorrhage reapplication:** What should happen if another Bleed application hits a target that is already affected by Hemorrhage?
+7. **Effect Accuracy / Resistance:** Should the additive percentage-point formula be used for all chance-based status applications, with the final chance clamped between 0% and 100%? Bleed is excluded because its application is guaranteed.
+8. **Enemy reactions:** Should enemy-applied statuses be able to trigger reactions against the player's team?
+9. **Speed queue and targeting:** What is the exact Speed-to-action-delay formula, tie-breaking behaviour and handling of defeated units? What target priorities should each role use, and which skill patterns permit manual target override during active play?
 
 ## 3.2 Progression and game-loop questions
 
-13. **Hero growth and milestone resources:** What are the exact linear gains per level, level caps and separate 10-level upgrade effects? Which resources and quantities do milestone upgrades require, and how are those resources split between Expeditions, combat and sanctuary production?
-14. **Promotion:** How does Promotion change a hero's stats, skills and rank? How often can C/B/A heroes promote, and what materials are required?
-15. **Team resonance and companion:** What are the exact five-hero resonance rules and mixed-Aspect bonuses? What role does the possible sixth-slot companion play, and does it act on the continuous queue?
-16. **Campaign authoring:** What are the exact enemy formations for Chapter 1 Stages 9–10, the boss identities and modifiers, and the layouts of later Chapters? Will every Chapter use 10 Stages?
-17. **Campaign idle rewards:** Are reward rates based on the currently reached Stage, highest cleared Stage or another checkpoint? Which resources are included at launch, and how do rates scale?
-18. **Offline combat:** Is offline progress simulated as individual battles, summarized in bulk, or calculated from predefined campaign reward tables? What happens on a loss, and is there an offline time cap?
-19. **Sanctuary jobs:** Which jobs belong to each of the eight buildings? How should Aspect affinity, proficiency, hero rank and building upgrades affect output? Is the proposed +50% effectiveness bonus at each hero's ideal workplace appropriate?
-20. **Building progression:** Are all eight buildings available from the beginning, or should some unlock through campaign progress? Which buildings introduce core systems versus optional production?
-21. **Gacha and hero acquisition:** What summon rates, pity rules, duplicate handling and non-gacha acquisition sources should exist?
+10. **Hero growth and milestone resources:** What are the exact linear gains per level, level caps and separate 10-level upgrade effects? Which resources and quantities do milestone upgrades require, and how are those resources split between Expeditions, combat and sanctuary production?
+11. **Promotion:** How does Promotion change a hero's stats, skills and rank? How often can C/B/A heroes promote, and what materials are required?
+12. **Team resonance and companion:** What are the exact five-hero resonance rules and mixed-Aspect bonuses? What role does the possible sixth-slot companion play, and does it act on the continuous queue?
+13. **Campaign authoring:** What are the exact enemy formations for Chapter 1 Stages 9–10, the boss identities and modifiers, and the layouts of later Chapters? Will every Chapter use 10 Stages?
+14. **Campaign idle rewards:** Are reward rates based on the currently reached Stage, highest cleared Stage or another checkpoint? Which resources are included at launch, and how do rates scale?
+15. **Offline combat:** Is offline progress simulated as individual battles, summarized in bulk, or calculated from predefined campaign reward tables? What happens on a loss, and is there an offline time cap?
+16. **Sanctuary jobs:** Which jobs belong to each of the eight buildings? How should Aspect affinity, proficiency, hero rank and building upgrades affect output? Is the proposed +50% effectiveness bonus at each hero's ideal workplace appropriate?
+17. **Building progression:** Are all eight buildings available from the beginning, or should some unlock through campaign progress? Which buildings introduce core systems versus optional production?
+18. **Gacha and hero acquisition:** What summon rates, pity rules, duplicate handling and non-gacha acquisition sources should exist?
 
 
 
 ## 3.3 Implementation questions
 
-22. **Technology foundation:** React + Vite + JavaScript is the recommended direction. Confirm whether to use plain JavaScript modules or add TypeScript later; keep the combat engine framework-independent either way.
-23. **Data and saves:** How should hero, skill, status, reaction and building definitions be organized, and what save-versioning strategy should be used?
-24. **Prototype scope:** Should the first playable prototype focus on a small set of heroes and enemies with combat simulation, before implementing the full sanctuary and gacha loop?
+19. **Technology foundation:** React + Vite + JavaScript is the recommended direction. Confirm whether to use plain JavaScript modules or add TypeScript later; keep the combat engine framework-independent either way.
+20. **Data and saves:** How should hero, skill, status, reaction and building definitions be organized, and what save-versioning strategy should be used?
+21. **Prototype scope:** Should the first playable prototype focus on a small set of heroes and enemies with combat simulation, before implementing the full sanctuary and gacha loop?
 
 ---
 
@@ -546,11 +555,12 @@ The following questions are deliberately ordered by implementation dependency. T
 - **Damage model:** One common damage value; no Physical/Elemental damage types. Base damage is scaling stat × coefficient ÷ 100.
 - **Possible special scaling:** Health or Speed may be considered later; not used in the initial roster.
 - **Secondary stats:** Health, Defence, Speed, Critical Rate, Critical Damage, Effect Accuracy and Effect Resistance. Attack and Accuracy are removed.
-- **Status chance:** Base chance + attacker Effect Accuracy − target Effect Resistance, clamped to 0–100%.
-- **Aspects:** Verdant, Tidal, Machine, Hollow, Radiant; fundamental affinities shared by multiple cultures.
-- **Primary statuses:** Rooted, Soaked, Jammed, Unravelled, Soulmarked and Bleed. Their mechanics target six different combat systems.
-- **Status duration:** Effects last a number of the affected unit's own Turns. Direct statuses in the first 25-hero roster last 1 Turn.
-- **Reactions:** 21 total pairings: 15 different-status combinations, five same-Aspect repeat reactions and Bleed + Bleed. Both triggering applications are consumed.
+- **Status chance:** Base chance + attacker Effect Accuracy − target Effect Resistance, clamped to 0–100% for chance-based statuses. Bleed is guaranteed and ignores this formula.
+- **Aspects:** Verdant, Tidal, Machine, Hollow, Radiant; fundamental affinities shared by multiple cultures. Apply the attacker's Aspect matchup separately to each target hit.
+- **Primary statuses:** Rooted (-10% Speed), Soaked (-10% Defence), Jammed (-50% Ultimate gauge gained), Unravelled (-20 percentage points Effect Resistance), Soulmarked (10% damage-to-Health return) and guaranteed Bleed (20% scaling-stat damage at the start of the target's next Turn).
+- **Status duration:** Effects last a number of the affected unit's own Turns. Direct statuses in the first 25-hero roster last 1 Turn. Reapplication outside reactions replaces an existing status only when the new duration is longer.
+- **Reactions:** 21 total pairings: 15 different-status combinations, five same-Aspect repeat reactions and Bleed + Bleed. Both triggering applications are consumed; Bleed + Bleed creates 1-Turn Hemorrhage, a 150% scaling-stat True Damage tick.
+- **Reaction damage:** No Aspect matchup multiplier; target Defence and other normal damage modifiers still apply. Hemorrhage is unmodifiable True Damage.
 - **Same-Aspect reaction recipients:** Verdant Renewal, Rising Tide, Reinforced Circuit, Veil Alignment and Dawn's Favor affect the hero that applied the second status.
 - **Hero kit:** One Basic Attack and one automatically triggered Ultimate; no additional active skills. Passives may be introduced later; the first 25 heroes have none.
 - **Turn system:** Continuous action queue; Speed controls the delay until a unit acts again. No global rounds.
