@@ -274,9 +274,9 @@ These effects are deliberately simple and mostly beneficial to the team. The nam
 **Balance and implementation notes:**
 
 - Reactions should be impactful enough to reward team composition, but simple enough to resolve automatically and predictably.
-- Reactions are a core part of the intended combat system. The first implementation should support all 15 pairings, even if exact coefficients and durations are tuned later.
+- The 15 mixed-status reactions are core requirements. The five same-Aspect repeat-application reactions are an additional proposal; if approved, the implementation should support all 20 pairings. Exact coefficients and durations can be tuned later.
 - Exact damage, healing, shield values, durations, buff-steal rules, action-delay behaviour and Ultimate-gauge gains need a later balance pass.
-- Reactions should use reusable effect definitions rather than 15 unrelated hard-coded combat routines.
+- Reactions should use reusable effect definitions rather than 15–20 unrelated hard-coded combat routines.
 - Individual hero Basic Attacks and Ultimates can apply primary statuses, while reaction logic remains shared across the roster.
 
 ## 1.9 Team composition and resonance
