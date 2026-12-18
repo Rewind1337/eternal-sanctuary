@@ -6,8 +6,8 @@
 
 ## 1. Roster rules
 
-- **Starting Rank:** C, B, A or S. Use *Rank* rather than *Rarity* in the design data, because heroes are intended to be promotable later. Promotion rules are deliberately not designed here.
-- **Title:** Every hero has a title from the beginning. It is hidden while the hero is C or B, and displayed once the hero reaches A or S.
+- **Starting Rank:** C, B, A or S. Use *Rank* rather than *Rarity* in the design data, because every hero is intended to be promotable to S.
+- **Title:** Every hero has a title from the beginning, and it is always visible at every Rank, including C.
 - **Aspects:** Verdant, Tidal, Machine, Hollow and Radiant are affinities, not factions or cultures. Different cultures and character archetypes can share an Aspect.
 - **Hero skills:** Every hero in this batch has exactly two skills: one Basic Attack and one Ultimate. No additional active skills and no passives are included in this first batch.
 - **Automation:** Combat is fully idle-able. On a hero's turn, the game automatically uses their Ultimate if their gauge is full; otherwise, it uses their Basic Attack.
@@ -60,13 +60,15 @@ Individual heroes vary slightly around these rank baselines to support different
 
 ### Growth and skill-scaling assumptions
 
-- **Normal levels:** Stats are intended to increase by fixed, linear amounts per level.
-- **10-level milestones:** Every 10 levels unlocks a separate upgrade requiring resources. A multiplicative stat improvement remains the intended direction, but its exact effect and cost are open. This does not change the hero's Rank or reveal their title by itself.
-- **Upgrade resources:** Potential sources include Expeditions, combat rewards and sanctuary production such as the Conservatory / Greenhouse.
-- **Promotion:** C/B heroes may eventually be promoted toward S. Promotion is separate from level growth and the 10-level upgrade; its process, costs and stat changes are out of scope for this first roster.
+- **Normal levels:** The initial level cap is 100. Power, Magic, Focus, Health, Defence and Speed increase through fixed per-level growth; exact gains remain open.
+- **10-level breakthroughs:** At levels 10, 20 and every subsequent 10-level milestone through 100, a separate resource-funded breakthrough multiplies current base stats by 1.10 and increases future per-level growth by another 10%, compounding multiplicatively. Exact stat scope, costs and final tuning are documented in the game design file.
+- **Aspect level materials:** Each hero uses materials matching their Aspect. Five material tiers are planned, with the tier advancing every 20 levels.
+- **Hero enhancement:** Each hero has one forced, linear path of eight upgrades. Odd-numbered upgrades provide numerical/stat improvements; even-numbered upgrades add a meaningful mechanical effect. Proposed level gates are 40, 60, 80 and 100, unlocking two upgrades at each gate.
+- **Skill progression:** Basic Attack and Ultimate each have their own independent eight-upgrade path, following the same odd/even pattern and level gates. Skill upgrades use manuals matching the skill's scaling attribute.
+- **Promotion:** Every hero can eventually be promoted to S. Promotion is separate from levels and breakthroughs and uses Aethermarks, rank materials and hero-specific fragments. Duplicate summons become fragments but are not mandatory.
 - **Scaling source:** Every skill explicitly names its scaling source and all coefficients use that stat directly. The hero's Primary Attribute is the default; a skill may deliberately choose another of Power, Magic or Focus. Health and Speed are possible special scaling sources for future skills, but are not used in this first batch.
 - **Base calculation:** A skill dealing 200% Focus damage uses the hero's Focus × 2.00 as its starting value. There is no Attack conversion stat.
-- **Coefficient caveat:** Percentages are explicit first-pass balance values. They should be tested against the attribute totals and target Defence formula before final tuning.
+- **Coefficient caveat:** Percentages are explicit first-pass balance values. They should be tested against the attribute totals, upgrade effects and target Defence formula before final tuning.
 - **Rank / kit direction:** C-rank heroes have simple, lower-coefficient kits; B-rank heroes have little conditional synergy; A-rank heroes introduce situational synergies; S-rank heroes have synergies throughout their kits. The current rank coefficient bands are guidelines, not hard limits for every skill.
 
 ### Ultimate gauge — universal starting baseline
@@ -86,7 +88,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 ### Tessa — Seedkeeper
 
-- **Starting Rank:** C (title hidden until A)
+- **Starting Rank:** C
 - **Theme / role:** A young conservatory apprentice who learned to coax stubborn seeds into life. A gentle beginner with a little defensive utility.
 - **Combat identity:** A gentle single-target control starter who introduces Rooted.
 - **Primary Attribute:** Magic
@@ -99,7 +101,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 ### Garrick — Thornrunner
 
-- **Starting Rank:** B (title hidden until A)
+- **Starting Rank:** B
 - **Theme / role:** A woodland pathfinder who protects the overgrown trails around the sanctuary with a recurved bow.
 - **Combat identity:** A straightforward single-target marksman with a guaranteed Bleed application.
 - **Primary Attribute:** Power
@@ -155,7 +157,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 ### Neri — Little Wave
 
-- **Starting Rank:** C (title hidden until A)
+- **Starting Rank:** C
 - **Theme / role:** A cheerful dockside runner who knows every tide pool and carries messages between the harbour and the sanctuary.
 - **Combat identity:** A simple early-game area-damage option with a chance to apply Soaked.
 - **Primary Attribute:** Magic
@@ -168,7 +170,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 ### Corin — Harbour Breaker
 
-- **Starting Rank:** B (title hidden until A)
+- **Starting Rank:** B
 - **Theme / role:** A practical harbour escort who uses a long spear and weighted net to protect crews in cramped boats and rough water.
 - **Combat identity:** A defensive spear-user who protects himself and the weakest ally with shields.
 - **Primary Attribute:** Power
@@ -224,7 +226,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 ### Pip — Sparkspark
 
-- **Starting Rank:** C (title hidden until A)
+- **Starting Rank:** C
 - **Theme / role:** An enthusiastic scrap tinkerer who builds small devices from discarded workshop parts. More inventive than careful.
 - **Combat identity:** A low-rank precision attacker with reliable Bleed application and a strong single-target Ultimate.
 - **Primary Attribute:** Focus
@@ -237,7 +239,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 ### Dax — Ironhand
 
-- **Starting Rank:** B (title hidden until A)
+- **Starting Rank:** B
 - **Theme / role:** A broad-shouldered foundry worker who has turned heavy industrial tools into formidable weapons.
 - **Combat identity:** A dependable frontline bruiser with straightforward single-target and area attacks.
 - **Primary Attribute:** Power
@@ -293,7 +295,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 ### Nox — Gloamling
 
-- **Starting Rank:** C (title hidden until A)
+- **Starting Rank:** C
 - **Theme / role:** A quiet lantern keeper who tends the paths that disappear into the mist beyond the sanctuary.
 - **Combat identity:** A fragile single-target debuffer who introduces Unravelled.
 - **Primary Attribute:** Magic
@@ -306,7 +308,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 ### Sable — The Quiet Step
 
-- **Starting Rank:** B (title hidden until A)
+- **Starting Rank:** B
 - **Theme / role:** A masked courier who moves through forgotten passages and can cross a crowded room without drawing attention.
 - **Combat identity:** A focused executioner who consistently prioritizes the enemy with the lowest Health.
 - **Primary Attribute:** Focus
@@ -362,7 +364,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 ### Lumi — Little Dawn
 
-- **Starting Rank:** C (title hidden until A)
+- **Starting Rank:** C
 - **Theme / role:** A young shrine attendant who tends lanterns and helps visitors find their way through the sanctuary at night.
 - **Combat identity:** A simple dedicated healer with a small single-target heal and a team-wide healing Ultimate.
 - **Primary Attribute:** Magic
@@ -375,7 +377,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 ### Aric — Dawnbound
 
-- **Starting Rank:** B (title hidden until A)
+- **Starting Rank:** B
 - **Theme / role:** A watchful gate guardian whose sun-marked shield projects a protective ward over the whole formation.
 - **Combat identity:** A protective guardian who reduces incoming damage for the entire team.
 - **Primary Attribute:** Power
