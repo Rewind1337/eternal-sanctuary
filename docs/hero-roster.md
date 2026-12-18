@@ -87,6 +87,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** C (title hidden until A)
 - **Theme / role:** A young conservatory apprentice who learned to coax stubborn seeds into life. A gentle beginner with a little defensive utility.
+- **Combat identity:** A gentle single-target control starter who introduces Rooted.
 - **Primary Attribute:** Magic
 - **Ideal workplace:** Conservatory — Seed Cultivator.
 - **Base attributes:** Power 27 · Magic 38 · Focus 25 (**Total: 90**)
@@ -99,6 +100,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** B (title hidden until A)
 - **Theme / role:** A woodland pathfinder who protects the overgrown trails around the sanctuary with a recurved bow.
+- **Combat identity:** A straightforward single-target marksman with a chance to apply Bleed.
 - **Primary Attribute:** Power
 - **Ideal workplace:** Harbour / Lighthouse — Trail Forager.
 - **Base attributes:** Power 48 · Magic 25 · Focus 32 (**Total: 105**)
@@ -111,6 +113,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** A
 - **Theme / role:** A thornweaver who cultivates defensive hedges and turns them into precise, living weapons.
+- **Combat identity:** A single-target Rooted specialist whose Ultimate punishes controlled enemies.
 - **Primary Attribute:** Magic
 - **Ideal workplaces:** Conservatory — Botanical Researcher; Grand Archive — Botanical Scholar.
 - **Base attributes:** Power 28 · Magic 57 · Focus 35 (**Total: 120**)
@@ -123,6 +126,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** A
 - **Theme / role:** A patient, ancient guardian formed from bark, moss and old roots. Protects allies by enduring attacks.
+- **Combat identity:** A durable bruiser who gains personal protection against Rooted targets and shields the team with his Ultimate.
 - **Primary Attribute:** Power
 - **Ideal workplaces:** Conservatory — Grove Tender; Spirit Sanctuary — Ancient Companion Keeper.
 - **Base attributes:** Power 56 · Magic 28 · Focus 36 (**Total: 120**)
@@ -135,6 +139,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** S
 - **Theme / role:** An ancient spirit embodying the first living grove; a battlefield controller who spreads Rooted across enemy groups.
+- **Combat identity:** A high-rank area controller whose skills benefit from Aspect-status combinations.
 - **Primary Attribute:** Magic
 - **Ideal workplaces:** Conservatory — Verdant Warden; Spirit Inn / Shrine — Life Ritualist.
 - **Base attributes:** Power 35 · Magic 72 · Focus 33 (**Total: 140**)
@@ -151,6 +156,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** C (title hidden until A)
 - **Theme / role:** A cheerful dockside runner who knows every tide pool and carries messages between the harbour and the sanctuary.
+- **Combat identity:** A simple early-game area-damage option with a chance to apply Soaked.
 - **Primary Attribute:** Magic
 - **Ideal workplace:** Harbour / Lighthouse — Tidepool Gatherer.
 - **Base attributes:** Power 28 · Magic 40 · Focus 22 (**Total: 90**)
@@ -163,6 +169,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** B (title hidden until A)
 - **Theme / role:** A practical harbour escort who uses a long spear and weighted net to protect crews in cramped boats and rough water.
+- **Combat identity:** A defensive spear-user who protects himself and the weakest ally with shields.
 - **Primary Attribute:** Power
 - **Ideal workplace:** Harbour / Lighthouse — Fisher.
 - **Base attributes:** Power 46 · Magic 30 · Focus 29 (**Total: 105**)
@@ -175,6 +182,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** A
 - **Theme / role:** A current-dancer who spreads Soaked through enemy formations and amplifies follow-up damage.
+- **Combat identity:** An area-damage specialist who prepares enemies with Soaked.
 - **Primary Attribute:** Magic
 - **Ideal workplaces:** Harbour / Lighthouse — Current Cartographer; Grand Archive — Tidal Researcher.
 - **Base attributes:** Power 29 · Magic 59 · Focus 32 (**Total: 120**)
@@ -187,6 +195,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** A
 - **Theme / role:** A fast coastal salvager and duelist who fights with a hooked blade, using sudden shifts in momentum to overwhelm one target.
+- **Combat identity:** A fast, precision-based single-target finisher that exploits Soaked targets.
 - **Primary Attribute:** Focus
 - **Ideal workplaces:** Harbour / Lighthouse — Salvage Diver; Alchemical Laboratory — Reagent Finder.
 - **Base attributes:** Power 31 · Magic 34 · Focus 55 (**Total: 120**)
@@ -199,6 +208,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** S
 - **Theme / role:** A deep-sea oracle who carries the presence of a leviathan and commands crushing currents rather than ordinary waves.
+- **Combat identity:** A multi-target Soaked applier whose broad Ultimate gains value against prepared enemies.
 - **Primary Attribute:** Magic
 - **Ideal workplaces:** Harbour / Lighthouse — Deep-Sea Navigator; Grand Archive — Oceanic Lorekeeper.
 - **Base attributes:** Power 36 · Magic 70 · Focus 34 (**Total: 140**)
@@ -215,6 +225,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** C (title hidden until A)
 - **Theme / role:** An enthusiastic scrap tinkerer who builds small devices from discarded workshop parts. More inventive than careful.
+- **Combat identity:** A low-rank precision attacker with occasional Bleed application and a strong single-target Ultimate.
 - **Primary Attribute:** Focus
 - **Ideal workplace:** Forge / Armory — Scrap Tinkerer.
 - **Base attributes:** Power 27 · Magic 24 · Focus 39 (**Total: 90**)
@@ -227,6 +238,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** B (title hidden until A)
 - **Theme / role:** A broad-shouldered foundry worker who has turned heavy industrial tools into formidable weapons.
+- **Combat identity:** A dependable frontline bruiser with straightforward single-target and area attacks.
 - **Primary Attribute:** Power
 - **Ideal workplace:** Forge / Armory — Foundry Smith.
 - **Base attributes:** Power 50 · Magic 25 · Focus 30 (**Total: 105**)
@@ -239,6 +251,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** A
 - **Theme / role:** A sharp-eyed engineer whose targeting rig specializes in disrupting enemy Ultimate generation.
+- **Combat identity:** A technical disruptor who applies Jammed and follows with guided area damage.
 - **Primary Attribute:** Focus
 - **Ideal workplaces:** Forge / Armory — Field Engineer; Harbour / Lighthouse — Expedition Technician.
 - **Base attributes:** Power 30 · Magic 36 · Focus 54 (**Total: 120**)
@@ -251,6 +264,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** A
 - **Theme / role:** A protective brass automaton built to guard the workshop and anyone working inside it. Slow, sturdy and dependable.
+- **Combat identity:** A defensive team-shielder whose protection improves when enemies are Jammed.
 - **Primary Attribute:** Power
 - **Ideal workplaces:** Forge / Armory — Automaton Maintainer; Spirit Sanctuary — Guardian Keeper.
 - **Base attributes:** Power 56 · Magic 29 · Focus 35 (**Total: 120**)
@@ -263,6 +277,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** S
 - **Theme / role:** An ancient self-maintaining engine whose purpose has been forgotten, but whose mechanisms continue to adapt and execute flawless calculations.
+- **Combat identity:** A high-rank disruptor who builds Jammed pressure and converts it into area damage.
 - **Primary Attribute:** Focus
 - **Ideal workplaces:** Forge / Armory — Arcane Mechanist; Grand Archive — Ancient-Machine Researcher.
 - **Base attributes:** Power 36 · Magic 40 · Focus 64 (**Total: 140**)
@@ -279,6 +294,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** C (title hidden until A)
 - **Theme / role:** A quiet lantern keeper who tends the paths that disappear into the mist beyond the sanctuary.
+- **Combat identity:** A fragile single-target debuffer who introduces Unravelled.
 - **Primary Attribute:** Magic
 - **Ideal workplace:** Spirit Inn / Shrine — Lantern Keeper.
 - **Base attributes:** Power 24 · Magic 42 · Focus 24 (**Total: 90**)
@@ -291,6 +307,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** B (title hidden until A)
 - **Theme / role:** A masked courier who moves through forgotten passages and can cross a crowded room without drawing attention.
+- **Combat identity:** A focused executioner who consistently prioritizes the enemy with the lowest Health.
 - **Primary Attribute:** Focus
 - **Ideal workplace:** Harbour / Lighthouse — Courier and Wayfinder.
 - **Base attributes:** Power 29 · Magic 28 · Focus 48 (**Total: 105**)
@@ -303,6 +320,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** A
 - **Theme / role:** An archivist who weakens enemy resistance to status effects, setting up the team's more specialized applications.
+- **Combat identity:** An area debuffer who spreads Unravelled and punishes affected enemies.
 - **Primary Attribute:** Magic
 - **Ideal workplaces:** Grand Archive — Occult Archivist; Alchemical Laboratory — Transmutation Researcher.
 - **Base attributes:** Power 27 · Magic 58 · Focus 35 (**Total: 120**)
@@ -315,6 +333,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** A
 - **Theme / role:** A wandering medium who carries a collection of abandoned names and speaks with things that no longer have a place in the world.
+- **Combat identity:** A damage-and-healing hybrid whose Ultimate converts offensive output into team recovery.
 - **Primary Attribute:** Focus
 - **Ideal workplaces:** Spirit Inn / Shrine — Spirit Medium; Grand Archive — Name Archivist.
 - **Base attributes:** Power 32 · Magic 36 · Focus 52 (**Total: 120**)
@@ -327,6 +346,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** S
 - **Theme / role:** A mysterious sovereign of the Hollow, associated with the silence that remains after the world forgets something ever existed.
+- **Combat identity:** A fast, high-output Hollow caster who exploits Unravelled and Soulmarked combinations.
 - **Primary Attribute:** Magic
 - **Ideal workplaces:** Spirit Inn / Shrine — Keeper of Forgotten Names; Spirit Sanctuary — Soul Tender.
 - **Base attributes:** Power 32 · Magic 73 · Focus 35 (**Total: 140**)
@@ -343,6 +363,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** C (title hidden until A)
 - **Theme / role:** A young shrine attendant who tends lanterns and helps visitors find their way through the sanctuary at night.
+- **Combat identity:** A simple dedicated healer with a small single-target heal and a team-wide healing Ultimate.
 - **Primary Attribute:** Magic
 - **Ideal workplace:** Spirit Inn / Shrine — Shrine Attendant.
 - **Base attributes:** Power 26 · Magic 40 · Focus 24 (**Total: 90**)
@@ -355,6 +376,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** B (title hidden until A)
 - **Theme / role:** A watchful gate guardian whose sun-marked shield projects a protective ward over the whole formation.
+- **Combat identity:** A protective guardian who reduces incoming damage for the entire team.
 - **Primary Attribute:** Power
 - **Ideal workplace:** Spirit Sanctuary — Gate Guardian.
 - **Base attributes:** Power 47 · Magic 28 · Focus 30 (**Total: 105**)
@@ -367,6 +389,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** A
 - **Theme / role:** A scribe of radiant scripture who records old prayers and turns their meaning into focused beams of light.
+- **Combat identity:** A Soulmarked setup specialist whose area Ultimate converts marked targets into team sustain.
 - **Primary Attribute:** Focus
 - **Ideal workplaces:** Grand Archive — Sacred Scribe; Spirit Inn / Shrine — Ritual Scholar.
 - **Base attributes:** Power 30 · Magic 42 · Focus 48 (**Total: 120**)
@@ -379,6 +402,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** A
 - **Theme / role:** A travelling healer who visits remote settlements and brings practical medicine alongside radiant restorative magic.
+- **Combat identity:** A dedicated high-rank healer whose team recovery improves against Soulmarked enemies.
 - **Primary Attribute:** Magic
 - **Ideal workplaces:** Conservatory — Medicinal Herb Cultivator; Alchemical Laboratory — Herbal Apothecary.
 - **Base attributes:** Power 28 · Magic 62 · Focus 30 (**Total: 120**)
@@ -391,6 +415,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** S
 - **Theme / role:** A herald of the first sunrise who marks priority targets and converts their vulnerability into team-wide sustain.
+- **Combat identity:** A high-rank damage-support hybrid who marks priority targets and sustains allies through damage.
 - **Primary Attribute:** Magic
 - **Ideal workplaces:** Spirit Inn / Shrine — Dawn Healer; Spirit Sanctuary — Spirit Guide.
 - **Base attributes:** Power 34 · Magic 72 · Focus 34 (**Total: 140**)
