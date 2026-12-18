@@ -79,35 +79,73 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 
 ## 1.3 Hero ranks and progression
 
-### Starting ranks
+### Rank promotion
 
-**Decided rank tiers, from lowest to highest:**
+**Decided direction:**
+- The four ranks, from lowest to highest, are **C → B → A → S**. S is the highest rank; no rank above S is currently planned.
+- Every hero can eventually be promoted to S, regardless of starting rank.
+- Rank Promotion is a distinct system from normal levels, 10-level stat breakthroughs, the hero-specific enhancement path, individual skill upgrades and equipment.
+- A promotion requires the common currency (working name: **Aethermarks**), rank-promotion materials and fragments belonging to that specific hero.
+- Duplicate summons convert into that hero's fragments. Duplicates accelerate investment but are not an absolute requirement: hero-specific fragments should also have gameplay acquisition routes.
+- Promotion improves the hero's overall stat potential and may unlock additional opportunities in the hero-enhancement or skill-upgrade tracks. Exact rank bonuses and unlocks remain open.
+- **Hero titles are always visible**, including at starting Rank C. Rank no longer controls title visibility.
 
-- **C** — lowest starting rank; intended for only a small selection of units.
-- **B** — regular heroes and the main baseline tier.
-- **A** — stronger heroes, often with more meaningful or situational abilities.
-- **S** — highest rank and highest overall power, with the strongest overall kits.
+### Hero levels and experience
 
-- S is intended to be the top power tier.
-- Lower-rank heroes may still have useful niches, especially through town specialisation.
-- Heroes are intended to be promotable from lower ranks toward S. Promotion rules are not designed yet.
-- A hero's title is hidden at C/B and becomes visible once the hero reaches A/S.
-- **Open:** Summoning rates, pity, duplicate handling, and other gacha-economy rules.
+**Working baseline:**
+- Heroes begin at level 1. The initial maximum level is **100**.
+- Normal level-ups increase Power, Magic, Focus, Health, Defence and Speed using fixed per-level growth values. Exact base gains are still to be designed.
+- Heroes earn experience through combat while participating in the player's fighting team and through the designated idle team. They can also be levelled manually with experience items.
+- Experience items have three proposed tiers:
+  - **Insight Wisp** — 1 experience unit.
+  - **Insight Tome** — 25 experience units.
+  - **Insight Codex** — 625 experience units.
+- Each higher item is worth 25 times the previous tier. These names and values are working proposals and can be renamed or tuned.
+- Using experience items also costs Aethermarks. The currency cost depends on the item tier and quantity used.
+- Experience cannot be banked past a level cap or a required breakthrough. If an item provides more experience than is needed to reach the next blocked level, the excess is lost. For example, using a large item at level 8 may take the hero to level 10, with the remaining experience wasted until the level-10 breakthrough is purchased.
 
-### Level progression
+### 10-level stat breakthroughs
 
-**Current direction:**
-- Heroes begin at level 1.
-- The initial level cap and later cap increases are still to be finalized; the earlier level-10 cap is only a first progression sketch.
-- Normal level-ups increase Power, Magic, Focus and relevant secondary stats by fixed, linear amounts. Exact per-level gains are open.
-- Every 10 levels unlocks a **separate upgrade** that requires resources. A multiplicative stat improvement is the current direction, but its name, exact effects, multiplier and cost are open.
-- Resources for these milestone upgrades may come from Expeditions, combat rewards and sanctuary activities such as the Conservatory / Greenhouse.
-- Milestone upgrades are separate from normal linear growth and from **Rank Promotion**.
-- Heroes are intended to be promotable from lower ranks toward S. Promotion rules, costs and effects are not designed yet.
-- **Planned hero-specific enhancement system:** Each hero should have an elaborate, dedicated upgrade path beyond normal levels, 10-level milestone upgrades, Promotion and equipment. Its structure, effects, resources and limits are still open.
-- **Planned individual skill progression:** Each skill should be upgradeable separately. Basic Attack and Ultimate upgrades should be independent, rather than one shared skill level; exact upgrade levels, effects, costs and materials are still open.
+**Decided direction; exact balance values remain a working proposal:**
+- A separate breakthrough is available at every 10-level milestone: levels **10, 20, 30, 40, 50, 60, 70, 80, 90 and 100**.
+- Each breakthrough costs resources and grants a **10% multiplicative increase to the hero's current base stats**.
+- After each breakthrough, the per-level linear stat gains used for all subsequent level-ups are also increased by **10%**. The increase compounds multiplicatively at each later breakthrough, creating the intended exponential growth curve.
+- These breakthroughs do not change the hero's Rank and are separate from Rank Promotion and Aspect-attuned 20-level materials.
+- The precise scope of "base stats", rounding, costs and whether the level-100 breakthrough has any additional capstone purpose remain open.
 
-**Open:** Level caps, per-level gains, milestone upgrade effects and resource costs, promotion stages and promotion materials, hero-specific enhancement design, and individual skill progression.
+### 20-level Aspect material progression
+
+**Working proposal based on the chosen resource structure:**
+- In addition to 10-level stat breakthroughs, hero level progression uses materials tied to the hero's own Aspect.
+- There are five material tiers for each of the five Aspects, creating **25 Aspect-specific material variants** overall.
+- Proposed tier names, using the same tier name across all Aspects:
+  1. **Faint [Aspect] Shard**
+  2. **Greater [Aspect] Shard**
+  3. **[Aspect] Orb**
+  4. **Greater [Aspect] Orb**
+  5. **[Aspect] Heart**
+- Examples include Faint Verdant Shard, Greater Hollow Shard, Tidal Orb, Greater Machine Orb and Radiant Heart.
+- The required material tier advances every 20 hero levels. The five tiers correspond to the five 20-level portions of the level-1-to-100 journey.
+- These materials are used with Aethermarks for the relevant level-progression breakthrough; they are separate from Rank Promotion materials and the 10-level multiplicative stat breakthrough.
+- The exact transaction points, quantities and whether the fifth tier is consumed at level 100 as a final capstone are still open.
+
+### Hero-specific enhancement path
+
+**Decided structure: one linear, hero-specific path with eight sequential upgrades.**
+- Every hero has one dedicated enhancement path. It uses a shared progression structure, but the actual numerical bonuses and meaningful effects are tailored to that hero.
+- There are **eight upgrades maximum**, numbered 1–8. The player follows a single forced order; there are no branches or alternative paths in the current design.
+- Odd-numbered upgrades (**1, 3, 5 and 7**) are numerical/stat upgrades. These may improve the hero's attributes or the coefficients of their skills.
+- Even-numbered upgrades (**2, 4, 6 and 8**) grant a meaningful mechanical effect tailored to the hero. Examples include increasing a status duration, adding a status application, or adding a defined secondary effect.
+- The proposed hero-level gates are shared with individual skill upgrades:
+  - Hero level 40 unlocks upgrades 1 and 2.
+  - Level 60 unlocks upgrades 3 and 4.
+  - Level 80 unlocks upgrades 5 and 6.
+  - Level 100 unlocks upgrades 7 and 8.
+- Upgrades must be purchased in order. Reaching the required hero level does not bypass the prerequisite: upgrade 2 requires upgrade 1, upgrade 4 requires upgrade 3, and so on.
+- This is not a branching build system. Hero identity remains primarily defined by the hero's fixed kit; equipment is the intended future source of additional build variety.
+- Exact node effects, costs, materials and whether Rank Promotion unlocks any additional enhancement opportunities remain open.
+
+**Progression workload note:** This path contains eight authored upgrades per hero. Each hero also has two separate eight-upgrade skill tracks, giving 24 upgrade entries per hero before equipment or future systems are considered. The effect authoring and balance workload should be considered when finalizing the roster.
 
 ## 1.4 Skills and combat kits
 
@@ -133,6 +171,28 @@ Each skill explicitly defines:
 There is **no Physical / Elemental / no-damage classification**. Damage is a single common value. A skill may independently apply one of the five Aspect statuses or the Physical status Bleed. Applying Bleed does not turn the skill's damage into a separate damage type.
 
 A skill that says **200% Focus damage** deals twice the acting hero's Focus as its base damage. Healing and shields similarly use the chosen scaling stat and coefficient, but do not pass through the enemy Defence or Aspect damage multiplier.
+
+### Individual skill upgrade tracks
+
+**Decided structure: Basic Attack and Ultimate are upgraded independently.**
+- Each skill has its own linear progression of **eight upgrades**, numbered 1–8. Basic Attack and Ultimate do not share an upgrade level.
+- The player must purchase upgrades in order. An upgrade cannot be skipped, even if the hero has already reached the level required to unlock a later pair.
+- The upgrade pattern is the same for every skill:
+  - **1, 3, 5 and 7:** numerical upgrades, primarily increasing the skill's damage, healing or shield coefficients.
+  - **2, 4, 6 and 8:** meaningful mechanical upgrades tailored to that skill, such as increasing an applied status duration, adding another status, or introducing a defined secondary effect.
+- The proposed hero-level unlock gates are:
+  - Hero level 40 unlocks skill upgrades 1 and 2.
+  - Level 60 unlocks upgrades 3 and 4.
+  - Level 80 unlocks upgrades 5 and 6.
+  - Level 100 unlocks upgrades 7 and 8.
+- Meaningful upgrades should reinforce the hero's established combat identity. They should not casually replace a skill's core purpose or targeting pattern.
+- Skill upgrades use Aethermarks and a manual corresponding to that skill's declared scaling attribute:
+  - **Power Skill Manual - Vol. 1–4**
+  - **Magic Skill Manual - Vol. 1–4**
+  - **Focus Skill Manual - Vol. 1–4**
+- Each manual volume covers two upgrades: Vol. 1 for upgrades 1–2, Vol. 2 for 3–4, Vol. 3 for 5–6, and Vol. 4 for 7–8.
+- If a future skill scales from a non-standard source such as Health or Speed, its manual category will need a separate rule.
+- The exact coefficient increases, meaningful effects, manual quantities, Aethermark costs and acquisition rates remain open.
 
 ### Ultimate gauge
 
@@ -370,24 +430,25 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 
 ### Functional purpose
 
-- The sanctuary is the central hub and an important idle / management system.
-- Buildings provide jobs and activities rather than acting only as navigation menus.
-- Assigned heroes generate resources, perform research, craft, explore, tend companions, or carry out other tasks over time.
+- The sanctuary is the central hub and an independent idle-production system.
+- **Every building provides some form of passive income, production or ongoing progression**, not only the six activity-focused buildings.
+- Each building has its own dedicated assignment panel where the player can view its activity and assign the hero or heroes working there.
+- Assigned heroes contribute to that building's ongoing output while the player is away.
+- Building production is its own progression system. It is separate from the campaign's selected-Chapter idle rewards; improving one does not automatically advance or replace the other.
 - Hero Aspect and personal job proficiency can affect assignment effectiveness.
-- Job specialisation should give lower-rank heroes a useful role outside combat.
 - Every C/B hero has one ideal workplace; every A/S hero has two. The first hero roster defines a profession and preferred building(s) for each character.
-- **Working proposal:** A hero assigned to an ideal workplace receives +50% assignment effectiveness there. The exact affected output should be consistent with the activity (production, research, tending, etc.) and is still open.
+- A hero assigned to an ideal workplace is intended to receive **+50% assignment effectiveness** there. The exact output affected and whether the bonus stacks with building upgrades remain open.
 
 ### Core building roster
 
-The current proposed roster has **eight buildings**. Only the first two are dedicated management buildings; the remaining six provide activities, production, research or progression systems.
+The current building roster contains **eight buildings**. The Hero Hall and Forge remain management-focused, while all eight buildings also have an idle activity, output or progression contribution.
 
-| Building | Main purpose | Example functions |
+| Building | Main purpose | Example functions and passive contribution |
 |---|---|---|
-| **Hero Hall / Adventurer's Lodge** | Hero management | View and organize heroes; level and promote heroes; manage skills and teams; equip and unequip gear. |
-| **Forge / Armory** | Equipment management | Level and enhance equipment; refine gear; craft equipment; dismantle unwanted items; unlock equipment recipes. |
+| **Hero Hall / Adventurer's Lodge** | Hero management | View and organize heroes; level and promote heroes; manage skills and teams; equip and unequip gear. Its assigned staff may contribute to hero-development resources or training output. |
+| **Forge / Armory** | Equipment management | Level and enhance equipment; refine gear; craft equipment; dismantle unwanted items; unlock equipment recipes. Its assigned staff may contribute to crafting materials or equipment production. |
 | **Conservatory / Greenhouse** | Botanical production | Grow and harvest plants; produce herbs and ingredients; assign cultivation jobs; discover new plants. |
-| **Harbour / Lighthouse** | Exploration | Dispatch expeditions; discover locations; gather exploration resources; find rare materials and treasures. |
+| **Harbour / Lighthouse** | Exploration | Dispatch expeditions; discover locations; gather exploration resources; find rare materials and treasures. Hosts the permanent Endless Descent challenge described in the campaign section. |
 | **Grand Archive** | Research and discoveries | Research technologies and lore; study artifacts; unlock systems, recipes and improvements. |
 | **Alchemical Laboratory** | Transmutation and refinement | Craft potions and consumables; transmute and refine materials; convert surplus resources; unlock recipes. |
 | **Spirit Sanctuary** | Companion management | Discover or hatch companions; develop them; manage companion abilities; assign companions to activities. |
@@ -395,11 +456,9 @@ The current proposed roster has **eight buildings**. Only the first two are dedi
 
 The Hero Hall handles **which gear a hero wears**; the Forge handles **the gear itself**. This separation avoids duplicating equipment management. The Forge may carry Machine-inspired visual language, but it is not restricted to Machine heroes.
 
-**Open:** Exact job lists, assignment slots, resource rates, proficiency formulas, building upgrade paths, construction costs, and how Aspect affinity interacts with individual jobs. The eight-building list is a current plan and can be adjusted as systems become concrete.
+**Open:** Exact job lists, assignment slots per building, resource rates, proficiency formulas, building upgrade paths, construction costs, and how Aspect affinity interacts with individual jobs. The exact passive output for the Hero Hall and Forge also needs to be defined.
 
----
-
-## 1.10 Campaign progression and offline resources
+## 1.10 Campaign and challenge progression
 
 ### Campaign structure
 
@@ -413,8 +472,6 @@ The Hero Hall handles **which gear a hero wears**; the Forge handles **the gear 
 
 ### Chapter 1 — initial enemy ramp
 
-The following opening structure has been specified:
-
 | Stages | Enemies per Wave | Waves per Stage | Status |
 |---|---:|---:|---|
 | Stage 1 | 1 | 3 | Decided |
@@ -426,19 +483,108 @@ Every fifth Stage (5, 10, 15, and so on) is intended to be a **Boss Stage**:
 - One enemy on the final Wave is designated as the boss.
 - The boss uses the normal enemy design plus a substantial stat increase.
 - Initial boss-stat concept: **+100% Health and primary attributes (Power, Magic and Focus)**, approximately **+25% Speed**, and a modest increase to Critical Rate.
-- These modifiers are proposals for the first balance pass, not final values. Whether Attack, Defence or other stats receive separate modifiers remains open.
+- These modifiers remain proposals for the first balance pass.
 
-The precise Chapter 1 layouts for Stages 9–10, all boss identities and future Chapter layouts need to be authored later.
+### Selected-Chapter campaign idle rewards
 
-### Campaign rewards and offline progression
+- The player can designate **any Chapter they have fully beaten** as their current campaign chapter.
+- The selected Chapter, rather than the highest unlocked Stage or an automatically advancing offline battle, determines the campaign's idle reward rate.
+- Higher Chapters produce greater campaign idle rewards.
+- The player can choose a lower completed Chapter instead of being forced to use their furthest progress.
+- Campaign progress does **not** advance automatically while the player is offline. The game does not simulate or auto-clear battles in the player's absence.
+- Campaign idle rewards accrue while away based on the selected completed Chapter. A **12-hour accumulation cap** is retained as a working proposal from the accepted starting direction; the exact cap and claim behaviour still need final tuning.
+- Campaign idle rewards are separate from passive sanctuary building production.
 
-- Campaign progress determines the player's ongoing idle-resource output.
-- Intended resource categories include a hero EXP resource (the current "food" concept), currency such as Gold, and additional resource types introduced later.
-- Resource output is expected to improve as the player advances through the campaign. Whether rates use the currently reached Stage, highest cleared Stage, current Chapter or another checkpoint is open.
-- Expeditions, combat and sanctuary activities (including the Conservatory / Greenhouse) are potential sources of resources used for the separate 10-level hero upgrades.
-- **Open:** Offline combat simulation, how campaign progress is translated into per-time resource rates, whether offline rewards require combat simulation or are calculated from a reward table, and the maximum offline time cap. No offline cap has been selected.
+### Expeditions
 
----
+- Expeditions are separate timed activities dispatched from the Harbour / Lighthouse.
+- The player assigns heroes to an expedition and receives focused resources when it completes.
+- Expeditions are an intended source of specialized progression materials, including resources that may be needed for hero breakthroughs and other upgrade systems.
+- Exact expedition duration, assignment limits, hero effectiveness, failure rules and reward tables remain open.
+
+### Permanent Harbour challenge — The Endless Descent (working name)
+
+- The Harbour / Lighthouse will host a permanent, repeatable depth-based challenge provisionally named **The Endless Descent**.
+- Progress begins at **Depth 1**. The player takes their current team as deep as that team can manage against increasingly difficult encounters.
+- The challenge is intended to provide substantial rewards as the player advances, with deeper progress offering better rewards.
+- It is a permanent progression mode rather than a limited-time event.
+- The exact encounter structure, difficulty scaling, reward checkpoints, repeat rewards, highest-depth records, retry rules and whether players resume from their best depth or start again at Depth 1 remain open.
+
+### Time-gated progression — the five Aspect Towers
+
+- There are five separate towers, one for each Aspect: **Verdant Tower, Tidal Tower, Machine Tower, Hollow Tower and Radiant Tower**.
+- A tower only permits heroes matching that tower's Aspect. For example, Verdant Tower teams may contain only Verdant heroes.
+- One tower is available per weekday, cycling through the five Aspects:
+  - Monday: Verdant Tower
+  - Tuesday: Tidal Tower
+  - Wednesday: Machine Tower
+  - Thursday: Hollow Tower
+  - Friday: Radiant Tower
+- **Saturday and Sunday:** all five towers are available.
+- The towers are time-gated progression content. Their floor structure, weekly reset behaviour, attempt limits, rewards and exact reward relationship to the corresponding Aspect materials remain open.
+
+## 1.11 Resource economy
+
+### Main currency
+
+- The game uses one broad currency for general costs such as manual experience-item use, Promotion and other upgrades.
+- **Aethermarks** is the current fantasy-themed working name for this currency, replacing the generic placeholder "Gold". The final name remains open.
+- Aethermarks are intended to come from campaign idle rewards, combat, sanctuary production, expeditions and other activities.
+
+### Hero experience items
+
+Three tiers of experience items are proposed:
+
+| Item | Relative experience value |
+|---|---:|
+| **Insight Wisp** | 1 |
+| **Insight Tome** | 25 |
+| **Insight Codex** | 625 |
+
+Each tier is worth 25 times the previous tier. These items grant hero experience and also require Aethermarks to use. Heroes additionally gain experience from combat and while participating in the player's designated idle team. Exact passive/combat experience rates and currency costs are open.
+
+Experience items do not preserve overflow. If an item takes a hero to the next level cap or breakthrough gate, any excess experience is lost rather than stored for after the player purchases the required breakthrough. The interface should clearly show the expected level reached and any experience that would be wasted before the player confirms use.
+
+### Aspect-attuned level materials
+
+- Level progression uses five material tiers for each Aspect, giving 25 distinct material variants.
+- The current proposed tier naming is **Faint [Aspect] Shard**, **Greater [Aspect] Shard**, **[Aspect] Orb**, **Greater [Aspect] Orb** and **[Aspect] Heart**.
+- A hero uses the material family matching their own Aspect. For example, a Verdant hero requires Verdant materials, while a Hollow hero requires Hollow materials.
+- The required tier advances every 20 hero levels. Exact quantities and the precise consumption points, particularly the level-100 capstone, remain open.
+- These Aspect materials are for level progression and are separate from Rank Promotion materials.
+
+### Skill manuals
+
+- Skill upgrades consume Aethermarks and manuals matching the skill's scaling attribute.
+- Each of Power, Magic and Focus has four manual volumes: **[Attribute] Skill Manual - Vol. 1**, **Vol. 2**, **Vol. 3** and **Vol. 4**.
+- Vol. 1 is used for skill upgrades 1–2, Vol. 2 for upgrades 3–4, Vol. 3 for upgrades 5–6, and Vol. 4 for upgrades 7–8.
+- Required quantities, costs and acquisition activities remain open.
+
+### Other resource families
+
+- Rank Promotion requires hero-specific fragments, rank-promotion materials and Aethermarks.
+- The hero-specific enhancement path requires its own enhancement materials and Aethermarks; the exact material name and tier structure remain open.
+- Equipment will eventually use its own crafting and upgrade materials, but its resource economy is intentionally deferred.
+- Most resource families may have multiple tiers. The aim is to keep the total number of currencies understandable and give each material a clear source and purpose.
+
+## 1.12 Gacha and hero acquisition
+
+### Introduction banner
+
+- The **Introduction Banner** is the only summon banner available when a new player begins.
+- The available heroes should be previewable before summoning, and the player should be able to make a selection ahead of time. The exact selection mechanism and eligible hero pool remain open.
+- The Introduction Banner has two early guarantees:
+  - The first A-rank hero is guaranteed within the first **10 summons**.
+  - The first S-rank hero is guaranteed within the first **20 summons**.
+- The Introduction Banner remains the only available banner for the first **20 total summons**.
+- After the twentieth summon, the Introduction Banner is replaced by the permanent banner.
+
+### Permanent banner
+
+- The permanent banner contains **all heroes currently in the roster** at the time it becomes available, across C, B, A and S ranks.
+- Future heroes should be added to the permanent pool as they join the roster, subject to the eventual banner policy.
+- Exact summon rates, pity counters, guarantee reset behaviour, featured selection rules and the way an early S-rank result interacts with the A-rank guarantee remain open.
+- Duplicate summons convert into fragments for the corresponding hero. Duplicates accelerate Promotion and other hero investment, but gameplay acquisition routes should prevent duplicates from being mandatory for completion.
 
 # 2. Thematic Notes
 
@@ -512,74 +658,87 @@ This art direction should be reused across heroes and, where appropriate, monste
 
 # 3. Open Design Questions
 
-The following questions are deliberately ordered by implementation dependency. The first group should be answered before the combat engine is balanced; the remaining systems can be designed afterward.
+The following points remain undecided or require numeric tuning. Rules explicitly marked as decided in the sections above should not be reopened unless playtesting reveals a problem.
 
-## 3.1 Remaining combat questions
+## 3.1 Combat and engine questions
 
-1. **Modifier order:** Should critical hits, buffs/debuffs and other normal modifiers multiply independently? Are there desired additive modifiers, stacking rules or caps?
-2. **Critical healing and shields:** Should healing and shields remain unable to critically hit, or should a future character/build be able to crit-heal?
-3. **Reaction chaining:** Can statuses applied by a reaction trigger another reaction immediately, or should reactions resolve only once per original skill action?
-4. **Reaction tuning:** Are the 21 reaction names and effect concepts acceptable? Which individual values should be adjusted before implementation?
-5. **Hemorrhage reapplication:** What should happen if another Bleed application hits a target that is already affected by Hemorrhage?
-6. **Effect Accuracy / Resistance:** Should the additive percentage-point formula be used for all chance-based status applications, with the final chance clamped between 0% and 100%? Bleed is excluded because its application is guaranteed.
-7. **Enemy reactions:** Should enemy-applied statuses be able to trigger reactions against the player's team?
-8. **Speed queue and targeting:** What is the exact Speed-to-action-delay formula, tie-breaking behaviour and handling of defeated units? What target priorities should each role use, and which skill patterns permit manual target override during active play?
+1. **Damage modifier order:** What is the exact order and stacking behaviour for critical hits, buffs, debuffs and other direct-damage modifiers? Which modifiers are additive, multiplicative or capped?
+2. **Shield refresh rules:** Shields from separate sources stack. When the same source grants another shield, should it replace the old shield, refresh its duration, or preserve the larger remaining value?
+3. **Action queue:** What is the exact Speed-to-delay formula, initial queue order, tie-breaking behaviour and handling of defeated units?
+4. **Autoplay targeting:** What target priorities should each role use, and which skill patterns permit manual target override during active play?
+5. **Reaction balance:** What exact numeric values should the 21 reactions use after simulation and playtesting?
+6. **Status-effect chance values:** What are the final base application chances for chance-based statuses and how should Effect Accuracy / Resistance values be distributed across future heroes and equipment?
+7. **Reaction damage critical behaviour:** Should reaction damage use the triggering hero's Critical Rate and Critical Damage by default, or should individual reactions specify whether they can critically hit?
 
-## 3.2 Progression and game-loop questions
+## 3.2 Hero progression and resource questions
 
-10. **Level growth and milestone resources:** What are the exact linear gains per level, level caps and separate 10-level upgrade effects? Which resources and quantities do milestone upgrades require, and how are those resources split between Expeditions, combat and sanctuary production?
-11. **Promotion:** How does Promotion change a hero's stats, skills and rank? How often can C/B/A heroes promote, and what materials are required?
-12. **Hero-specific enhancement:** What structure should the separate, elaborate hero upgrade path use (for example, linear tiers, branching paths, a node grid or a hybrid)? Which stats, traits or other parts of a hero can it improve? What are its costs, limits and reset rules?
-13. **Individual skill upgrades:** How should Basic Attack and Ultimate be upgraded independently? Do upgrades only improve numbers, or can milestones add effects, change targeting or unlock new mechanics? What are the maximum skill levels and upgrade costs?
-14. **Equipment progression:** What equipment slots, item rarities, stats, sets, crafting, refinement and upgrade rules should exist? How should equipment interact with hero-specific upgrades and Promotion?
-15. **Team resonance and companion:** What are the exact five-hero resonance rules and mixed-Aspect bonuses? What role does the possible sixth-slot companion play, and does it act on the continuous queue?
-16. **Campaign authoring:** What are the exact enemy formations for Chapter 1 Stages 9–10, the boss identities and modifiers, and the layouts of later Chapters? Will every Chapter use 10 Stages?
-17. **Campaign idle rewards:** Are reward rates based on the currently reached Stage, highest cleared Stage or another checkpoint? Which resources are included at launch, and how do rates scale?
-18. **Offline combat:** Is offline progress simulated as individual battles, summarized in bulk, or calculated from predefined campaign reward tables? What happens on a loss, and is there an offline time cap?
-19. **Sanctuary jobs:** Which jobs belong to each of the eight buildings? How should Aspect affinity, proficiency, hero rank and building upgrades affect output? Is the proposed +50% effectiveness bonus at each hero's ideal workplace appropriate?
-20. **Building progression:** Are all eight buildings available from the beginning, or should some unlock through campaign progress? Which buildings introduce core systems versus optional production?
-21. **Gacha and hero acquisition:** What summon rates, pity rules, duplicate handling and non-gacha acquisition sources should exist?
+8. **Linear hero stat gains:** What are the exact Power, Magic, Focus, Health, Defence and Speed gains per level for each starting Rank?
+9. **10-level breakthrough formula:** Does each 10-level breakthrough multiply every current base combat stat by 1.10 and multiply future per-level gains by another 1.10, exactly as currently described? Which stats are excluded, how are values rounded, and how should the level-100 breakthrough work?
+10. **Rank Promotion effects:** What exact stat-potential increase and unlocks does each C→B, B→A and A→S promotion grant? What are the fragment, rank-material and Aethermark quantities?
+11. **Aspect level-material costs:** At which exact points are the five Aspect material tiers consumed, how many are needed, and is the fifth tier a level-100 capstone?
+12. **Hero enhancement nodes:** What are the eight exact upgrades for each hero, what is the size and scope of each numerical bonus, and what materials and costs do they require?
+13. **Individual skill nodes:** What are the eight exact upgrades for each Basic Attack and Ultimate? What are the coefficient increases, added effects, manual quantities and Aethermark costs?
+14. **Resource tuning:** Are Aethermarks, Insight Wisp/Tome/Codex and the five Aspect material names suitable final names? What are their exact drop rates, values, costs and sources?
+15. **Experience income:** How much experience should heroes gain from active combat and from the designated idle team? Does the idle team always earn experience or only when assigned to campaign activity?
+16. **Hero-specific enhancement materials:** What is the material family and acquisition route for the eight-node hero enhancement path?
+17. **Equipment (deferred):** What exact item rarities, main/secondary stats, set effects, upgrade caps, refinement and crafting rules should be designed when equipment becomes a current implementation priority?
+18. **Team resonance and companion:** What are the exact five-hero resonance values and mixed-Aspect bonuses? What role does the possible sixth-slot companion play, and does it act on the continuous action queue?
 
+## 3.3 Sanctuary, campaign and recurring content
 
+19. **Sanctuary production:** What does each building passively produce, how many heroes can be assigned to each building, and how do building levels, ideal workplace bonuses and proficiency affect output?
+20. **Building progression:** Which buildings unlock at which campaign milestones, and what are their upgrade paths and construction costs?
+21. **Campaign content:** What are the exact enemy formations for Chapter 1 Stages 9–10, later Chapter lengths, boss identities and final boss modifiers?
+22. **Campaign idle rewards:** What are the exact reward rates for each selected completed Chapter? Can the player change the selected Chapter at any time? Is the proposed 12-hour accumulation cap correct?
+23. **Expeditions:** What are the expedition durations, assignment limits, reward tables, hero effectiveness rules and failure conditions?
+24. **The Endless Descent:** How does Depth difficulty scale, how are rewards distributed, can players repeat cleared depths, and do they resume from their best depth or start at Depth 1 on a new run?
+25. **Aspect Towers:** What are the floor structures, weekly reset rules, attempt limits and rewards? Are tower rewards primarily the matching Aspect materials?
+26. **Gacha guarantees:** How do the first-10 A-rank and first-20 S-rank guarantees interact if a higher rank is summoned early? How does the hero-selection step work, and what are the permanent banner rates and pity rules?
 
-## 3.3 Implementation questions
+## 3.4 Implementation questions
 
-22. **Technology foundation:** React + Vite + JavaScript is the recommended direction. Confirm whether to use plain JavaScript modules or add TypeScript later; keep the combat engine framework-independent either way.
-23. **Data and saves:** How should hero, skill, status, reaction and building definitions be organized, and what save-versioning strategy should be used?
-24. **Prototype scope:** Should the first playable prototype focus on a small set of heroes and enemies with combat simulation, before implementing the full sanctuary and gacha loop?
-
----
+27. **Data and save structure:** What exact data schema and save-versioning strategy should be used for heroes, three upgrade tracks, resources, summons, buildings, campaign selections and challenge progress?
+28. **Prototype boundaries:** Which small group of heroes, reactions and enemy formations should be included in the first combat prototype before the complete progression and sanctuary systems are connected?
 
 # 4. Quick Reference — Decisions So Far
 
 - **Working project name:** Eternal Sanctuary (not confirmed as the final public title).
 - **Game structure:** Gacha RPG with fully automated, idle-able combat and a sanctuary-management layer.
-- **Hub:** One expandable sanctuary town.
-- **Core buildings:** Hero Hall, Forge, Conservatory, Harbour, Grand Archive, Alchemical Laboratory, Spirit Sanctuary, Spirit Inn / Shrine.
+- **Hub:** One expandable sanctuary town; all eight buildings have passive income/production and a dedicated hero-assignment panel.
 - **Primary attributes:** Power, Magic and Focus. Every skill explicitly selects its scaling source; the hero's Primary Attribute is the intended default.
 - **Damage model:** One common damage value; no Physical/Elemental damage types. Base damage is scaling stat × coefficient ÷ 100.
-- **Possible special scaling:** Health or Speed may be considered later; not used in the initial roster.
 - **Secondary stats:** Health, Defence, Speed, Critical Rate, Critical Damage, Effect Accuracy and Effect Resistance. Attack and Accuracy are removed.
 - **Status chance:** Base chance + attacker Effect Accuracy − target Effect Resistance, clamped to 0–100% for chance-based statuses. Bleed is guaranteed and ignores this formula.
 - **Aspects:** Verdant, Tidal, Machine, Hollow, Radiant; fundamental affinities shared by multiple cultures. Apply the attacker's Aspect matchup separately to each target hit.
-- **Primary statuses:** Rooted (-10% Speed), Soaked (-10% Defence), Jammed (-50% Ultimate gauge gained), Unravelled (-20 percentage points Effect Resistance), Soulmarked (10% damage-to-Health return) and guaranteed Bleed (10% of the affected unit's Max Health as ordinary damage at the start of each affected Turn while active; no Aspect matchup or critical hits; bypasses shields but still uses Defence and other applicable non-Aspect modifiers).
-- **Status duration:** Effects last a number of the affected unit's own Turns. Direct statuses in the first 25-hero roster last 1 Turn. Reapplication outside reactions replaces an existing status only when the new duration is longer.
-- **Reactions:** 21 total pairings: 15 different-status combinations, five same-Aspect repeat reactions and Bleed + Bleed. Both triggering applications are consumed; Bleed + Bleed creates 1-Turn Hemorrhage, which deals 10% of the affected unit's Max Health as fixed True Damage directly to Health.
-- **Bleed damage:** No Aspect matchup or critical hits; bypasses shields, but ordinary Bleed is still mitigated by Defence and other applicable non-Aspect damage modifiers.
-- **Reaction damage:** No Aspect matchup multiplier; target Defence and other normal damage modifiers still apply. Hemorrhage is fixed True Damage that bypasses Defence, shields and all other modifiers.
-- **Same-Aspect reaction recipients:** Verdant Renewal, Rising Tide, Reinforced Circuit, Veil Alignment and Dawn's Favor affect the hero that applied the second status.
+- **Primary statuses:** Rooted (-10% Speed), Soaked (-10% Defence), Jammed (-50% Ultimate gauge gained), Unravelled (-20 percentage points Effect Resistance), Soulmarked (10% damage-to-Health return) and guaranteed Bleed (10% of target Max Health as ordinary damage; no Aspect matchup or critical hit; bypasses shields but still uses Defence and other applicable non-Aspect modifiers).
+- **Hemorrhage:** Bleed + Bleed creates 1-Turn Hemorrhage, dealing 10% of target Max Health as fixed True Damage directly to Health; no critical hit, Defence, shield or other modifier.
+- **Status reapplication:** Ordinary statuses replace existing ones only when the new duration is longer. Reapplying Bleed follows this rule. Reapplying Bleed to a target with Hemorrhage triggers an immediate 10% Max Health True Damage explosion and leaves 1 Turn of Hemorrhage.
+- **Reactions:** 21 total pairings. A reaction resolves at most once per original skill action. Enemy-applied statuses can trigger the same reaction rules against the player's team.
 - **Hero kit:** One Basic Attack and one automatically triggered Ultimate; no additional active skills. Passives may be introduced later; the first 25 heroes have none.
 - **Turn system:** Continuous action queue; Speed controls the delay until a unit acts again. No global rounds.
 - **Targeting:** Role-based autoplay priorities with skill-defined target patterns; manual target override during active play is a possible convenience.
 - **Ultimate gauge:** 100 maximum, +25 after a Basic Attack, +10 when hit. Future passives, Promotion effects and equipment may modify the baseline.
-- **Critical baselines:** 10% Critical Rate and 150% Critical Damage for all heroes.
+- **Critical baseline:** 10% Critical Rate and 150% Critical Damage for all heroes. Healing, shields, Bleed and Hemorrhage cannot critically hit.
 - **Aspect advantage multipliers:** 150% / 100% / 75% for advantage / neutral / disadvantage.
 - **Team size:** Five regular heroes; a companion may eventually occupy a sixth slot.
-- **Starting ranks:** C, B, A, S, with S as the highest power tier; lower-rank heroes are intended to be promotable.
+- **Ranks:** C, B, A, S, with S as the highest rank. Every hero can eventually reach S; all hero titles are visible from Rank C.
 - **Rank stat budgets:** Current starting baseline: C 90, B 105, A 120, S 140 total Power + Magic + Focus.
-- **Level growth:** Linear increases per level, plus a separate resource-funded upgrade unlocked every 10 levels. Promotion is a separate system.
-- **Campaign:** Predefined Chapters, Stages and Waves; Chapter 1 is planned for 10 Stages, with up to 5 enemies per Wave and Boss Stages every 5 Stages. Exact layouts are still being authored.
-- **Offline rewards:** Campaign progress determines idle-resource output; reward calculation and offline cap remain open.
-- **Hero roster:** 25 first-batch heroes; see [`hero-roster.md`](hero-roster.md).
-- **Art direction:** Simplified 2D comicbook / cel-shaded style, bold full-silhouette outlines, limited shading and transparent character backgrounds.
-- **Technology direction:** React + Vite + JavaScript; keep combat logic in a framework-independent pure JavaScript engine.
+- **Level cap:** Initially 100. Normal level growth is linear, with separate 10-level breakthroughs.
+- **10-level breakthroughs:** At levels 10–100, a breakthrough applies a 10% multiplicative increase to current base stats and increases future per-level growth by 10% again, compounding over time.
+- **Aspect level materials:** Five tiers for each of five Aspects (25 variants), with a new tier every 20 levels.
+- **Hero enhancement:** One forced, hero-specific path of eight sequential upgrades; odd upgrades are numerical/stat boosts and even upgrades add meaningful effects. Level gates: 1–2 at 40, 3–4 at 60, 5–6 at 80, 7–8 at 100.
+- **Skill progression:** Basic Attack and Ultimate each have their own eight sequential upgrades with the same odd/even pattern and level gates. Attribute-specific skill manuals have four volumes, each covering two upgrades.
+- **Equipment:** Four planned slots—Weapon, Armour, Accessory and Relic—with rarity, main/secondary stats, crafting and upgrades. Detailed design is deferred.
+- **Hero specialization:** Fixed hero identity and kits; no separate branching build system at this stage. Future equipment may provide build variety.
+- **Currency:** Aethermarks is the working name replacing Gold.
+- **Hero XP items:** Insight Wisp (1 unit), Insight Tome (25 units), Insight Codex (625 units). Item use also costs Aethermarks; excess XP at a breakthrough cap is wasted.
+- **Rank Promotion:** Costs Aethermarks, rank materials and hero-specific fragments. Duplicate summons become fragments, but duplicates are not mandatory.
+- **Campaign:** Predefined Chapters, Stages and Waves; Chapter 1 is planned for 10 Stages, boss stages every 5 Stages.
+- **Campaign idle rewards:** The player chooses any fully beaten Chapter to determine campaign idle income; higher Chapters give greater rewards. No offline battle simulation or automatic Chapter clearing. Campaign idle rewards are separate from sanctuary production; 12-hour accumulation cap is a working proposal.
+- **Expeditions:** Timed Harbour activities using assigned heroes for focused rewards.
+- **Permanent challenge:** The Harbour hosts The Endless Descent (working name), starting at Depth 1 and scaling indefinitely as far as the team can progress.
+- **Time-gated challenges:** Five Aspect Towers; one tower per weekday, cycling Verdant, Tidal, Machine, Hollow and Radiant Monday–Friday; all five open on weekends. Teams may contain only heroes matching the tower's Aspect.
+- **Gacha introduction:** Introduction Banner is the only banner for the first 20 summons; first A-rank hero guaranteed by summon 10 and first S-rank hero by summon 20. The permanent banner then becomes available with all current roster heroes.
+- **Sanctuary:** Eight buildings, each with passive production and its own hero assignment panel. Ideal workplace bonus remains +50% as a working proposal.
+- **Technology:** React + Vite + JavaScript; combat logic in a framework-independent pure JavaScript engine; definitions data-driven and local saves versioned.
+- **Prototype order:** Build a small combat prototype first, then connect hero progression, resource economy, sanctuary and gacha systems.
