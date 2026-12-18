@@ -84,7 +84,7 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 **Decided direction:**
 - The four ranks, from lowest to highest, are **C → B → A → S**. S is the highest rank; no rank above S is currently planned. Additional endgame progression beyond the systems already listed is intentionally deferred until the existing progression systems have been implemented and balanced.
 - Every hero can eventually be promoted to S, regardless of starting rank.
-- Rank Promotion is a distinct system from normal levels, 10-level stat breakthroughs, the hero-specific enhancement path, individual skill upgrades and equipment.
+- Rank Promotion is a distinct system from normal levels, 10-level stat breakthroughs, the shared hero-enhancement path, individual skill upgrades and equipment.
 - A promotion requires the common currency (working name: **Aethermarks**), rank-promotion materials and fragments belonging to that specific hero.
 - Duplicate summons convert into that hero's fragments. Duplicates accelerate investment but are not an absolute requirement: hero-specific fragments should also have gameplay acquisition routes.
 - Promotion improves the hero's overall stat potential and may unlock additional opportunities in the hero-enhancement or skill-upgrade tracks. Exact rank bonuses and unlocks remain open.
@@ -97,9 +97,9 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 - Normal level-ups increase Power, Magic, Focus, Health, Defence and Speed using fixed per-level growth values. Exact base gains are still to be designed.
 - Heroes earn experience through combat while participating in the player's fighting team and through the designated idle team. They can also be levelled manually with experience items.
 - Experience items have three proposed tiers:
-  - **Insight Wisp** — 1 experience unit.
-  - **Insight Tome** — 25 experience units.
-  - **Insight Codex** — 625 experience units.
+  - **Experience Wisp** — 1 experience unit.
+  - **Experience Tome** — 25 experience units.
+  - **Experience Codex** — 625 experience units.
 - Each higher item is worth 25 times the previous tier. These names and values are working proposals and can be renamed or tuned.
 - Using experience items also costs Aethermarks. The currency cost depends on the item tier and quantity used.
 - Experience cannot be banked past a level cap or a required breakthrough. If an item provides more experience than is needed to reach the next blocked level, the excess is lost. For example, using a large item at level 8 may take the hero to level 10, with the remaining experience wasted until the level-10 breakthrough is purchased.
@@ -129,23 +129,36 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 - These materials are used with Aethermarks for the relevant level-progression breakthrough; they are separate from Rank Promotion materials and the 10-level multiplicative stat breakthrough.
 - The exact transaction points, quantities and whether the fifth tier is consumed at level 100 as a final capstone are still open.
 
-### Hero-specific enhancement path
+### Hero enhancement path
 
-**Decided structure: one linear, hero-specific path with eight sequential upgrades.**
-- Every hero has one dedicated enhancement path. It uses a shared progression structure, but the actual numerical bonuses and meaningful effects are tailored to that hero.
-- There are **eight upgrades maximum**, numbered 1–8. The player follows a single forced order; there are no branches or alternative paths in the current design.
-- Odd-numbered upgrades (**1, 3, 5 and 7**) are numerical/stat upgrades, primarily improving the coefficients of one or both of the hero's skills. A node may instead improve a relevant hero stat where that better supports the character's identity.
-- Even-numbered upgrades (**2, 4, 6 and 8**) grant a meaningful mechanical effect tailored to the hero. Examples include increasing a status duration, adding a status application, or adding a defined secondary effect.
-- The proposed hero-level gates are shared with individual skill upgrades:
-  - Hero level 40 unlocks upgrades 1 and 2.
-  - Level 60 unlocks upgrades 3 and 4.
-  - Level 80 unlocks upgrades 5 and 6.
-  - Level 100 unlocks upgrades 7 and 8.
-- Upgrades must be purchased in order. Reaching the required hero level does not bypass the prerequisite: upgrade 2 requires upgrade 1, upgrade 4 requires upgrade 3, and so on.
-- This is not a branching build system. Hero identity remains primarily defined by the hero's fixed kit; equipment is the intended future source of additional build variety.
-- Exact node effects, costs, materials and whether Rank Promotion unlocks any additional enhancement opportunities remain open.
+**Decided structure: one shared eight-node path applied to every hero.**
+- Every hero has the same eight sequential enhancement nodes. There are no branches, alternate paths or individually authored node effects for each hero in the current design.
+- The path is purchased in order. The player cannot skip a node, even after reaching the level required for a later pair.
+- The proposed hero-level gates are:
+  - Hero level 40 unlocks nodes 1 and 2.
+  - Level 60 unlocks nodes 3 and 4.
+  - Level 80 unlocks nodes 5 and 6.
+  - Level 100 unlocks nodes 7 and 8.
+- The shared node template is:
 
-**Progression workload note:** This path contains eight authored upgrades per hero. Each hero also has two separate eight-upgrade skill tracks, giving 24 upgrade entries per hero before equipment or future systems are considered. The effect authoring and balance workload should be considered when finalizing the roster.
+| Node | Shared effect | Notes |
+|---:|---|---|
+| 1 | **+10% Primary Attribute** | Automatically uses the hero's declared Primary Attribute: Power, Magic or Focus. |
+| 2 | **+10 percentage points Effect Accuracy** | Additive percentage points for chance-based status applications, not a 10% relative multiplier. |
+| 3 | **+10% Max Health** | Multiplicative increase to the hero's base Max Health. |
+| 4 | **Statuses applied by this hero last +1 Turn** | Applies to statuses directly applied by the hero's own skills. Exact exceptions and interaction with reaction effects need to be defined. |
+| 5 | **+10% Primary Attribute** | Uses the same attribute as node 1. |
+| 6 | **+10 percentage points Effect Resistance** | Additive percentage points against incoming chance-based status applications. |
+| 7 | **+10% Defence** | Multiplicative increase to the hero's base Defence. |
+| 8 | **Increased Ultimate gauge gain** | Applies to Ultimate gauge gained by this hero; the exact amount and included sources remain open. |
+
+- Nodes 1 and 5 are data-driven: the node definition is shared and the affected stat is resolved from the hero's Primary Attribute. For example, a Focus-primary hero receives +10% Focus from each node.
+- Nodes 2, 3, 4, 6, 7 and 8 are identical across the full roster. The data should store shared node-template IDs rather than copying the same effect description into 25 separate hero definitions.
+- The listed +10% stat values and +10 percentage-point Effect Accuracy/Resistance values are the current proposed template values. The duration and Ultimate-gauge effects, stacking rules and final balance values still require playtesting.
+- Hero identity remains primarily defined by each hero's fixed kit. This path is universal progression rather than a branching build system; equipment is the intended future source of additional build variety.
+- Store the eight node definitions once. Each hero needs only a reference to the shared path and its Primary Attribute. Add a hero-specific override only if a future character has a deliberate exception.
+
+**Progression workload note:** Each hero has 24 total upgrade slots (eight hero nodes, eight Basic Attack nodes and eight Ultimate nodes), but the effects are designed as shared templates. The intended authoring workload is eight shared hero-node definitions plus eight shared skill-node definitions, with a small number of conditional variants and exceptional overrides rather than 24 bespoke entries for every hero.
 
 ## 1.4 Skills and combat kits
 
@@ -174,25 +187,43 @@ A skill that says **200% Focus damage** deals twice the acting hero's Focus as i
 
 ### Individual skill upgrade tracks
 
-**Decided structure: Basic Attack and Ultimate are upgraded independently.**
-- Each skill has its own linear progression of **eight upgrades**, numbered 1–8. Basic Attack and Ultimate do not share an upgrade level.
-- The player must purchase upgrades in order. An upgrade cannot be skipped, even if the hero has already reached the level required to unlock a later pair.
-- The upgrade pattern is the same for every skill:
-  - **1, 3, 5 and 7:** numerical upgrades, primarily increasing the skill's damage, healing or shield coefficients.
-  - **2, 4, 6 and 8:** meaningful mechanical upgrades tailored to that skill, such as increasing an applied status duration, adding another status, or introducing a defined secondary effect.
-- The proposed hero-level unlock gates are:
-  - Hero level 40 unlocks skill upgrades 1 and 2.
-  - Level 60 unlocks upgrades 3 and 4.
-  - Level 80 unlocks upgrades 5 and 6.
-  - Level 100 unlocks upgrades 7 and 8.
-- Meaningful upgrades should reinforce the hero's established combat identity. They should not casually replace a skill's core purpose or targeting pattern.
-- Skill upgrades use Aethermarks and a manual corresponding to that skill's declared scaling attribute:
+**Decided structure: each Basic Attack and Ultimate has its own shared eight-node track.**
+- Every hero's Basic Attack and Ultimate are upgraded independently. Each skill has its own node progress from 1–8.
+- Every skill uses the same eight node positions, and nodes must be purchased in order. Reaching a later level gate does not allow the player to skip an earlier node.
+- The proposed hero-level gates are:
+  - Hero level 40 unlocks nodes 1 and 2.
+  - Level 60 unlocks nodes 3 and 4.
+  - Level 80 unlocks nodes 5 and 6.
+  - Level 100 unlocks nodes 7 and 8.
+- The shared node template is:
+
+| Node | Shared effect | Basic Attack behaviour | Ultimate behaviour |
+|---:|---|---|---|
+| 1 | **Primary coefficient increase** | Increase the skill's damage coefficient by **20 percentage points** where it deals damage. | Increase the skill's primary numerical coefficient (damage, healing or shield) by **20 percentage points**, where a coefficient exists. |
+| 2 | **Ultimate gauge economy** | Increases the gauge this Basic Attack grants to its user. | Reduces the amount of Ultimate gauge this hero needs to accumulate before this Ultimate can activate. |
+| 3 | **Status chance or numerical fallback** | Increases the chance of applying a chance-based status; if there is no chance-based status, increases the skill's primary damage/effect magnitude instead. | Same shared rule for the Ultimate's chance-based status or primary numerical effect. |
+| 4 | **Ultimate gauge economy** | Further increases gauge gained from this Basic Attack. | Further reduces the gauge threshold for this Ultimate. |
+| 5 | **Primary coefficient increase** | A further **20 percentage-point** coefficient increase, where applicable. | A further **20 percentage-point** increase to its primary numerical coefficient, where applicable. |
+| 6 | **Ultimate gauge economy** | Further increases gauge gained from this Basic Attack. | Further reduces the gauge threshold for this Ultimate. |
+| 7 | **Status chance or numerical fallback** | Further increases chance-based status application; if inapplicable, improves the primary damage/effect magnitude. | Same shared rule for the Ultimate's chance-based status or primary numerical effect. |
+| 8 | **Ultimate gauge economy** | Further increases gauge gained from this Basic Attack. | Further reduces the gauge threshold for this Ultimate. |
+
+- The coefficient examples are additive percentage-point changes: a 110% damage coefficient would become 130% after node 1 and 150% after node 5, assuming no other coefficient changes.
+- For a skill that heals, grants shields or applies a numerical buff instead of dealing direct damage, coefficient nodes improve that skill's primary numerical output. Exact fallback rules for skills without a conventional coefficient remain open.
+- Nodes 3 and 7 improve the base application chance of chance-based statuses. The amount added at each node is still open. Bleed is guaranteed and cannot have its application chance increased; guaranteed statuses and skills with no status application use the defined numerical-effect fallback instead.
+- Nodes 2, 4, 6 and 8 form one shared Ultimate-gauge progression system:
+  - On a **Basic Attack**, they increase the amount of gauge generated by that specific Basic Attack above the universal +25 baseline.
+  - On an **Ultimate**, they reduce the personal activation threshold below the universal 100-gauge baseline.
+- The gauge changes affect the acting hero's own gauge only. They do not automatically change the +10 gauge baseline received from being hit, unless a later explicit rule says otherwise.
+- The exact gauge increments, minimum Ultimate threshold, status-chance increases, coefficient exceptions and numerical fallbacks remain open for balancing.
+- Skills use manuals matching their declared scaling attribute, in addition to the common currency:
   - **Power Skill Manual - Vol. 1–4**
   - **Magic Skill Manual - Vol. 1–4**
   - **Focus Skill Manual - Vol. 1–4**
-- Each manual volume covers two upgrades: Vol. 1 for upgrades 1–2, Vol. 2 for 3–4, Vol. 3 for 5–6, and Vol. 4 for 7–8.
-- If a future skill scales from a non-standard source such as Health or Speed, its manual category will need a separate rule.
-- The exact coefficient increases, meaningful effects, manual quantities, Aethermark costs and acquisition rates remain open.
+- Each manual volume covers two nodes: Vol. 1 for nodes 1–2, Vol. 2 for nodes 3–4, Vol. 3 for nodes 5–6 and Vol. 4 for nodes 7–8.
+- Future skills using a non-standard scaling source such as Health or Speed will need a separate manual-category rule.
+
+**Implementation direction:** Store the eight skill-node definitions once. Basic Attacks and Ultimates reference the same node IDs, with a track-type flag selecting the gauge behaviour. Skill effect metadata (damage coefficient, healing/shield coefficient, chance-based status, guaranteed status, primary effect) determines the shared node's fallback behaviour. Store per-skill overrides only for deliberate exceptions.
 
 ### Ultimate gauge
 
@@ -537,9 +568,9 @@ Three tiers of experience items are proposed:
 
 | Item | Relative experience value |
 |---|---:|
-| **Insight Wisp** | 1 |
-| **Insight Tome** | 25 |
-| **Insight Codex** | 625 |
+| **Experience Wisp** | 1 |
+| **Experience Tome** | 25 |
+| **Experience Codex** | 625 |
 
 Each tier is worth 25 times the previous tier. These items grant hero experience and also require Aethermarks to use. Heroes additionally gain experience from combat and while participating in the player's designated idle team. Exact passive/combat experience rates and currency costs are open.
 
@@ -675,9 +706,9 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 9. **10-level breakthrough formula:** Does each 10-level breakthrough multiply every current base combat stat by 1.10 and multiply future per-level gains by another 1.10, exactly as currently described? Which stats are excluded, how are values rounded, and how should the level-100 breakthrough work?
 10. **Rank Promotion effects:** What exact stat-potential increase and unlocks does each C→B, B→A and A→S promotion grant? What are the fragment, rank-material and Aethermark quantities?
 11. **Aspect level-material costs:** At which exact points are the five Aspect material tiers consumed, how many are needed, and is the fifth tier a level-100 capstone?
-12. **Hero enhancement nodes:** What are the eight exact upgrades for each hero, what is the size and scope of each numerical bonus, and what materials and costs do they require?
-13. **Individual skill nodes:** What are the eight exact upgrades for each Basic Attack and Ultimate? What are the coefficient increases, added effects, manual quantities and Aethermark costs?
-14. **Resource tuning:** Are Aethermarks, Insight Wisp/Tome/Codex and the five Aspect material names suitable final names? What are their exact drop rates, values, costs and sources?
+12. **Hero enhancement template tuning:** Are the shared node effects and their values balanced (Primary Attribute, Effect Accuracy, Health, status duration, Effect Resistance, Defence and Ultimate gauge gain)? What are the costs and materials?
+13. **Skill upgrade template tuning:** What are the exact gauge increments, personal Ultimate-threshold reductions, status-chance increases, coefficient increments and fallback rules for skills without applicable effects? What are the manual quantities and Aethermark costs?
+14. **Resource tuning:** Are Aethermarks, Experience Wisp/Tome/Codex and the five Aspect material names suitable final names? What are their exact drop rates, values, costs and sources?
 15. **Experience income:** How much experience should heroes gain from active combat and from the designated idle team? Does the idle team always earn experience or only when assigned to campaign activity?
 16. **Hero-specific enhancement materials:** What is the material family and acquisition route for the eight-node hero enhancement path?
 17. **Equipment (deferred):** What exact item rarities, main/secondary stats, set effects, upgrade caps, refinement and crafting rules should be designed when equipment becomes a current implementation priority?
@@ -725,12 +756,12 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Level cap:** Initially 100. Normal level growth is linear, with separate 10-level breakthroughs.
 - **10-level breakthroughs:** At levels 10–100, a breakthrough applies a 10% multiplicative increase to current base stats and increases future per-level growth by 10% again, compounding over time.
 - **Aspect level materials:** Five tiers for each of five Aspects (25 variants), with a new tier every 20 levels.
-- **Hero enhancement:** One forced, hero-specific path of eight sequential upgrades; odd upgrades are numerical/stat boosts and even upgrades add meaningful effects. Level gates: 1–2 at 40, 3–4 at 60, 5–6 at 80, 7–8 at 100.
-- **Skill progression:** Basic Attack and Ultimate each have their own eight sequential upgrades with the same odd/even pattern and level gates. Attribute-specific skill manuals have four volumes, each covering two upgrades.
+- **Hero enhancement:** One shared eight-node path used by every hero: +10% Primary Attribute, +10 percentage points Effect Accuracy, +10% Health, +1 Turn to statuses applied, +10% Primary Attribute, +10 percentage points Effect Resistance, +10% Defence and increased Ultimate gauge gain. Values/edge cases remain subject to tuning.
+- **Skill progression:** Basic Attack and Ultimate each have their own eight sequential nodes, using shared templates. Nodes 1/5 improve coefficients; 3/7 improve status chance or a numerical fallback; 2/4/6/8 adjust Ultimate gauge gained or required. Attribute-specific skill manuals have four volumes, each covering two nodes.
 - **Equipment:** Four planned slots—Weapon, Armour, Accessory and Relic—with rarity, main/secondary stats, crafting and upgrades. Detailed design is deferred.
 - **Hero specialization:** Fixed hero identity and kits; no separate branching build system at this stage. Future equipment may provide build variety.
 - **Currency:** Aethermarks is the working name replacing Gold.
-- **Hero XP items:** Insight Wisp (1 unit), Insight Tome (25 units), Insight Codex (625 units). Item use also costs Aethermarks; excess XP at a breakthrough cap is wasted.
+- **Hero XP items:** Experience Wisp (1 unit), Experience Tome (25 units), Experience Codex (625 units). Item use also costs Aethermarks; excess XP at a breakthrough cap is wasted.
 - **Rank Promotion:** Costs Aethermarks, rank materials and hero-specific fragments. Duplicate summons become fragments, but duplicates are not mandatory.
 - **Campaign:** Predefined Chapters, Stages and Waves; Chapter 1 is planned for 10 Stages, boss stages every 5 Stages.
 - **Campaign idle rewards:** The player chooses any fully beaten Chapter to determine campaign idle income; higher Chapters give greater rewards. No offline battle simulation or automatic Chapter clearing. Campaign idle rewards are separate from sanctuary production; 12-hour accumulation cap is a working proposal.
