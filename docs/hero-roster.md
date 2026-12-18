@@ -14,7 +14,6 @@
 - **Turn order:** Continuous action queue. Speed determines how long a unit waits before acting again; there are no global rounds.
 - **Targeting:** Skills define target patterns; autoplay chooses eligible targets using simple role-based priorities. Some skills deliberately target random units or groups. Manual target override during active play is a possible convenience, not a requirement.
 - **Status duration:** Every status application in this first roster lasts **1 Turn** of the affected unit. The duration is reduced after that unit completes its next action.
-- **Workplace specialty:** Every C/B hero has one ideal workplace; every A/S hero has two. The suggested stationing bonus is +50% assignment effectiveness at each ideal workplace.
 - **Team size:** Five regular heroes. A possible companion sixth slot is a future concept, not part of this initial roster.
 - **Workplace specialties:** Every hero has one ideal workplace at C/B rank and two at A/S rank. These are places where that hero's profession makes them especially effective.
 - **Assignment bonus proposal:** A hero stationed at an ideal workplace receives **+50% assignment effectiveness** there. The exact output affected (production, research, expedition preparation, spiritual tending, etc.) is a working proposal and may be tuned.
@@ -35,7 +34,7 @@ The three primary attributes are **Power**, **Magic** and **Focus**. Each hero h
 | A | 120 | 100–120% Primary Attribute |
 | S | 140 | 100–150% Primary Attribute |
 
-The individual values are distributed to give heroes different profiles while preserving the total budget for their starting rank.
+The individual values are distributed to give heroes different profiles while preserving the total budget for their starting rank. The coefficient range is a Basic Attack guideline; Ultimate coefficients may be higher, as shown in the individual skill descriptions.
 
 ### Base secondary-stat reference
 
@@ -323,7 +322,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Base attributes:** Power 32 · Magic 73 · Focus 35 (**Total: 140**)
 - **Base combat stats:** Health 1,260 · Attack 150 · Defence 60 · Speed 120
 - **Basic Attack — Silence Thread [Elemental · Hollow · Scaling: Magic]:** Deals **140% Magic** damage to one enemy and applies Unravelled for 1 Turn. If the target is already Unravelled, the attack deals **20% more damage**.
-- **Ultimate — Last Silence [Elemental · Hollow · Scaling: Magic]:** Deals **215% Magic** damage to all enemies. Unravelled enemies take **35% more damage**, and their Unravelled duration is extended.
+- **Ultimate — Last Silence [Elemental · Hollow · Scaling: Magic]:** Deals **215% Magic** damage to all enemies. Unravelled enemies take **35% more damage**, and their Unravelled duration is extended by **1 Turn**.
 - **Noteworthy:** A fast, fragile S-rank damage dealer whose entire kit revolves around maintaining and exploiting Unravelled.
 
 ## Radiant
