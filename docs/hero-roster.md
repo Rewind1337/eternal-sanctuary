@@ -10,8 +10,10 @@
 - **Title:** Every hero has a title from the beginning. It is hidden while the hero is C or B, and displayed once the hero reaches A or S.
 - **Aspects:** Verdant, Tidal, Machine, Hollow and Radiant are affinities, not factions or cultures. Different cultures and character archetypes can share an Aspect.
 - **Hero skills:** Every hero in this batch has exactly two skills: one Basic Attack and one Ultimate. No additional active skills and no passives are included in this first batch.
-- **Automation:** Combat is fully idle-able. On a hero's turn, the game automatically uses their Ultimate if their gauge is full; otherwise, it uses their Basic Attack. The player does not need to choose or trigger skills.
-- **Turn order:** Speed determines turn order, with higher-Speed heroes acting first.
+- **Automation:** Combat is fully idle-able. On a hero's turn, the game automatically uses their Ultimate if their gauge is full; otherwise, it uses their Basic Attack.
+- **Turn order:** Continuous action queue. Speed determines how long a unit waits before acting again; there are no global rounds.
+- **Targeting:** Skills define target patterns; autoplay chooses eligible targets using simple role-based priorities. Some skills deliberately target random units or groups. Manual target override during active play is a possible convenience, not a requirement.
+- **Team size:** Five regular heroes. A possible companion sixth slot is a future concept, not part of this initial roster.
 - **Critical stats:** All heroes begin with 10% Critical Rate and 150% Critical Damage. Other secondary stats can use shared defaults until needed.
 
 ## 2. First-pass stat framework
@@ -42,28 +44,24 @@ Individual heroes vary slightly around these rank baselines to support different
 | A | 1,200 | 120 | 58 | 105 |
 | S | 1,350 | 140 | 68 | 110 |
 
-### Growth and damage assumptions
+### Growth and skill-scaling assumptions
 
 - **Normal levels:** Stats are intended to increase by fixed, linear amounts per level.
-- **10-level milestones:** Every tenth level will have a separate milestone upgrade that multiplicatively improves stats. This is distinct from normal linear level growth and from Promotion; it does not change the hero's Rank or reveal their title by itself.
-- **Promotion:** C/B heroes may eventually be promoted to A/S. The process, costs and stat changes are intentionally out of scope here.
-- **Skill percentages:** Damage coefficients below are percentages of the hero's Attack. Healing and shielding coefficients are also expressed as percentages of Attack where applicable.
-- **Primary-attribute formula:** The exact way Power, Magic and Focus modify skill output is still open. To keep this first roster readable and easy to balance, the listed skill coefficients use Attack as their reference value; do not treat this as the final full damage formula.
-- **Rank complexity:** C kits are simple and modest; B kits are straightforward with almost no conditional synergy; A kits introduce occasional situational synergy; both the Basic Attack and Ultimate of S heroes have deliberate synergy with their status or another part of their kit.
-- **Area damage:** Multi-target coefficients are intentionally lower than single-target coefficients.
-- **Status effects:** Rooted, Soaked, Jammed, Unravelled, Soulmarked and Bleed remain working status concepts from the main design notes. Their exact values and durations still need a later balance pass.
-- **Status reactions:** All 15 two-status reactions are intended core combat features, not shelved. See [`game-design.md`](game-design.md) for the trigger rules and full catalogue. Individual hero skills apply the primary statuses that allow these shared reactions to trigger.
+- **10-level milestones:** Every 10 levels unlocks a separate upgrade requiring resources. A multiplicative stat improvement remains the intended direction, but its exact effect and cost are open. This does not change the hero's Rank or reveal their title by itself.
+- **Upgrade resources:** Potential sources include Expeditions, combat rewards and sanctuary production such as the Conservatory / Greenhouse.
+- **Promotion:** C/B heroes may eventually be promoted toward S. Promotion is separate from level growth and the 10-level upgrade; its process, costs and stat changes are out of scope for this first roster.
+- **Scaling source:** Each skill must explicitly declare a scaling source. The intended default is the hero's Primary Attribute (Power, Magic or Focus), although a skill may choose a different primary attribute. Health and Speed are possible special scaling sources for later consideration, not confirmed for this first batch.
+- **Current coefficient caveat:** Existing skill descriptions still express percentages against Attack because that was the reference used in the first draft. These percentages are provisional comparison values, not final formulas. They must be recalibrated to the selected attribute-scaling system before implementation or serious balance testing.
+- **Rank / kit direction:** C-rank heroes have simple, lower-coefficient kits; B-rank heroes have little conditional synergy; A-rank heroes introduce situational synergies; S-rank heroes have synergies throughout their kits. The current rank coefficient bands are guidelines, not hard limits for every skill.
 
-### Ultimate gauge — initial test proposal
+### Ultimate gauge — universal starting baseline
 
-- Use one shared **100-point Ultimate gauge** per hero.
-- A Basic Attack grants **25 gauge**.
-- Taking an enemy hit grants **10 gauge**.
-- When the gauge reaches 100, the Ultimate is automatically used instead of the hero's next Basic Attack.
-- After the Ultimate, the gauge resets to 0.
-- No separate Ultimate cooldown is needed. Gauge generation can be tuned later, but should remain consistent and easy to understand.
-
----
+- Each hero has an individual gauge with a maximum of 100.
+- A Basic Attack grants 25 gauge.
+- Taking an enemy hit grants 10 gauge.
+- When the gauge reaches 100, the Ultimate automatically replaces the hero's next Basic Attack.
+- The gauge is expected to reset after the Ultimate is used; confirm exact reset and overflow behaviour during the combat prototype.
+- Future passives, Promotion effects or equipment may modify or improve gauge generation. The values above are the shared baseline for the first roster.
 
 # 3. Hero roster
 
@@ -366,15 +364,19 @@ Individual heroes vary slightly around these rank baselines to support different
 
 # 4. Implementation notes and open decisions
 
-- **Keep hero definitions data-driven.** Store names, titles, rank, Aspect, attributes, base stats and skill definitions as data rather than hard-coding individual hero behaviour into UI components.
-- **Keep combat resolution separate from React.** A pure JavaScript combat engine should process turns, gauge changes, targeting, damage, healing, shields and statuses. React should display the battle state and controls, not own the battle rules.
-- **Use shared effect types.** Basic damage, area damage, healing, shielding and status application should be reusable effect definitions. Most hero differences should come from data and a small set of supported conditions.
-- **Decide the primary-attribute formula before final balancing.** Power, Magic and Focus need a clear mechanical contribution; the Attack percentages in this document are a provisional common reference, not a final formula.
-- **Tune the gauge with simulations.** The suggested 25 gauge per Basic Attack and 10 per received hit should be tested against different Speed values, team roles and enemy damage. Avoid hero-specific gauge rules until the baseline feels good.
-- **Keep status effects and reactions deterministic.** Choose the exact behaviour and duration for Rooted, Soaked, Jammed, Unravelled, Soulmarked and Bleed. Implement all 15 planned pair reactions, but do not allow reaction effects to chain into additional reactions in the first version.
-- **Decide target rules centrally.** Use a small shared set: one enemy, lowest-Health enemy, two enemies, all enemies, lowest-Health ally, or all allies.
+- **Keep hero definitions data-driven.** Store names, titles, rank, Aspect, attributes, base stats, each skill's explicit scaling source, targeting pattern and effect definitions as data.
+- **Keep combat resolution separate from React.** A pure JavaScript combat engine should process the continuous action queue, gauge changes, targeting, damage, healing, shields, status durations and reactions. React should display the battle state and optional target override, not own the battle rules.
+- **Use shared effect types.** Single-target damage, multi-target damage, healing, shielding, status application and reactions should be reusable effect definitions.
+- **Finalize attribute scaling before balancing.** Existing Attack percentages are placeholders. Each skill should store an explicit scaling source, with the hero's Primary Attribute as the default. Health and Speed scaling remain possible future additions.
+- **Tune the gauge with simulations.** Test the shared baseline of 100 maximum, +25 after a Basic Attack and +10 when hit against different Speed values, team roles and enemy damage. Later passives, Promotion effects and equipment may modify it.
+- **Implement per-unit Turn durations.** Buffs, debuffs and control effects count down after the affected unit completes a Basic Attack or Ultimate. There are no global rounds.
+- **Implement all 15 reactions.** Both triggering statuses are consumed. A small subset of reactions may explicitly reapply a primary status; define reaction chaining rules carefully.
+- **Build simple role-based target priorities.** Keep skill target patterns separate from AI choice. Add a manual target override only for active play and only when a skill supports selection.
+- **Model campaign content as data.** Chapters, Stages, Waves, enemy layouts and boss modifiers should be authored in structured data, not generated randomly.
 - **Revisit passive skills later.** This first batch intentionally leaves every passive slot empty. Add passives only when a hero needs identity that cannot be expressed through their Basic Attack and Ultimate.
-- **Keep the rank budgets visible during balance passes.** C = 90, B = 105, A = 120 and S = 140 primary-attribute points at level 1. Individual distributions and secondary stats can vary by role, but rank should remain meaningful.
+- **Keep the rank budgets visible during balance passes.** C = 90, B = 105, A = 120 and S = 140 primary-attribute points at level 1. These are a current baseline, not immutable final values.
+
+
 
 ## Design inspiration
 
