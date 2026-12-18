@@ -239,7 +239,7 @@ There are six primary statuses: one for each Aspect and one Physical status. The
 | Machine | **Jammed** | Ultimate resource generation | Reduces Ultimate gauge gained by the target from all sources by **50% for 1 Turn**. It does not remove gauge the target already has. |
 | Hollow | **Unravelled** | Status resistance | Reduces Effect Resistance by **20 percentage points for 1 Turn**. |
 | Radiant | **Soulmarked** | Target-linked life leech | Heroes dealing damage to the Soulmarked target restore Health equal to **10% of damage dealt for 1 Turn**. |
-| Physical | **Bleed** | Guaranteed damage over time | Bleed is always applied when a skill specifies it. At the start of each of the affected unit's Turns while Bleed is active, before it acts, it deals ordinary damage equal to **10% of the affected unit's Max Health**. |
+| Physical | **Bleed** | Guaranteed damage over time | Bleed is always applied when a skill specifies it. At the start of each of the affected unit's Turns while Bleed is active, before it acts, it deals ordinary damage equal to **10% of the affected unit's Max Health**. It has no Aspect matchup, cannot critically hit, and bypasses shields to damage Health directly; target Defence and other applicable non-Aspect damage modifiers still apply. |
 
 The status names are decided. Rooted, Soaked, Jammed and Unravelled use the effects shown above as the current baseline. Soulmarked and ordinary Bleed retain their stated effects; balance values can still be revisited through playtesting.
 
@@ -257,6 +257,7 @@ The status names are decided. Rooted, Soaked, Jammed and Unravelled use the effe
 - A duration decreases after the affected unit completes a skill action, whether it used a Basic Attack or Ultimate.
 - Every direct status application in the first 25-hero roster lasts **1 Turn**.
 - A 1-Turn Bleed deals its damage at the start of the affected unit's next Turn, before that unit takes its action. It then expires after that Turn's action.
+- Ordinary Bleed is not True Damage: it is based on 10% of the affected unit's Max Health, ignores Aspect matchups and critical hits, and bypasses shields, but it is still mitigated by Defence and affected by other applicable non-Aspect damage modifiers.
 - When the same ordinary status is successfully applied again outside a reaction, compare durations: the new application replaces the existing one only if its duration is longer. An equal or shorter application does not refresh, shorten or stack the existing status.
 - Same-Aspect repeats and Bleed + Bleed are handled by their reaction rules below rather than ordinary reapplication.
 - Some future effects may be explicitly non-removable, but non-removable effects are out of scope for the initial hero roster.
@@ -340,7 +341,7 @@ These use the exact effect recipients and values below. The beneficial effect is
 - **Verdant Renewal** is an immediate healing event, not a status.
 - **Reinforced Circuit** is an immediate shield grant, not a status. The shield follows the general shield rules.
 - **Rising Tide**, **Veil Alignment**, **Dawn's Favor** and **Soultide** are actual beneficial statuses applied to the triggering hero for 1 Turn.
-- **Hemorrhage** is an amplified Bleed status applied to the affected target for 1 Turn. At the start of the affected unit's next Turn, before it acts, it deals True Damage equal to **10% of that unit's Max Health**. This exact amount is dealt directly to Health and cannot be changed by Defence, shields, Aspect matchups, critical hits, buffs, debuffs or any other damage modifier.
+- **Hemorrhage** is an amplified Bleed status applied to the affected target for 1 Turn. At the start of the affected unit's next Turn, before it acts, it deals True Damage equal to **10% of that unit's Max Health**. This exact amount is dealt directly to Health and cannot be changed by Defence, shields, Aspect matchups, critical hits, buffs, debuffs or any other damage modifier. Neither ordinary Bleed nor Hemorrhage can critically hit. Both bypass shields; only Hemorrhage bypasses all other mitigation and modifiers.
 - The rest of the reactions are effect events or explicitly described temporary effects, not new primary Aspect statuses.
 
 The 21 reaction concepts are intended to cover different outcomes: direct damage, True Damage, shield removal, buffs, debuffs, dispels, cleansing, healing, shielding, gauge manipulation and damage prevention. Damage-dealing reactions use Defence and normal damage modifiers but skip Aspect matchups; Hemorrhage is the explicit True Damage exception. All coefficients and values are first-pass proposals and need simulation.
@@ -519,11 +520,10 @@ The following questions are deliberately ordered by implementation dependency. T
 2. **Critical healing and shields:** Should healing and shields remain unable to critically hit, or should a future character/build be able to crit-heal?
 3. **Reaction chaining:** Can statuses applied by a reaction trigger another reaction immediately, or should reactions resolve only once per original skill action?
 4. **Reaction tuning:** Are the 21 reaction names and effect concepts acceptable? Which individual values should be adjusted before implementation?
-5. **Ordinary Bleed damage processing:** Bleed's base amount is 10% of the affected unit's Max Health and it uses ordinary damage processing. Should the tick inherit the original applying hero's Aspect for the per-target matchup and be eligible to critically hit, like other ordinary damage?
-6. **Hemorrhage reapplication:** What should happen if another Bleed application hits a target that is already affected by Hemorrhage?
-7. **Effect Accuracy / Resistance:** Should the additive percentage-point formula be used for all chance-based status applications, with the final chance clamped between 0% and 100%? Bleed is excluded because its application is guaranteed.
-8. **Enemy reactions:** Should enemy-applied statuses be able to trigger reactions against the player's team?
-9. **Speed queue and targeting:** What is the exact Speed-to-action-delay formula, tie-breaking behaviour and handling of defeated units? What target priorities should each role use, and which skill patterns permit manual target override during active play?
+5. **Hemorrhage reapplication:** What should happen if another Bleed application hits a target that is already affected by Hemorrhage?
+6. **Effect Accuracy / Resistance:** Should the additive percentage-point formula be used for all chance-based status applications, with the final chance clamped between 0% and 100%? Bleed is excluded because its application is guaranteed.
+7. **Enemy reactions:** Should enemy-applied statuses be able to trigger reactions against the player's team?
+8. **Speed queue and targeting:** What is the exact Speed-to-action-delay formula, tie-breaking behaviour and handling of defeated units? What target priorities should each role use, and which skill patterns permit manual target override during active play?
 
 ## 3.2 Progression and game-loop questions
 
@@ -562,9 +562,10 @@ The following questions are deliberately ordered by implementation dependency. T
 - **Secondary stats:** Health, Defence, Speed, Critical Rate, Critical Damage, Effect Accuracy and Effect Resistance. Attack and Accuracy are removed.
 - **Status chance:** Base chance + attacker Effect Accuracy − target Effect Resistance, clamped to 0–100% for chance-based statuses. Bleed is guaranteed and ignores this formula.
 - **Aspects:** Verdant, Tidal, Machine, Hollow, Radiant; fundamental affinities shared by multiple cultures. Apply the attacker's Aspect matchup separately to each target hit.
-- **Primary statuses:** Rooted (-10% Speed), Soaked (-10% Defence), Jammed (-50% Ultimate gauge gained), Unravelled (-20 percentage points Effect Resistance), Soulmarked (10% damage-to-Health return) and guaranteed Bleed (10% of the affected unit's Max Health as ordinary damage at the start of each affected Turn while active).
+- **Primary statuses:** Rooted (-10% Speed), Soaked (-10% Defence), Jammed (-50% Ultimate gauge gained), Unravelled (-20 percentage points Effect Resistance), Soulmarked (10% damage-to-Health return) and guaranteed Bleed (10% of the affected unit's Max Health as ordinary damage at the start of each affected Turn while active; no Aspect matchup or critical hits; bypasses shields but still uses Defence and other applicable non-Aspect modifiers).
 - **Status duration:** Effects last a number of the affected unit's own Turns. Direct statuses in the first 25-hero roster last 1 Turn. Reapplication outside reactions replaces an existing status only when the new duration is longer.
 - **Reactions:** 21 total pairings: 15 different-status combinations, five same-Aspect repeat reactions and Bleed + Bleed. Both triggering applications are consumed; Bleed + Bleed creates 1-Turn Hemorrhage, which deals 10% of the affected unit's Max Health as fixed True Damage directly to Health.
+- **Bleed damage:** No Aspect matchup or critical hits; bypasses shields, but ordinary Bleed is still mitigated by Defence and other applicable non-Aspect damage modifiers.
 - **Reaction damage:** No Aspect matchup multiplier; target Defence and other normal damage modifiers still apply. Hemorrhage is fixed True Damage that bypasses Defence, shields and all other modifiers.
 - **Same-Aspect reaction recipients:** Verdant Renewal, Rising Tide, Reinforced Circuit, Veil Alignment and Dawn's Favor affect the hero that applied the second status.
 - **Hero kit:** One Basic Attack and one automatically triggered Ultimate; no additional active skills. Passives may be introduced later; the first 25 heroes have none.
