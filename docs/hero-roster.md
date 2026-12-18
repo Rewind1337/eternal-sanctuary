@@ -51,7 +51,7 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - Damage has no Physical or Elemental type; all damage uses the same calculation.
 - Every skill declares its scaling stat. The base value is that stat multiplied by the skill coefficient.
-- A skill may apply one of the five Aspect statuses or Bleed; status application is independent of damage calculation.
+- A skill may apply one of the five Aspect statuses or Bleed; status application is independent of damage calculation. Bleed is guaranteed whenever listed and has no application chance.
 - The acting hero's Aspect determines the target matchup multiplier for damage.
 - Defence mitigates damage using the working formula `100 / (100 + Defence)`.
 - Combined proposal: `Final Damage = (Scaling Stat × Coefficient / 100) × Aspect Multiplier × (100 / (100 + Target Defence)) × Critical Multiplier × Other Modifiers`.
@@ -101,12 +101,12 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** B (title hidden until A)
 - **Theme / role:** A woodland pathfinder who protects the overgrown trails around the sanctuary with a recurved bow.
-- **Combat identity:** A straightforward single-target marksman with a chance to apply Bleed.
+- **Combat identity:** A straightforward single-target marksman with a guaranteed Bleed application.
 - **Primary Attribute:** Power
 - **Ideal workplace:** Harbour / Lighthouse — Trail Forager.
 - **Base attributes:** Power 48 · Magic 25 · Focus 32 (**Total: 105**)
 - **Base combat stats:** Health 1,100 · Defence 56 · Speed 96
-- **Basic Attack — Trail Arrow [Scaling: Power]:** Deals **100% Power** damage to one enemy and has a **20% chance** to apply Bleed for 1 Turn.
+- **Basic Attack — Trail Arrow [Scaling: Power]:** Deals **100% Power** damage to one enemy and applies Bleed for 1 Turn.
 - **Ultimate — Falling Branch [Scaling: Power]:** Fires a heavy shot for **210% Power** damage to one enemy.
 - **Noteworthy:** Straightforward single-target damage without a conditional combo. A dependable early-game ranger.
 
@@ -226,12 +226,12 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - **Starting Rank:** C (title hidden until A)
 - **Theme / role:** An enthusiastic scrap tinkerer who builds small devices from discarded workshop parts. More inventive than careful.
-- **Combat identity:** A low-rank precision attacker with occasional Bleed application and a strong single-target Ultimate.
+- **Combat identity:** A low-rank precision attacker with reliable Bleed application and a strong single-target Ultimate.
 - **Primary Attribute:** Focus
 - **Ideal workplace:** Forge / Armory — Scrap Tinkerer.
 - **Base attributes:** Power 27 · Magic 24 · Focus 39 (**Total: 90**)
 - **Base combat stats:** Health 950 · Defence 48 · Speed 96
-- **Basic Attack — Wrench Tap [Scaling: Focus]:** Deals **80% Focus** damage to one enemy and has a **15% chance** to apply Bleed for 1 Turn.
+- **Basic Attack — Wrench Tap [Scaling: Focus]:** Deals **80% Focus** damage to one enemy and applies Bleed for 1 Turn.
 - **Ultimate — Springloaded Strike [Scaling: Focus]:** Releases an over-wound mechanism for **170% Focus** damage to one enemy.
 - **Noteworthy:** A deliberately uncomplicated Machine starter who relies on straightforward attacks.
 
@@ -313,7 +313,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Harbour / Lighthouse — Courier and Wayfinder.
 - **Base attributes:** Power 29 · Magic 28 · Focus 48 (**Total: 105**)
 - **Base combat stats:** Health 980 · Defence 46 · Speed 112
-- **Basic Attack — Quiet Cut [Scaling: Focus]:** Deals **105% Focus** damage to the enemy with the lowest current Health and has a **20% chance** to apply Bleed for 1 Turn.
+- **Basic Attack — Quiet Cut [Scaling: Focus]:** Deals **105% Focus** damage to the enemy with the lowest current Health and applies Bleed for 1 Turn.
 - **Ultimate — Veil Crossing [Scaling: Focus]:** Strikes the enemy with the lowest current Health for **210% Focus** damage.
 - **Noteworthy:** A straightforward finisher who prioritizes weakened enemies without adding a complicated conditional effect to the B-rank kit.
 
@@ -382,7 +382,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Spirit Sanctuary — Gate Guardian.
 - **Base attributes:** Power 47 · Magic 28 · Focus 30 (**Total: 105**)
 - **Base combat stats:** Health 1,150 · Defence 58 · Speed 94
-- **Basic Attack — Sunward Slash [Scaling: Power]:** Deals **95% Power** damage to one enemy and has a **20% chance** to apply Bleed for 1 Turn.
+- **Basic Attack — Sunward Slash [Scaling: Power]:** Deals **95% Power** damage to one enemy and applies Bleed for 1 Turn.
 - **Ultimate — Dawnwall [Scaling: Power]:** Grants all allies **15% damage reduction for 1 Turn**.
 - **Noteworthy:** A straightforward defensive B-rank hero with no conditional setup.
 
@@ -432,10 +432,10 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Keep hero definitions data-driven.** Store names, titles, rank, Aspect, attributes, base stats, each skill's explicit scaling source, targeting pattern and effect definitions as data.
 - **Keep combat resolution separate from React.** A pure JavaScript combat engine should process the continuous action queue, gauge changes, targeting, damage, healing, shields, status durations and reactions. React should display the battle state and optional target override, not own the battle rules.
 - **Use shared effect types.** Single-target damage, multi-target damage, healing, shielding, status application and reactions should be reusable effect definitions. Remove the obsolete Physical/Elemental damage-type property.
-- **Finalize damage mitigation before balancing.** Each skill directly multiplies its declared scaling stat by its coefficient. Confirm the Defence curve, Aspect matchup application and modifier stacking before the first balance pass.
+- **Use the selected Defence curve.** Each skill directly multiplies its declared scaling stat by its coefficient. Apply Aspect matchups per target; reaction damage skips that multiplier but still uses Defence and other normal modifiers.
 - **Tune the gauge with simulations.** Test the shared baseline of 100 maximum, +25 after a Basic Attack and +10 when hit against different Speed values, team roles and enemy damage. Later passives, Promotion effects and equipment may modify it.
-- **Implement per-unit Turn durations.** Buffs, debuffs and control effects count down after the affected unit completes a Basic Attack or Ultimate. There are no global rounds.
-- **Implement all 21 reactions.** Both triggering applications are consumed. Five same-Aspect reactions apply a self-buff or immediate benefit to the unit that applied the second status; Bleed + Bleed has its own reaction.
+- **Implement per-unit Turn durations.** Buffs, debuffs and control effects count down after the affected unit completes a Basic Attack or Ultimate. Bleed and Hemorrhage tick at the start of the affected unit's Turn, before its action. There are no global rounds.
+- **Implement all 21 reactions.** Both triggering applications are consumed. Five same-Aspect reactions apply a self-buff or immediate benefit to the unit that applied the second status; Bleed + Bleed creates a 1-Turn Hemorrhage status on the affected target.
 - **Build simple role-based target priorities.** Keep skill target patterns separate from AI choice. Add a manual target override only for active play and only when a skill supports selection.
 - **Model campaign content as data.** Chapters, Stages, Waves, enemy layouts and boss modifiers should be authored in structured data, not generated randomly.
 - **Revisit passive skills later.** This first batch intentionally leaves every passive slot empty. Add passives only when a hero needs identity that cannot be expressed through their Basic Attack and Ultimate.
