@@ -197,37 +197,38 @@ The current concept is one baseline status for each Aspect, plus one Physical st
 
 | Source / affinity | Status | Current working effect | Status of design |
 |---|---|---|---|
-| Verdant | **Rooted** | Reduces Speed by 15% for 2 Turns. | Working proposal |
-| Tidal | **Soaked** | Increases incoming Physical damage by 10% for 2 Turns. | Working proposal; exact effect not approved |
-| Machine | **Jammed** | Prevents the target from gaining Ultimate gauge for 1 Turn. | Working proposal; exact effect not approved |
-| Hollow | **Unravelled** | Reduces resistance to status applications by 20% for 2 Turns. | Working proposal |
-| Radiant | **Soulmarked** | For 2 Turns, damage dealt to the target restores a small amount of HP to the attacking team. | Working proposal |
-| Physical | **Bleed** | Deals damage over time. | Status name decided; exact values and rules open |
+| Verdant | **Rooted** | Reduces Speed by 15% while active. | Working proposal |
+| Tidal | **Soaked** | Increases incoming Physical damage by 10% while active. | Working proposal |
+| Machine | **Jammed** | Prevents the target from gaining Ultimate gauge while active. | Working proposal |
+| Hollow | **Unravelled** | Reduces resistance to status applications by 20% while active. | Working proposal |
+| Radiant | **Soulmarked** | Damage dealt to the target restores a small amount of HP to the attacking team while active. | Working proposal |
+| Physical | **Bleed** | Deals damage over time while active. | Status name decided; exact values open |
 
 ### Duration, reapplication and removal
 
 - All buffs, debuffs and control effects use durations measured in the **affected unit's own Turns**, not global rounds.
 - A duration decreases after the affected unit completes a skill action, whether Basic Attack or Ultimate. Example: 3 Turns → 2 → 1 → expires.
-- The distinction matters because combat uses a continuous action queue. A faster unit may consume its own status durations more frequently by taking actions more often.
-- Exact duration and reapplication rules are still open: effects may refresh, stack, replace or follow individual status rules.
+- Every direct status application in the first 25-hero roster lasts **1 Turn**. This is the chosen starting duration for this batch, not a permanent restriction on future heroes or effects.
+- A faster unit may consume its own status durations more frequently by taking actions more often.
+- Reapplication and stacking rules beyond the same-Aspect reaction proposal remain open; effects may refresh, stack, replace or follow individual status rules.
 - Some future effects may be explicitly non-removable, but non-removable effects are out of scope for the initial hero roster.
 - Bleed is the chosen Physical status. Any Aspect can apply it through a suitable Physical skill.
 - The exact mechanics and values of the five Aspect statuses and Bleed remain to be finalized.
 
 ## 1.8 Status reactions
 
-**Decided direction — retained core feature:** Status-combination reactions are part of the combat design and are intended to be implemented; they are not shelved. There are 15 planned pairings: the ten unique pairs among the five Aspect statuses, plus the five pairings between Bleed and an Aspect status. The reactions should reward team composition while remaining fully automatic.
+**Decided direction — core feature:** The 15 mixed-status reactions are part of the combat design and are intended to be implemented; they are not shelved. There are ten unique pairs among the five Aspect statuses, plus the five pairings between Bleed and an Aspect status. In addition, five same-Aspect repeat-application reactions are proposed below, which would bring the total to 20 if approved. Reactions should reward team composition while remaining fully automatic.
 
 ### Reaction resolution — partly decided, partly open
 
 **Decided:**
 - A reaction consumes the two primary statuses that triggered it.
-- All 15 planned pairings remain part of the intended combat system.
+- All 15 mixed-status pairings remain part of the intended combat system. Five same-Aspect repeat-application pairings are additionally proposed below.
 
 **Still to define:**
 - A reaction is expected to trigger when a second, different primary status is successfully applied to a unit that already has the other required status. Pair order is intended to be irrelevant.
 - The catalogue is primarily written around enemies carrying the required statuses. Whether reactions can also trigger on allies, and whether enemy-applied statuses can trigger reactions against the player's team, remain open.
-- Some selected reactions may apply a new primary Aspect status after consuming the two triggering statuses. This is an intentional design possibility that can reinforce Aspect identity; it should be reserved for specific reactions, not used everywhere. Breaker Wave's Soaked application is an existing example.
+- Some selected reactions may apply a new primary Aspect status after consuming the two triggering statuses. This is an intentional design possibility that can reinforce Aspect identity; it should be reserved for specific reactions, not used everywhere. Breaker Wave's Soaked application is an existing example. The proposed same-Aspect reactions are triggered by reapplying an existing Aspect status and consume both the existing and incoming application.
 - Whether a status reapplied by a reaction can immediately trigger another reaction, or only participate in a later ordinary application, remains open. Avoid accidental or infinite reaction chains.
 - Reactions resolve per affected unit; multi-target skills can trigger separate reactions on multiple eligible units.
 - Exact timing, status-consumption edge cases and values remain open.
@@ -253,6 +254,22 @@ All effects below are **working concepts**, not final balance values. Each pairi
 | Bleed + Jammed | **Shatterpoint** | Breaks or heavily damages the target's shield and reduces its Defence. |
 | Bleed + Unravelled | **Nullstrike** | Removes one enemy buff and prevents the target from receiving new buffs briefly. |
 | Bleed + Soulmarked | **Last Rite** | Converts a portion of damage dealt into healing for the ally with the lowest Health and grants that ally Ultimate gauge. |
+
+### Proposed same-Aspect reactions — five additional pairings
+
+**Recommendation:** Add one repeat-application reaction for each of the five Aspect statuses. This would expand the reaction catalogue from 15 mixed-status pairings to **20 total reactions**. These five additions are proposals for approval, not yet locked decisions.
+
+**Proposed trigger rule:** If a unit already has an Aspect status and the same status is successfully applied to it again, consume the existing status and the new application, then trigger that Aspect's same-Aspect reaction. The status does not refresh or stack in this case. The reaction benefits the team that applied the second status, subject to a later decision about ally/enemy reaction scope.
+
+| Repeated status | Reaction | Proposed team benefit |
+|---|---|---|
+| Rooted + Rooted | **Verdant Renewal** | Restores **10% of each ally's Max Health**. |
+| Soaked + Soaked | **Rising Tide** | Grants all allies **+10% Evasion for 1 Turn**. |
+| Jammed + Jammed | **Reinforced Circuit** | Grants each ally a shield equal to **10% of their Max Health**. |
+| Unravelled + Unravelled | **Veil Alignment** | Grants all allies **+10% Effect Accuracy for 1 Turn**. |
+| Soulmarked + Soulmarked | **Dawn's Favor** | Grants all allies **+10% Life Leech for 1 Turn**. |
+
+These effects are deliberately simple and mostly beneficial to the team. The names, effects and numbers are initial proposals and can be changed before implementation.
 
 **Balance and implementation notes:**
 
@@ -291,6 +308,8 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 - Assigned heroes generate resources, perform research, craft, explore, tend companions, or carry out other tasks over time.
 - Hero Aspect and personal job proficiency can affect assignment effectiveness.
 - Job specialisation should give lower-rank heroes a useful role outside combat.
+- Every C/B hero has one ideal workplace; every A/S hero has two. The first hero roster defines a profession and preferred building(s) for each character.
+- **Working proposal:** A hero assigned to an ideal workplace receives +50% assignment effectiveness there. The exact affected output should be consistent with the activity (production, research, tending, etc.) and is still open.
 
 ### Core building roster
 
@@ -435,7 +454,7 @@ The following questions are deliberately ordered by implementation dependency. T
 3. **Role-based targeting:** What simple target priority belongs to each combat role? Should Aspect advantage be a priority? Which skills allow a manual target override during active play, and what happens if a target is defeated before resolution?
 4. **Ultimate gauge details:** The universal baseline is 100 maximum, +25 after a Basic Attack and +10 when hit. Should an Ultimate reset the gauge to zero? Can passives, Promotion effects or equipment modify generation later? Can charge be blocked, removed or overflow?
 5. **Status effects:** What are the exact effects, application chances, durations and resistance checks for Rooted, Soaked, Jammed, Unravelled, Soulmarked and Bleed? Can different statuses coexist? Which reapplication rules apply to each status?
-6. **Reaction scope and chaining:** Reactions consume both triggering statuses. Do they trigger on allies as well as enemies? Can enemy-applied statuses trigger reactions? Which selected reactions should reapply a base status, and can that new status trigger another reaction?
+6. **Reaction scope and chaining:** Reactions consume both triggering statuses. Do they trigger on allies as well as enemies? Can enemy-applied statuses trigger reactions? Which selected mixed reactions should reapply a base status, and can that new status trigger another reaction? Should the five proposed same-Aspect reactions be included, and should their suggested team buffs/numbers change?
 7. **Reaction catalogue and tuning:** Are the 15 names and concepts acceptable as the initial set? Which effects resolve immediately versus last for Turns? What are their coefficients, durations and exact effect definitions?
 8. **Aspect matchups:** Confirm the 150% / 100% / 75% matchup multiplier for Elemental skills. Do Physical and non-damaging skills ignore Aspect matchups?
 9. **Critical hits and secondary stats:** Do Critical Rate and Critical Damage affect every damaging skill, including reaction damage? Can healing or shields critically scale? Which secondary stats are needed for the first combat prototype?
@@ -451,7 +470,7 @@ The following questions are deliberately ordered by implementation dependency. T
 14. **Campaign authoring:** What are the exact enemy formations for Chapter 1 Stages 9–10, the boss identities and modifiers, and the layouts of later Chapters? Will every Chapter use 10 Stages?
 15. **Campaign idle rewards:** Are reward rates based on the currently reached Stage, highest cleared Stage or another checkpoint? Which resources are included at launch, and how do rates scale?
 16. **Offline combat:** Is offline progress simulated as individual battles, summarized in bulk, or calculated from predefined campaign reward tables? What happens on a loss, and is there an offline time cap?
-17. **Sanctuary jobs:** Which jobs belong to each of the eight buildings? How should Aspect affinity, proficiency, hero rank and building upgrades affect output?
+17. **Sanctuary jobs:** Which jobs belong to each of the eight buildings? How should Aspect affinity, proficiency, hero rank and building upgrades affect output? Is the proposed +50% effectiveness bonus at each hero's ideal workplace appropriate?
 18. **Building progression:** Are all eight buildings available from the beginning, or should some unlock through campaign progress? Which buildings introduce core systems versus optional production?
 19. **Gacha and hero acquisition:** What summon rates, pity rules, duplicate handling and non-gacha acquisition sources should exist?
 
@@ -477,8 +496,8 @@ The following questions are deliberately ordered by implementation dependency. T
 - **Damage types:** Physical, Elemental, or no damage.
 - **Physical baseline status:** Bleed.
 - **Aspect statuses:** Rooted, Soaked, Jammed, Unravelled, Soulmarked.
-- **Status duration:** Buffs, debuffs and control effects last a number of the affected unit's own Turns and tick down after that unit uses a skill.
-- **Status reactions:** All 15 two-status combinations are intended core features. Both triggering statuses are consumed; selected reactions may reapply another primary status. Exact scope and chaining rules remain open.
+- **Status duration:** Buffs, debuffs and control effects last a number of the affected unit's own Turns and tick down after that unit uses a skill. All direct status applications in the first 25-hero roster last 1 Turn.
+- **Status reactions:** All 15 mixed-status combinations are intended core features. Both triggering statuses are consumed; selected reactions may reapply another primary status. Five additional same-Aspect repeat-application reactions are proposed, which would bring the total to 20 if approved.
 - **Hero kit:** One Basic Attack and one automatically triggered Ultimate; no additional active skills. Passives may be introduced later; the first 25 heroes have none.
 - **Turn system:** Continuous action queue; Speed controls the delay until a unit acts again. No global rounds.
 - **Targeting:** Role-based autoplay priorities with skill-defined target patterns; manual target override during active play is a possible convenience.
