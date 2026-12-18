@@ -76,8 +76,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 27 · Magic 38 · Focus 25 (**Total: 90**)
 - **Base combat stats:** Health 920 · Attack 86 · Defence 44 · Speed 98
-- **Basic Attack — Seedshot [Elemental · Verdant]:** Deals **80% Attack** damage to one enemy. Has a **20% chance** to apply Rooted for 1 turn.
-- **Ultimate — Briarburst [Elemental · Verdant]:** Deals **165% Attack** damage to one enemy and applies Rooted for 1 turn.
+- **Basic Attack — Seedshot [Elemental · Verdant · Scaling: Magic]:** Deals **80% Attack** damage to one enemy. Has a **20% chance** to apply Rooted for 1 turn.
+- **Ultimate — Briarburst [Elemental · Verdant · Scaling: Magic]:** Deals **165% Attack** damage to one enemy and applies Rooted for 1 turn.
 - **Noteworthy:** A deliberately simple entry-level Verdant hero; her value comes from reliable access to Rooted rather than complex combinations.
 
 ### Garrick — Thornrunner
@@ -87,8 +87,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Power
 - **Base attributes:** Power 48 · Magic 25 · Focus 32 (**Total: 105**)
 - **Base combat stats:** Health 1,100 · Attack 108 · Defence 56 · Speed 96
-- **Basic Attack — Trail Arrow [Physical]:** Deals **100% Attack** damage to one enemy and has a **20% chance** to apply Bleed for 2 turns.
-- **Ultimate — Falling Branch [Physical]:** Fires a heavy shot for **210% Attack** damage to one enemy.
+- **Basic Attack — Trail Arrow [Physical · Scaling: Power]:** Deals **100% Attack** damage to one enemy and has a **20% chance** to apply Bleed for 2 turns.
+- **Ultimate — Falling Branch [Physical · Scaling: Power]:** Fires a heavy shot for **210% Attack** damage to one enemy.
 - **Noteworthy:** Straightforward single-target damage without a conditional combo. A dependable early-game ranger.
 
 ### Elowen — The Briar Matron
@@ -98,8 +98,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 28 · Magic 57 · Focus 35 (**Total: 120**)
 - **Base combat stats:** Health 1,150 · Attack 122 · Defence 54 · Speed 108
-- **Basic Attack — Thornweave [Elemental · Verdant]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Rooted for 2 turns.
-- **Ultimate — Briar Verdict [Elemental · Verdant]:** Deals **235% Attack** damage to one enemy. Deals **25% more damage** if the target is already Rooted.
+- **Basic Attack — Thornweave [Elemental · Verdant · Scaling: Magic]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Rooted for 2 turns.
+- **Ultimate — Briar Verdict [Elemental · Verdant · Scaling: Magic]:** Deals **235% Attack** damage to one enemy. Deals **25% more damage** if the target is already Rooted.
 - **Noteworthy:** Her Basic Attack can set up her Ultimate, but the bonus depends on the target already being Rooted.
 
 ### Moss — Keeper of the Old Root
@@ -109,8 +109,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Power
 - **Base attributes:** Power 56 · Magic 28 · Focus 36 (**Total: 120**)
 - **Base combat stats:** Health 1,320 · Attack 116 · Defence 68 · Speed 94
-- **Basic Attack — Rootbound Fist [Physical]:** Deals **105% Attack** damage to one enemy. If that enemy is Rooted, Moss gains a small self-shield.
-- **Ultimate — Old-Growth Bastion [Elemental · Verdant]:** Deals **160% Attack** damage to all enemies and grants all allies a shield equal to **95% Attack**.
+- **Basic Attack — Rootbound Fist [Physical · Scaling: Power]:** Deals **105% Attack** damage to one enemy. If that enemy is Rooted, Moss gains a small self-shield.
+- **Ultimate — Old-Growth Bastion [Elemental · Verdant · Scaling: Power]:** Deals **160% Attack** damage to all enemies and grants all allies a shield equal to **95% Attack**.
 - **Noteworthy:** A defensive A-rank hero whose Basic Attack has a situational connection to Verdant control.
 
 ### Vaela — Heart of the First Grove
@@ -120,8 +120,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 35 · Magic 72 · Focus 33 (**Total: 140**)
 - **Base combat stats:** Health 1,340 · Attack 145 · Defence 67 · Speed 113
-- **Basic Attack — Verdant Pulse [Elemental · Verdant]:** Deals **135% Attack** damage to one enemy and applies Rooted. If the target is already Rooted, the attack deals **20% more damage**.
-- **Ultimate — Worldroot Awakening [Elemental · Verdant]:** Deals **205% Attack** damage to all enemies. Rooted enemies take **35% more damage** from this attack.
+- **Basic Attack — Verdant Pulse [Elemental · Verdant · Scaling: Magic]:** Deals **135% Attack** damage to one enemy and applies Rooted. If the target is already Rooted, the attack deals **20% more damage**.
+- **Ultimate — Worldroot Awakening [Elemental · Verdant · Scaling: Magic]:** Deals **205% Attack** damage to all enemies. Rooted enemies take **35% more damage** from this attack.
 - **Noteworthy:** Both skills interact directly with Rooted, making her Aspect identity and kit work together.
 
 ## Tidal
@@ -135,8 +135,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 28 · Magic 40 · Focus 22 (**Total: 90**)
 - **Base combat stats:** Health 880 · Attack 88 · Defence 42 · Speed 104
-- **Basic Attack — Shell Flick [Elemental · Tidal]:** Deals **80% Attack** damage to one enemy. Has a **20% chance** to apply Soaked for 1 turn.
-- **Ultimate — Pocket Tide [Elemental · Tidal]:** Sends a sudden surge through the enemy line, dealing **120% Attack** damage to all enemies.
+- **Basic Attack — Shell Flick [Elemental · Tidal · Scaling: Magic]:** Deals **80% Attack** damage to one enemy. Has a **20% chance** to apply Soaked for 1 turn.
+- **Ultimate — Pocket Tide [Elemental · Tidal · Scaling: Magic]:** Sends a sudden surge through the enemy line, dealing **120% Attack** damage to all enemies.
 - **Noteworthy:** A simple, lightly supportive area-damage option at the lowest rank.
 
 ### Corin — Harbour Breaker
@@ -146,8 +146,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Power
 - **Base attributes:** Power 46 · Magic 30 · Focus 29 (**Total: 105**)
 - **Base combat stats:** Health 1,020 · Attack 108 · Defence 48 · Speed 105
-- **Basic Attack — Spear Cast [Physical]:** Deals **100% Attack** damage to one enemy and has a **20% chance** to apply Bleed for 2 turns.
-- **Ultimate — Breaker Throw [Physical]:** Hurls the spear through the enemy formation, dealing **200% Attack** damage to one enemy.
+- **Basic Attack — Spear Cast [Physical · Scaling: Power]:** Deals **100% Attack** damage to one enemy and has a **20% chance** to apply Bleed for 2 turns.
+- **Ultimate — Breaker Throw [Physical · Scaling: Power]:** Hurls the spear through the enemy formation, dealing **200% Attack** damage to one enemy.
 - **Noteworthy:** A direct damage dealer with no special setup requirement.
 
 ### Maelis — Voice of the Undertow
@@ -157,8 +157,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 29 · Magic 59 · Focus 32 (**Total: 120**)
 - **Base combat stats:** Health 1,140 · Attack 120 · Defence 54 · Speed 110
-- **Basic Attack — Current Lash [Elemental · Tidal]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Soaked for 2 turns.
-- **Ultimate — Undertow Waltz [Elemental · Tidal]:** Deals **165% Attack** damage to all enemies. Soaked enemies take **20% more damage** from this attack.
+- **Basic Attack — Current Lash [Elemental · Tidal · Scaling: Magic]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Soaked for 2 turns.
+- **Ultimate — Undertow Waltz [Elemental · Tidal · Scaling: Magic]:** Deals **165% Attack** damage to all enemies. Soaked enemies take **20% more damage** from this attack.
 - **Noteworthy:** A light setup-and-payoff area attacker.
 
 ### Rook — The Saltwind Duelist
@@ -168,8 +168,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Focus
 - **Base attributes:** Power 31 · Magic 34 · Focus 55 (**Total: 120**)
 - **Base combat stats:** Health 1,100 · Attack 126 · Defence 52 · Speed 116
-- **Basic Attack — Saltcut [Elemental · Tidal]:** Deals **115% Attack** damage to one enemy and has a **25% chance** to apply Soaked for 2 turns.
-- **Ultimate — Saltwind Execution [Elemental · Tidal]:** Deals **245% Attack** damage to one enemy. Deals **25% more damage** if the target is Soaked.
+- **Basic Attack — Saltcut [Elemental · Tidal · Scaling: Focus]:** Deals **115% Attack** damage to one enemy and has a **25% chance** to apply Soaked for 2 turns.
+- **Ultimate — Saltwind Execution [Elemental · Tidal · Scaling: Focus]:** Deals **245% Attack** damage to one enemy. Deals **25% more damage** if the target is Soaked.
 - **Noteworthy:** A fast single-target specialist with a simple status-based damage bonus.
 
 ### Maren — Crown of the Deep
@@ -179,8 +179,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 36 · Magic 70 · Focus 34 (**Total: 140**)
 - **Base combat stats:** Health 1,300 · Attack 145 · Defence 64 · Speed 116
-- **Basic Attack — Deep Current [Elemental · Tidal]:** Deals **130% Attack** damage to two enemies and applies Soaked. Enemies already Soaked take **15% more damage**.
-- **Ultimate — Leviathan's Wake [Elemental · Tidal]:** Deals **215% Attack** damage to all enemies. Soaked enemies take **30% more damage** from this attack.
+- **Basic Attack — Deep Current [Elemental · Tidal · Scaling: Magic]:** Deals **130% Attack** damage to two enemies and applies Soaked. Enemies already Soaked take **15% more damage**.
+- **Ultimate — Leviathan's Wake [Elemental · Tidal · Scaling: Magic]:** Deals **215% Attack** damage to all enemies. Soaked enemies take **30% more damage** from this attack.
 - **Noteworthy:** Both attacks interact with Soaked; her multi-target Basic Attack helps prepare the entire enemy group for her Ultimate.
 
 ## Machine
@@ -194,8 +194,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Focus
 - **Base attributes:** Power 27 · Magic 24 · Focus 39 (**Total: 90**)
 - **Base combat stats:** Health 950 · Attack 92 · Defence 48 · Speed 96
-- **Basic Attack — Wrench Tap [Physical]:** Deals **80% Attack** damage to one enemy and has a **15% chance** to apply Bleed for 1 turn.
-- **Ultimate — Springloaded Strike [Physical]:** Releases an over-wound mechanism for **170% Attack** damage to one enemy.
+- **Basic Attack — Wrench Tap [Physical · Scaling: Focus]:** Deals **80% Attack** damage to one enemy and has a **15% chance** to apply Bleed for 1 turn.
+- **Ultimate — Springloaded Strike [Physical · Scaling: Focus]:** Releases an over-wound mechanism for **170% Attack** damage to one enemy.
 - **Noteworthy:** A deliberately uncomplicated Machine starter who relies on straightforward attacks.
 
 ### Dax — Ironhand
@@ -205,8 +205,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Power
 - **Base attributes:** Power 50 · Magic 25 · Focus 30 (**Total: 105**)
 - **Base combat stats:** Health 1,120 · Attack 110 · Defence 56 · Speed 98
-- **Basic Attack — Hammer Blow [Physical]:** Deals **105% Attack** damage to one enemy.
-- **Ultimate — Furnace Slam [Physical]:** Slams the ground with a heated hammer, dealing **140% Attack** damage to all enemies.
+- **Basic Attack — Hammer Blow [Physical · Scaling: Power]:** Deals **105% Attack** damage to one enemy.
+- **Ultimate — Furnace Slam [Physical · Scaling: Power]:** Slams the ground with a heated hammer, dealing **140% Attack** damage to all enemies.
 - **Noteworthy:** Simple, reliable area pressure without conditional effects.
 
 ### Vexa — The Copper Hound
@@ -216,8 +216,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Focus
 - **Base attributes:** Power 30 · Magic 36 · Focus 54 (**Total: 120**)
 - **Base combat stats:** Health 1,120 · Attack 128 · Defence 55 · Speed 106
-- **Basic Attack — Lock-on Bolt [Elemental · Machine]:** Deals **115% Attack** damage to one enemy and has a **30% chance** to apply Jammed for 1 turn.
-- **Ultimate — Copper Hound Barrage [Elemental · Machine]:** Fires a spread of guided shots, dealing **175% Attack** damage to all enemies. Jammed enemies take **20% more damage**.
+- **Basic Attack — Lock-on Bolt [Elemental · Machine · Scaling: Focus]:** Deals **115% Attack** damage to one enemy and has a **30% chance** to apply Jammed for 1 turn.
+- **Ultimate — Copper Hound Barrage [Elemental · Machine · Scaling: Focus]:** Fires a spread of guided shots, dealing **175% Attack** damage to all enemies. Jammed enemies take **20% more damage**.
 - **Noteworthy:** Her Basic Attack can set up a stronger multi-target Ultimate.
 
 ### Orla — The Brass Bastion
@@ -227,8 +227,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Power
 - **Base attributes:** Power 56 · Magic 29 · Focus 35 (**Total: 120**)
 - **Base combat stats:** Health 1,310 · Attack 118 · Defence 69 · Speed 96
-- **Basic Attack — Brass Guard [Physical]:** Deals **105% Attack** damage to one enemy.
-- **Ultimate — Aegis Protocol [No damage · Shield]:** Grants all allies a shield equal to **125% Attack**. The shield is stronger while at least one enemy is Jammed.
+- **Basic Attack — Brass Guard [Physical · Scaling: Power]:** Deals **105% Attack** damage to one enemy.
+- **Ultimate — Aegis Protocol [No damage · Shield · Scaling: Power]:** Grants all allies a shield equal to **125% Attack**. The shield is stronger while at least one enemy is Jammed.
 - **Noteworthy:** A defensive Machine hero whose Ultimate gains a situational bonus from the team's ability to disrupt enemies.
 
 ### Axiom — The Everturning
@@ -238,8 +238,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Focus
 - **Base attributes:** Power 36 · Magic 40 · Focus 64 (**Total: 140**)
 - **Base combat stats:** Health 1,380 · Attack 142 · Defence 72 · Speed 108
-- **Basic Attack — Clockwork Verdict [Elemental · Machine]:** Deals **135% Attack** damage to one enemy and applies Jammed. If the target is already Jammed, the attack deals **20% more damage**.
-- **Ultimate — Overclocked Judgment [Elemental · Machine]:** Deals **205% Attack** damage to all enemies. Jammed enemies take **30% more damage** from this attack.
+- **Basic Attack — Clockwork Verdict [Elemental · Machine · Scaling: Focus]:** Deals **135% Attack** damage to one enemy and applies Jammed. If the target is already Jammed, the attack deals **20% more damage**.
+- **Ultimate — Overclocked Judgment [Elemental · Machine · Scaling: Focus]:** Deals **205% Attack** damage to all enemies. Jammed enemies take **30% more damage** from this attack.
 - **Noteworthy:** A complete Jammed-based kit: the Basic Attack establishes disruption and the Ultimate exploits it across the enemy team.
 
 ## Hollow
@@ -253,8 +253,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 24 · Magic 42 · Focus 24 (**Total: 90**)
 - **Base combat stats:** Health 850 · Attack 90 · Defence 40 · Speed 107
-- **Basic Attack — Gloam Spark [Elemental · Hollow]:** Deals **80% Attack** damage to one enemy and has a **20% chance** to apply Unravelled for 1 turn.
-- **Ultimate — Lantern's End [Elemental · Hollow]:** Releases a pulse of hollow light, dealing **165% Attack** damage to one enemy.
+- **Basic Attack — Gloam Spark [Elemental · Hollow · Scaling: Magic]:** Deals **80% Attack** damage to one enemy and has a **20% chance** to apply Unravelled for 1 turn.
+- **Ultimate — Lantern's End [Elemental · Hollow · Scaling: Magic]:** Releases a pulse of hollow light, dealing **165% Attack** damage to one enemy.
 - **Noteworthy:** A fragile, quick starter with a small chance to weaken a target's resistance to effects.
 
 ### Sable — The Quiet Step
@@ -264,8 +264,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Focus
 - **Base attributes:** Power 29 · Magic 28 · Focus 48 (**Total: 105**)
 - **Base combat stats:** Health 980 · Attack 108 · Defence 46 · Speed 112
-- **Basic Attack — Quiet Cut [Physical]:** Deals **105% Attack** damage to the enemy with the lowest current Health and has a **20% chance** to apply Bleed for 2 turns.
-- **Ultimate — Veil Crossing [Physical]:** Strikes the enemy with the lowest current Health for **210% Attack** damage.
+- **Basic Attack — Quiet Cut [Physical · Scaling: Focus]:** Deals **105% Attack** damage to the enemy with the lowest current Health and has a **20% chance** to apply Bleed for 2 turns.
+- **Ultimate — Veil Crossing [Physical · Scaling: Focus]:** Strikes the enemy with the lowest current Health for **210% Attack** damage.
 - **Noteworthy:** A straightforward finisher who prioritizes weakened enemies without adding a complicated conditional effect to the B-rank kit.
 
 ### Ilyra — The Unwritten
@@ -275,8 +275,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 27 · Magic 58 · Focus 35 (**Total: 120**)
 - **Base combat stats:** Health 1,120 · Attack 126 · Defence 52 · Speed 109
-- **Basic Attack — Margin of Erasure [Elemental · Hollow]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Unravelled for 2 turns.
-- **Ultimate — Unwritten Sentence [Elemental · Hollow]:** Deals **170% Attack** damage to all enemies. Unravelled enemies take **20% more damage**.
+- **Basic Attack — Margin of Erasure [Elemental · Hollow · Scaling: Magic]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Unravelled for 2 turns.
+- **Ultimate — Unwritten Sentence [Elemental · Hollow · Scaling: Magic]:** Deals **170% Attack** damage to all enemies. Unravelled enemies take **20% more damage**.
 - **Noteworthy:** A status-oriented area attacker with a clear but situational damage payoff.
 
 ### Dorian — Keeper of the Empty Name
@@ -286,8 +286,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Focus
 - **Base attributes:** Power 32 · Magic 36 · Focus 52 (**Total: 120**)
 - **Base combat stats:** Health 1,180 · Attack 118 · Defence 57 · Speed 102
-- **Basic Attack — Name Unspoken [Elemental · Hollow]:** Deals **105% Attack** damage to one enemy and restores Health to the ally with the lowest Health.
-- **Ultimate — Empty Communion [Elemental · Hollow]:** Deals **220% Attack** damage to one enemy and restores Health to all allies equal to **20% of the damage dealt**. The healing is increased if the target is Unravelled.
+- **Basic Attack — Name Unspoken [Elemental · Hollow · Scaling: Focus]:** Deals **105% Attack** damage to one enemy and restores Health to the ally with the lowest Health.
+- **Ultimate — Empty Communion [Elemental · Hollow · Scaling: Focus]:** Deals **220% Attack** damage to one enemy and restores Health to all allies equal to **20% of the damage dealt**. The healing is increased if the target is Unravelled.
 - **Noteworthy:** A hybrid damage-and-sustain hero whose support improves against weakened enemies.
 
 ### Veyra — The Last Silence
@@ -297,8 +297,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 32 · Magic 73 · Focus 35 (**Total: 140**)
 - **Base combat stats:** Health 1,260 · Attack 150 · Defence 60 · Speed 120
-- **Basic Attack — Silence Thread [Elemental · Hollow]:** Deals **140% Attack** damage to one enemy and applies Unravelled. If the target is already Unravelled, the attack deals **20% more damage**.
-- **Ultimate — Last Silence [Elemental · Hollow]:** Deals **215% Attack** damage to all enemies. Unravelled enemies take **35% more damage**, and their Unravelled duration is extended.
+- **Basic Attack — Silence Thread [Elemental · Hollow · Scaling: Magic]:** Deals **140% Attack** damage to one enemy and applies Unravelled. If the target is already Unravelled, the attack deals **20% more damage**.
+- **Ultimate — Last Silence [Elemental · Hollow · Scaling: Magic]:** Deals **215% Attack** damage to all enemies. Unravelled enemies take **35% more damage**, and their Unravelled duration is extended.
 - **Noteworthy:** A fast, fragile S-rank damage dealer whose entire kit revolves around maintaining and exploiting Unravelled.
 
 ## Radiant
@@ -312,8 +312,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 26 · Magic 40 · Focus 24 (**Total: 90**)
 - **Base combat stats:** Health 910 · Attack 84 · Defence 46 · Speed 99
-- **Basic Attack — Candleglow [Elemental · Radiant]:** Deals **80% Attack** damage to one enemy and restores a small amount of Health to the ally with the lowest Health.
-- **Ultimate — Morning Bell [No damage · Healing]:** Calls a gentle wave of light that restores Health to all allies equal to **95% Attack**.
+- **Basic Attack — Candleglow [Elemental · Radiant · Scaling: Magic]:** Deals **80% Attack** damage to one enemy and restores a small amount of Health to the ally with the lowest Health.
+- **Ultimate — Morning Bell [No damage · Healing · Scaling: Magic]:** Calls a gentle wave of light that restores Health to all allies equal to **95% Attack**.
 - **Noteworthy:** A low-rank support hero with modest but reliable team sustain.
 
 ### Aric — Dawnbound
@@ -323,8 +323,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Power
 - **Base attributes:** Power 47 · Magic 28 · Focus 30 (**Total: 105**)
 - **Base combat stats:** Health 1,150 · Attack 102 · Defence 58 · Speed 94
-- **Basic Attack — Sunward Slash [Physical]:** Deals **95% Attack** damage to one enemy and has a **20% chance** to apply Bleed for 2 turns.
-- **Ultimate — Dawnwall [No damage · Shield]:** Grants all allies a shield equal to **105% Attack**.
+- **Basic Attack — Sunward Slash [Physical · Scaling: Power]:** Deals **95% Attack** damage to one enemy and has a **20% chance** to apply Bleed for 2 turns.
+- **Ultimate — Dawnwall [No damage · Shield · Scaling: Power]:** Grants all allies a shield equal to **105% Attack**.
 - **Noteworthy:** A straightforward defensive B-rank hero with no conditional setup.
 
 ### Eira — The Golden Verse
@@ -334,8 +334,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Focus
 - **Base attributes:** Power 30 · Magic 42 · Focus 48 (**Total: 120**)
 - **Base combat stats:** Health 1,140 · Attack 120 · Defence 53 · Speed 112
-- **Basic Attack — Golden Script [Elemental · Radiant]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Soulmarked for 2 turns.
-- **Ultimate — Solar Verse [Elemental · Radiant]:** Deals **170% Attack** damage to all enemies. Soulmarked enemies take **20% more damage**, and allies recover a small amount of Health when Eira damages them.
+- **Basic Attack — Golden Script [Elemental · Radiant · Scaling: Focus]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Soulmarked for 2 turns.
+- **Ultimate — Solar Verse [Elemental · Radiant · Scaling: Focus]:** Deals **170% Attack** damage to all enemies. Soulmarked enemies take **20% more damage**, and allies recover a small amount of Health when Eira damages them.
 - **Noteworthy:** A focused support-damage hybrid with a situational payoff against Soulmarked enemies.
 
 ### Serin — Hands of Morning
@@ -345,8 +345,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 28 · Magic 62 · Focus 30 (**Total: 120**)
 - **Base combat stats:** Health 1,240 · Attack 114 · Defence 62 · Speed 104
-- **Basic Attack — Gentle Dawn [Elemental · Radiant]:** Deals **105% Attack** damage to one enemy and heals the ally with the lowest Health.
-- **Ultimate — Hands of Morning [No damage · Healing]:** Restores Health to all allies equal to **150% Attack**. The healing is stronger while at least one enemy is Soulmarked.
+- **Basic Attack — Gentle Dawn [Elemental · Radiant · Scaling: Magic]:** Deals **105% Attack** damage to one enemy and heals the ally with the lowest Health.
+- **Ultimate — Hands of Morning [No damage · Healing · Scaling: Magic]:** Restores Health to all allies equal to **150% Attack**. The healing is stronger while at least one enemy is Soulmarked.
 - **Noteworthy:** A dedicated healer whose output benefits from Radiant status application elsewhere in the team.
 
 ### Solenne — The First Light
@@ -356,8 +356,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Primary Attribute:** Magic
 - **Base attributes:** Power 34 · Magic 72 · Focus 34 (**Total: 140**)
 - **Base combat stats:** Health 1,400 · Attack 138 · Defence 76 · Speed 110
-- **Basic Attack — First Radiance [Elemental · Radiant]:** Deals **130% Attack** damage to one enemy and applies Soulmarked. If the target is already Soulmarked, the ally with the lowest Health is healed.
-- **Ultimate — Daybreak Ascendant [Elemental · Radiant]:** Deals **200% Attack** damage to all enemies. Soulmarked enemies take **30% more damage**, and allies recover Health based on damage dealt to Soulmarked targets.
+- **Basic Attack — First Radiance [Elemental · Radiant · Scaling: Magic]:** Deals **130% Attack** damage to one enemy and applies Soulmarked. If the target is already Soulmarked, the ally with the lowest Health is healed.
+- **Ultimate — Daybreak Ascendant [Elemental · Radiant · Scaling: Magic]:** Deals **200% Attack** damage to all enemies. Soulmarked enemies take **30% more damage**, and allies recover Health based on damage dealt to Soulmarked targets.
 - **Noteworthy:** A durable S-rank support-damage hybrid whose Basic Attack and Ultimate both exploit Soulmarked.
 
 ---
