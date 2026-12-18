@@ -2,7 +2,7 @@
 
 > **Version 0.1 — Working roster, 25 heroes**  
 > This is the first implementation batch: one C, one B, two A and one S hero for each Aspect. Numbers and skills are first-pass balance values, not final tuning.
-> See [`game-design.md`](game-design.md) for the full combat rules, status effects, 15 mixed-status reactions, five same-Aspect reactions and Bleed + Bleed, sanctuary systems and thematic direction.
+> See [`game-design.md`](game-design.md) for the full combat rules, status effects, 15 mixed-status reactions, five same-Aspect reactions and Bleed + Bleed, progression systems and thematic direction. See [`prompting.txt`](prompting.txt) for the sprite inventory and image-generation prompts.
 
 ## 1. Roster rules
 
@@ -64,7 +64,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **10-level breakthroughs:** At levels 10, 20 and every subsequent 10-level milestone through 100, a separate resource-funded breakthrough multiplies current base stats by 1.10 and increases future per-level growth by another 10%, compounding multiplicatively. Exact stat scope, costs and final tuning are documented in the game design file.
 - **Aspect level materials:** Each hero uses materials matching their Aspect. Five material tiers are planned, with the tier advancing every 20 levels.
 - **Hero enhancement:** Each hero has one forced, linear path of eight upgrades. Odd-numbered upgrades provide numerical/stat improvements; even-numbered upgrades add a meaningful mechanical effect. Proposed level gates are 40, 60, 80 and 100, unlocking two upgrades at each gate.
-- **Skill progression:** Basic Attack and Ultimate each have their own independent eight-upgrade path, following the same odd/even pattern and level gates. Skill upgrades use manuals matching the skill's scaling attribute.
+- **Skill progression:** Basic Attack and Ultimate each have their own independent eight-node path using shared upgrade templates and level gates. Nodes 1/5 improve coefficients, 3/7 improve status chance or an effect-specific numerical fallback, and 2/4/6/8 adjust Ultimate gauge economy. Skill upgrades use manuals matching the skill's scaling attribute.
+- **Hero enhancement:** Every hero uses the same eight-node template. Primary-attribute nodes resolve from the hero's Primary Attribute; all other nodes are shared across the roster. See `game-design.md` for the node table and effects.
 - **Promotion:** Every hero can eventually be promoted to S. Promotion is separate from levels and breakthroughs and uses Aethermarks, rank materials and hero-specific fragments. Duplicate summons become fragments but are not mandatory.
 - **Scaling source:** Every skill explicitly names its scaling source and all coefficients use that stat directly. The hero's Primary Attribute is the default; a skill may deliberately choose another of Power, Magic or Focus. Health and Speed are possible special scaling sources for future skills, but are not used in this first batch.
 - **Base calculation:** A skill dealing 200% Focus damage uses the hero's Focus × 2.00 as its starting value. There is no Attack conversion stat.
