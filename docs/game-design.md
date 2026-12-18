@@ -51,6 +51,8 @@ The following secondary stats have been discussed:
 - Effect Accuracy
 - Effect Resistance (available for a future pass, but not required for the first implementation).
 
+**Attack stat note:** Attack remains in the current base-stat reference, but hero skills now explicitly scale from Power, Magic or Focus instead. Attack's final purpose in the combat formula is therefore open and should be reviewed before implementation.
+
 **Shared starting baselines:** All heroes begin with **10% Critical Rate** and **150% Critical Damage**. Other secondary stats beyond Health, Attack, Defence and Speed can wait until the combat model needs them.
 
 **Working proposal:** Keep stats such as Health, Defence, and Speed separate from the three primary attributes rather than making them direct consequences of those attributes. Their exact formulas are open.
@@ -265,7 +267,7 @@ All effects below are **working concepts**, not final balance values. Each pairi
 |---|---|---|
 | Rooted + Rooted | **Verdant Renewal** | Restores **10% of each ally's Max Health**. |
 | Soaked + Soaked | **Rising Tide** | Grants all allies **+10% Evasion for 1 Turn**. |
-| Jammed + Jammed | **Reinforced Circuit** | Grants each ally a shield equal to **10% of their Max Health**. |
+| Jammed + Jammed | **Reinforced Circuit** | Grants each ally a shield equal to **10% of their Max Health for 1 Turn**. |
 | Unravelled + Unravelled | **Veil Alignment** | Grants all allies **+10% Effect Accuracy for 1 Turn**. |
 | Soulmarked + Soulmarked | **Dawn's Favor** | Grants all allies **+10% Life Leech for 1 Turn**. |
 
