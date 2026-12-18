@@ -54,6 +54,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - A skill may apply one of the five Aspect statuses or Bleed; status application is independent of damage calculation.
 - The acting hero's Aspect determines the target matchup multiplier for damage.
 - Defence mitigates damage using the working formula `100 / (100 + Defence)`.
+- Combined proposal: `Final Damage = (Scaling Stat × Coefficient / 100) × Aspect Multiplier × (100 / (100 + Target Defence)) × Critical Multiplier × Other Modifiers`.
 - Effect Accuracy increases status application chance; Effect Resistance reduces it. Attacks do not miss.
 - Every direct status application in this roster lasts **1 Turn**.
 
