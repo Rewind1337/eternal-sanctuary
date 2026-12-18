@@ -82,7 +82,7 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 ### Rank promotion
 
 **Decided direction:**
-- The four ranks, from lowest to highest, are **C → B → A → S**. S is the highest rank; no rank above S is currently planned.
+- The four ranks, from lowest to highest, are **C → B → A → S**. S is the highest rank; no rank above S is currently planned. Additional endgame progression beyond the systems already listed is intentionally deferred until the existing progression systems have been implemented and balanced.
 - Every hero can eventually be promoted to S, regardless of starting rank.
 - Rank Promotion is a distinct system from normal levels, 10-level stat breakthroughs, the hero-specific enhancement path, individual skill upgrades and equipment.
 - A promotion requires the common currency (working name: **Aethermarks**), rank-promotion materials and fragments belonging to that specific hero.
@@ -134,7 +134,7 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 **Decided structure: one linear, hero-specific path with eight sequential upgrades.**
 - Every hero has one dedicated enhancement path. It uses a shared progression structure, but the actual numerical bonuses and meaningful effects are tailored to that hero.
 - There are **eight upgrades maximum**, numbered 1–8. The player follows a single forced order; there are no branches or alternative paths in the current design.
-- Odd-numbered upgrades (**1, 3, 5 and 7**) are numerical/stat upgrades. These may improve the hero's attributes or the coefficients of their skills.
+- Odd-numbered upgrades (**1, 3, 5 and 7**) are numerical/stat upgrades, primarily improving the coefficients of one or both of the hero's skills. A node may instead improve a relevant hero stat where that better supports the character's identity.
 - Even-numbered upgrades (**2, 4, 6 and 8**) grant a meaningful mechanical effect tailored to the hero. Examples include increasing a status duration, adding a status application, or adding a defined secondary effect.
 - The proposed hero-level gates are shared with individual skill upgrades:
   - Hero level 40 unlocks upgrades 1 and 2.
@@ -668,7 +668,6 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 4. **Autoplay targeting:** What target priorities should each role use, and which skill patterns permit manual target override during active play?
 5. **Reaction balance:** What exact numeric values should the 21 reactions use after simulation and playtesting?
 6. **Status-effect chance values:** What are the final base application chances for chance-based statuses and how should Effect Accuracy / Resistance values be distributed across future heroes and equipment?
-7. **Reaction damage critical behaviour:** Should reaction damage use the triggering hero's Critical Rate and Critical Damage by default, or should individual reactions specify whether they can critically hit?
 
 ## 3.2 Hero progression and resource questions
 
@@ -741,4 +740,5 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Gacha introduction:** Introduction Banner is the only banner for the first 20 summons; first A-rank hero guaranteed by summon 10 and first S-rank hero by summon 20. The permanent banner then becomes available with all current roster heroes.
 - **Sanctuary:** Eight buildings, each with passive production and its own hero assignment panel. Ideal workplace bonus remains +50% as a working proposal.
 - **Technology:** React + Vite + JavaScript; combat logic in a framework-independent pure JavaScript engine; definitions data-driven and local saves versioned.
+- **Design priority order:** (1) Promotion, levels, hero enhancement and skill upgrades; (2) resource economy and duplicate handling; (3) combat edge cases and equipment; (4) campaign/offline rewards and sanctuary assignments; (5) gacha balance and long-term endgame.
 - **Prototype order:** Build a small combat prototype first, then connect hero progression, resource economy, sanctuary and gacha systems.
