@@ -104,8 +104,10 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 - Resources for these milestone upgrades may come from Expeditions, combat rewards and sanctuary activities such as the Conservatory / Greenhouse.
 - Milestone upgrades are separate from normal linear growth and from **Rank Promotion**.
 - Heroes are intended to be promotable from lower ranks toward S. Promotion rules, costs and effects are not designed yet.
+- **Planned hero-specific enhancement system:** Each hero should have an elaborate, dedicated upgrade path beyond normal levels, 10-level milestone upgrades, Promotion and equipment. Its structure, effects, resources and limits are still open.
+- **Planned individual skill progression:** Each skill should be upgradeable separately. Basic Attack and Ultimate upgrades should be independent, rather than one shared skill level; exact upgrade levels, effects, costs and materials are still open.
 
-**Open:** Level caps, per-level gains, milestone upgrade effects and resource costs, promotion stages and promotion materials.
+**Open:** Level caps, per-level gains, milestone upgrade effects and resource costs, promotion stages and promotion materials, hero-specific enhancement design, and individual skill progression.
 
 ## 1.4 Skills and combat kits
 
@@ -525,23 +527,26 @@ The following questions are deliberately ordered by implementation dependency. T
 
 ## 3.2 Progression and game-loop questions
 
-10. **Hero growth and milestone resources:** What are the exact linear gains per level, level caps and separate 10-level upgrade effects? Which resources and quantities do milestone upgrades require, and how are those resources split between Expeditions, combat and sanctuary production?
+10. **Level growth and milestone resources:** What are the exact linear gains per level, level caps and separate 10-level upgrade effects? Which resources and quantities do milestone upgrades require, and how are those resources split between Expeditions, combat and sanctuary production?
 11. **Promotion:** How does Promotion change a hero's stats, skills and rank? How often can C/B/A heroes promote, and what materials are required?
-12. **Team resonance and companion:** What are the exact five-hero resonance rules and mixed-Aspect bonuses? What role does the possible sixth-slot companion play, and does it act on the continuous queue?
-13. **Campaign authoring:** What are the exact enemy formations for Chapter 1 Stages 9–10, the boss identities and modifiers, and the layouts of later Chapters? Will every Chapter use 10 Stages?
-14. **Campaign idle rewards:** Are reward rates based on the currently reached Stage, highest cleared Stage or another checkpoint? Which resources are included at launch, and how do rates scale?
-15. **Offline combat:** Is offline progress simulated as individual battles, summarized in bulk, or calculated from predefined campaign reward tables? What happens on a loss, and is there an offline time cap?
-16. **Sanctuary jobs:** Which jobs belong to each of the eight buildings? How should Aspect affinity, proficiency, hero rank and building upgrades affect output? Is the proposed +50% effectiveness bonus at each hero's ideal workplace appropriate?
-17. **Building progression:** Are all eight buildings available from the beginning, or should some unlock through campaign progress? Which buildings introduce core systems versus optional production?
-18. **Gacha and hero acquisition:** What summon rates, pity rules, duplicate handling and non-gacha acquisition sources should exist?
+12. **Hero-specific enhancement:** What structure should the separate, elaborate hero upgrade path use (for example, linear tiers, branching paths, a node grid or a hybrid)? Which stats, traits or other parts of a hero can it improve? What are its costs, limits and reset rules?
+13. **Individual skill upgrades:** How should Basic Attack and Ultimate be upgraded independently? Do upgrades only improve numbers, or can milestones add effects, change targeting or unlock new mechanics? What are the maximum skill levels and upgrade costs?
+14. **Equipment progression:** What equipment slots, item rarities, stats, sets, crafting, refinement and upgrade rules should exist? How should equipment interact with hero-specific upgrades and Promotion?
+15. **Team resonance and companion:** What are the exact five-hero resonance rules and mixed-Aspect bonuses? What role does the possible sixth-slot companion play, and does it act on the continuous queue?
+16. **Campaign authoring:** What are the exact enemy formations for Chapter 1 Stages 9–10, the boss identities and modifiers, and the layouts of later Chapters? Will every Chapter use 10 Stages?
+17. **Campaign idle rewards:** Are reward rates based on the currently reached Stage, highest cleared Stage or another checkpoint? Which resources are included at launch, and how do rates scale?
+18. **Offline combat:** Is offline progress simulated as individual battles, summarized in bulk, or calculated from predefined campaign reward tables? What happens on a loss, and is there an offline time cap?
+19. **Sanctuary jobs:** Which jobs belong to each of the eight buildings? How should Aspect affinity, proficiency, hero rank and building upgrades affect output? Is the proposed +50% effectiveness bonus at each hero's ideal workplace appropriate?
+20. **Building progression:** Are all eight buildings available from the beginning, or should some unlock through campaign progress? Which buildings introduce core systems versus optional production?
+21. **Gacha and hero acquisition:** What summon rates, pity rules, duplicate handling and non-gacha acquisition sources should exist?
 
 
 
 ## 3.3 Implementation questions
 
-19. **Technology foundation:** React + Vite + JavaScript is the recommended direction. Confirm whether to use plain JavaScript modules or add TypeScript later; keep the combat engine framework-independent either way.
-20. **Data and saves:** How should hero, skill, status, reaction and building definitions be organized, and what save-versioning strategy should be used?
-21. **Prototype scope:** Should the first playable prototype focus on a small set of heroes and enemies with combat simulation, before implementing the full sanctuary and gacha loop?
+22. **Technology foundation:** React + Vite + JavaScript is the recommended direction. Confirm whether to use plain JavaScript modules or add TypeScript later; keep the combat engine framework-independent either way.
+23. **Data and saves:** How should hero, skill, status, reaction and building definitions be organized, and what save-versioning strategy should be used?
+24. **Prototype scope:** Should the first playable prototype focus on a small set of heroes and enemies with combat simulation, before implementing the full sanctuary and gacha loop?
 
 ---
 
