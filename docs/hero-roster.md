@@ -1,0 +1,381 @@
+# First Hero Roster
+
+> **Version 0.1 — Working roster, 25 heroes**  
+> This is the first implementation batch: one C, one B, two A and one S hero for each Aspect. Numbers and skills are first-pass balance values, not final tuning.
+> See [`game-design.md`](game-design.md) for the full combat rules, status effects, all 15 retained reactions, sanctuary systems and thematic direction.
+
+## 1. Roster rules
+
+- **Starting Rank:** C, B, A or S. Use *Rank* rather than *Rarity* in the design data, because heroes are intended to be promotable later. Promotion rules are deliberately not designed here.
+- **Title:** Every hero has a title from the beginning. It is hidden while the hero is C or B, and displayed once the hero reaches A or S.
+- **Aspects:** Verdant, Tidal, Machine, Hollow and Radiant are affinities, not factions or cultures. Different cultures and character archetypes can share an Aspect.
+- **Hero skills:** Every hero in this batch has exactly two skills: one Basic Attack and one Ultimate. No additional active skills and no passives are included in this first batch.
+- **Automation:** Combat is fully idle-able. On a hero's turn, the game automatically uses their Ultimate if their gauge is full; otherwise, it uses their Basic Attack. The player does not need to choose or trigger skills.
+- **Turn order:** Speed determines turn order, with higher-Speed heroes acting first.
+- **Critical stats:** All heroes begin with 10% Critical Rate and 150% Critical Damage. Other secondary stats can use shared defaults until needed.
+
+## 2. First-pass stat framework
+
+All listed values are **level 1 base stats**, before equipment, buffs or other bonuses.
+
+### Primary attribute budget
+
+The three primary attributes are **Power**, **Magic** and **Focus**. Each hero has a designated Primary Attribute, normally the highest of their three values.
+
+| Starting Rank | Power + Magic + Focus total | Basic Attack target range |
+|---|---:|---:|
+| C | 90 | 80% Attack |
+| B | 105 | 90–110% Attack |
+| A | 120 | 100–120% Attack |
+| S | 140 | 100–150% Attack |
+
+The individual values are distributed to give heroes different profiles while preserving the total budget for their starting rank.
+
+### Base secondary-stat reference
+
+Individual heroes vary slightly around these rank baselines to support different roles, such as durable guardians, fast strikers and fragile support heroes.
+
+| Starting Rank | Health | Attack | Defence | Typical Speed |
+|---|---:|---:|---:|---:|
+| C | 900 | 90 | 45 | 100 |
+| B | 1,050 | 105 | 52 | 100 |
+| A | 1,200 | 120 | 58 | 105 |
+| S | 1,350 | 140 | 68 | 110 |
+
+### Growth and damage assumptions
+
+- **Normal levels:** Stats are intended to increase by fixed, linear amounts per level.
+- **10-level milestones:** Every tenth level will have a separate milestone upgrade that multiplicatively improves stats. This is distinct from normal linear level growth and from Promotion; it does not change the hero's Rank or reveal their title by itself.
+- **Promotion:** C/B heroes may eventually be promoted to A/S. The process, costs and stat changes are intentionally out of scope here.
+- **Skill percentages:** Damage coefficients below are percentages of the hero's Attack. Healing and shielding coefficients are also expressed as percentages of Attack where applicable.
+- **Primary-attribute formula:** The exact way Power, Magic and Focus modify skill output is still open. To keep this first roster readable and easy to balance, the listed skill coefficients use Attack as their reference value; do not treat this as the final full damage formula.
+- **Rank complexity:** C kits are simple and modest; B kits are straightforward with almost no conditional synergy; A kits introduce occasional situational synergy; both the Basic Attack and Ultimate of S heroes have deliberate synergy with their status or another part of their kit.
+- **Area damage:** Multi-target coefficients are intentionally lower than single-target coefficients.
+- **Status effects:** Rooted, Soaked, Jammed, Unravelled, Soulmarked and Bleed remain working status concepts from the main design notes. Their exact values and durations still need a later balance pass.
+- **Status reactions:** All 15 two-status reactions are intended core combat features, not shelved. See [`game-design.md`](game-design.md) for the trigger rules and full catalogue. Individual hero skills apply the primary statuses that allow these shared reactions to trigger.
+
+### Ultimate gauge — initial test proposal
+
+- Use one shared **100-point Ultimate gauge** per hero.
+- A Basic Attack grants **25 gauge**.
+- Taking an enemy hit grants **10 gauge**.
+- When the gauge reaches 100, the Ultimate is automatically used instead of the hero's next Basic Attack.
+- After the Ultimate, the gauge resets to 0.
+- No separate Ultimate cooldown is needed. Gauge generation can be tuned later, but should remain consistent and easy to understand.
+
+---
+
+# 3. Hero roster
+
+## Verdant
+
+**Theme:** Growth, nature, vitality, roots, thorns and ancient living things.
+
+### Tessa — Seedkeeper
+
+- **Starting Rank:** C (title hidden until A)
+- **Theme / role:** A young conservatory apprentice who learned to coax stubborn seeds into life. A gentle beginner with a little defensive utility.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 27 · Magic 38 · Focus 25 (**Total: 90**)
+- **Base combat stats:** Health 920 · Attack 86 · Defence 44 · Speed 98
+- **Basic Attack — Seedshot [Elemental · Verdant]:** Deals **80% Attack** damage to one enemy. Has a **20% chance** to apply Rooted for 1 turn.
+- **Ultimate — Briarburst [Elemental · Verdant]:** Deals **165% Attack** damage to one enemy and applies Rooted for 1 turn.
+- **Noteworthy:** A deliberately simple entry-level Verdant hero; her value comes from reliable access to Rooted rather than complex combinations.
+
+### Garrick — Thornrunner
+
+- **Starting Rank:** B (title hidden until A)
+- **Theme / role:** A woodland pathfinder who protects the overgrown trails around the sanctuary with a recurved bow.
+- **Primary Attribute:** Power
+- **Base attributes:** Power 48 · Magic 25 · Focus 32 (**Total: 105**)
+- **Base combat stats:** Health 1,100 · Attack 108 · Defence 56 · Speed 96
+- **Basic Attack — Trail Arrow [Physical]:** Deals **100% Attack** damage to one enemy and has a **20% chance** to apply Bleed for 2 turns.
+- **Ultimate — Falling Branch [Physical]:** Fires a heavy shot for **210% Attack** damage to one enemy.
+- **Noteworthy:** Straightforward single-target damage without a conditional combo. A dependable early-game ranger.
+
+### Elowen — The Briar Matron
+
+- **Starting Rank:** A
+- **Theme / role:** A thornweaver who cultivates defensive hedges and turns them into precise, living weapons.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 28 · Magic 57 · Focus 35 (**Total: 120**)
+- **Base combat stats:** Health 1,150 · Attack 122 · Defence 54 · Speed 108
+- **Basic Attack — Thornweave [Elemental · Verdant]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Rooted for 2 turns.
+- **Ultimate — Briar Verdict [Elemental · Verdant]:** Deals **235% Attack** damage to one enemy. Deals **25% more damage** if the target is already Rooted.
+- **Noteworthy:** Her Basic Attack can set up her Ultimate, but the bonus depends on the target already being Rooted.
+
+### Moss — Keeper of the Old Root
+
+- **Starting Rank:** A
+- **Theme / role:** A patient, ancient guardian formed from bark, moss and old roots. Protects allies by enduring attacks.
+- **Primary Attribute:** Power
+- **Base attributes:** Power 56 · Magic 28 · Focus 36 (**Total: 120**)
+- **Base combat stats:** Health 1,320 · Attack 116 · Defence 68 · Speed 94
+- **Basic Attack — Rootbound Fist [Physical]:** Deals **105% Attack** damage to one enemy. If that enemy is Rooted, Moss gains a small self-shield.
+- **Ultimate — Old-Growth Bastion [Elemental · Verdant]:** Deals **160% Attack** damage to all enemies and grants all allies a shield equal to **95% Attack**.
+- **Noteworthy:** A defensive A-rank hero whose Basic Attack has a situational connection to Verdant control.
+
+### Vaela — Heart of the First Grove
+
+- **Starting Rank:** S
+- **Theme / role:** An ancient spirit embodying the first living grove; calm and immense, with power that feels more natural than magical.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 35 · Magic 72 · Focus 33 (**Total: 140**)
+- **Base combat stats:** Health 1,340 · Attack 145 · Defence 67 · Speed 113
+- **Basic Attack — Verdant Pulse [Elemental · Verdant]:** Deals **135% Attack** damage to one enemy and applies Rooted. If the target is already Rooted, the attack deals **20% more damage**.
+- **Ultimate — Worldroot Awakening [Elemental · Verdant]:** Deals **205% Attack** damage to all enemies. Rooted enemies take **35% more damage** from this attack.
+- **Noteworthy:** Both skills interact directly with Rooted, making her Aspect identity and kit work together.
+
+## Tidal
+
+**Theme:** Water, flow, adaptation, tides, currents and the mysteries beneath the surface.
+
+### Neri — Little Wave
+
+- **Starting Rank:** C (title hidden until A)
+- **Theme / role:** A cheerful dockside runner who knows every tide pool and carries messages between the harbour and the sanctuary.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 28 · Magic 40 · Focus 22 (**Total: 90**)
+- **Base combat stats:** Health 880 · Attack 88 · Defence 42 · Speed 104
+- **Basic Attack — Shell Flick [Elemental · Tidal]:** Deals **80% Attack** damage to one enemy. Has a **20% chance** to apply Soaked for 1 turn.
+- **Ultimate — Pocket Tide [Elemental · Tidal]:** Sends a sudden surge through the enemy line, dealing **120% Attack** damage to all enemies.
+- **Noteworthy:** A simple, lightly supportive area-damage option at the lowest rank.
+
+### Corin — Harbour Breaker
+
+- **Starting Rank:** B (title hidden until A)
+- **Theme / role:** A practical harbour fisher who uses a long spear and knows how to fight in cramped boats and slippery terrain.
+- **Primary Attribute:** Power
+- **Base attributes:** Power 46 · Magic 30 · Focus 29 (**Total: 105**)
+- **Base combat stats:** Health 1,020 · Attack 108 · Defence 48 · Speed 105
+- **Basic Attack — Spear Cast [Physical]:** Deals **100% Attack** damage to one enemy and has a **20% chance** to apply Bleed for 2 turns.
+- **Ultimate — Breaker Throw [Physical]:** Hurls the spear through the enemy formation, dealing **200% Attack** damage to one enemy.
+- **Noteworthy:** A direct damage dealer with no special setup requirement.
+
+### Maelis — Voice of the Undertow
+
+- **Starting Rank:** A
+- **Theme / role:** A current-dancer who reads the movement of water like music and turns flowing gestures into magic.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 29 · Magic 59 · Focus 32 (**Total: 120**)
+- **Base combat stats:** Health 1,140 · Attack 120 · Defence 54 · Speed 110
+- **Basic Attack — Current Lash [Elemental · Tidal]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Soaked for 2 turns.
+- **Ultimate — Undertow Waltz [Elemental · Tidal]:** Deals **165% Attack** damage to all enemies. Soaked enemies take **20% more damage** from this attack.
+- **Noteworthy:** A light setup-and-payoff area attacker.
+
+### Rook — The Saltwind Duelist
+
+- **Starting Rank:** A
+- **Theme / role:** A fast coastal salvager and duelist who fights with a hooked blade, using sudden shifts in momentum to overwhelm one target.
+- **Primary Attribute:** Focus
+- **Base attributes:** Power 31 · Magic 34 · Focus 55 (**Total: 120**)
+- **Base combat stats:** Health 1,100 · Attack 126 · Defence 52 · Speed 116
+- **Basic Attack — Saltcut [Elemental · Tidal]:** Deals **115% Attack** damage to one enemy and has a **25% chance** to apply Soaked for 2 turns.
+- **Ultimate — Saltwind Execution [Elemental · Tidal]:** Deals **245% Attack** damage to one enemy. Deals **25% more damage** if the target is Soaked.
+- **Noteworthy:** A fast single-target specialist with a simple status-based damage bonus.
+
+### Maren — Crown of the Deep
+
+- **Starting Rank:** S
+- **Theme / role:** A deep-sea oracle who carries the presence of a leviathan and commands crushing currents rather than ordinary waves.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 36 · Magic 70 · Focus 34 (**Total: 140**)
+- **Base combat stats:** Health 1,300 · Attack 145 · Defence 64 · Speed 116
+- **Basic Attack — Deep Current [Elemental · Tidal]:** Deals **130% Attack** damage to two enemies and applies Soaked. Enemies already Soaked take **15% more damage**.
+- **Ultimate — Leviathan's Wake [Elemental · Tidal]:** Deals **215% Attack** damage to all enemies. Soaked enemies take **30% more damage** from this attack.
+- **Noteworthy:** Both attacks interact with Soaked; her multi-target Basic Attack helps prepare the entire enemy group for her Ultimate.
+
+## Machine
+
+**Theme:** Craft, machinery, precision, industry, invention and constructed guardians.
+
+### Pip — Sparkspark
+
+- **Starting Rank:** C (title hidden until A)
+- **Theme / role:** An enthusiastic scrap tinkerer who builds small devices from discarded workshop parts. More inventive than careful.
+- **Primary Attribute:** Focus
+- **Base attributes:** Power 27 · Magic 24 · Focus 39 (**Total: 90**)
+- **Base combat stats:** Health 950 · Attack 92 · Defence 48 · Speed 96
+- **Basic Attack — Wrench Tap [Physical]:** Deals **80% Attack** damage to one enemy and has a **15% chance** to apply Bleed for 1 turn.
+- **Ultimate — Springloaded Strike [Physical]:** Releases an over-wound mechanism for **170% Attack** damage to one enemy.
+- **Noteworthy:** A deliberately uncomplicated Machine starter who relies on straightforward attacks.
+
+### Dax — Ironhand
+
+- **Starting Rank:** B (title hidden until A)
+- **Theme / role:** A broad-shouldered foundry worker who has turned heavy industrial tools into formidable weapons.
+- **Primary Attribute:** Power
+- **Base attributes:** Power 50 · Magic 25 · Focus 30 (**Total: 105**)
+- **Base combat stats:** Health 1,120 · Attack 110 · Defence 56 · Speed 98
+- **Basic Attack — Hammer Blow [Physical]:** Deals **105% Attack** damage to one enemy.
+- **Ultimate — Furnace Slam [Physical]:** Slams the ground with a heated hammer, dealing **140% Attack** damage to all enemies.
+- **Noteworthy:** Simple, reliable area pressure without conditional effects.
+
+### Vexa — The Copper Hound
+
+- **Starting Rank:** A
+- **Theme / role:** A sharp-eyed engineer and precision weapons tester who built a compact targeting rig for hunting dangerous creatures.
+- **Primary Attribute:** Focus
+- **Base attributes:** Power 30 · Magic 36 · Focus 54 (**Total: 120**)
+- **Base combat stats:** Health 1,120 · Attack 128 · Defence 55 · Speed 106
+- **Basic Attack — Lock-on Bolt [Elemental · Machine]:** Deals **115% Attack** damage to one enemy and has a **30% chance** to apply Jammed for 1 turn.
+- **Ultimate — Copper Hound Barrage [Elemental · Machine]:** Fires a spread of guided shots, dealing **175% Attack** damage to all enemies. Jammed enemies take **20% more damage**.
+- **Noteworthy:** Her Basic Attack can set up a stronger multi-target Ultimate.
+
+### Orla — The Brass Bastion
+
+- **Starting Rank:** A
+- **Theme / role:** A protective brass automaton built to guard the workshop and anyone working inside it. Slow, sturdy and dependable.
+- **Primary Attribute:** Power
+- **Base attributes:** Power 56 · Magic 29 · Focus 35 (**Total: 120**)
+- **Base combat stats:** Health 1,310 · Attack 118 · Defence 69 · Speed 96
+- **Basic Attack — Brass Guard [Physical]:** Deals **105% Attack** damage to one enemy.
+- **Ultimate — Aegis Protocol [No damage · Shield]:** Grants all allies a shield equal to **125% Attack**. The shield is stronger while at least one enemy is Jammed.
+- **Noteworthy:** A defensive Machine hero whose Ultimate gains a situational bonus from the team's ability to disrupt enemies.
+
+### Axiom — The Everturning
+
+- **Starting Rank:** S
+- **Theme / role:** An ancient self-maintaining engine whose purpose has been forgotten, but whose mechanisms continue to adapt and execute flawless calculations.
+- **Primary Attribute:** Focus
+- **Base attributes:** Power 36 · Magic 40 · Focus 64 (**Total: 140**)
+- **Base combat stats:** Health 1,380 · Attack 142 · Defence 72 · Speed 108
+- **Basic Attack — Clockwork Verdict [Elemental · Machine]:** Deals **135% Attack** damage to one enemy and applies Jammed. If the target is already Jammed, the attack deals **20% more damage**.
+- **Ultimate — Overclocked Judgment [Elemental · Machine]:** Deals **205% Attack** damage to all enemies. Jammed enemies take **30% more damage** from this attack.
+- **Noteworthy:** A complete Jammed-based kit: the Basic Attack establishes disruption and the Ultimate exploits it across the enemy team.
+
+## Hollow
+
+**Theme:** The void, absence, silence, forgotten things, hidden names and the edges of reality.
+
+### Nox — Gloamling
+
+- **Starting Rank:** C (title hidden until A)
+- **Theme / role:** A quiet lantern keeper who tends the paths that disappear into the mist beyond the sanctuary.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 24 · Magic 42 · Focus 24 (**Total: 90**)
+- **Base combat stats:** Health 850 · Attack 90 · Defence 40 · Speed 107
+- **Basic Attack — Gloam Spark [Elemental · Hollow]:** Deals **80% Attack** damage to one enemy and has a **20% chance** to apply Unravelled for 1 turn.
+- **Ultimate — Lantern's End [Elemental · Hollow]:** Releases a pulse of hollow light, dealing **165% Attack** damage to one enemy.
+- **Noteworthy:** A fragile, quick starter with a small chance to weaken a target's resistance to effects.
+
+### Sable — The Quiet Step
+
+- **Starting Rank:** B (title hidden until A)
+- **Theme / role:** A masked courier who moves through forgotten passages and can cross a crowded room without drawing attention.
+- **Primary Attribute:** Focus
+- **Base attributes:** Power 29 · Magic 28 · Focus 48 (**Total: 105**)
+- **Base combat stats:** Health 980 · Attack 108 · Defence 46 · Speed 112
+- **Basic Attack — Quiet Cut [Physical]:** Deals **105% Attack** damage to the enemy with the lowest current Health and has a **20% chance** to apply Bleed for 2 turns.
+- **Ultimate — Veil Crossing [Physical]:** Strikes the enemy with the lowest current Health for **210% Attack** damage.
+- **Noteworthy:** A straightforward finisher who prioritizes weakened enemies without adding a complicated conditional effect to the B-rank kit.
+
+### Ilyra — The Unwritten
+
+- **Starting Rank:** A
+- **Theme / role:** An archivist who studies erased histories and writes spells in the spaces where words have been removed.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 27 · Magic 58 · Focus 35 (**Total: 120**)
+- **Base combat stats:** Health 1,120 · Attack 126 · Defence 52 · Speed 109
+- **Basic Attack — Margin of Erasure [Elemental · Hollow]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Unravelled for 2 turns.
+- **Ultimate — Unwritten Sentence [Elemental · Hollow]:** Deals **170% Attack** damage to all enemies. Unravelled enemies take **20% more damage**.
+- **Noteworthy:** A status-oriented area attacker with a clear but situational damage payoff.
+
+### Dorian — Keeper of the Empty Name
+
+- **Starting Rank:** A
+- **Theme / role:** A wandering medium who carries a collection of abandoned names and speaks with things that no longer have a place in the world.
+- **Primary Attribute:** Focus
+- **Base attributes:** Power 32 · Magic 36 · Focus 52 (**Total: 120**)
+- **Base combat stats:** Health 1,180 · Attack 118 · Defence 57 · Speed 102
+- **Basic Attack — Name Unspoken [Elemental · Hollow]:** Deals **105% Attack** damage to one enemy and restores Health to the ally with the lowest Health.
+- **Ultimate — Empty Communion [Elemental · Hollow]:** Deals **220% Attack** damage to one enemy and restores Health to all allies equal to **20% of the damage dealt**. The healing is increased if the target is Unravelled.
+- **Noteworthy:** A hybrid damage-and-sustain hero whose support improves against weakened enemies.
+
+### Veyra — The Last Silence
+
+- **Starting Rank:** S
+- **Theme / role:** A mysterious sovereign of the Hollow, associated with the silence that remains after the world forgets something ever existed.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 32 · Magic 73 · Focus 35 (**Total: 140**)
+- **Base combat stats:** Health 1,260 · Attack 150 · Defence 60 · Speed 120
+- **Basic Attack — Silence Thread [Elemental · Hollow]:** Deals **140% Attack** damage to one enemy and applies Unravelled. If the target is already Unravelled, the attack deals **20% more damage**.
+- **Ultimate — Last Silence [Elemental · Hollow]:** Deals **215% Attack** damage to all enemies. Unravelled enemies take **35% more damage**, and their Unravelled duration is extended.
+- **Noteworthy:** A fast, fragile S-rank damage dealer whose entire kit revolves around maintaining and exploiting Unravelled.
+
+## Radiant
+
+**Theme:** Light, spirit, restoration, warmth, revelation and protective purpose.
+
+### Lumi — Little Dawn
+
+- **Starting Rank:** C (title hidden until A)
+- **Theme / role:** A young shrine attendant who tends lanterns and helps visitors find their way through the sanctuary at night.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 26 · Magic 40 · Focus 24 (**Total: 90**)
+- **Base combat stats:** Health 910 · Attack 84 · Defence 46 · Speed 99
+- **Basic Attack — Candleglow [Elemental · Radiant]:** Deals **80% Attack** damage to one enemy and restores a small amount of Health to the ally with the lowest Health.
+- **Ultimate — Morning Bell [No damage · Healing]:** Calls a gentle wave of light that restores Health to all allies equal to **95% Attack**.
+- **Noteworthy:** A low-rank support hero with modest but reliable team sustain.
+
+### Aric — Dawnbound
+
+- **Starting Rank:** B (title hidden until A)
+- **Theme / role:** A watchful guardian who patrols the sanctuary gates at sunrise and carries a simple shield marked with a sunburst.
+- **Primary Attribute:** Power
+- **Base attributes:** Power 47 · Magic 28 · Focus 30 (**Total: 105**)
+- **Base combat stats:** Health 1,150 · Attack 102 · Defence 58 · Speed 94
+- **Basic Attack — Sunward Slash [Physical]:** Deals **95% Attack** damage to one enemy and has a **20% chance** to apply Bleed for 2 turns.
+- **Ultimate — Dawnwall [No damage · Shield]:** Grants all allies a shield equal to **105% Attack**.
+- **Noteworthy:** A straightforward defensive B-rank hero with no conditional setup.
+
+### Eira — The Golden Verse
+
+- **Starting Rank:** A
+- **Theme / role:** A scribe of radiant scripture who records old prayers and turns their meaning into focused beams of light.
+- **Primary Attribute:** Focus
+- **Base attributes:** Power 30 · Magic 42 · Focus 48 (**Total: 120**)
+- **Base combat stats:** Health 1,140 · Attack 120 · Defence 53 · Speed 112
+- **Basic Attack — Golden Script [Elemental · Radiant]:** Deals **110% Attack** damage to one enemy and has a **30% chance** to apply Soulmarked for 2 turns.
+- **Ultimate — Solar Verse [Elemental · Radiant]:** Deals **170% Attack** damage to all enemies. Soulmarked enemies take **20% more damage**, and allies recover a small amount of Health when Eira damages them.
+- **Noteworthy:** A focused support-damage hybrid with a situational payoff against Soulmarked enemies.
+
+### Serin — Hands of Morning
+
+- **Starting Rank:** A
+- **Theme / role:** A travelling healer who visits remote settlements and brings practical medicine alongside radiant restorative magic.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 28 · Magic 62 · Focus 30 (**Total: 120**)
+- **Base combat stats:** Health 1,240 · Attack 114 · Defence 62 · Speed 104
+- **Basic Attack — Gentle Dawn [Elemental · Radiant]:** Deals **105% Attack** damage to one enemy and heals the ally with the lowest Health.
+- **Ultimate — Hands of Morning [No damage · Healing]:** Restores Health to all allies equal to **150% Attack**. The healing is stronger while at least one enemy is Soulmarked.
+- **Noteworthy:** A dedicated healer whose output benefits from Radiant status application elsewhere in the team.
+
+### Solenne — The First Light
+
+- **Starting Rank:** S
+- **Theme / role:** A herald of the first sunrise, embodying revelation, renewal and the promise that darkness will eventually give way.
+- **Primary Attribute:** Magic
+- **Base attributes:** Power 34 · Magic 72 · Focus 34 (**Total: 140**)
+- **Base combat stats:** Health 1,400 · Attack 138 · Defence 76 · Speed 110
+- **Basic Attack — First Radiance [Elemental · Radiant]:** Deals **130% Attack** damage to one enemy and applies Soulmarked. If the target is already Soulmarked, the ally with the lowest Health is healed.
+- **Ultimate — Daybreak Ascendant [Elemental · Radiant]:** Deals **200% Attack** damage to all enemies. Soulmarked enemies take **30% more damage**, and allies recover Health based on damage dealt to Soulmarked targets.
+- **Noteworthy:** A durable S-rank support-damage hybrid whose Basic Attack and Ultimate both exploit Soulmarked.
+
+---
+
+# 4. Implementation notes and open decisions
+
+- **Keep hero definitions data-driven.** Store names, titles, rank, Aspect, attributes, base stats and skill definitions as data rather than hard-coding individual hero behaviour into UI components.
+- **Keep combat resolution separate from React.** A pure JavaScript combat engine should process turns, gauge changes, targeting, damage, healing, shields and statuses. React should display the battle state and controls, not own the battle rules.
+- **Use shared effect types.** Basic damage, area damage, healing, shielding and status application should be reusable effect definitions. Most hero differences should come from data and a small set of supported conditions.
+- **Decide the primary-attribute formula before final balancing.** Power, Magic and Focus need a clear mechanical contribution; the Attack percentages in this document are a provisional common reference, not a final formula.
+- **Tune the gauge with simulations.** The suggested 25 gauge per Basic Attack and 10 per received hit should be tested against different Speed values, team roles and enemy damage. Avoid hero-specific gauge rules until the baseline feels good.
+- **Keep status effects and reactions deterministic.** Choose the exact behaviour and duration for Rooted, Soaked, Jammed, Unravelled, Soulmarked and Bleed. Implement all 15 planned pair reactions, but do not allow reaction effects to chain into additional reactions in the first version.
+- **Decide target rules centrally.** Use a small shared set: one enemy, lowest-Health enemy, two enemies, all enemies, lowest-Health ally, or all allies.
+- **Revisit passive skills later.** This first batch intentionally leaves every passive slot empty. Add passives only when a hero needs identity that cannot be expressed through their Basic Attack and Ultimate.
+- **Keep the rank budgets visible during balance passes.** C = 90, B = 105, A = 120 and S = 140 primary-attribute points at level 1. Individual distributions and secondary stats can vary by role, but rank should remain meaningful.
+
+## Design inspiration
+
+This design uses familiar high-level idle-RPG conventions—automated turns and a charge gauge that enables an Ultimate—without copying specific heroes, names or kits. AFK Arena is one example of an idle RPG with automated battles and gauge-triggered Ultimates. The character concepts and skill combinations in this roster are original working proposals.
