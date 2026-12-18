@@ -238,13 +238,21 @@ There are six primary statuses: one for each Aspect and one Physical status. The
 
 The status names are decided. The numerical effects above are initial balance proposals and can be tuned.
 
+### Shields
+
+- A shield is a separate barrier value, not a status effect by default.
+- Shields absorb incoming damage until depleted.
+- **Working default:** A shield remains until depleted or the battle ends unless a skill or reaction explicitly gives it a duration.
+- Shield stacking, replacement and refresh rules remain open.
+- Reinforced Circuit is an immediate shield grant, not a 1-Turn status.
+
 ### Duration, reapplication and removal
 
 - Status durations are measured in the **affected unit's own Turns**, not global rounds.
 - A duration decreases after the affected unit completes a skill action, whether it used a Basic Attack or Ultimate.
 - Every direct status application in the first 25-hero roster lasts **1 Turn**.
 - A 1-Turn Bleed deals its damage when the affected unit completes its next action, then expires.
-- Exact reapplication and stacking rules remain open. Same-status reapplication is handled by the same-Aspect reaction rules below when the status is successfully applied.
+- Exact reapplication and stacking rules remain open. Same-Aspect repeat applications and Bleed + Bleed are handled by the same-status reaction rules below when the status is successfully applied.
 - Some future effects may be explicitly non-removable, but non-removable effects are out of scope for the initial hero roster.
 - A faster unit may consume its own status durations more frequently by taking actions more often.
 
