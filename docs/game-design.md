@@ -189,6 +189,15 @@ Examples:
 
 For example, 50 Defence allows 66.7% of incoming damage through, reducing it by approximately 33.3%. This is a simple starting curve; the constant and curve should be tested against the roster's current Defence values.
 
+### Combined direct-damage formula
+
+`Final Damage = (Scaling Stat × Coefficient ÷ 100) × Aspect Multiplier × (100 ÷ (100 + Target Defence)) × Critical Multiplier × Other Damage Modifiers`
+
+- Critical Multiplier is **1.00** on a normal hit, or the hero's Critical Damage divided by 100 on a critical hit (the 150% baseline is ×1.50).
+- Other Damage Modifiers include applicable buffs, debuffs and reaction effects.
+- Round only the final result to a whole number.
+- The 100 in the Defence formula is a tunable constant, not a new character stat.
+
 ### Aspect matchup
 
 The acting hero's Aspect is compared with the target's Aspect:
@@ -214,7 +223,7 @@ The existing matchup structure remains:
 
 The full order and stacking behaviour of damage modifiers should be tested in the combat simulator, but the base attribute calculation is direct and does not require an Attack conversion formula.
 
-## 1.7 Status effects
+## 1.6 Status effects
 
 There are six primary statuses: one for each Aspect and one Physical status. Their purposes are deliberately distinct so they cover different parts of combat.
 
@@ -241,7 +250,7 @@ The status names are decided. The numerical effects above are initial balance pr
 
 These six statuses operate on different combat mechanics: Speed, Defence, Ultimate gauge, Effect Resistance, life leech against a marked target, and damage over time. They should not be collapsed into interchangeable damage or stat debuffs.
 
-## 1.8 Status reactions
+## 1.7 Status reactions
 
 **Core direction:** Reactions are a central combat feature. The complete system contains **21 pairings**:
 - 10 combinations between two different Aspect statuses.
@@ -273,7 +282,7 @@ All values below are **working effect proposals** for the first balance pass.
 | Rooted + Soulmarked | **Soulbloom** | Removes **1 negative status** from the triggering hero. |
 | Soaked + Jammed | **Corrosion** | Reduces the target's damage dealt by **20% for 1 Turn**. |
 | Soaked + Unravelled | **Black Tide** | Removes **1 positive buff** from the target. |
-| Soaked + Soulmarked | **Soultide** | The triggering hero gains **15% Life Leech for 1 Turn**. |
+| Soaked + Soulmarked | **Soultide** | Applies the **Soultide** status to the triggering hero: **10% of damage dealt to the affected target is also converted into a shield for the triggering hero for 1 Turn**. |
 | Jammed + Unravelled | **Overdrive** | Grants the triggering hero **25 Ultimate gauge** immediately. |
 | Jammed + Soulmarked | **Soulforge** | Grants the triggering hero **+20% Defence for 1 Turn**. |
 | Unravelled + Soulmarked | **Eclipse** | Copies **1 positive buff** from the target to the triggering hero. The copied buff retains its remaining duration. |
@@ -309,12 +318,12 @@ These use the exact effect recipients and values below. The beneficial effect is
 **Status versus reaction clarification:**
 - **Verdant Renewal** is an immediate healing event, not a status.
 - **Reinforced Circuit** is an immediate shield grant, not a status. The shield follows the general shield rules.
-- **Rising Tide**, **Veil Alignment** and **Dawn's Favor** are actual beneficial statuses applied to the triggering hero for 1 Turn.
+- **Rising Tide**, **Veil Alignment**, **Dawn's Favor** and **Soultide** are actual beneficial statuses applied to the triggering hero for 1 Turn.
 - The rest of the reactions are effect events or explicitly described temporary effects, not new primary Aspect statuses.
 
 The 21 reaction concepts are intended to cover different outcomes: direct damage, Defence bypass, shield removal, buffs, debuffs, dispels, cleansing, healing, shielding, gauge manipulation and damage prevention. All coefficients and values are first-pass proposals and need simulation.
 
-## 1.9 Team composition and resonance
+## 1.8 Team composition and resonance
 
 ### Team size
 
@@ -334,7 +343,7 @@ The 21 reaction concepts are intended to cover different outcomes: direct damage
 
 The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bonus is calculated, and how a possible sixth-slot companion interacts with resonance remain open.
 
-## 1.10 Sanctuary and hero assignments
+## 1.9 Sanctuary and hero assignments
 
 ### Functional purpose
 
@@ -367,7 +376,7 @@ The Hero Hall handles **which gear a hero wears**; the Forge handles **the gear 
 
 ---
 
-## 1.11 Campaign progression and offline resources
+## 1.10 Campaign progression and offline resources
 
 ### Campaign structure
 
