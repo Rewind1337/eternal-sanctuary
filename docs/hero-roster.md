@@ -51,9 +51,9 @@ Individual heroes vary slightly around these rank baselines to support different
 
 - Damage has no Physical or Elemental type; all damage uses the same calculation.
 - Every skill declares its scaling stat. The base value is that stat multiplied by the skill coefficient.
-- A skill may apply one of the five Aspect statuses or Bleed; status application is independent of damage calculation. Bleed is guaranteed whenever listed and has no application chance. Its tick deals ordinary damage equal to 10% of the affected unit's Max Health at the start of that unit's Turn. Bleed + Bleed creates 1-Turn Hemorrhage, dealing 10% Max Health as fixed True Damage directly to Health.
+- A skill may apply one of the five Aspect statuses or Bleed; status application is independent of damage calculation. Bleed is guaranteed whenever listed and has no application chance. Its tick deals ordinary damage equal to 10% of the affected unit's Max Health at the start of that unit's Turn. Bleed has no Aspect matchup, cannot critically hit, and bypasses shields but is still mitigated by Defence and other applicable non-Aspect modifiers. Bleed + Bleed creates 1-Turn Hemorrhage, dealing 10% of the affected unit's Max Health as fixed True Damage directly to Health; Hemorrhage cannot critically hit and ignores all mitigation and modifiers.
 - The acting hero's Aspect determines the target matchup multiplier for damage.
-- Defence mitigates ordinary damage using the selected formula `100 / (100 + Defence)`; Hemorrhage bypasses Defence and all other damage modifiers.
+- Defence mitigates ordinary damage using the selected formula `100 / (100 + Defence)`; ordinary Bleed uses Defence and other applicable non-Aspect modifiers but bypasses shields, while Hemorrhage bypasses Defence, shields and all other damage modifiers.
 - Combined proposal: `Final Damage = (Scaling Stat × Coefficient / 100) × Aspect Multiplier × (100 / (100 + Target Defence)) × Critical Multiplier × Other Modifiers`.
 - Effect Accuracy increases status application chance; Effect Resistance reduces it. Attacks do not miss.
 - Every direct status application in this roster lasts **1 Turn**.
