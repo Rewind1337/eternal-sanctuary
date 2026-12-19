@@ -247,8 +247,8 @@ These are initial test values and should be tuned through simulations.
   - B1 is adjacent to B2 and F1.
   - B2 is adjacent to B1, B3, F1 and F2.
   - B3 is adjacent to B2 and F2.
-- An adjacent-target skill selects its primary target first, then hits every living enemy connected to that target by the adjacency graph. Empty positions do not count as targets.
-- **Recommended default targeting protection:** ordinary single-target enemy attacks can target Front Row units while any enemy Front Row unit remains alive. Back Row units become ordinarily targetable once the enemy Front Row is empty. Skills explicitly marked as back-row-piercing, random-targeting, lowest-Health-targeting or all-enemy attacks follow their own patterns and ignore this protection where their definition says so.
+- An adjacent-target skill selects its primary target first, then hits every living enemy connected to that target by the adjacency graph. Empty positions do not count as targets. Adjacent skills may define a reduced coefficient for secondary adjacent targets; Dax's Furnace Slam currently uses 100% on the primary target and 60% on each adjacent target.
+- **Recommended default targeting protection:** ordinary enemy-targeting skills select from the Front Row while at least one living Front Row unit remains. Back Row units become eligible once the Front Row is empty. A skill may explicitly bypass this protection; this should be a separate target-rule flag rather than an implicit property of random or lowest-Health targeting. Random and lowest-Health patterns select only from the currently eligible set unless their skill explicitly bypasses the frontline.
 - Adjacency only determines which additional units an adjacent skill hits. It does not itself impose damage sharing, interception or protection; those require explicit skill effects.
 
 ### Skill target patterns and hit resolution
@@ -257,8 +257,8 @@ These are initial test values and should be tuned through simulations.
   - **Single:** one eligible enemy chosen by autoplay priority.
   - **Lowest Health:** the eligible enemy with the lowest current Health.
   - **Random One:** one randomly selected eligible enemy.
-  - **Two Random:** two distinct randomly selected eligible enemies.
-  - **Random Two:** two randomly selected eligible enemies, each hit once; retained as a distinct roster label only if a later implementation needs different selection semantics. Otherwise use Two Random as the canonical name.
+  - **Two Random:** two distinct randomly selected enemies, each receiving the skill's per-target hit sequence.
+  - **Bounce Three:** one selected primary enemy followed by up to two sequential bounces to distinct living enemies. Each bounce can have its own coefficient.
   - **Adjacent:** one selected primary enemy and every living enemy adjacent to it.
   - **All Enemies:** every living enemy.
   - **All Allies:** every living ally.
