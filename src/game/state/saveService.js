@@ -15,11 +15,13 @@ export function normalizeGameState(savedState) {
 
   const profile = isRecord(savedState.profile) ? savedState.profile : {}
   const account = isRecord(savedState.account) ? savedState.account : {}
+  const accountStats = isRecord(account.stats) ? account.stats : {}
   const resources = isRecord(savedState.resources) ? savedState.resources : {}
   const heroes = isRecord(savedState.heroes) ? savedState.heroes : {}
   const teams = isRecord(savedState.teams) ? savedState.teams : {}
   const gacha = isRecord(savedState.gacha) ? savedState.gacha : {}
   const campaign = isRecord(savedState.campaign) ? savedState.campaign : {}
+  const idleCampaign = isRecord(campaign.idle) ? campaign.idle : {}
   const mailbox = isRecord(savedState.mailbox) ? savedState.mailbox : {}
   const quests = isRecord(savedState.quests) ? savedState.quests : {}
 
@@ -127,6 +129,14 @@ export function normalizeGameState(savedState) {
       experience: Number.isFinite(account.experience) && account.experience >= 0
         ? account.experience
         : initial.account.experience,
+      stats: {
+        totalPower: Number.isFinite(accountStats.totalPower) && accountStats.totalPower >= 0
+          ? Math.floor(accountStats.totalPower)
+          : initial.account.stats.totalPower,
+        sanctuaryDays: Number.isInteger(accountStats.sanctuaryDays) && accountStats.sanctuaryDays >= 1
+          ? accountStats.sanctuaryDays
+          : initial.account.stats.sanctuaryDays,
+      },
     },
     resources: resourceState,
     heroes: { ownedHeroIds, levels },
@@ -138,6 +148,17 @@ export function normalizeGameState(savedState) {
         : initial.campaign.selectedChapter,
       clearedStages,
       maxUnlockedStage: Math.max(storedMaxUnlocked, nextAfterCleared),
+      idle: {
+        chapter: Number.isInteger(idleCampaign.chapter) && idleCampaign.chapter >= 1 && idleCampaign.chapter <= 10
+          ? idleCampaign.chapter
+          : initial.campaign.idle.chapter,
+        aetherPerMinute: Number.isInteger(idleCampaign.aetherPerMinute) && idleCampaign.aetherPerMinute > 0
+          ? Math.min(1000000, idleCampaign.aetherPerMinute)
+          : initial.campaign.idle.aetherPerMinute,
+        lastCollectedAt: Number.isFinite(idleCampaign.lastCollectedAt) && idleCampaign.lastCollectedAt >= 0
+          ? idleCampaign.lastCollectedAt
+          : initial.campaign.idle.lastCollectedAt,
+      },
     },
     mailbox: {
       readMessageIds: cleanStringIds(mailbox.readMessageIds, initial.mailbox.readMessageIds),
