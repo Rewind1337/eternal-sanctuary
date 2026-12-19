@@ -96,6 +96,32 @@ function gameReducer(state, action) {
       }
     }
 
+    case 'sanctuary/assign-hero': {
+      const { buildingId, workspaceId, heroId } = action.payload ?? {}
+      if (!isNonEmptyString(buildingId) || !isNonEmptyString(workspaceId)) return state
+      if (heroId !== null && (!isNonEmptyString(heroId) || !state.heroes.ownedHeroIds.includes(heroId))) return state
+      if (!state.sanctuary || !Array.isArray(state.sanctuary.buildings)) return state
+
+      const targetBuilding = state.sanctuary.buildings.find(building => building.buildingId === buildingId)
+      const targetWorkspace = targetBuilding?.workspaces?.find(workspace => workspace.id === workspaceId)
+      if (!targetWorkspace || targetWorkspace.assignedHeroId === heroId) return state
+
+      const buildings = state.sanctuary.buildings.map(building => ({
+        ...building,
+        workspaces: building.workspaces.map(workspace => {
+          if (building.buildingId === buildingId && workspace.id === workspaceId) {
+            return { ...workspace, assignedHeroId: heroId }
+          }
+          if (heroId && workspace.assignedHeroId === heroId) {
+            return { ...workspace, assignedHeroId: null }
+          }
+          return workspace
+        }),
+      }))
+
+      return { ...state, sanctuary: { ...state.sanctuary, buildings } }
+    }
+
     case 'gacha/record-pulls': {
       const { count, introAPlusObtained, introSObtained, pulls } = action.payload ?? {}
       if (!Number.isInteger(count) || count < 1 || count > 10) return state
