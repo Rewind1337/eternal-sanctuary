@@ -85,8 +85,8 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 - The four ranks, from lowest to highest, are **C → B → A → S**. S is the highest rank; no rank above S is currently planned. Additional endgame progression beyond the systems already listed is intentionally deferred until the existing progression systems have been implemented and balanced.
 - Every hero can eventually be promoted to S, regardless of starting rank.
 - Rank Promotion is a distinct system from normal levels, 10-level stat breakthroughs, the shared hero-enhancement path, individual skill upgrades and equipment.
-- A promotion requires the common currency (working name: **Aethermarks**), rank-promotion materials and fragments belonging to that specific hero.
-- Duplicate summons convert into that hero's fragments. Duplicates accelerate investment but are not an absolute requirement: hero-specific fragments should also have gameplay acquisition routes.
+- A promotion requires the common currency (working name: **Aethermarks**), rank-promotion materials and Hero Shards belonging to that specific hero.
+- Duplicate summons convert into that hero's Hero Shards. Duplicates accelerate investment but are not an absolute requirement: Hero Shards should also have gameplay acquisition routes.
 - Promotion improves the hero's overall stat potential and may unlock additional opportunities in the hero-enhancement or skill-upgrade tracks. Exact rank bonuses and unlocks remain open.
 - **Hero titles are always visible**, including at starting Rank C. Rank no longer controls title visibility.
 
@@ -532,34 +532,76 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 
 ### Functional purpose
 
-- The sanctuary is the central hub and an independent idle-production system.
-- **Every building provides some form of passive income, production or ongoing progression**, not only the six activity-focused buildings.
-- Each building has its own dedicated assignment panel where the player can view its activity and assign the hero or heroes working there.
-- Assigned heroes contribute to that building's ongoing output while the player is away.
-- Building production is its own progression system. It is separate from the campaign's selected-Chapter idle rewards; improving one does not automatically advance or replace the other.
-- Hero Aspect and personal job proficiency can affect assignment effectiveness.
+- The sanctuary is the central hub and an independent production, collection and management layer.
+- All eight buildings have a distinct purpose and a resource or progression output. Not every output uses the same idle-production model: the Greenhouse produces harvestable crops through growing plots rather than generating a generic passive resource.
+- Every building has a dedicated assignment panel where the player can view its activity and assign the hero or heroes working there.
+- Assigned heroes improve the relevant building activity or its output while the player is away. Ideal-workplace bonuses remain a working proposal.
+- Building production is separate from the campaign's selected-Chapter idle rewards; improving one does not automatically advance or replace the other.
 - Every C/B hero has one ideal workplace; every A/S hero has two. The first hero roster defines a profession and preferred building(s) for each character.
 - A hero assigned to an ideal workplace is intended to receive **+50% assignment effectiveness** there. The exact output affected and whether the bonus stacks with building upgrades remain open.
 
-### Core building roster
+### Core building roster and outputs
 
-The current building roster contains **eight buildings**. The Hero Hall and Forge remain management-focused, while all eight buildings also have an idle activity, output or progression contribution.
+The sanctuary has **eight buildings**. The buildings should offer different kinds of interaction and resource generation rather than feeling like eight copies of the same idle-production screen.
 
-| Building | Main purpose | Example functions and passive contribution |
+| Building | Main purpose | Main activity and output |
 |---|---|---|
-| **Hero Hall / Adventurer's Lodge** | Hero management | View and organize heroes; level and promote heroes; manage skills and teams; equip and unequip gear. Its assigned staff may contribute to hero-development resources or training output. |
-| **Forge / Armory** | Equipment management | Level and enhance equipment; refine gear; craft equipment; dismantle unwanted items; unlock equipment recipes. Its assigned staff may contribute to crafting materials or equipment production. |
-| **Conservatory / Greenhouse** | Botanical production | Grow and harvest plants; produce herbs and ingredients; assign cultivation jobs; discover new plants. |
-| **Harbour / Lighthouse** | Exploration | Dispatch expeditions; discover locations; gather exploration resources; find rare materials and treasures. Hosts the permanent Endless Descent challenge described in the campaign section. |
-| **Grand Archive** | Research and discoveries | Research technologies and lore; study artifacts; unlock systems, recipes and improvements. |
-| **Alchemical Laboratory** | Transmutation and refinement | Craft potions and consumables; transmute and refine materials; convert surplus resources; unlock recipes. |
-| **Spirit Sanctuary** | Companion management | Discover or hatch companions; develop them; manage companion abilities; assign companions to activities. |
-| **Spirit Inn / Shrine** | Spiritual and sanctuary activities | Tend to heroes; perform rituals; purify materials; generate spiritual resources; provide possible passive sanctuary bonuses. |
+| **Hero Hall / Adventurer's Lodge** | Hero management | View and organize heroes; level and promote heroes; manage skills, teams and equipped gear. Passively generates **Aethermarks** (the main general-purpose currency, currently serving the Gold role). |
+| **Forge / Armory** | Equipment management | Manage, craft, enhance, refine and dismantle equipment. Passively generates **Tempering Dust** (working name), a material used for equipment improvements. |
+| **Conservatory / Greenhouse** | Cultivation and commodity market | Grow plants and herbs in timed plots, then harvest them into a stored stock. It does **not** produce a generic idle resource. Each plant has a base value and a defined reward type, such as Aethermarks, hero experience or another material. |
+| **Harbour / Lighthouse** | Exploration and expeditions | Dispatch expeditions, discover locations and gather exploration rewards. Passively generates **Expedition Energy**, one source of the energy used to launch missions. Harbour upgrades can improve energy storage/regeneration and the number of missions that can be dispatched or run at once. It also hosts The Endless Descent. |
+| **Grand Archive** | Encyclopedia and collection | Browse an in-game reference catalogue for heroes, enemies, items, equipment, companions, materials, Aspects, statuses and other game content. Collection milestones reward permanent town-wide boons. Passively generates **Experience Wisps** for hero experience. |
+| **Alchemical Laboratory** | Resource conversion and transmutation | Convert surplus materials into other resources using defined recipes, including refinement between material tiers. The player can choose a material category or specific unlocked material for its passive production focus. It does **not** make potions. |
+| **Spirit Sanctuary** | Companion management | Discover, hatch, develop and manage companions and their abilities. Passively generates **Companion Feed** (working name), used to raise or maintain companions. |
+| **Shrine** | Hero-shard conversion and exchange | Convert surplus hero-specific shards into **Remembrance Sigils** (working currency), then spend those sigils on shards for a selected hero. Passively generates a small amount of Remembrance Sigils and tracks cumulative shard conversion for milestone rewards. |
+
+### Greenhouse market
+
+- Each plant variety has a defined base value and a defined payout type. Some plants may pay out Aethermarks, others Experience Wisps or selected materials.
+- The current market value is a multiplier of the plant's base value. It changes on an hourly market update and ranges between **50% and 200%** of base value.
+- Harvested plants become stock held by the player. The player chooses when and how much to sell at the current market price; there is no forced immediate sale.
+- The intended feel is a light commodity market: grow and harvest stock, watch prices, and sell when the current value is attractive. Spoilage, storage limits and whether each plant has an independent price cycle remain open.
+
+### Archive catalogue and collection milestones
+
+- The Archive is primarily an informative compendium, not a conventional research-timer building.
+- It should contain an entry for every hero, enemy, item, equipment piece or type, companion, material and other relevant piece of game content. Unknown entries may appear as undiscovered silhouettes or locked catalogue entries.
+- First-time discoveries and acquisitions advance collection progress. Duplicate summons or duplicate copies of an already registered entry do not count as additional unique discoveries.
+- A dedicated hero collection track counts the number of **unique heroes obtained**. Other catalogue categories may have their own completion tracks.
+- Reaching collection milestones grants permanent boons to the sanctuary, such as modest increases to selected building outputs, production efficiency or other town-wide benefits. Exact milestones and bonuses remain open.
+- The Archive's passive Experience Wisp production is separate from its collection rewards.
+
+### Shrine conversion and shard milestones
+
+- Hero Shards are the Hero Shards used for Rank Promotion and other hero investment. Duplicate summons remain one source, but are not mandatory for completion.
+- The Shrine converts **surplus** Hero Shards into Remembrance Sigils. The intended exchange interface lets the player choose which hero's shards to purchase with those sigils.
+- The conversion screen should clearly show the required shards reserved for the next available Promotion step. Those needed shards are protected from conversion by default; only the surplus is offered for conversion unless the player deliberately changes the reserve rule.
+- The Shrine tracks the cumulative number of Hero Shards converted over the lifetime of the account. Every milestone threshold grants a reward, potentially including Remembrance Sigils, Aethermarks, summon-related resources or a small permanent sanctuary boon.
+- The amount of passive Remembrance Sigil production, shard conversion ratio, shop availability, purchase limits and milestone thresholds remain open.
+
+### Alchemical Laboratory conversion and production
+
+- The Laboratory is dedicated to **resource materials**, not potions or potion crafting.
+- Its transmutation interface uses explicit recipes to convert one material or a combination of materials into another. Recipes may convert surplus materials into useful alternatives or refine lower-tier materials into higher-tier ones.
+- Its passive production focus is selected by the player from unlocked material options. The player should be able to choose which material they need rather than receiving a fixed random mixture.
+- Exact recipes, conversion ratios, material availability, passive production rates and whether changing the selected output has a delay or cost remain open.
+
+### Resource output summary
+
+| Building | Main output |
+|---|---|
+| Hero Hall | Aethermarks |
+| Forge | Tempering Dust (working name) |
+| Greenhouse | Harvestable plant stock with fluctuating market value; no generic passive resource |
+| Harbour | Expedition Energy |
+| Grand Archive | Experience Wisps |
+| Alchemical Laboratory | Player-selected material output |
+| Spirit Sanctuary | Companion Feed (working name) |
+| Shrine | Remembrance Sigils (working name), plus Hero Shard conversion milestones |
 
 The Hero Hall handles **which gear a hero wears**; the Forge handles **the gear itself**. This separation avoids duplicating equipment management. The Forge may carry Machine-inspired visual language, but it is not restricted to Machine heroes.
 
-**Open:** Exact job lists, assignment slots per building, resource rates, proficiency formulas, building upgrade paths, construction costs, and how Aspect affinity interacts with individual jobs. The exact passive output for the Hero Hall and Forge also needs to be defined.
-
+**Open:** Exact assignment slots, resource rates, storage caps, ideal-workplace formulas, building upgrade paths and construction costs; Greenhouse crop lists, growing times and hourly price behaviour; Harbour Energy capacity, regeneration and mission slots; Archive catalogue categories and collection rewards; Laboratory recipes and selectable production; Shrine conversion rates, exchange rules and milestone rewards.
 ## 1.10 Campaign and challenge progression
 
 ### Campaign structure
@@ -664,7 +706,7 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 
 ### Other resource families
 
-- Rank Promotion requires hero-specific fragments, rank-promotion materials and Aethermarks.
+- Rank Promotion requires Hero Shards, rank-promotion materials and Aethermarks.
 - The hero-specific enhancement path requires its own enhancement materials and Aethermarks; the exact material name and tier structure remain open.
 - Equipment will eventually use its own crafting and upgrade materials, but its resource economy is intentionally deferred.
 - Most resource families may have multiple tiers. The aim is to keep the total number of currencies understandable and give each material a clear source and purpose.
@@ -686,7 +728,7 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 - The permanent banner contains **all heroes currently in the roster** at the time it becomes available, across C, B, A and S ranks.
 - Future heroes should be added to the permanent pool as they join the roster, subject to the eventual banner policy.
 - Exact summon rates, pity counters, guarantee reset behaviour, featured selection rules and the way an early S-rank result interacts with the A-rank guarantee remain open.
-- Duplicate summons convert into fragments for the corresponding hero. Duplicates accelerate Promotion and other hero investment, but gameplay acquisition routes should prevent duplicates from being mandatory for completion.
+- Duplicate summons convert into Hero Shards for the corresponding hero. Duplicates accelerate Promotion and other hero investment, but gameplay acquisition routes should prevent duplicates from being mandatory for completion.
 
 # 2. Thematic Notes
 
@@ -698,7 +740,7 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
   - A lighthouse and harbour.
   - An ancient archive.
   - A mechanical workshop.
-  - A supernatural inn or shrine.
+  - A supernatural shrine.
 - The sanctuary is intended to feel like a place that gradually becomes more lively and developed as the player progresses.
 - Buildings can gain new rooms, job spaces, upgrades, and visual improvements.
 - The town has a predefined layout with plots that can be expanded over time.
@@ -775,7 +817,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 
 8. **Linear hero stat gains:** What are the exact Power, Magic, Focus, Health, Defence and Speed gains per level for each starting Rank?
 9. **10-level breakthrough formula:** Does each 10-level breakthrough multiply every current base combat stat by 1.10 and multiply future per-level gains by another 1.10, exactly as currently described? Which stats are excluded, how are values rounded, and how should the level-100 breakthrough work?
-10. **Rank Promotion effects:** What exact stat-potential increase and unlocks does each C→B, B→A and A→S promotion grant? What are the fragment, rank-material and Aethermark quantities?
+10. **Rank Promotion effects:** What exact stat-potential increase and unlocks does each C→B, B→A and A→S promotion grant? What are the Hero Shard, rank-material and Aethermark quantities?
 11. **Aspect level-material costs:** At which exact points are the five Aspect material tiers consumed, how many are needed, and is the fifth tier a level-100 capstone?
 12. **Hero enhancement template tuning:** Are the shared node effects and their values balanced (Primary Attribute, Effect Accuracy, Health, status duration, Effect Resistance, Defence and Ultimate gauge gain)? What are the costs and materials?
 13. **Skill upgrade template tuning:** What are the exact gauge increments, personal Ultimate-threshold reductions, status-chance increases, coefficient increments and fallback rules for skills without applicable effects? What are the manual quantities and Aethermark costs?
@@ -787,8 +829,8 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 
 ## 3.3 Sanctuary, campaign and recurring content
 
-19. **Sanctuary production:** What does each building passively produce, how many heroes can be assigned to each building, and how do building levels, ideal workplace bonuses and proficiency affect output?
-20. **Building progression:** Which buildings unlock at which campaign milestones, and what are their upgrade paths and construction costs?
+19. **Sanctuary production and building loops:** What are the exact rates, caps and assignment rules for Aethermarks, Tempering Dust, Expedition Energy, Experience Wisps, selected Laboratory materials, Companion Feed and Remembrance Sigils? What are the Greenhouse crop lists, growth times, stock rules and hourly 50–200% market-price behaviour?
+20. **Building progression and collection tracks:** Which buildings unlock at which milestones, what do their upgrade paths cost, how do building levels affect production or activity capacity, what Archive collection milestones grant town boons, and what Shrine shard-conversion milestones grant?
 21. **Campaign content:** What are the exact enemy formations for Chapter 1 Stages 9–10, later Chapter lengths, boss identities and final boss modifiers?
 22. **Campaign idle rewards:** What are the exact reward rates for each selected completed Chapter? Can the player change the selected Chapter at any time? Is the proposed 12-hour accumulation cap correct?
 23. **Expeditions:** What are the expedition durations, assignment limits, reward tables, hero effectiveness rules and failure conditions?
@@ -805,7 +847,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 
 - **Working project name:** Eternal Sanctuary (not confirmed as the final public title).
 - **Game structure:** Gacha RPG with fully automated, idle-able combat and a sanctuary-management layer.
-- **Hub:** One expandable sanctuary town; all eight buildings have passive income/production and a dedicated hero-assignment panel.
+- **Hub:** One expandable sanctuary town with eight buildings and dedicated hero-assignment panels. Outputs: Hero Hall—Aethermarks; Forge—Tempering Dust; Greenhouse—harvestable market stock; Harbour—Expedition Energy; Grand Archive—Experience Wisps; Alchemical Laboratory—selected materials; Spirit Sanctuary—Companion Feed; Shrine—Remembrance Sigils and Hero Shard exchange. The Greenhouse uses growing plots and a fluctuating hourly market rather than generic idle production.
 - **Primary attributes:** Power, Magic and Focus. Every skill explicitly selects its scaling source; the hero's Primary Attribute is the intended default.
 - **Damage model:** One common damage value; no Physical/Elemental damage types. Base damage is scaling stat × coefficient ÷ 100.
 - **Secondary stats:** Health, Defence, Speed, Critical Rate, Critical Damage, Effect Accuracy and Effect Resistance. Attack and Accuracy are removed.
@@ -833,7 +875,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Hero specialization:** Fixed hero identity and kits; no separate branching build system at this stage. Future equipment may provide build variety.
 - **Currency:** Aethermarks is the working name replacing Gold.
 - **Hero XP items:** Experience Wisp (1 unit), Experience Tome (25 units), Experience Codex (625 units). Item use also costs Aethermarks; excess XP at a breakthrough cap is wasted.
-- **Rank Promotion:** Costs Aethermarks, rank materials and hero-specific fragments. Duplicate summons become fragments, but duplicates are not mandatory.
+- **Rank Promotion:** Costs Aethermarks, rank materials and Hero Shards. Duplicate summons become Hero Shards, but duplicates are not mandatory. The Shrine converts surplus Hero Shards into Remembrance Sigils for targeted shard acquisition.
 - **Campaign:** Predefined Chapters, Stages and Waves; Chapter 1 is planned for 10 Stages, boss stages every 5 Stages.
 - **Campaign idle rewards:** The player chooses any fully beaten Chapter to determine campaign idle income; higher Chapters give greater rewards. No offline battle simulation or automatic Chapter clearing. Campaign idle rewards are separate from sanctuary production; 12-hour accumulation cap is a working proposal.
 - **Expeditions:** Timed Harbour activities using assigned heroes for focused rewards.
@@ -842,5 +884,5 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Gacha introduction:** Introduction Banner is the only banner for the first 20 summons; first A-rank hero guaranteed by summon 10 and first S-rank hero by summon 20. The permanent banner then becomes available with all current roster heroes.
 - **Sanctuary:** Eight buildings, each with passive production and its own hero assignment panel. Ideal workplace bonus remains +50% as a working proposal.
 - **Technology:** React + Vite + JavaScript; combat logic in a framework-independent pure JavaScript engine; definitions data-driven and local saves versioned.
-- **Design priority order:** (1) Promotion, levels, hero enhancement and skill upgrades; (2) resource economy and duplicate handling; (3) combat edge cases and equipment; (4) campaign/offline rewards and sanctuary assignments; (5) gacha balance and long-term endgame.
+- **Current design priority:** (1) Town layout, building activities and resource outputs; (2) main navigation, screen hierarchy and hero/team interfaces; (3) resource economy, Hero Shard conversion and progression; (4) campaign and activity interfaces; (5) combat edge cases, equipment and balance; (6) gacha and long-term endgame.
 - **Prototype order:** Build a small combat prototype first, then connect hero progression, resource economy, sanctuary and gacha systems.
