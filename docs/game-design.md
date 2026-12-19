@@ -533,75 +533,86 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 ### Functional purpose
 
 - The sanctuary is the central hub and an independent production, collection and management layer.
-- All eight buildings have a distinct purpose and a resource or progression output. Not every output uses the same idle-production model: the Greenhouse produces harvestable crops through growing plots rather than generating a generic passive resource.
-- Every building has a dedicated assignment panel where the player can view its activity and assign the hero or heroes working there.
-- Assigned heroes improve the relevant building activity or its output while the player is away. Ideal-workplace bonuses remain a working proposal.
+- It contains **nine buildings**, unlocked progressively through campaign and other meta progression. Most are intended to become available relatively early, but the player does not begin with every building unlocked.
+- Building plots and structures are represented in the town panorama. Locked buildings remain visibly locked and cannot be opened until their unlock condition is met.
+- Production workplaces require an assigned hero. An empty workplace produces **nothing**. Any assigned hero provides its normal output; assigning a hero to one of their ideal workplaces makes them work somewhat more efficiently.
+- The ideal-workplace bonus is a simple productivity modifier, not a relationship system. There are no planned complex bonds, affinity conversations or relationship-management mechanics.
+- A hero's ideal workplaces are defined in the hero roster: each C/B hero has one; each A/S hero has two. The exact numerical productivity bonus remains open; the earlier +50% value is not confirmed.
+- Assigned heroes are shown clearly in the relevant building interface. They do **not** appear as wandering character sprites in the town panorama.
 - Building production is separate from the campaign's selected-Chapter idle rewards; improving one does not automatically advance or replace the other.
-- Every C/B hero has one ideal workplace; every A/S hero has two. The first hero roster defines a profession and preferred building(s) for each character.
-- A hero assigned to an ideal workplace is intended to receive **+50% assignment effectiveness** there. The exact output affected and whether the bonus stacks with building upgrades remain open.
 
 ### Core building roster and outputs
 
-The sanctuary has **eight buildings**. The buildings should offer different kinds of interaction and resource generation rather than feeling like eight copies of the same idle-production screen.
-
 | Building | Main purpose | Main activity and output |
 |---|---|---|
-| **Hero Hall / Adventurer's Lodge** | Hero management | View and organize heroes; level and promote heroes; manage skills, teams and equipped gear. Passively generates **Aethermarks** (the main general-purpose currency, currently serving the Gold role). |
-| **Forge / Armory** | Equipment management | Manage, craft, enhance, refine and dismantle equipment. Passively generates **Tempering Dust** (working name), a material used for equipment improvements. |
-| **Conservatory / Greenhouse** | Cultivation and commodity market | Grow plants and herbs in timed plots, then harvest them into a stored stock. It does **not** produce a generic idle resource. Each plant has a base value and a defined reward type, such as Aethermarks, hero experience or another material. |
-| **Harbour / Lighthouse** | Exploration and expeditions | Dispatch expeditions, discover locations and gather exploration rewards. Passively generates **Expedition Energy**, one source of the energy used to launch missions. Harbour upgrades can improve energy storage/regeneration and the number of missions that can be dispatched or run at once. It also hosts The Endless Descent. |
-| **Grand Archive** | Encyclopedia and collection | Browse an in-game reference catalogue for heroes, enemies, items, equipment, companions, materials, Aspects, statuses and other game content. Collection milestones reward permanent town-wide boons. Passively generates **Experience Wisps** for hero experience. |
-| **Alchemical Laboratory** | Resource conversion and transmutation | Convert surplus materials into other resources using defined recipes, including refinement between material tiers. The player can choose a material category or specific unlocked material for its passive production focus. It does **not** make potions. |
-| **Spirit Sanctuary** | Companion management | Discover, hatch, develop and manage companions and their abilities. Passively generates **Companion Feed** (working name), used to raise or maintain companions. |
-| **Shrine** | Hero-shard conversion and exchange | Convert surplus hero-specific shards into **Remembrance Sigils** (working currency), then spend those sigils on shards for a selected hero. Passively generates a small amount of Remembrance Sigils and tracks cumulative shard conversion for milestone rewards. |
+| **Hero Hall / Adventurer's Lodge** | Hero management | View and organize heroes; level and promote heroes; manage skills, teams and equipped gear. Generates **Aethermarks** (the main general-purpose currency, currently serving the Gold role). |
+| **Forge / Armory** | Equipment management | Manage, craft, enhance, refine and dismantle equipment. Generates **Tempering Dust** (working name), used for equipment improvements. The intended material economy is deliberately compact: Dust, Aethermarks and possibly duplicate/unused equipment or salvage, rather than many separate crafting materials. |
+| **Conservatory / Greenhouse** | Cultivation and commodity market | Grow plants and herbs in timed plots, then harvest them into stored stock. It does **not** generate a generic passive resource. Each plant has a base value and a reward type, such as Aethermarks, hero experience items or another material. |
+| **Harbour / Lighthouse** | Exploration and expeditions | Dispatch expeditions, discover locations and gather exploration rewards. Generates **Expedition Energy**, one source of the energy used to launch missions. Harbour upgrades can improve energy storage, idle regeneration and the number of missions that can be dispatched or run at once. It also hosts The Endless Descent and provides access to Campaign. |
+| **Grand Archive** | Encyclopedia and collection | Browse an informative in-game catalogue for heroes, enemies, items, equipment, companions, materials, Aspects, statuses and other game content. It generates **Experience Wisps**. Collection-based milestone rewards, such as unique-hero acquisition milestones that grant town boons, are planned for a later implementation phase rather than the first draft. |
+| **Alchemical Laboratory** | Resource conversion and transmutation | Convert or transmute materials using defined recipes, potentially including refinement between tiers. The player selects one unlocked material or resource to produce passively at a material-specific rate. No potions are planned. |
+| **Spirit Sanctuary** | Companion management | Discover, hatch, develop and manage companions and their abilities. Generates **Companion Feed** (working name), used to level or improve companions. No hunger or maintenance timer is planned. |
+| **Shrine** | Hero-Shard conversion and exchange | Let the player choose how many Hero Shards to convert into **Remembrance Sigils** (working currency), then spend Sigils on shards for a selected hero. The player makes the conversion decision manually; the game does not automatically reserve shards for future Promotion costs. A cumulative shard-conversion reward track is a later feature, not part of the first draft. The Shrine's separate passive output is still undecided. |
+| **Summoning Hall** (working name) | Hero summoning and acquisition | Dedicated building for all summon banners, summon previews, summon results and duplicate conversion. It unlocks very early and is part of the first playable version. Its own resource-production role, if any, remains undecided. |
+
+### Hero assignments and workplace output
+
+- A workplace with no assigned hero generates no output.
+- A workplace with any assigned hero generates its normal baseline output.
+- An assigned hero at an ideal workplace improves that workplace's output by a modest bonus. The exact percentage and whether it applies to quantity, speed or both remain open.
+- Workplace assignment is functional and does not create relationship progression. Heroes do not need to be friends with, bond with or build affinity toward a building.
+- Exact workplace slot counts, whether every building has assignments, and whether an assigned hero remains eligible for combat use are still open.
 
 ### Greenhouse market
 
-- Each plant variety has a defined base value and a defined payout type. Some plants may pay out Aethermarks, others Experience Wisps or selected materials.
-- The current market value is a multiplier of the plant's base value. It changes on an hourly market update and ranges between **50% and 200%** of base value.
-- Harvested plants become stock held by the player. The player chooses when and how much to sell at the current market price; there is no forced immediate sale.
-- The intended feel is a light commodity market: grow and harvest stock, watch prices, and sell when the current value is attractive. Spoilage, storage limits and whether each plant has an independent price cycle remain open.
+- Each plant variety has a defined base value and a defined reward type. Some plants may pay out Aethermarks, others Experience Wisps or selected materials.
+- Each plant's current market value fluctuates independently as a multiplier of its base value. The market updates hourly and ranges between **50% and 200%** of base value.
+- Harvested plants become stock held by the player. The player chooses when and how much to sell at the current market price.
+- Plants do not spoil, and harvested stock can be held indefinitely. No strict storage cap is planned for the first version.
+- The intended feel is a light commodity market: grow and harvest stock, watch prices, and sell when the current value is attractive. Crop lists, growth times, plot limits and the exact price-update behaviour remain open.
 
-### Archive catalogue and collection milestones
+### Grand Archive catalogue and future rewards
 
 - The Archive is primarily an informative compendium, not a conventional research-timer building.
 - It should contain an entry for every hero, enemy, item, equipment piece or type, companion, material and other relevant piece of game content. Unknown entries may appear as undiscovered silhouettes or locked catalogue entries.
-- First-time discoveries and acquisitions advance collection progress. Duplicate summons or duplicate copies of an already registered entry do not count as additional unique discoveries.
-- A dedicated hero collection track counts the number of **unique heroes obtained**. Other catalogue categories may have their own completion tracks.
-- Reaching collection milestones grants permanent boons to the sanctuary, such as modest increases to selected building outputs, production efficiency or other town-wide benefits. Exact milestones and bonuses remain open.
-- The Archive's passive Experience Wisp production is separate from its collection rewards.
+- The first implementation should focus on browsing and information. Do **not** build full completion tracks into the first draft.
+- A later version may add category completion and milestone rewards. A dedicated hero milestone could count unique heroes obtained and grant permanent town-wide boons at selected thresholds. Duplicate copies of a known hero do not count as additional unique heroes.
+- The Archive's passive Experience Wisp production is separate from these future collection rewards.
 
-### Shrine conversion and shard milestones
+### Shrine conversion and future milestones
 
-- Hero Shards are hero-specific fragments used for Rank Promotion and other hero investment. Duplicate summons remain one source, but are not mandatory for completion.
-- The Shrine converts **surplus** Hero Shards into Remembrance Sigils. The intended exchange interface lets the player choose which hero's shards to purchase with those sigils.
-- The conversion screen should clearly show the required shards reserved for the next available Promotion step. Those needed shards are protected from conversion by default; only the surplus is offered for conversion unless the player deliberately changes the reserve rule.
-- The Shrine tracks the cumulative number of Hero Shards converted over the lifetime of the account. Every milestone threshold grants a reward, potentially including Remembrance Sigils, Aethermarks, summon-related resources or a small permanent sanctuary boon.
-- The amount of passive Remembrance Sigil production, shard conversion ratio, shop availability, purchase limits and milestone thresholds remain open.
+- Hero Shards are hero-specific fragments used for Rank Promotion and other hero investment.
+- The first successful summon of a hero grants the complete hero. Each subsequent summon of that same hero grants a balance-tuned quantity of that hero's Hero Shards rather than another copy of the complete hero.
+- The Shrine converts Hero Shards into Remembrance Sigils. The player chooses when to convert and how many shards to spend; no automatic reserve protects Promotion requirements. The UI should show the consequences clearly, but the final decision belongs to the player.
+- The player can spend Remembrance Sigils to acquire Hero Shards for a selected hero, rather than relying on a rotating random selection.
+- A lifetime Hero Shard conversion milestone track with rewards is planned for a later feature phase, not part of the first draft. The Shrine's passive resource output, conversion ratio, exchange prices and purchase limits remain open.
 
-### Alchemical Laboratory conversion and production
+### Alchemical Laboratory production and transmutation
 
 - The Laboratory is dedicated to **resource materials**, not potions or potion crafting.
-- Its transmutation interface uses explicit recipes to convert one material or a combination of materials into another. Recipes may convert surplus materials into useful alternatives or refine lower-tier materials into higher-tier ones.
-- Its passive production focus is selected by the player from unlocked material options. The player should be able to choose which material they need rather than receiving a fixed random mixture.
-- Exact recipes, conversion ratios, material availability, passive production rates and whether changing the selected output has a delay or cost remain open.
+- The player selects one unlocked material or resource as the current passive-production target. Only that selected output accumulates at a time.
+- Each selectable output has its own production rate or time-per-unit. Rates differ according to the usefulness and value of the selected output. For example, Experience Wisps should accumulate much faster than Experience Tomes, while Aethermark production should be a fraction of the normal campaign idle income.
+- Production options are unlocked progressively; not every resource is available in the Laboratory at the beginning.
+- The transmutation interface will likely use explicit recipes to convert one material or a combination of materials into another, but exact recipe rules are not decided yet.
+- Exact output rates, unlock conditions, recipe costs, conversion ratios and whether changing the selected output has a delay or cost remain open.
 
 ### Resource output summary
 
-| Building | Main output |
+| Building | Main output / contribution |
 |---|---|
 | Hero Hall | Aethermarks |
-| Forge | Tempering Dust (working name) |
+| Forge | Tempering Dust; possibly limited equipment duplicate/salvage output |
 | Greenhouse | Harvestable plant stock with fluctuating market value; no generic passive resource |
 | Harbour | Expedition Energy |
 | Grand Archive | Experience Wisps |
-| Alchemical Laboratory | Player-selected material output |
-| Spirit Sanctuary | Companion Feed (working name) |
-| Shrine | Remembrance Sigils (working name), plus Hero Shard conversion milestones |
+| Alchemical Laboratory | One player-selected unlocked resource at its own production rate |
+| Spirit Sanctuary | Companion Feed |
+| Shrine | Remembrance Sigils from player-chosen Hero Shard conversion; separate passive output TBD |
+| Summoning Hall | Summoning access; any passive resource output TBD |
 
-The Hero Hall handles **which gear a hero wears**; the Forge handles **the gear itself**. This separation avoids duplicating equipment management. The Forge may carry Machine-inspired visual language, but it is not restricted to Machine heroes.
+The Hero Hall handles **which gear a hero wears**; the Forge handles **the gear itself**. The Forge may carry Machine-inspired visual language, but it is not restricted to Machine heroes.
 
-**Open:** Exact assignment slots, resource rates, storage caps, ideal-workplace formulas, building upgrade paths and construction costs; Greenhouse crop lists, growing times and hourly price behaviour; Harbour Energy capacity, regeneration and mission slots; Archive catalogue categories and collection rewards; Laboratory recipes and selectable production; Shrine conversion rates, exchange rules and milestone rewards.
+**Open:** Exact building unlock order and milestones; workplace slots and productivity bonus; whether assigned heroes remain usable in combat; all production rates and storage caps; Greenhouse crop lists and growth times; Harbour Energy capacity, regeneration and mission slots; Archive content coverage and later milestones; Laboratory unlocks and recipes; Shrine passive output and conversion economy; Summoning Hall name and resource role.
 ## 1.10 Campaign and challenge progression
 
 ### Campaign structure
@@ -673,7 +684,7 @@ Every fifth Stage (5, 10, 15, and so on) is intended to be a **Boss Stage**:
 
 - The game uses one broad currency for general costs such as manual experience-item use, Promotion and other upgrades.
 - **Aethermarks** is the current fantasy-themed working name for this currency, replacing the generic placeholder "Gold". The final name remains open.
-- Aethermarks are intended to come from campaign idle rewards, combat, sanctuary production, expeditions and other activities.
+- Aethermarks are intended to come from campaign idle rewards, combat, sanctuary production, expeditions and other activities. Daily and weekly Mission Board reward amounts for Aethermarks and hero experience are intended to scale with the player's **Account Level**. The Account Level formula, experience sources and scaling curves remain open.
 
 ### Hero experience items
 
@@ -715,6 +726,7 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 
 ### Introduction banner
 
+- Summoning is accessed through a dedicated ninth town building, provisionally named the **Summoning Hall**. It unlocks very early and is included in the first playable version.
 - The **Introduction Banner** is the only summon banner available when a new player begins.
 - The available heroes should be previewable before summoning, and the player should be able to make a selection ahead of time. The exact selection mechanism and eligible hero pool remain open.
 - The Introduction Banner has two early guarantees:
@@ -728,8 +740,101 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 - The permanent banner contains **all heroes currently in the roster** at the time it becomes available, across C, B, A and S ranks.
 - Future heroes should be added to the permanent pool as they join the roster, subject to the eventual banner policy.
 - Exact summon rates, pity counters, guarantee reset behaviour, featured selection rules and the way an early S-rank result interacts with the A-rank guarantee remain open.
-- Duplicate summons convert into Hero Shards for the corresponding hero. Duplicates accelerate Promotion and other hero investment, but gameplay acquisition routes should prevent duplicates from being mandatory for completion.
+- The first successful summon of a hero grants the complete hero. Each subsequent summon of that same hero grants a balance-tuned quantity of that hero's Hero Shards. Hero Shards can be used for Promotion, and gameplay routes should prevent duplicate summons from being mandatory for completion.
 
+
+
+## 1.13 Town navigation and player interface
+
+### Sanctuary panorama
+
+- The sanctuary is the game's primary navigation interface. There is no conventional persistent side navigation or bottom navigation bar in the initial design.
+- The town is presented as one illustrated, somewhat panoramic view that can be panned or scrolled within defined limits.
+- Buildings and plots are represented in this view. A building becomes interactive when it is unlocked; locked buildings remain visibly locked.
+- Buildings unlock progressively through campaign and other meta progression. The intended unlock cadence is relatively early, but not every building is available on the first visit.
+- The town uses predefined building plots. New plots, rooms and building upgrades become available through progression.
+- There are no wandering hero sprites or ambient character NPCs moving around the town. Hero assignments are shown inside the relevant building interface.
+
+### Building screens
+
+- Selecting an unlocked building changes the camera framing to focus on that building and opens a large modal interface over the town view.
+- The building modal covers most of the town while leaving the town context behind it.
+- The modal has a clear back/close control. Clicking outside the modal also closes it.
+- The camera focus change and modal transition can be immediate in the first version. Animated transitions are not planned at this stage; motion and animation can be reconsidered later.
+
+### Floating town widgets
+
+The town view uses a small set of floating interface widgets rather than a conventional top navigation bar:
+
+- Player profile card, including a profile avatar.
+- Resource and currency displays.
+- Mailbox.
+- Settings.
+- Current events.
+- Other small status or notification indicators may be added later, but their behaviour is not yet designed.
+
+The player can choose **one owned hero to showcase on their profile**. This showcase hero is separate from the profile avatar. The showcase selection is intended to support public player profiles and sharing in a future online/social feature set.
+
+### Mission Board and activities
+
+- A **Mission Board** (working name) is an interactable feature located within the sanctuary panorama. It is not a tenth building.
+- It provides access to daily quests, weekly quests and achievements.
+- These activities are optional in the sense that they do not block the main campaign or building progression, but their rewards are intended to be important over the long term.
+- Rewards may include Aethermarks, hero experience items and summoning resources.
+- Aethermark and hero-experience rewards should scale with the player's **Account Level**. The Account Level progression formula and reward-scaling curves are not yet defined.
+- The Mission Board is separate from Harbour expeditions and the Campaign map.
+
+### First-time tutorial
+
+- The first game launch begins with a guided tutorial that the player is expected to complete.
+- Tutorial steps use the actual permanent game systems and grant normal account progress. For example, the hero obtained through the tutorial summon remains in the player's roster, and campaign stages completed during the tutorial remain completed.
+- The tutorial is not a disposable sandbox or a separate temporary save. It introduces the real game loop through the player's permanent account.
+- The exact step order, tutorial dialogue and which systems are introduced at each step remain open.
+
+### Hero management interface
+
+- The Hero Hall contains the hero roster, hero details and team-management interface.
+- The roster is displayed as a grid of hero cards showing portrait, Rank, Aspect and level, with sorting and filters.
+- The hero detail interface uses four tabs: **Overview**, **Skills**, **Training** and **Equipment**. Training replaces the earlier working label "Progression".
+- Team formation uses the five existing positions (F1, F2, B1, B2, B3) with drag-and-drop editing.
+- The player has three saved team presets initially. Additional presets may be considered later.
+- The player can compare heroes before investing in them or changing teams; exact comparison UI can be decided during interface design.
+
+### Campaign and combat interface
+
+- The Harbour provides access to the Campaign. Campaign navigation uses a Chapter map with selectable Stages and clear completed, current and locked states.
+- Selecting a Stage displays enemy formations, wave count, boss indicators and possible rewards.
+- The battle view is a clean 2D battlefield with visible formation positions, Health bars, Ultimate gauges and status icons.
+- Initial battle speeds are **1× and 2×**. A **3×** speed may unlock after a progression milestone; faster speeds may be considered later.
+- Campaign battles cannot be skipped while the player is actively progressing through new campaign content.
+- Other combat modes may gain a skip/auto-resolve option after the player has cleared the relevant encounter at least once. The exact modes and unlock rule remain open.
+- Battle results display rewards, hero experience, damage dealt, healing and other useful combat statistics.
+
+### First playable version
+
+The first playable version must include the Summoning Hall and a functioning summon flow, in addition to the sanctuary overview, initial building unlocks, Hero Hall, hero management, team formation, Campaign access, automated battles, results and basic settings. Some deeper building systems may be implemented in later steps, but summoning is not deferred out of the first playable version.
+
+## 1.14 Future online and social features
+
+The following are long-term ideas, not requirements for the first playable version:
+
+- Online player accounts and public player profiles, including a profile avatar and a separately selected showcase hero.
+- A friend list and a limited daily system for sending small amounts of energy to friends.
+- An online Arena where players compete using their teams.
+- Global, seasonal and/or friends-only leaderboards.
+- Potential future player profile sharing and social discovery.
+
+**Recommended first Arena direction:** asynchronous PvP rather than live real-time battles. A player challenges a saved defensive team belonging to another player; the opponent does not need to be online at the same time. This matches the game's automated combat and avoids requiring simultaneous matchmaking or real-time battle synchronization.
+
+These features require a trusted online backend. Important state such as account ownership, resources, energy gifts, Arena results, ratings and leaderboard scores must be validated and stored server-side. The browser client must not be trusted to award itself resources or submit an unverified competitive result.
+
+The existing framework-independent JavaScript combat engine is a useful foundation for this future work. A deterministic server-side battle simulation, or another verifiable result method, can be used to validate Arena outcomes. The precise protocol and backend provider should be chosen when online development becomes an active priority.
+
+Potential backend directions:
+- **Nakama:** a game-oriented backend with accounts, friends/social features, leaderboards and multiplayer/turn-based systems.
+- **Supabase:** a general backend providing Postgres, authentication, server functions, Realtime and row-level access controls; game-specific Arena, friend-gifting and leaderboard rules would be implemented as custom game logic.
+
+No backend provider, account system or online feature is locked for the first version.
 # 2. Thematic Notes
 
 ## 2.1 Setting and atmosphere
@@ -795,8 +900,17 @@ This art direction should be reused across heroes and, where appropriate, monste
 
 ## 2.6 Character relationships
 
-- Extensive relationship systems are a low priority for the current design phase.
-- The focus should remain on the sanctuary, hero collection, combat kits, and progression before developing a large relationship feature set.
+- Complex hero relationship systems are **not planned**.
+- Workplace bonuses are purely functional: an assigned hero produces the normal output at any workplace and receives a modest productivity bonus at an ideal workplace.
+- No friendship meters, bond conversations, relationship quests or relationship-driven workplace effects are intended.
+
+## 2.7 User interface art direction
+
+- The UI should be **minimalistic and modern**, using clean layouts and familiar interface conventions rather than ornate fantasy frames or excessive decoration.
+- The atmosphere should remain warm and slightly mysterious, with subtle magical details rather than heavy visual effects.
+- Use dedicated design tokens for the five Aspects so that Aspect identity is consistent across hero cards, statuses, resource icons, filters and relevant interface accents.
+- Keep the interface readable and restrained. Character illustrations should remain consistent with the existing simplified cel-shaded / comic-book art direction.
+- No interface or town animations are planned for the first design pass. The camera focus change when opening a building can be immediate; animation can be reconsidered later.
 
 ---
 
@@ -837,17 +951,42 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 24. **The Endless Descent:** How does Depth difficulty scale, how are rewards distributed, can players repeat cleared depths, and do they resume from their best depth or start at Depth 1 on a new run?
 25. **Aspect Towers:** What are the floor structures, weekly reset rules, attempt limits and rewards? Are tower rewards primarily the matching Aspect materials?
 26. **Gacha guarantees:** How do the first-10 A-rank and first-20 S-rank guarantees interact if a higher rank is summoned early? How does the hero-selection step work, and what are the permanent banner rates and pity rules?
+ 
+## 3.4 Town, interface and account progression questions
 
-## 3.4 Implementation questions
+29. **Town unlock progression:** What are the exact unlock conditions and order for the nine buildings, and which should be available during the first tutorial/session?
+30. **Workplace system:** How many assignment workplaces does each building have, what is the exact ideal-workplace productivity bonus, and can assigned heroes still be used in combat?
+31. **Summoning Hall:** What is its final name, does it have a passive resource output, and which summon resources or tickets are used there?
+32. **Mission Board and Account Level:** What actions grant Account XP, how does Account Level progress, and what are the daily/weekly task reset rules and reward-scaling curves?
+33. **Greenhouse and Laboratory:** What are the initial crop types, growth times, reward types, market price update details, Laboratory unlock order and material-specific production rates?
+34. **Shrine:** What is the Shrine's passive output, Hero Shard-to-Sigil conversion rate, and Sigil shop price structure?
+35. **Battle convenience:** At what point does 3× speed unlock, will faster speeds exist, and which non-campaign combat modes can be skipped after a first clear?
 
-27. **Data and save structure:** What exact data schema and save-versioning strategy should be used for heroes, three upgrade tracks, resources, summons, buildings, campaign selections and challenge progress?
-28. **Prototype boundaries:** Which small group of heroes, reactions and enemy formations should be included in the first combat prototype before the complete progression and sanctuary systems are connected?
+## 3.5 Future online features
+
+36. **Online backend:** When online features become a priority, should the game use a managed game backend such as Nakama, a general backend such as Supabase, or another provider?
+37. **Arena format:** Should the Arena be asynchronous against saved defensive teams, or is live real-time PvP ever required?
+38. **Social rules:** What are the friend discovery, friend limit, daily energy gift/claim limits, and anti-abuse rules?
+39. **Leaderboards and profile sharing:** Which statistics should be ranked, how often should leaderboards reset, and which profile information (including the showcase hero) should be public?
+## 3.6 Implementation questions
+
+40. **Data and save structure:** What exact data schema and save-versioning strategy should be used for heroes, three upgrade tracks, resources, summons, buildings, campaign selections and challenge progress?
+41. **Prototype boundaries:** Which small group of heroes, reactions and enemy formations should be included in the first combat prototype before the complete progression and sanctuary systems are connected?
 
 # 4. Quick Reference — Decisions So Far
 
 - **Working project name:** Eternal Sanctuary (not confirmed as the final public title).
 - **Game structure:** Gacha RPG with fully automated, idle-able combat and a sanctuary-management layer.
-- **Hub:** One expandable sanctuary town with eight buildings and dedicated hero-assignment panels. Outputs: Hero Hall—Aethermarks; Forge—Tempering Dust; Greenhouse—harvestable market stock; Harbour—Expedition Energy; Grand Archive—Experience Wisps; Alchemical Laboratory—selected materials; Spirit Sanctuary—Companion Feed; Shrine—Remembrance Sigils and Hero Shard exchange. The Greenhouse uses growing plots and a fluctuating hourly market rather than generic idle production.
+- **Hub:** One expandable, pan-able sanctuary panorama is the primary navigation interface. Nine buildings unlock progressively; locked plots remain visible. Building UIs open as large modal overlays after an immediate camera focus change. The Mission Board is a separate town interaction, not a building.
+- **Town navigation:** No conventional side/bottom navigation. The town panorama is pannable within limits; unlocked buildings open large modal interfaces; floating widgets provide profile, currencies, mailbox, settings and current events.
+- **Summoning:** Dedicated ninth building (working name Summoning Hall), unlocked very early and required in the first playable version. First summon of a hero grants the full hero; later copies grant that hero's Hero Shards.
+- **Mission Board:** Daily quests, weekly quests and achievements are accessible from a board within the town. Tasks are optional but important long-term rewards; Aethermarks and hero XP scale with Account Level.
+- **Tutorial:** Required first-time guided sequence using the permanent account. Tutorial summons and campaign clears remain part of the player's normal progress.
+- **Hero profile display:** The player can select one owned hero as a showcase hero, separately from their profile avatar.
+- **Hero management UI:** Roster grid with sorting/filters; hero detail tabs Overview, Skills, Training and Equipment; drag-and-drop five-slot team formation and three saved team presets.
+- **Combat controls:** 1× and 2× speed initially; 3× may unlock later. Campaign progression battles cannot be skipped; other modes may be skippable after a first clear.
+- **UI direction:** Minimal, modern, warm and slightly mysterious; Aspect-specific colour tokens, subtle magical details, and no UI/town animations in the first version.
+- **Online/social (deferred):** Possible accounts, friends, daily energy gifts, asynchronous Arena, leaderboards and public showcase profiles. Requires a trusted backend and server-side validation.
 - **Primary attributes:** Power, Magic and Focus. Every skill explicitly selects its scaling source; the hero's Primary Attribute is the intended default.
 - **Damage model:** One common damage value; no Physical/Elemental damage types. Base damage is scaling stat × coefficient ÷ 100.
 - **Secondary stats:** Health, Defence, Speed, Critical Rate, Critical Damage, Effect Accuracy and Effect Resistance. Attack and Accuracy are removed.
@@ -859,7 +998,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Reactions:** 21 total pairings. A reaction resolves at most once per original skill action. Enemy-applied statuses can trigger the same reaction rules against the player's team.
 - **Hero kit:** One Basic Attack and one automatically triggered Ultimate; no additional active skills. Passives may be introduced later; the first 25 heroes have none.
 - **Turn system:** Continuous action queue; Speed controls the delay until a unit acts again. No global rounds.
-- **Targeting:** Role-based autoplay priorities with skill-defined enemy target patterns. Enemy target override during active play is optional; ally effects (`all-allies`, `lowest-health-ally`, `random-ally`, `self`) are always resolved automatically.
+- **Targeting:** Role-based autoplay priorities with skill-defined enemy patterns (`lowest-health-enemy` etc.). Enemy target override during active play is optional; ally patterns (`all-allies`, `lowest-health-ally`, `random-ally`, `self`) are always automatic.
 - **Ultimate gauge:** 100 maximum, +25 after a Basic Attack, +10 when hit. The starting Ultimate activation threshold is 100; an individual Ultimate's skill-upgrade track may lower that threshold.
 - **Critical baseline:** 10% Critical Rate and 150% Critical Damage for all heroes. Healing, shields, Bleed and Hemorrhage cannot critically hit.
 - **Aspect advantage multipliers:** 150% / 100% / 75% for advantage / neutral / disadvantage.
@@ -882,7 +1021,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Permanent challenge:** The Harbour hosts The Endless Descent (working name), starting at Depth 1 and scaling indefinitely as far as the team can progress.
 - **Time-gated challenges:** Five Aspect Towers; one tower per weekday, cycling Verdant, Tidal, Machine, Hollow and Radiant Monday–Friday; all five open on weekends. Teams may contain only heroes matching the tower's Aspect.
 - **Gacha introduction:** Introduction Banner is the only banner for the first 20 summons; first A-rank hero guaranteed by summon 10 and first S-rank hero by summon 20. The permanent banner then becomes available with all current roster heroes.
-- **Sanctuary:** Eight buildings, each with passive production and its own hero assignment panel. Ideal workplace bonus remains +50% as a working proposal.
+- **Sanctuary:** Nine buildings: Hero Hall (Aethermarks), Forge (Tempering Dust), Greenhouse (harvestable market stock), Harbour (Expedition Energy), Grand Archive (Experience Wisps), Alchemical Laboratory (one chosen material at a material-specific rate), Spirit Sanctuary (Companion Feed), Shrine (Hero Shard-to-Remembrance Sigil exchange; passive output TBD), and Summoning Hall (name/output TBD). Empty workplaces produce nothing; any assigned hero produces normal output and ideal-workplace heroes receive a modest bonus.
 - **Technology:** React + Vite + JavaScript; combat logic in a framework-independent pure JavaScript engine; definitions data-driven and local saves versioned.
-- **Current design priority:** (1) Town layout, building activities and resource outputs; (2) main navigation, screen hierarchy and hero/team interfaces; (3) resource economy, Hero Shard conversion and progression; (4) campaign and activity interfaces; (5) combat edge cases, equipment and balance; (6) gacha and long-term endgame.
-- **Prototype order:** Build a small combat prototype first, then connect hero progression, resource economy, sanctuary and gacha systems.
+- **Current design priority:** (1) Town panorama, building unlocks and building resource loops; (2) screen structure, hero management and summoning; (3) resource economy, Account Level and task rewards; (4) campaign and activity interfaces; (5) combat edge cases and equipment; (6) future online/social features.
+- **Prototype order:** Establish the town panorama, one building-modal interaction, Hero Hall, Summoning Hall, team formation and a small Campaign battle loop first. Then connect the other building resource systems; online features are a much later phase.
