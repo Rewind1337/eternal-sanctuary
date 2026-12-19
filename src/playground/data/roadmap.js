@@ -638,22 +638,22 @@ export const roadmapSections = [
       {
         "id": "shard-quantity",
         "label": "Hero Shard quantity selector",
-        "done": false
+        "done": true
       },
       {
         "id": "shard-preview",
         "label": "Conversion preview and confirmation",
-        "done": false
+        "done": true
       },
       {
         "id": "sigil-balance",
         "label": "Remembrance Sigil balance",
-        "done": false
+        "done": true
       },
       {
         "id": "shard-shop",
         "label": "Selected-hero shard shop",
-        "done": false
+        "done": true
       },
       {
         "id": "shard-milestones",
