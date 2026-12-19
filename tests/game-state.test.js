@@ -1,0 +1,218 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import gameReducer from '../src/game/state/gameReducer.js'
+import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from '../src/game/state/initialGameState.js'
+import { loadGame, normalizeGameState, saveGame } from '../src/game/state/saveService.js'
+
+function createStorage(initialEntries = {}) {
+  const values = new Map(Object.entries(initialEntries))
+  return {
+    values,
+    getItem(key) {
+      return values.has(key) ? values.get(key) : null
+    },
+    setItem(key, value) {
+      values.set(key, String(value))
+    },
+  }
+}
+
+function withLocalStorage(storage, callback) {
+  const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: { localStorage: storage },
+  })
+  try {
+    callback()
+  } finally {
+    if (previousWindow) {
+      Object.defineProperty(globalThis, 'window', previousWindow)
+    } else {
+      delete globalThis.window
+    }
+  }
+}
+
+test('normalizes partial saves while preserving supported values', () => {
+  const state = normalizeGameState({
+    resources: { aether: 875 },
+    heroes: { ownedHeroIds: ['garrick'], levels: { garrick: 12 } },
+    campaign: { clearedStages: [1, 2], maxUnlockedStage: 3 },
+  })
+
+  assert.equal(state.resources.aether, 875)
+  assert.equal(state.resources.experienceWisp, 24)
+  assert.deepEqual(state.heroes.ownedHeroIds, ['garrick'])
+  assert.deepEqual(state.heroes.levels, { garrick: 12 })
+  assert.deepEqual(state.campaign.clearedStages, [1, 2])
+  assert.equal(state.campaign.maxUnlockedStage, 3)
+})
+
+test('normalizes malformed fields and removes invalid or unsupported data', () => {
+  const state = normalizeGameState({
+    profile: { displayName: 42, avatar: '', showcaseHeroId: null },
+    account: { level: -4, experience: 'not-a-number' },
+    resources: { aether: -100, experienceWisp: Number.NaN, unknownResource: 900 },
+    heroes: {
+      ownedHeroIds: ['tessa', 'tessa', null, ''],
+      levels: { tessa: 120, garrick: 20 },
+    },
+    campaign: { clearedStages: [1, 1, 99, 2.5], maxUnlockedStage: -1 },
+    mailbox: { readMessageIds: 'broken', claimedMessageIds: ['message-a', null, 'message-a'] },
+    quests: { progress: { daily: 3.5, invalid: 'three', negative: -1 }, claimedIds: ['quest-a', 'quest-a'] },
+    unexpected: { nested: true },
+  })
+
+  assert.equal(state.profile.displayName, 'Sanctuary Keeper')
+  assert.equal(state.account.level, 1)
+  assert.equal(state.account.experience, 0)
+  assert.equal(state.resources.aether, 0)
+  assert.equal(state.resources.experienceWisp, 24)
+  assert.equal(Object.hasOwn(state.resources, 'unknownResource'), false)
+  assert.deepEqual(state.heroes.ownedHeroIds, ['tessa'])
+  assert.deepEqual(state.heroes.levels, { tessa: 100 })
+  assert.deepEqual(state.campaign.clearedStages, [1])
+  assert.equal(state.campaign.maxUnlockedStage, 2)
+  assert.deepEqual(state.mailbox.readMessageIds, ['notice'])
+  assert.deepEqual(state.mailbox.claimedMessageIds, ['message-a'])
+  assert.deepEqual(state.quests.progress, { daily: 3.5 })
+  assert.deepEqual(state.quests.claimedIds, ['quest-a'])
+  assert.equal(Object.hasOwn(state, 'unexpected'), false)
+})
+
+test('loads versioned saves through the normalizer', () => {
+  const stored = JSON.stringify({
+    version: SAVE_VERSION,
+    state: { resources: { aether: 321 }, heroes: { ownedHeroIds: ['corin'] } },
+  })
+  const storage = createStorage({ [SAVE_KEY]: stored })
+
+  withLocalStorage(storage, () => {
+    const state = loadGame()
+    assert.equal(state.resources.aether, 321)
+    assert.deepEqual(state.heroes.ownedHeroIds, ['corin'])
+    assert.equal(state.heroes.levels.corin, 1)
+  })
+})
+
+test('migrates the legacy profile when no current save exists', () => {
+  const storage = createStorage({
+    'eternal-sanctuary-profile': JSON.stringify({ displayName: 'Keeper', avatar: 'sun' }),
+  })
+
+  withLocalStorage(storage, () => {
+    const state = loadGame()
+    assert.equal(state.profile.displayName, 'Keeper')
+    assert.equal(state.profile.avatar, 'sun')
+    assert.equal(state.resources.aether, 12450)
+  })
+})
+
+test('writes a normalized versioned save', () => {
+  const storage = createStorage()
+  withLocalStorage(storage, () => {
+    saveGame({ resources: { aether: 99 }, heroes: { ownedHeroIds: ['tessa'] } })
+    const payload = JSON.parse(storage.getItem(SAVE_KEY))
+    assert.equal(payload.version, SAVE_VERSION)
+    assert.equal(payload.state.resources.aether, 99)
+    assert.equal(payload.state.resources.experienceWisp, 24)
+    assert.deepEqual(payload.state.heroes.ownedHeroIds, ['tessa'])
+    assert.equal(typeof payload.savedAt, 'string')
+  })
+})
+
+test('rejects invalid resource changes and prevents overspending', () => {
+  const initial = createInitialGameState()
+  const afterNegativeAdd = gameReducer(initial, {
+    type: 'resource/add',
+    payload: { resource: 'aether', amount: -50 },
+  })
+  const afterInvalidAdd = gameReducer(initial, {
+    type: 'resource/add',
+    payload: { resource: 'aether', amount: Number.NaN },
+  })
+  const afterOverspend = gameReducer(initial, {
+    type: 'resource/consume',
+    payload: { resource: 'aether', amount: initial.resources.aether + 1 },
+  })
+
+  assert.equal(afterNegativeAdd, initial)
+  assert.equal(afterInvalidAdd, initial)
+  assert.equal(afterOverspend, initial)
+  assert.equal(gameReducer(initial, {
+    type: 'resource/add',
+    payload: { resource: 'aether', amount: 25 },
+  }).resources.aether, initial.resources.aether + 25)
+})
+
+test('unlocks heroes once and initializes their level', () => {
+  const initial = createInitialGameState()
+  const unlocked = gameReducer(initial, { type: 'hero/unlock', payload: 'garrick' })
+  const duplicate = gameReducer(unlocked, { type: 'hero/unlock', payload: 'garrick' })
+
+  assert.equal(unlocked.heroes.ownedHeroIds.filter(id => id === 'garrick').length, 1)
+  assert.equal(unlocked.heroes.levels.garrick, 1)
+  assert.equal(duplicate, unlocked)
+})
+
+test('accepts only whole-number levels for owned heroes', () => {
+  const initial = createInitialGameState()
+  const fractional = gameReducer(initial, {
+    type: 'hero/set-level',
+    payload: { heroId: 'tessa', level: 2.5 },
+  })
+  const valid = gameReducer(initial, {
+    type: 'hero/set-level',
+    payload: { heroId: 'tessa', level: 8 },
+  })
+
+  assert.equal(fractional, initial)
+  assert.equal(valid.heroes.levels.tessa, 8)
+})
+
+test('campaign clears cannot skip locked stages', () => {
+  const initial = createInitialGameState()
+  const skipped = gameReducer(initial, { type: 'campaign/clear-stage', payload: 4 })
+  const next = gameReducer(initial, { type: 'campaign/clear-stage', payload: 2 })
+
+  assert.equal(skipped, initial)
+  assert.deepEqual(next.campaign.clearedStages, [1, 2])
+  assert.equal(next.campaign.maxUnlockedStage, 3)
+})
+
+test('mailbox claims are idempotent and cannot grant negative resources', () => {
+  const initial = createInitialGameState()
+  const claimed = gameReducer(initial, {
+    type: 'mailbox/claim',
+    payload: { messageId: 'reward-a', reward: { resource: 'aether', amount: 50 } },
+  })
+  const duplicate = gameReducer(claimed, {
+    type: 'mailbox/claim',
+    payload: { messageId: 'reward-a', reward: { resource: 'aether', amount: 50 } },
+  })
+  const invalid = gameReducer(initial, {
+    type: 'mailbox/claim',
+    payload: { messageId: 'bad-reward', reward: { resource: 'aether', amount: -50 } },
+  })
+
+  assert.equal(claimed.resources.aether, initial.resources.aether + 50)
+  assert.equal(duplicate.resources.aether, claimed.resources.aether)
+  assert.equal(invalid.resources.aether, initial.resources.aether)
+  assert.ok(invalid.mailbox.claimedMessageIds.includes('bad-reward'))
+})
+
+test('quest progress is bounded by its configured goal', () => {
+  const initial = createInitialGameState()
+  const progressed = gameReducer(initial, {
+    type: 'quest/advance',
+    payload: { questId: 'daily-gather', goal: 2, initialProgress: 1 },
+  })
+  const completed = gameReducer(progressed, {
+    type: 'quest/advance',
+    payload: { questId: 'daily-gather', goal: 2, initialProgress: 1 },
+  })
+
+  assert.equal(progressed.quests.progress['daily-gather'], 2)
+  assert.equal(completed, progressed)
+})

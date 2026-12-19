@@ -88,6 +88,11 @@ export const roadmapSections = [
         "id": "scroll-area",
         "label": "Reusable ScrollArea component",
         "done": true
+      },
+      {
+        "id": "game-state-tests",
+        "label": "Node-native regression tests for save normalization and reducer transitions",
+        "done": true
       }
     ]
   },

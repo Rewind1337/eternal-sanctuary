@@ -1,17 +1,87 @@
 import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from './initialGameState.js'
 
-function mergeSave(savedState) {
+function isRecord(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function cleanStringIds(value, fallback) {
+  if (!Array.isArray(value)) return [...fallback]
+  return [...new Set(value.filter(item => typeof item === 'string' && item.trim().length > 0))]
+}
+
+export function normalizeGameState(savedState) {
   const initial = createInitialGameState()
+  if (!isRecord(savedState)) return initial
+
+  const profile = isRecord(savedState.profile) ? savedState.profile : {}
+  const account = isRecord(savedState.account) ? savedState.account : {}
+  const resources = isRecord(savedState.resources) ? savedState.resources : {}
+  const heroes = isRecord(savedState.heroes) ? savedState.heroes : {}
+  const campaign = isRecord(savedState.campaign) ? savedState.campaign : {}
+  const mailbox = isRecord(savedState.mailbox) ? savedState.mailbox : {}
+  const quests = isRecord(savedState.quests) ? savedState.quests : {}
+
+  const ownedHeroIds = cleanStringIds(heroes.ownedHeroIds, initial.heroes.ownedHeroIds)
+  const savedLevels = isRecord(heroes.levels) ? heroes.levels : {}
+  const levels = Object.fromEntries(ownedHeroIds.map(heroId => {
+    const candidate = savedLevels[heroId] ?? initial.heroes.levels[heroId] ?? 1
+    const level = Number.isInteger(candidate) ? Math.max(1, Math.min(100, candidate)) : 1
+    return [heroId, level]
+  }))
+
+  const clearedStagesSource = Array.isArray(campaign.clearedStages)
+    ? campaign.clearedStages
+    : initial.campaign.clearedStages
+  const clearedStages = [...new Set(clearedStagesSource.filter(stage => Number.isInteger(stage) && stage >= 1 && stage <= 10))]
+  const storedMaxUnlocked = Number.isInteger(campaign.maxUnlockedStage)
+    ? Math.max(1, Math.min(10, campaign.maxUnlockedStage))
+    : initial.campaign.maxUnlockedStage
+  const nextAfterCleared = clearedStages.length ? Math.min(10, Math.max(...clearedStages) + 1) : 1
+
+  const resourceState = Object.fromEntries(Object.keys(initial.resources).map(resource => {
+    const value = resources[resource]
+    return [resource, Number.isFinite(value) && value >= 0 ? value : initial.resources[resource]]
+  }))
+
+  const progress = isRecord(quests.progress)
+    ? Object.fromEntries(Object.entries(quests.progress).filter(([, value]) => Number.isFinite(value) && value >= 0))
+    : {}
+
   return {
-    ...initial,
-    ...savedState,
-    profile: { ...initial.profile, ...savedState.profile },
-    account: { ...initial.account, ...savedState.account },
-    resources: { ...initial.resources, ...savedState.resources },
-    heroes: { ...initial.heroes, ...savedState.heroes },
-    campaign: { ...initial.campaign, ...savedState.campaign },
-    mailbox: { ...initial.mailbox, ...savedState.mailbox },
-    quests: { ...initial.quests, ...savedState.quests, progress: { ...initial.quests.progress, ...savedState.quests?.progress } },
+    profile: {
+      displayName: typeof profile.displayName === 'string' && profile.displayName.trim()
+        ? profile.displayName.trim()
+        : initial.profile.displayName,
+      avatar: typeof profile.avatar === 'string' && profile.avatar.trim()
+        ? profile.avatar
+        : initial.profile.avatar,
+      showcaseHeroId: typeof profile.showcaseHeroId === 'string' && profile.showcaseHeroId.trim()
+        ? profile.showcaseHeroId
+        : initial.profile.showcaseHeroId,
+    },
+    account: {
+      level: Number.isInteger(account.level) && account.level >= 1 ? account.level : initial.account.level,
+      experience: Number.isFinite(account.experience) && account.experience >= 0
+        ? account.experience
+        : initial.account.experience,
+    },
+    resources: resourceState,
+    heroes: { ownedHeroIds, levels },
+    campaign: {
+      selectedChapter: Number.isInteger(campaign.selectedChapter) && campaign.selectedChapter >= 1
+        ? campaign.selectedChapter
+        : initial.campaign.selectedChapter,
+      clearedStages,
+      maxUnlockedStage: Math.max(storedMaxUnlocked, nextAfterCleared),
+    },
+    mailbox: {
+      readMessageIds: cleanStringIds(mailbox.readMessageIds, initial.mailbox.readMessageIds),
+      claimedMessageIds: cleanStringIds(mailbox.claimedMessageIds, initial.mailbox.claimedMessageIds),
+    },
+    quests: {
+      progress,
+      claimedIds: cleanStringIds(quests.claimedIds, initial.quests.claimedIds),
+    },
   }
 }
 
@@ -21,8 +91,8 @@ export function loadGame() {
     const raw = window.localStorage.getItem(SAVE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
-      if (parsed.version === SAVE_VERSION && parsed.state && typeof parsed.state === 'object') {
-        return mergeSave(parsed.state)
+      if (parsed.version === SAVE_VERSION && isRecord(parsed.state)) {
+        return normalizeGameState(parsed.state)
       }
     }
   } catch {
@@ -34,21 +104,21 @@ export function loadGame() {
     const legacyProfile = window.localStorage.getItem('eternal-sanctuary-profile')
     if (legacyProfile) {
       const profile = JSON.parse(legacyProfile)
-      if (profile && typeof profile === 'object') {
+      if (isRecord(profile)) {
         initial.profile = { ...initial.profile, ...profile }
       }
     }
   } catch {
     // Ignore legacy profile data if it cannot be read.
   }
-  return initial
+  return normalizeGameState(initial)
 }
 
 export function saveGame(state) {
   const payload = {
     version: SAVE_VERSION,
     savedAt: new Date().toISOString(),
-    state,
+    state: normalizeGameState(state),
   }
   window.localStorage.setItem(SAVE_KEY, JSON.stringify(payload))
 }

@@ -1,5 +1,9 @@
 import { createInitialGameState } from './initialGameState.js'
 
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
 function gameReducer(state, action) {
   switch (action.type) {
     case 'game/replace':
@@ -8,24 +12,26 @@ function gameReducer(state, action) {
     case 'game/reset':
       return createInitialGameState()
 
-    case 'profile/update':
+    case 'profile/update': {
+      if (!action.payload || typeof action.payload !== 'object' || Array.isArray(action.payload)) return state
       return {
         ...state,
         profile: { ...state.profile, ...action.payload },
       }
+    }
 
     case 'resource/add': {
-      const { resource, amount } = action.payload
-      if (!(resource in state.resources) || !Number.isFinite(amount)) return state
+      const { resource, amount } = action.payload ?? {}
+      if (!Object.hasOwn(state.resources, resource) || !Number.isFinite(amount) || amount <= 0) return state
       return {
         ...state,
-        resources: { ...state.resources, [resource]: Math.max(0, state.resources[resource] + amount) },
+        resources: { ...state.resources, [resource]: state.resources[resource] + amount },
       }
     }
 
     case 'resource/consume': {
-      const { resource, amount } = action.payload
-      if (!(resource in state.resources) || !Number.isFinite(amount) || amount <= 0) return state
+      const { resource, amount } = action.payload ?? {}
+      if (!Object.hasOwn(state.resources, resource) || !Number.isFinite(amount) || amount <= 0) return state
       if (state.resources[resource] < amount) return state
       return {
         ...state,
@@ -35,16 +41,20 @@ function gameReducer(state, action) {
 
     case 'hero/unlock': {
       const heroId = action.payload
-      if (state.heroes.ownedHeroIds.includes(heroId)) return state
+      if (!isNonEmptyString(heroId) || state.heroes.ownedHeroIds.includes(heroId)) return state
       return {
         ...state,
-        heroes: { ...state.heroes, ownedHeroIds: [...state.heroes.ownedHeroIds, heroId] },
+        heroes: {
+          ...state.heroes,
+          ownedHeroIds: [...state.heroes.ownedHeroIds, heroId],
+          levels: { ...state.heroes.levels, [heroId]: state.heroes.levels[heroId] ?? 1 },
+        },
       }
     }
 
     case 'hero/set-level': {
-      const { heroId, level } = action.payload
-      if (!state.heroes.ownedHeroIds.includes(heroId)) return state
+      const { heroId, level } = action.payload ?? {}
+      if (!state.heroes.ownedHeroIds.includes(heroId) || !Number.isInteger(level)) return state
       return {
         ...state,
         heroes: { ...state.heroes, levels: { ...state.heroes.levels, [heroId]: Math.max(1, Math.min(100, level)) } },
@@ -52,20 +62,22 @@ function gameReducer(state, action) {
     }
 
     case 'quest/advance': {
-      const { questId, goal, initialProgress = 0 } = action.payload
+      const { questId, goal, initialProgress = 0 } = action.payload ?? {}
+      if (!isNonEmptyString(questId) || !Number.isFinite(goal) || goal <= 0) return state
       const current = state.quests.progress[questId] ?? initialProgress
+      if (!Number.isFinite(current) || current >= goal) return state
       return {
         ...state,
         quests: {
           ...state.quests,
-          progress: { ...state.quests.progress, [questId]: Math.min(goal, current + 1) },
+          progress: { ...state.quests.progress, [questId]: Math.min(goal, Math.max(0, current) + 1) },
         },
       }
     }
 
     case 'quest/claim': {
       const questId = action.payload
-      if (state.quests.claimedIds.includes(questId)) return state
+      if (!isNonEmptyString(questId) || state.quests.claimedIds.includes(questId)) return state
       return {
         ...state,
         quests: { ...state.quests, claimedIds: [...state.quests.claimedIds, questId] },
@@ -73,19 +85,26 @@ function gameReducer(state, action) {
     }
 
     case 'mailbox/mark-all-read': {
+      const messageIds = Array.isArray(action.payload) ? action.payload.filter(isNonEmptyString) : []
+      if (!messageIds.length) return state
       return {
         ...state,
         mailbox: {
           ...state.mailbox,
-          readMessageIds: [...new Set([...state.mailbox.readMessageIds, ...action.payload])],
+          readMessageIds: [...new Set([...state.mailbox.readMessageIds, ...messageIds])],
         },
       }
     }
 
     case 'mailbox/claim': {
-      const { messageId, reward } = action.payload
-      if (state.mailbox.claimedMessageIds.includes(messageId)) return state
-      const resources = reward && reward.resource in state.resources && Number.isFinite(reward.amount)
+      const { messageId, reward } = action.payload ?? {}
+      if (!isNonEmptyString(messageId) || state.mailbox.claimedMessageIds.includes(messageId)) return state
+      const hasValidReward = reward
+        && isNonEmptyString(reward.resource)
+        && Object.hasOwn(state.resources, reward.resource)
+        && Number.isFinite(reward.amount)
+        && reward.amount > 0
+      const resources = hasValidReward
         ? { ...state.resources, [reward.resource]: state.resources[reward.resource] + reward.amount }
         : state.resources
       return {
@@ -101,7 +120,7 @@ function gameReducer(state, action) {
 
     case 'campaign/clear-stage': {
       const stage = action.payload
-      if (!Number.isInteger(stage) || stage < 1 || stage > 10) return state
+      if (!Number.isInteger(stage) || stage < 1 || stage > 10 || stage > state.campaign.maxUnlockedStage) return state
       const clearedStages = state.campaign.clearedStages.includes(stage)
         ? state.campaign.clearedStages
         : [...state.campaign.clearedStages, stage]
