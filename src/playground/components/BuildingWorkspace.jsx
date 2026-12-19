@@ -1026,7 +1026,7 @@ function Harbour({ tab }) {
         <Paper tone="soft" className="campaign-idle-card">
           <div className="campaign-idle-card__overview">
             <span className="building-eyebrow">ONGOING CAMPAIGN</span>
-            <h3 className="font-accent">Chapter {idleCampaign.chapter} — The Quiet Outskirts</h3>
+            <h3 className="font-accent">Chapter {idleCampaign.chapter}</h3>
             <p>Currently idling in Chapter {idleCampaign.chapter}, earning <strong>{idleCampaign.aetherPerMinute.toLocaleString()} Aether / minute</strong>.</p>
           </div>
           <div className="campaign-idle-card__footer">
@@ -1165,7 +1165,7 @@ function Archive({ tab }) {
           {!selectedEntry.discovered && <p className="building-note">This entry will reveal its full details when the player discovers it in the game.</p>}
         </Paper>}
       </div>
-      <p className="building-note">The Archive is an information-first compendium. Completion milestones and collection bonuses are intentionally deferred; unknown enemy and companion entries are generic silhouettes, not invented content.</p>
+      <p className="building-note">The Archive is an information-first compendium. Unknown enemy and companion entries are generic silhouettes, not invented content.</p>
     </div>
   )
 }
