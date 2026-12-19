@@ -259,6 +259,11 @@ export const roadmapSections = [
         "id": "achievements",
         "label": "Achievement milestones and permanent rewards",
         "done": false
+      },
+      {
+        "id": "quest-progress-preview",
+        "label": "Local quest progress controls and example reward claim feedback",
+        "done": true
       }
     ]
   },
@@ -301,6 +306,11 @@ export const roadmapSections = [
         "id": "mail-expiry",
         "label": "Real mail delivery, attachment claims and expiry rules",
         "done": false
+      },
+      {
+        "id": "inventory-preview",
+        "label": "Searchable sample inventory with sorting, item details and XP-use preview",
+        "done": true
       }
     ]
   },

@@ -94,3 +94,5 @@
   font-size: 10px;
   line-height: 1.5;
 }
+
+.quest-card__actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; }

@@ -46,10 +46,10 @@ The UI Playground is the visual development area for reusable React components a
 
 - Player profile widget opens a modal with a locally editable display name, CSS-only avatar choices persisted in browser local storage, example account statistics and a small most-used-heroes section.
 - Resource values are separate individual widgets, not a shared enclosing panel. The main currency is named **Aether**.
-- Inventory shortcut opens a centered modal with example resources and category filters.
+- Inventory shortcut opens a centered modal with searchable example item stacks, category filters, sorting, item details and a local Experience-item use preview. These stacks are not connected to the player resource state.
 - Mailbox shortcut opens a right-side drawer with example messages, unread states and local reward-claim interactions.
 - Events opens the Harbour directly on its Events tab. Settings opens a modal with General, Audio, Gameplay and Data preferences, persisted locally in the browser.
-- Quests shortcut lives in the bottom-left corner. It opens a centered modal containing Daily, Weekly and Achievement sections with example tasks, progress bars and local claim states.
+- Quests shortcut lives in the bottom-left corner. It opens a centered modal containing Daily, Weekly and Achievement sections with example tasks, progress bars, local preview-progress controls and example reward claim feedback. Reset cadence, real reward delivery and Account Level scaling remain undecided.
 - The Quest Board orb and the Quests HUD shortcut lead to the same Quests modal.
 
 ### Component roadmap

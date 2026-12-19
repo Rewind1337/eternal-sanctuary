@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useToast } from '../../components/ToastProvider.jsx'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
@@ -80,10 +81,24 @@ const tabs = [
 
 function QuestsWidget({ isOpen, onOpen, onClose }) {
   const [activeTab, setActiveTab] = useState('daily')
+  const [quests, setQuests] = useState(() => Object.fromEntries(
+    Object.entries(questGroups).map(([group, entries]) => [group, entries.map(quest => ({ ...quest }))]),
+  ))
   const [claimedQuests, setClaimedQuests] = useState([])
+  const addToast = useToast()
+
+  function advanceQuest(questId) {
+    setQuests(current => ({
+      ...current,
+      [activeTab]: current[activeTab].map(quest => quest.id === questId
+        ? { ...quest, progress: Math.min(quest.goal, quest.progress + 1) }
+        : quest),
+    }))
+  }
 
   function claimQuest(questId) {
-    setClaimedQuests((current) => [...current, questId])
+    setClaimedQuests(current => [...current, questId])
+    addToast({ title: 'Quest reward claimed', description: 'This example reward is recorded locally; it has not been added to player resources.' })
   }
 
   return (
@@ -120,16 +135,16 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
           <div className="quests-modal__summary">
             <span>{tabs.find((tab) => tab.id === activeTab)?.label} progress</span>
             <strong>
-              {questGroups[activeTab].filter(
+              {quests[activeTab].filter(
                 (quest) => quest.progress >= quest.goal,
               ).length}
               {' / '}
-              {questGroups[activeTab].length} completed
+              {quests[activeTab].length} completed
             </strong>
           </div>
 
           <div className="quests-modal__list">
-            {questGroups[activeTab].map((quest) => {
+            {quests[activeTab].map((quest) => {
               const isComplete = quest.progress >= quest.goal
               const isClaimed = claimedQuests.includes(quest.id)
 
@@ -153,22 +168,24 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
                     </span>
                   </div>
 
-                  <Button
-                    size="small"
-                    variant={isComplete ? 'primary' : 'quiet'}
-                    disabled={!isComplete || isClaimed}
-                    onClick={() => claimQuest(quest.id)}
-                  >
-                    {isClaimed ? 'Claimed' : isComplete ? 'Claim reward' : 'In progress'}
-                  </Button>
+                  <div className="quest-card__actions">
+                    <Button size="small" variant="quiet" disabled={isComplete} onClick={() => advanceQuest(quest.id)}>Advance preview</Button>
+                    <Button
+                      size="small"
+                      variant={isComplete ? 'primary' : 'quiet'}
+                      disabled={!isComplete || isClaimed}
+                      onClick={() => claimQuest(quest.id)}
+                    >
+                      {isClaimed ? 'Claimed' : isComplete ? 'Claim example reward' : 'In progress'}
+                    </Button>
+                  </div>
                 </Paper>
               )
             })}
           </div>
 
           <p className="quests-modal__note">
-            These are example quests for the Playground. Progress and rewards
-            are not connected to game data yet.
+            These are example objectives. Use Advance preview to test progress and Claim example reward to test the claim state. Reset cadence, real reward delivery and Account Level scaling remain undecided.
           </p>
         </div>
       </Modal>
