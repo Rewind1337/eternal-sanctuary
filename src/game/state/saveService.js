@@ -40,7 +40,7 @@ export function normalizeGameState(savedState) {
 
   const resourceState = Object.fromEntries(Object.keys(initial.resources).map(resource => {
     const value = resources[resource]
-    return [resource, Number.isFinite(value) && value >= 0 ? value : initial.resources[resource]]
+    return [resource, Number.isFinite(value) ? Math.max(0, value) : initial.resources[resource]]
   }))
 
   const progress = isRecord(quests.progress)
