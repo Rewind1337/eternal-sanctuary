@@ -156,4 +156,4 @@ These are deliberately separate integration tasks. The exact action-delay formul
 
 ## Balance comparison
 
-The repeatable formation comparison is documented in [Combat Balance Baseline](combat-balance-baseline.md). It uses the real coefficient and targeting definitions for Sable, Ilyra, Dax, Rook and Neri while normalizing their relevant scaling stats. Neutral, high-Health enemies with 50 Defence isolate targeting patterns and coefficients; this is not intended to represent campaign enemy balance.
+The repeatable formation comparison and current measured results are documented in [Combat Balance Baseline](combat-balance-baseline.md). It uses the real coefficient and targeting definitions for Sable, Ilyra, Dax, Rook and Neri while normalizing their relevant scaling stats. Neutral, high-Health enemies with 50 Defence isolate targeting patterns and coefficients; this is not intended to represent campaign enemy balance.

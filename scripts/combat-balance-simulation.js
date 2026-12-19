@@ -1,6 +1,8 @@
 import { demoHeroes } from '../src/playground/data/demoHeroes.js'
 import { advanceBattle, createBattleState } from '../src/game/combat/combatEngine.js'
 import { getHeroSkillDefinition } from '../src/game/combat/heroSkillData.js'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 export const COMPARISON_TEAM_SIZES = [1, 3, 5]
 
@@ -179,4 +181,6 @@ export function renderCombatBalanceReport(results = runCombatBalanceSimulation()
   return lines.join('\n')
 }
 
-console.log(renderCombatBalanceReport())
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  console.log(renderCombatBalanceReport())
+}
