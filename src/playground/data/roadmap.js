@@ -574,22 +574,27 @@ export const roadmapSections = [
       {
         "id": "alchemy-recipes",
         "label": "Recipe and conversion list",
-        "done": false
+        "done": true
       },
       {
         "id": "alchemy-detail",
         "label": "Recipe inputs and output preview",
-        "done": false
+        "done": true
       },
       {
         "id": "alchemy-selector",
         "label": "Passive production output selector",
-        "done": false
+        "done": true
       },
       {
         "id": "alchemy-rate",
         "label": "Production rate and accumulated output display",
-        "done": false
+        "done": true
+      },
+      {
+        "id": "alchemy-output-data",
+        "label": "Data-driven passive-output options and transmutation recipe placeholders",
+        "done": true
       }
     ]
   },

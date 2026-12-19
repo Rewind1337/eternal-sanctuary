@@ -314,3 +314,32 @@
 .shrine-exchange-card p { margin:0; color:#aabbb0; font-size:11px; }
 .shrine-conversion-preview { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px; padding:12px; border:1px solid rgba(232,199,125,.16); border-radius:8px; color:#e8d8b5; background:rgba(232,199,125,.04); }
 @media (max-width:680px) { .archive-layout { grid-template-columns:1fr; } }
+
+
+.alchemy-output-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; }
+.alchemy-output { display:flex; min-width:0; flex-direction:column; align-items:flex-start; gap:7px; padding:11px; border:1px solid rgba(235,230,205,.12); border-radius:9px; color:#eee5d2; background:rgba(255,255,255,.025); cursor:pointer; text-align:left; }
+.alchemy-output.is-selected { border-color:rgba(232,199,125,.55); background:rgba(232,199,125,.08); }
+.alchemy-output:disabled { opacity:.48; cursor:not-allowed; }
+.alchemy-output__icon { display:grid; width:32px; height:32px; place-items:center; border:1px solid rgba(232,199,125,.2); border-radius:50%; color:#e8c77d; background:rgba(232,199,125,.06); }
+.alchemy-output strong { font-size:11px; }
+.alchemy-output small { color:#91a69a; font-size:9px; }
+.alchemy-output__stored { color:#d8c184; font-size:10px; }
+.alchemy-production-panel { display:flex; flex-direction:column; gap:10px; }
+.alchemy-production-panel h3 { margin:0; font-family:var(--font-accent); font-size:18px; font-weight:400; }
+.alchemy-production-panel p { margin:0; color:#aabbb0; font-size:11px; line-height:1.5; }
+.alchemy-production-panel > small { color:#91a69a; font-size:10px; }
+.alchemy-production-panel__rate { display:flex; align-items:center; justify-content:space-between; gap:10px; color:#aabbb0; font-size:10px; }
+.alchemy-production-panel__rate strong { color:#e8d8b5; }
+.alchemy-recipe-list { display:grid; gap:7px; }
+.alchemy-recipe { display:flex; flex-direction:column; align-items:flex-start; gap:6px; padding:11px; border:1px solid rgba(235,230,205,.12); border-radius:8px; color:#eee5d2; background:rgba(255,255,255,.025); cursor:pointer; text-align:left; }
+.alchemy-recipe.is-selected { border-color:rgba(232,199,125,.55); background:rgba(232,199,125,.08); }
+.alchemy-recipe strong { font-size:11px; }
+.alchemy-recipe small { color:#91a69a; font-size:10px; line-height:1.45; }
+.alchemy-recipe-detail { display:flex; flex-direction:column; gap:10px; }
+.alchemy-recipe-detail h3 { margin:0; font-family:var(--font-accent); font-size:17px; font-weight:400; }
+.alchemy-recipe-detail p { margin:0; color:#aabbb0; font-size:11px; }
+.alchemy-recipe-io { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:10px; padding:12px; border:1px solid rgba(235,230,205,.1); border-radius:8px; }
+.alchemy-recipe-io > div { display:flex; flex-direction:column; gap:5px; }
+.alchemy-recipe-io small { color:#c6b58c; font-size:9px; letter-spacing:.1em; }
+.alchemy-recipe-io strong { color:#aabbb0; font-size:10px; line-height:1.4; }
+.alchemy-recipe-io > span { color:#e8c77d; font-size:18px; }
