@@ -43,6 +43,8 @@ export function createInitialGameState() {
       totalSummons: 0,
       introAPlusObtained: false,
       introSObtained: false,
+      duplicateCounts: {},
+      history: [],
     },
     campaign: {
       selectedChapter: 1,
