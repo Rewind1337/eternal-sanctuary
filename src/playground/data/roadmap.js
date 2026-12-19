@@ -670,31 +670,36 @@ export const roadmapSections = [
       {
         "id": "battlefield",
         "label": "Battlefield layout and five-position formations",
-        "done": false
+        "done": true
       },
       {
         "id": "battle-units",
         "label": "Hero and enemy battle units",
-        "done": false
+        "done": true
       },
       {
         "id": "battle-status",
         "label": "Health, Ultimate gauges and status indicators",
-        "done": false
+        "done": true
       },
       {
         "id": "battle-speed",
         "label": "Battle speed controls",
-        "done": false
+        "done": true
       },
       {
         "id": "battle-results",
         "label": "Battle result screen and reward summary",
-        "done": false
+        "done": true
       },
       {
         "id": "battle-stats",
         "label": "Combat statistics and damage / healing breakdown",
+        "done": true
+      },
+      {
+        "id": "battle-engine",
+        "label": "Real continuous action-queue combat engine with damage, healing, statuses and reactions",
         "done": false
       }
     ]

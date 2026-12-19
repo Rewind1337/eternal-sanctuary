@@ -35,6 +35,7 @@ import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
 import { demoArchiveEntries } from '../data/demoArchiveEntries.js'
 import { demoAlchemyData } from '../data/demoAlchemyData.js'
 import { demoCompanions } from '../data/demoCompanions.js'
+import BattlePreview from './BattlePreview.jsx'
 import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
@@ -810,6 +811,7 @@ function Harbour({ tab }) {
   const [eventProgress, setEventProgress] = useState(Object.fromEntries(demoHarbourActivities.events.map(event => [event.id, event.progress])))
   const [depth, setDepth] = useState(1)
   const [bestDepth, setBestDepth] = useState(1)
+  const [battleOpen, setBattleOpen] = useState(false)
 
   useEffect(() => {
     setNow(Date.now())
@@ -973,6 +975,14 @@ function Harbour({ tab }) {
   const stageInfo = demoHarbourActivities.campaignStages.find(item => item.stage === selectedStage)
   const isBossStage = stageInfo.boss
   const canPreviewFormation = stageInfo.formationKnown
+  if (battleOpen) {
+    return <BattlePreview stage={stageInfo} onExit={() => setBattleOpen(false)} onClear={() => {
+      setClearedStages(current => current.includes(selectedStage) ? current : [...current, selectedStage])
+      setMaxUnlockedStage(current => Math.max(current, Math.min(10, selectedStage + 1)))
+      setBattleOpen(false)
+      addToast({ title: 'Stage preview cleared', description: 'Stage ' + selectedStage + ' was marked complete. No battle was simulated.' })
+    }} />
+  }
   return (
     <div className="building-stack">
       <SectionHeading title="Campaign" detail="Chapter 1 · Ten authored stages · Wave counts shown where specified." />
@@ -996,11 +1006,7 @@ function Harbour({ tab }) {
           </div>
         )) : <EmptyState icon={<CircleHelp size={18} />} title="Wave structure to be authored" description="The enemy count and number of waves for Stages 9–10 are still undecided." size="compact" />}</div>
         <div className="stage-rewards"><span>Reward preview</span><strong>Aether · Experience items · chapter materials</strong></div>
-        <Button disabled={clearedStages.includes(selectedStage)} onClick={() => {
-          setClearedStages(current => current.includes(selectedStage) ? current : [...current, selectedStage])
-          setMaxUnlockedStage(current => Math.max(current, Math.min(10, selectedStage + 1)))
-          addToast({ title: 'Stage preview cleared', description: 'Stage ' + selectedStage + ' was marked complete. No battle was simulated.' })
-        }}>{clearedStages.includes(selectedStage) ? 'Stage cleared' : 'Preview stage clear'}</Button>
+        <Button disabled={!canPreviewFormation || clearedStages.includes(selectedStage)} onClick={() => setBattleOpen(true)}>{clearedStages.includes(selectedStage) ? 'Stage cleared' : canPreviewFormation ? 'Enter battle preview' : 'Formation not authored'}</Button>
       </Paper>
       <p className="building-note">Stages 1–8 follow the documented enemy ramp. Stages 9–10 have no finalized enemy counts; Stage 10 remains a Boss Stage. Rewards are examples, not final values. This screen does not start combat.</p>
     </div>
