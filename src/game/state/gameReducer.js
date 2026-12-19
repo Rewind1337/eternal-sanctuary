@@ -93,14 +93,23 @@ function gameReducer(state, action) {
 
       let duplicateCounts = state.gacha.duplicateCounts
       let history = state.gacha.history
+      let ownedHeroIds = state.heroes.ownedHeroIds
+      let levels = state.heroes.levels
+      let nextAPlus = state.gacha.introAPlusObtained
+      let nextS = state.gacha.introSObtained
+
       if (pulls !== undefined) {
         if (!Array.isArray(pulls) || pulls.length !== count) return state
         const validBanners = ['Introduction Banner', 'Permanent Banner']
         const validRanks = ['C', 'B', 'A', 'S']
         const validAspects = ['Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant']
-        const isValidPull = (pull, index) => {
+        const nextOwned = new Set(ownedHeroIds)
+        const nextDuplicates = { ...duplicateCounts }
+
+        for (let index = 0; index < pulls.length; index += 1) {
+          const pull = pulls[index]
           const pullNumber = state.gacha.totalSummons + index + 1
-          return pull
+          const isValid = pull
             && typeof pull === 'object'
             && !Array.isArray(pull)
             && typeof pull.id === 'string'
@@ -115,23 +124,37 @@ function gameReducer(state, action) {
             && validRanks.includes(pull.rank)
             && validAspects.includes(pull.aspect)
             && typeof pull.isNew === 'boolean'
-        }
-        if (!pulls.every(isValidPull)) return state
+          if (!isValid || pull.isNew !== !nextOwned.has(pull.heroId)) return state
+          if (pullNumber === 10 && !nextAPlus && !['A', 'S'].includes(pull.rank)) return state
+          if (pullNumber === 20 && !nextS && pull.rank !== 'S') return state
 
-        duplicateCounts = { ...duplicateCounts }
-        for (const pull of pulls) {
-          if (!pull.isNew) duplicateCounts[pull.heroId] = (duplicateCounts[pull.heroId] ?? 0) + 1
+          if (pull.isNew) {
+            nextOwned.add(pull.heroId)
+          } else {
+            nextDuplicates[pull.heroId] = (nextDuplicates[pull.heroId] ?? 0) + 1
+          }
+          nextAPlus ||= ['A', 'S'].includes(pull.rank)
+          nextS ||= pull.rank === 'S'
         }
+
+        if (introAPlusObtained !== nextAPlus || introSObtained !== nextS) return state
+        ownedHeroIds = [...nextOwned]
+        levels = {
+          ...levels,
+          ...Object.fromEntries(ownedHeroIds.map(heroId => [heroId, levels[heroId] ?? 1])),
+        }
+        duplicateCounts = nextDuplicates
         history = [...pulls, ...history].slice(0, 50)
       }
 
       return {
         ...state,
+        heroes: pulls === undefined ? state.heroes : { ...state.heroes, ownedHeroIds, levels },
         gacha: {
           ...state.gacha,
           totalSummons: state.gacha.totalSummons + count,
-          introAPlusObtained: state.gacha.introAPlusObtained || introAPlusObtained,
-          introSObtained: state.gacha.introSObtained || introSObtained,
+          introAPlusObtained: nextAPlus || introAPlusObtained,
+          introSObtained: nextS || introSObtained,
           duplicateCounts,
           history,
         },
