@@ -448,27 +448,32 @@ export const roadmapSections = [
       {
         "id": "garden-plots",
         "label": "Garden plot layout and plot states",
-        "done": false
+        "done": true
       },
       {
         "id": "garden-plants",
         "label": "Plant selection and plant detail cards",
-        "done": false
+        "done": true
       },
       {
         "id": "garden-growth",
         "label": "Growth timers and harvest interaction",
-        "done": false
+        "done": true
       },
       {
         "id": "garden-stock",
         "label": "Harvest stock and inventory display",
-        "done": false
+        "done": true
       },
       {
         "id": "garden-market",
         "label": "Hourly market prices and sell-quantity controls",
-        "done": false
+        "done": true
+      },
+      {
+        "id": "garden-plant-data",
+        "label": "Data-driven sample crop catalogue with reward types and illustrative values",
+        "done": true
       }
     ]
   },

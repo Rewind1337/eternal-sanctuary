@@ -201,3 +201,38 @@
 .refinement-placeholder span { display:grid; aspect-ratio:1.5; place-items:center; border:1px solid rgba(235,230,205,.14); border-radius:7px; color:#82978c; background:rgba(255,255,255,.02); }
 .refinement-placeholder span.is-selected { border-color:rgba(232,199,125,.55); color:#f0d79d; background:rgba(232,199,125,.09); }
 @media (max-width:680px) { .forge-inventory-layout { grid-template-columns:1fr; } }
+
+
+.garden-plant-catalogue { display:grid; grid-template-columns:repeat(auto-fit,minmax(125px,1fr)); gap:8px; }
+.garden-plant-card { display:flex; flex-direction:column; align-items:center; gap:5px; padding:11px 8px; border:1px solid rgba(235,230,205,.12); border-radius:9px; color:#eee5d2; background:rgba(255,255,255,.025); cursor:pointer; text-align:center; }
+.garden-plant-card.is-selected { border-color:rgba(131,183,127,.65); background:rgba(131,183,127,.09); }
+.garden-plant-card strong { font-size:11px; }
+.garden-plant-card small,.garden-plant-card > span:last-child { color:#91a69a; font-size:9px; }
+.garden-plant-icon { display:grid; width:34px; height:34px; place-items:center; border:1px solid rgba(131,183,127,.25); border-radius:50%; color:#a9c98e; background:rgba(131,183,127,.08); }
+.garden-selected-plant { display:flex; flex-direction:column; gap:6px; }
+.garden-selected-plant h3 { margin:0; font-family:var(--font-accent); font-weight:400; }
+.garden-selected-plant p { margin:0; color:#aabbb0; font-size:11px; }
+.garden-selected-plant small { color:#91a69a; font-size:10px; }
+.garden-plots { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:9px; }
+.garden-plot { display:flex; min-width:0; flex-direction:column; align-items:center; gap:8px; text-align:center; }
+.garden-plot__icon { display:grid; width:46px; height:46px; place-items:center; border:1px solid rgba(131,183,127,.25); border-radius:50%; color:#a9c98e; background:radial-gradient(circle,rgba(131,183,127,.2),rgba(131,183,127,.03)); }
+.garden-plot strong { color:#f1e8d4; font-size:12px; }
+.garden-plot > span:not(.garden-plot__icon) { color:#d5dfd4; font-size:11px; }
+.garden-plot small { color:#91a69a; font-size:9px; }
+.garden-plot .building-field { width:100%; text-align:left; }
+.garden-plot .progress-bar { width:100%; }
+.garden-stock-list { display:grid; gap:7px; }
+.garden-stock-row { display:flex; align-items:center; gap:10px; }
+.garden-stock-row > div { display:flex; min-width:0; flex:1; flex-direction:column; gap:3px; }
+.garden-stock-row strong { color:#eee5d2; font-size:11px; }
+.garden-stock-row small { color:#91a69a; font-size:9px; }
+.market-refresh-note { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 12px; border:1px solid rgba(232,199,125,.16); border-radius:8px; color:#aabbb0; background:rgba(232,199,125,.04); font-size:10px; }
+.market-refresh-note strong { color:#e8d8b5; }
+.market-row--garden { display:flex; align-items:center; justify-content:space-between; gap:14px; }
+.market-row__info { display:flex; min-width:0; flex-direction:column; gap:5px; }
+.market-row__info strong { color:#f1e8d4; font-size:12px; }
+.market-row__info small,.market-row__info > span { color:#91a69a; font-size:10px; }
+.market-row__sell { display:flex; align-items:end; gap:8px; }
+.market-row__sell .building-field { width:75px; }
+.market-row__sell input { width:100%; min-height:32px; padding:5px; border:1px solid rgba(235,230,205,.14); border-radius:6px; color:#eee5d2; background:#20363a; }
+@media (max-width:560px) { .market-row--garden { align-items:stretch; flex-direction:column; } .market-row__sell { justify-content:space-between; } }

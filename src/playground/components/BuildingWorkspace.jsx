@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Search,
   ArrowUpRight,
@@ -12,6 +12,8 @@ import {
   CircleHelp,
   Lightbulb,
   Heart,
+  Sprout,
+  ShoppingBag,
 } from 'lucide-react'
 import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
@@ -24,6 +26,7 @@ import Popover from '../../components/Popover.jsx'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { demoEquipment } from '../data/demoEquipment.js'
+import { demoPlants } from '../data/demoPlants.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
 import './BuildingWorkspace.scss'
@@ -637,11 +640,144 @@ function Forge({ tab }) {
 }
 
 function Conservatory({ tab }) {
-  const [plots, setPlots] = useState([{id:1,plant:'Moonleaf',state:'Growing',time:'Ready in 12m'},{id:2,plant:'Glass Orchid',state:'Ready',time:'Ready to harvest'},{id:3,plant:null,state:'Empty',time:'Choose a plant'}])
-  const [stock,setStock]=useState([{name:'Moonleaf',amount:4,price:36},{name:'Glass Orchid',amount:2,price:72}])
-  const [aether,setAether]=useState(0)
-  if(tab==='Market'||tab==='Stock') return <div className="building-stack"><SectionHeading title={tab==='Market'?'Garden market':'Harvest stock'} detail="Prices are example values and do not yet fluctuate over time."/><div className="market-list">{stock.map(item=><Paper tone="soft" className="market-row" key={item.name}><div><strong>{item.name}</strong><small>{item.amount} in stock · {item.price} Aether each</small></div><Button size="small" disabled={!item.amount} onClick={()=>{setAether(v=>v+item.amount*item.price);setStock(items=>items.map(entry=>entry.name===item.name?{...entry,amount:0}:entry))}}>Sell all</Button></Paper>)}</div><StatCard label="Aether earned" value={aether.toLocaleString()} icon={<Gem size={16}/>} /></div>
-  return <div className="building-stack"><SectionHeading title="Garden plots" detail="Select a seed for an empty plot or harvest a ready plant."/><div className="garden-plots">{plots.map(plot=><Paper tone="soft" className="garden-plot" key={plot.id}><span className="garden-plot__icon"><Leaf/></span><strong>Plot {plot.id}</strong><span>{plot.plant??'Empty'}</span><small>{plot.time}</small>{plot.state==='Empty'?<Button size="small" onClick={()=>setPlots(current=>current.map(item=>item.id===plot.id?{...item,plant:'Moonleaf',state:'Growing',time:'Ready in 12m'}:item))}>Plant Moonleaf</Button>:plot.state==='Ready'?<Button size="small" onClick={()=>{setStock(current=>{const found=current.find(item=>item.name===plot.plant);return found?current.map(item=>item.name===plot.plant?{...item,amount:item.amount+1}:item):[...current,{name:plot.plant,amount:1,price:36}]});setPlots(current=>current.map(item=>item.id===plot.id?{...item,plant:null,state:'Empty',time:'Choose a plant'}:item))}}>Harvest</Button>:<Button size="small" disabled>Growing</Button>}</Paper>)}</div><p className="building-note">Growth timers are represented as states in this prototype; no real-time countdown is running.</p></div>
+  const addToast = useToast()
+  const [plots, setPlots] = useState([
+    { id: 1, plantId: null, readyAt: null },
+    { id: 2, plantId: null, readyAt: null },
+    { id: 3, plantId: 'moonleaf', readyAt: Date.now() + 18000 },
+    { id: 4, plantId: 'glass-orchid', readyAt: Date.now() - 1000 },
+  ])
+  const [selections, setSelections] = useState({ 1: 'moonleaf', 2: 'glass-orchid', 3: 'sunroot', 4: 'tide-reed' })
+  const [stock, setStock] = useState({})
+  const [wallet, setWallet] = useState({ Aether: 0, 'Experience Wisp': 0, 'Experience Tome': 0, 'Tempering Dust': 0 })
+  const [sellQuantities, setSellQuantities] = useState({})
+  const [marketFactors, setMarketFactors] = useState(() => Object.fromEntries(demoPlants.map(plant => [plant.id, 1])))
+  const [marketUpdatedAt, setMarketUpdatedAt] = useState(Date.now())
+  const [now, setNow] = useState(Date.now())
+  const [selectedPlantId, setSelectedPlantId] = useState('moonleaf')
+  const selectedPlant = demoPlants.find(plant => plant.id === selectedPlantId) ?? demoPlants[0]
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const current = Date.now()
+      setNow(current)
+      if (current - marketUpdatedAt >= 60 * 60 * 1000) {
+        setMarketFactors(Object.fromEntries(demoPlants.map(plant => [plant.id, Number((0.5 + Math.random() * 1.5).toFixed(2))])))
+        setMarketUpdatedAt(current)
+      }
+    }, 1000)
+    return () => window.clearInterval(timer)
+  }, [marketUpdatedAt])
+
+  function formatRemaining(milliseconds) {
+    const seconds = Math.max(0, Math.ceil(milliseconds / 1000))
+    const minutes = Math.floor(seconds / 60)
+    return minutes ? minutes + 'm ' + String(seconds % 60).padStart(2, '0') + 's' : seconds + 's'
+  }
+
+  function plantSeed(plotId) {
+    const plant = demoPlants.find(item => item.id === selections[plotId]) ?? demoPlants[0]
+    const readyAt = Date.now() + plant.growthSeconds * 1000
+    setPlots(current => current.map(plot => plot.id === plotId ? { ...plot, plantId: plant.id, readyAt } : plot))
+    addToast({ title: plant.name + ' planted', description: 'This example crop will be ready in ' + formatRemaining(plant.growthSeconds * 1000) + '.' })
+  }
+
+  function harvest(plot) {
+    const plant = demoPlants.find(item => item.id === plot.plantId)
+    if (!plant || now < plot.readyAt) return
+    setStock(current => ({ ...current, [plant.id]: (current[plant.id] ?? 0) + plant.yield }))
+    setPlots(current => current.map(item => item.id === plot.id ? { ...item, plantId: null, readyAt: null } : item))
+    addToast({ title: plant.name + ' harvested', description: '+' + plant.yield + ' ' + plant.name + ' added to your stock.' })
+  }
+
+  function refreshMarket() {
+    setMarketFactors(Object.fromEntries(demoPlants.map(plant => [plant.id, Number((0.5 + Math.random() * 1.5).toFixed(2))])))
+    setMarketUpdatedAt(Date.now())
+    setNow(Date.now())
+    addToast({ title: 'Market prices refreshed', description: 'The preview prices have been independently updated within the 50–200% range.' })
+  }
+
+  function sellStock(plant) {
+    const available = stock[plant.id] ?? 0
+    const amount = Math.min(available, Math.max(1, Number(sellQuantities[plant.id]) || 1))
+    if (!amount) return
+    const unitValue = Math.round(plant.baseValue * (marketFactors[plant.id] ?? 1))
+    setStock(current => ({ ...current, [plant.id]: current[plant.id] - amount }))
+    setWallet(current => ({ ...current, [plant.rewardType]: (current[plant.rewardType] ?? 0) + amount * unitValue }))
+    addToast({ title: plant.name + ' sold', description: amount + ' stock exchanged for ' + (amount * unitValue).toLocaleString() + ' ' + plant.rewardType + '.' })
+  }
+
+  if (tab === 'Stock') {
+    const totalStacks = demoPlants.reduce((sum, plant) => sum + (stock[plant.id] ?? 0), 0)
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Harvest stock" detail="Stored crops never spoil and have no strict storage cap." />
+        <div className="building-stat-grid">
+          <StatCard label="Total harvested items" value={totalStacks} icon={<Sprout size={16} />} />
+          {Object.entries(wallet).map(([name, value]) => <StatCard key={name} label={name} value={value.toLocaleString()} icon={<Gem size={16} />} />)}
+        </div>
+        <div className="garden-stock-list">
+          {demoPlants.map(plant => <Paper tone="soft" key={plant.id} className="garden-stock-row">
+            <span className="garden-plant-icon"><Leaf size={18} /></span>
+            <div><strong>{plant.name}</strong><small>{plant.rewardType} · {plant.baseValue} base value</small></div>
+            <Badge>{stock[plant.id] ?? 0} in stock</Badge>
+          </Paper>)}
+        </div>
+      </div>
+    )
+  }
+
+  if (tab === 'Market') {
+    const stockedPlants = demoPlants.filter(plant => (stock[plant.id] ?? 0) > 0)
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Garden market" detail="Each crop has its own hourly market multiplier, ranging from 50% to 200% of its base value." action={<Button size="small" variant="quiet" onClick={refreshMarket}>Refresh preview prices</Button>} />
+        <div className="market-refresh-note"><span>Market refreshes hourly</span><strong>Next rotation in {formatRemaining(60 * 60 * 1000 - (now - marketUpdatedAt))}</strong></div>
+        {stockedPlants.length ? stockedPlants.map(plant => {
+          const amount = stock[plant.id] ?? 0
+          const factor = marketFactors[plant.id] ?? 1
+          const unitValue = Math.round(plant.baseValue * factor)
+          return <Paper tone="soft" className="market-row market-row--garden" key={plant.id}>
+            <div className="market-row__info"><strong>{plant.name}</strong><small>{amount} in stock · {plant.rewardType}</small><Badge variant={factor >= 1.5 ? 'gold' : 'neutral'}>{Math.round(factor * 100)}% of base</Badge><span>{unitValue} {plant.rewardType} per item</span></div>
+            <div className="market-row__sell"><label className="building-field">Quantity<input type="number" min="1" max={amount} value={sellQuantities[plant.id] ?? 1} onChange={event => setSellQuantities(current => ({ ...current, [plant.id]: event.target.value }))} /></label><Button size="small" onClick={() => sellStock(plant)}>Sell stock</Button></div>
+          </Paper>
+        }) : <EmptyState icon={<ShoppingBag size={20} />} title="Nothing to sell yet" description="Harvest crops in the Garden tab and they will appear here." size="compact" />}
+        <p className="building-note">Prices use sample base values and a local preview market. The 50–200% range and hourly update cadence follow the current design; crop values and price behaviour still need balancing.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="building-stack">
+      <SectionHeading title="Garden plots" detail="Choose a crop for an empty plot, watch its growth timer and harvest it when ready." />
+      <div className="garden-plant-catalogue">
+        {demoPlants.map(plant => <button type="button" key={plant.id} className={selectedPlantId === plant.id ? 'garden-plant-card is-selected' : 'garden-plant-card'} onClick={() => setSelectedPlantId(plant.id)}>
+          <span className="garden-plant-icon"><Leaf size={20} /></span><strong>{plant.name}</strong><small>{plant.rewardType}</small><span>{plant.growthSeconds}s sample growth</span>
+        </button>)}
+      </div>
+      <Paper tone="soft" className="garden-selected-plant">
+        <span className="building-eyebrow">SELECTED CROP</span><h3 className="font-accent">{selectedPlant.name}</h3>
+        <p>{selectedPlant.description}</p><small>Example yield: {selectedPlant.yield} · Reward type: {selectedPlant.rewardType} · Base value: {selectedPlant.baseValue}</small>
+      </Paper>
+      <div className="garden-plots">
+        {plots.map(plot => {
+          const plant = demoPlants.find(item => item.id === plot.plantId)
+          const ready = plant && now >= plot.readyAt
+          return <Paper tone="soft" className="garden-plot" key={plot.id}>
+            <span className="garden-plot__icon"><Sprout size={22} /></span><strong>Plot {plot.id}</strong>
+            <span>{plant?.name ?? 'Empty plot'}</span>
+            {plant ? <><small>{ready ? 'Ready to harvest' : 'Growing · ' + formatRemaining(plot.readyAt - now)}</small>
+              {ready ? <Button size="small" onClick={() => harvest(plot)}>Harvest · +{plant.yield}</Button> : <ProgressBar value={plant.growthSeconds * 1000 - Math.max(0, plot.readyAt - now)} max={plant.growthSeconds * 1000} />}
+            </> : <>
+              <label className="building-field">Choose crop<select value={selections[plot.id]} onChange={event => setSelections(current => ({ ...current, [plot.id]: event.target.value }))}>{demoPlants.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              <Button size="small" onClick={() => plantSeed(plot.id)}>Plant crop</Button>
+            </>}
+          </Paper>
+        })}
+      </div>
+      <p className="building-note">Crop names, yields, base values, growth durations and plot count are example data because the final crop list and growth rules remain open.</p>
+    </div>
+  )
 }
 
 function Harbour({ tab }) {
