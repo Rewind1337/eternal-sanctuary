@@ -55,7 +55,7 @@ The three primary attributes are **Power**, **Magic** and **Focus**. Each hero h
 |---|---:|---:|---:|
 | C | 90 | 110% | — |
 | B | 105 | 125–135% | — |
-| A | 120 | 140–150% | 110% |
+| A | 120 | 140–150% | 105% |
 | S | 140 | 165–175% | 130% |
 
 The attribute totals describe starting stat budgets, while the skill coefficients depend on the actual skill kit and target pattern. The table shows the current roster's Basic Attack ranges, not hard limits for future heroes. All coefficients are per hit, per target.
@@ -354,7 +354,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Grand Archive — Occult Archivist; Alchemical Laboratory — Transmutation Researcher.
 - **Base attributes:** Power 27 · Magic 58 · Focus 35 (**Total: 120**)
 - **Base combat stats:** Health 1,120 · Defence 52 · Speed 109
-- **Basic Attack — Margin of Erasure [Targeting: two-random] [Scaling: Magic]:** Deals **110% Magic** damage to two randomly selected enemies, with one hit each, and has a **60% chance** to apply Unravelled for 1 Turn.
+- **Basic Attack — Margin of Erasure [Targeting: two-random] [Scaling: Magic]:** Deals **105% Magic** damage to two randomly selected enemies, with one hit each, and has a **60% chance** to apply Unravelled for 1 Turn.
 - **Ultimate — Unwritten Sentence [Targeting: all-enemies] [Scaling: Magic]:** Deals **100% Magic** damage to all enemies. Unravelled enemies take **20% more damage**.
 - **Noteworthy:** A status-oriented area attacker with a clear but situational damage payoff.
 
