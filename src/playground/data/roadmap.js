@@ -360,13 +360,23 @@ export const roadmapSections = [
         "done": true
       },
       {
+        "id": "hero-level-persistence",
+        "label": "Persist owned hero levels in the versioned local save",
+        "done": true
+      },
+      {
         "id": "team-formation",
         "label": "Five-slot drag-and-drop team formation",
         "done": true
       },
       {
         "id": "team-presets",
-        "label": "Three saved team presets",
+        "label": "Three five-slot team presets saved and validated against hero ownership",
+        "done": true
+      },
+      {
+        "id": "team-battle-connection",
+        "label": "Pass the active saved formation into the campaign battle preview",
         "done": true
       },
       {
@@ -419,6 +429,16 @@ export const roadmapSections = [
       {
         "id": "summon-pool-preview",
         "label": "All 25 documented heroes browsable in the summon pool preview",
+        "done": true
+      },
+      {
+        "id": "summon-acquisition-persistence",
+        "label": "Add first-copy summons to the saved Hero Hall collection",
+        "done": true
+      },
+      {
+        "id": "summon-progress-persistence",
+        "label": "Persist introductory pull count and A-rank / S-rank guarantee progress",
         "done": true
       }
     ]
