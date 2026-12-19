@@ -171,6 +171,49 @@ test('accepts only whole-number levels for owned heroes', () => {
   assert.equal(valid.heroes.levels.tessa, 8)
 })
 
+test('normalizes team presets to five unique slots filled only by owned heroes', () => {
+  const state = normalizeGameState({
+    heroes: { ownedHeroIds: ['tessa', 'corin'] },
+    teams: {
+      activePresetId: 'Campaign',
+      presets: {
+        Favourites: ['tessa', 'tessa', 'garrick', 'corin'],
+        Campaign: ['corin'],
+      },
+    },
+  })
+
+  assert.equal(state.teams.activePresetId, 'Campaign')
+  assert.deepEqual(state.teams.presets.Favourites, ['tessa', null, null, 'corin', null])
+  assert.deepEqual(state.teams.presets.Campaign, ['corin', null, null, null, null])
+  assert.deepEqual(state.teams.presets.Expeditions, [null, null, null, null, null])
+})
+
+test('team formations swap duplicate selections and reject unowned heroes', () => {
+  const initial = createInitialGameState()
+  const swapped = gameReducer(initial, {
+    type: 'team/set-slot',
+    payload: { presetId: 'Favourites', slotIndex: 0, heroId: 'corin' },
+  })
+  assert.deepEqual(swapped.teams.presets.Favourites, ['corin', 'tessa', 'dorian', 'serin', 'solenne'])
+
+  const invalid = gameReducer(swapped, {
+    type: 'team/set-slot',
+    payload: { presetId: 'Favourites', slotIndex: 1, heroId: 'garrick' },
+  })
+  assert.equal(invalid, swapped)
+
+  const cleared = gameReducer(swapped, {
+    type: 'team/set-slot',
+    payload: { presetId: 'Favourites', slotIndex: 4, heroId: null },
+  })
+  assert.deepEqual(cleared.teams.presets.Favourites, ['corin', 'tessa', 'dorian', 'serin', null])
+
+  const selectedPreset = gameReducer(cleared, { type: 'team/set-active-preset', payload: 'Campaign' })
+  assert.equal(selectedPreset.teams.activePresetId, 'Campaign')
+  assert.equal(gameReducer(selectedPreset, { type: 'team/set-active-preset', payload: 'Missing' }), selectedPreset)
+})
+
 test('campaign clears cannot skip locked stages', () => {
   const initial = createInitialGameState()
   const skipped = gameReducer(initial, { type: 'campaign/clear-stage', payload: 4 })
