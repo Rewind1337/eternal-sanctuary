@@ -17,6 +17,7 @@ export function normalizeGameState(savedState) {
   const account = isRecord(savedState.account) ? savedState.account : {}
   const resources = isRecord(savedState.resources) ? savedState.resources : {}
   const heroes = isRecord(savedState.heroes) ? savedState.heroes : {}
+  const teams = isRecord(savedState.teams) ? savedState.teams : {}
   const campaign = isRecord(savedState.campaign) ? savedState.campaign : {}
   const mailbox = isRecord(savedState.mailbox) ? savedState.mailbox : {}
   const quests = isRecord(savedState.quests) ? savedState.quests : {}
@@ -28,6 +29,22 @@ export function normalizeGameState(savedState) {
     const level = Number.isInteger(candidate) ? Math.max(1, Math.min(100, candidate)) : 1
     return [heroId, level]
   }))
+
+  const storedTeamPresets = isRecord(teams.presets) ? teams.presets : {}
+  const normalizedTeamPresets = Object.fromEntries(Object.entries(initial.teams.presets).map(([presetId, fallback]) => {
+    const source = Array.isArray(storedTeamPresets[presetId]) ? storedTeamPresets[presetId] : fallback
+    const usedHeroIds = new Set()
+    const slots = Array.from({ length: 5 }, (_, index) => {
+      const heroId = source[index]
+      if (typeof heroId !== 'string' || !ownedHeroIds.includes(heroId) || usedHeroIds.has(heroId)) return null
+      usedHeroIds.add(heroId)
+      return heroId
+    })
+    return [presetId, slots]
+  }))
+  const activePresetId = Object.hasOwn(normalizedTeamPresets, teams.activePresetId)
+    ? teams.activePresetId
+    : initial.teams.activePresetId
 
   const clearedStagesSource = Array.isArray(campaign.clearedStages)
     ? campaign.clearedStages
@@ -67,6 +84,7 @@ export function normalizeGameState(savedState) {
     },
     resources: resourceState,
     heroes: { ownedHeroIds, levels },
+    teams: { activePresetId, presets: normalizedTeamPresets },
     campaign: {
       selectedChapter: Number.isInteger(campaign.selectedChapter) && campaign.selectedChapter >= 1
         ? campaign.selectedChapter
