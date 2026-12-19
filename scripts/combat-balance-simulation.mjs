@@ -14,7 +14,6 @@ const SCALING_STAT = 100;
 const ENEMY_DEFENCE = 50;
 const DEFENCE_MULTIPLIER = 100 / (100 + ENEMY_DEFENCE);
 
-const POSITIONS = ["F1", "F2", "B1", "B2", "B3"];
 const ADJACENCY = {
   F1: ["F2", "B1", "B2"],
   F2: ["F1", "B2", "B3"],
