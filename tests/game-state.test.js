@@ -214,6 +214,61 @@ test('team formations swap duplicate selections and reject unowned heroes', () =
   assert.equal(gameReducer(selectedPreset, { type: 'team/set-active-preset', payload: 'Missing' }), selectedPreset)
 })
 
+test('normalizes and persists introductory summon progress', () => {
+  const saved = normalizeGameState({
+    gacha: {
+      totalSummons: 17,
+      introAPlusObtained: true,
+      introSObtained: false,
+      unknownField: 99,
+    },
+  })
+  assert.deepEqual(saved.gacha, {
+    totalSummons: 17,
+    introAPlusObtained: true,
+    introSObtained: false,
+  })
+
+  const olderSave = normalizeGameState({ resources: { aether: 10 } })
+  assert.deepEqual(olderSave.gacha, {
+    totalSummons: 0,
+    introAPlusObtained: false,
+    introSObtained: false,
+  })
+})
+
+test('records valid summon batches and keeps introductory guarantees monotonic', () => {
+  const initial = createInitialGameState()
+  const firstBatch = gameReducer(initial, {
+    type: 'gacha/record-pulls',
+    payload: { count: 10, introAPlusObtained: true, introSObtained: false },
+  })
+  assert.equal(firstBatch.gacha.totalSummons, 10)
+  assert.equal(firstBatch.gacha.introAPlusObtained, true)
+  assert.equal(firstBatch.gacha.introSObtained, false)
+
+  const secondBatch = gameReducer(firstBatch, {
+    type: 'gacha/record-pulls',
+    payload: { count: 10, introAPlusObtained: true, introSObtained: true },
+  })
+  assert.equal(secondBatch.gacha.totalSummons, 20)
+  assert.equal(secondBatch.gacha.introSObtained, true)
+
+  const permanentPull = gameReducer(secondBatch, {
+    type: 'gacha/record-pulls',
+    payload: { count: 1, introAPlusObtained: false, introSObtained: false },
+  })
+  assert.equal(permanentPull.gacha.totalSummons, 21)
+  assert.equal(permanentPull.gacha.introAPlusObtained, true)
+  assert.equal(permanentPull.gacha.introSObtained, true)
+
+  const invalidBatch = gameReducer(initial, {
+    type: 'gacha/record-pulls',
+    payload: { count: 11, introAPlusObtained: true, introSObtained: false },
+  })
+  assert.equal(invalidBatch, initial)
+})
+
 test('campaign clears cannot skip locked stages', () => {
   const initial = createInitialGameState()
   const skipped = gameReducer(initial, { type: 'campaign/clear-stage', payload: 4 })
