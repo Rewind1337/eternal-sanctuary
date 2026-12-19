@@ -89,7 +89,7 @@ function SanctuaryWidget() {
             <section className="sanctuary-overview">
               <div className="sanctuary-overview__heading">
                 <div>
-                  <span className="building-eyebrow">LEVEL 1 WORKSPACES</span>
+                  <span className="building-eyebrow">WORKFORCE OVERVIEW</span>
                   <h3>Building workforce</h3>
                 </div>
                 <span>{staffedWorkspaces} staffed · {totalWorkspaces - staffedWorkspaces} vacant</span>
@@ -108,9 +108,9 @@ function SanctuaryWidget() {
                       <strong>{building.name}</strong>
                       <span className="sanctuary-overview__level">Lv. {buildingState?.level ?? 1}</span>
                     </div>
-                    {slots.map(({ workspace, definition, hero }) => (
+                    {slots.map(({ workspace, definition, hero }, index) => (
                       <div className="sanctuary-overview__slot" key={workspace.id}>
-                        <span className="sanctuary-overview__slot-title">{definition?.roleTitle ?? 'Workspace'}</span>
+                        <span className="sanctuary-overview__slot-title">Workspace {index + 1} · {definition?.roleTitle ?? 'Workplace'}</span>
                         <span className={hero ? 'sanctuary-overview__worker is-staffed' : 'sanctuary-overview__worker'}>
                           {hero?.name ?? 'Vacant'}
                         </span>
