@@ -306,3 +306,45 @@ test('simulation stops when one side is defeated or its action limit is reached'
   assert.equal(result.state.winner, 'ally')
   assert.equal(result.reachedActionLimit, false)
 })
+ 
+
+test('starting statuses receive default duration and turn metadata', () => {
+  const actor = makeUnit('rooted-unit', {
+    statuses: [{ id: 'Rooted' }],
+  })
+  const state = createBattleState({ allies: [actor], enemies: [makeUnit('enemy')] })
+  const unit = state.units.find(item => item.id === 'rooted-unit')
+  const rooted = unit.statuses.find(status => status.id === 'Rooted')
+
+  assert.equal(rooted.turnsRemaining, 1)
+  assert.equal(rooted.appliedAtAction, -1)
+  assert.equal(getEffectiveStats(unit).speed, 90)
+})
+
+test('Soultide converts damage to its reacted target into a shield even after Soulmarked is consumed', () => {
+  const actor = makeUnit('soultide-trigger', {
+    stats: { speed: 1000, criticalRate: 0 },
+    skills: {
+      basic: makeDamageSkill({
+        status: { id: 'Soaked', chance: 100 },
+      }),
+    },
+  })
+  const target = makeUnit('marked-target', {
+    stats: { speed: 1, defence: 0 },
+    statuses: [{ id: 'Soulmarked' }],
+  })
+
+  let state = advanceBattle(makeBattle(actor, [target]), { rng: () => 0.99 })
+  let source = state.units.find(unit => unit.id === 'soultide-trigger')
+  assert.ok(state.log.some(event => event.type === 'reaction' && event.reaction === 'Soultide'))
+  assert.equal(source.statuses.find(status => status.id === 'Soultide')?.targetId, 'marked-target')
+
+  source.basicSkill = makeDamageSkill({
+    damageCoefficients: [100],
+    status: { id: 'Soaked', chance: 100 },
+  })
+  state = advanceBattle(state, { rng: () => 0.99 })
+  source = state.units.find(unit => unit.id === 'soultide-trigger')
+  assert.equal(source.shield, 10)
+})
