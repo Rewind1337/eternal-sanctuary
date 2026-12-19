@@ -237,6 +237,54 @@ A skill that says **200% Focus damage** deals twice the acting hero's Focus as i
 
 These are initial test values and should be tuned through simulations.
 
+### Battlefield formation and adjacency
+
+- Each team uses five fixed formation positions: **two Front Row positions** and **three Back Row positions**. The same formation applies to player teams and enemy teams.
+- Positions are named F1 and F2 in the Front Row, and B1, B2 and B3 in the Back Row. Unoccupied positions remain empty; units do not automatically move to fill gaps during battle.
+- Adjacency is a fixed graph:
+  - F1 is adjacent to F2, B1 and B2.
+  - F2 is adjacent to F1, B2 and B3.
+  - B1 is adjacent to B2 and F1.
+  - B2 is adjacent to B1, B3, F1 and F2.
+  - B3 is adjacent to B2 and F2.
+- An adjacent-target skill selects its primary target first, then hits every living enemy connected to that target by the adjacency graph. Empty positions do not count as targets.
+- **Recommended default targeting protection:** ordinary single-target enemy attacks can target Front Row units while any enemy Front Row unit remains alive. Back Row units become ordinarily targetable once the enemy Front Row is empty. Skills explicitly marked as back-row-piercing, random-targeting, lowest-Health-targeting or all-enemy attacks follow their own patterns and ignore this protection where their definition says so.
+- Adjacency only determines which additional units an adjacent skill hits. It does not itself impose damage sharing, interception or protection; those require explicit skill effects.
+
+### Skill target patterns and hit resolution
+
+- Every skill declares a target pattern separately from its scaling attribute and coefficient. The initial supported patterns are:
+  - **Single:** one eligible enemy chosen by autoplay priority.
+  - **Lowest Health:** the eligible enemy with the lowest current Health.
+  - **Random One:** one randomly selected eligible enemy.
+  - **Two Random:** two distinct randomly selected eligible enemies.
+  - **Random Two:** two randomly selected eligible enemies, each hit once; retained as a distinct roster label only if a later implementation needs different selection semantics. Otherwise use Two Random as the canonical name.
+  - **Adjacent:** one selected primary enemy and every living enemy adjacent to it.
+  - **All Enemies:** every living enemy.
+  - **All Allies:** every living ally.
+- A target pattern can be combined with any hit count. Multi-hit skills specify the number of hits and whether each hit is directed at one target, each selected target, or a retargeted target. A multi-hit skill may therefore be single-target, multi-target or AoE.
+- Random target sets are selected once at the beginning of the skill action. Targets are distinct unless the skill explicitly permits repeat selection. If fewer eligible targets exist than requested, the skill affects all eligible targets.
+- Coefficients are **per hit, per target**. Total output depends on coefficient × hit count × number of affected targets. Single-target attacks should generally have higher per-target coefficients than two-target, adjacent or all-enemy attacks. Balance should compare per-target damage and total team damage separately.
+- A skill that applies a status normally attempts that status once per affected target per skill action, regardless of its hit count. A skill may explicitly say that each hit makes a separate status attempt, but that is an exception and must be clearly defined in its data.
+- The roster's five S-rank Ultimates intentionally remain All Enemies skills. Every hero can eventually reach S Rank and equivalent stat potential; starting Rank is not a permanent power ceiling. Long-term hero differentiation comes from skill kits and team interactions.
+
+### Recommended skill execution order
+
+Use one consistent resolution sequence for all player and enemy skills:
+
+1. **Choose targets.** Resolve the target pattern and lock the target list for this skill action. For random patterns, roll the target set once.
+2. **Snapshot pre-hit conditions.** Record relevant statuses and conditions that are meant to be checked before damage, such as "deals more damage if the target is Soaked". These checks use the state immediately before this skill begins affecting that target.
+3. **Resolve damage hits.** Process hits in their declared order. Each hit calculates damage independently against the target's current Defence, Aspect matchup, shields and applicable modifiers. For multi-hit skills, later hits can see changes caused by earlier hits, such as a depleted shield, unless a skill explicitly snapshots a value.
+4. **Apply direct statuses.** After all damage hits against a target have resolved, make each listed status application attempt once for that target. A failed chance does not apply the status or trigger a reaction.
+5. **Resolve reactions.** Resolve any reaction caused by a successful status application immediately after that application. Each target resolves its own reaction independently. Reaction-generated statuses do not chain into further reactions during the same original skill action.
+6. **Resolve secondary effects.** Apply explicitly defined follow-up healing, shields, cleansing, buff removal, gauge changes, damage reduction and other non-damage effects at their stated timing. Effects based on damage dealt use the actual damage dealt by this skill, after mitigation and shields, and state whether that means damage to shields, Health, or both.
+7. **Finish the action.** Apply gauge gains and other end-of-action triggers, then return the acting unit to the action queue. Status durations on the acting unit or other units are reduced only when that affected unit completes its own action, according to the existing duration rules.
+
+- A skill may explicitly override this order when its effect requires a different timing, but the override must be stated in its definition.
+- Status applications are made after the skill's damage hits by default. This prevents a status newly applied by the same skill from retroactively enabling that skill's own pre-hit damage bonus. Existing statuses can still be consumed or transformed by reactions after damage.
+- For damage-and-healing skills, resolve healing after damage so the engine can use actual damage results. The skill must explicitly define whether healing scales from total damage dealt to all targets or from damage dealt to a specific target.
+- For shield and healing-only skills, skip damage and status steps that do not apply; resolve the relevant support effect directly.
+
 ### Turn queue, actions and automation
 
 **Decided: Continuous action queue — no global rounds.**
@@ -698,7 +746,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 3. **Action queue:** What is the exact Speed-to-delay formula, initial queue order, tie-breaking behaviour and handling of defeated units?
 4. **Autoplay targeting:** What target priorities should each role use, and which skill patterns permit manual target override during active play?
 5. **Reaction balance:** What exact numeric values should the 21 reactions use after simulation and playtesting?
-6. **Status-effect chance values:** What are the final base application chances for chance-based statuses and how should Effect Accuracy / Resistance values be distributed across future heroes and equipment?
+6. **Status-effect chance values:** How should the new 40–60% base application chances for chance-based statuses be tuned and how should Effect Accuracy / Resistance values be distributed across future heroes and equipment?
 
 ## 3.2 Hero progression and resource questions
 
