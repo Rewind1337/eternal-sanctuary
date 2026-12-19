@@ -399,9 +399,6 @@ function SummoningHall({ tab }) {
       })
     }
 
-    generated.forEach(result => {
-      if (result.isNew) dispatch({ type: 'hero/unlock', payload: result.heroId })
-    })
     dispatch({
       type: 'gacha/record-pulls',
       payload: {
