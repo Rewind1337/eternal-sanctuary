@@ -555,6 +555,21 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 | **Shrine** | Hero-Shard conversion and exchange | Let the player choose how many Hero Shards to convert into **Remembrance Sigils** (working currency), then spend Sigils on shards for a selected hero. The player makes the conversion decision manually; the game does not automatically reserve shards for future Promotion costs. A cumulative shard-conversion reward track is a later feature, not part of the first draft. The Shrine's separate passive output is still undecided. |
 | **Summoning Hall** (working name) | Hero summoning and acquisition | Dedicated building for all summon banners, summon previews, summon results and duplicate conversion. It unlocks very early and is part of the first playable version. Its own resource-production role, if any, remains undecided. |
 
+### Building unlock phases
+
+**Selected broad progression; exact triggers remain open:**
+
+| Unlock phase | Buildings | Intended pacing |
+|---|---|---|
+| **Start / first onboarding** | Hero Hall, Summoning Hall, Harbour / Lighthouse, Forge / Armory | All four become available during the opening tutorial and first-session progression. They do not all need to be interactive on the very first town screen; the tutorial may introduce them at appropriate moments. |
+| **Early progression** | Grand Archive | Introduces the catalogue and its passive Experience Wisp contribution after the core town and campaign loop are established. |
+| **Midgame** | Conservatory / Greenhouse, Spirit Sanctuary | Adds the plant market and companion-management loops once the player has a foundation in the core systems. |
+| **Later progression** | Alchemical Laboratory, Shrine | Adds deeper resource conversion and Hero Shard exchange after the player has begun building a broader resource and hero-investment economy. |
+
+- Building unlocks use a **mixed progression model**, combining campaign/story milestones with account or other meta-progression milestones where appropriate. The exact trigger for each building is not yet fixed.
+- The four start-phase buildings are part of the opening onboarding, but their reveal order and exact tutorial steps remain open. The other five plots can remain visible as locked locations from the beginning.
+- These phases define the broad cadence, not exact Chapter, Stage or Account Level requirements.
+
 ### Hero assignments and workplace output
 
 - A workplace with no assigned hero generates no output.
@@ -749,9 +764,18 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 ### Sanctuary panorama
 
 - The sanctuary is the game's primary navigation interface. There is no conventional persistent side navigation or bottom navigation bar in the initial design.
-- The town is presented as one illustrated, somewhat panoramic view that can be panned or scrolled within defined limits.
-- Buildings and plots are represented in this view. A building becomes interactive when it is unlocked; locked buildings remain visibly locked.
-- Buildings unlock progressively through campaign and other meta progression. The intended unlock cadence is relatively early, but not every building is available on the first visit.
+- The town is a **wide illustrated panorama** arranged around a central plaza in an **organic radial layout**. Main paths branch outward from the plaza into distinct garden, quiet, workshop, shrine and waterfront districts. The layout should feel like a small, connected sanctuary settlement rather than a rigidly symmetrical city plan.
+- The **central plaza** is the spatial hub. The Hero Hall sits at the centre facing the plaza, while the Summoning Hall stands immediately behind the plaza as a prominent civic landmark.
+- The **Harbour / Lighthouse** occupies the lower, waterside edge of the panorama. Its lantern tower is the town's main visual **Beacon**, visible from the other districts and across the settlement. The Beacon is part of the existing Harbour / Lighthouse building, not a separate tenth building or an additional unlock.
+- The other buildings follow the selected district layout:
+  - **Left / garden district:** Conservatory / Greenhouse and Spirit Sanctuary.
+  - **Upper-left / quiet district:** Grand Archive.
+  - **Right / workshop district:** Forge / Armory and Alchemical Laboratory.
+  - **Upper-right / secluded corner:** Shrine.
+  - **Lower waterfront:** Harbour / Lighthouse and its Beacon.
+- The panorama uses **predefined camera zones** rather than relying on unrestricted free panning. Moving between town areas reframes the camera to the relevant zone; selecting a building focuses the camera on that building before opening its interface. The transitions may be immediate in the first version.
+- The overview adapts to the available screen size. Wider screens can show more of the connected settlement at once; narrower screens prioritize the current camera zone rather than shrinking the entire town until buildings and paths become difficult to read.
+- Buildings and plots are represented in this view. A building becomes interactive when it is unlocked; locked buildings remain visibly locked, even when they are outside the currently focused camera zone.
 - The town uses predefined building plots. New plots, rooms and building upgrades become available through progression.
 - There are no wandering hero sprites or ambient character NPCs moving around the town. Hero assignments are shown inside the relevant building interface.
 
@@ -764,20 +788,21 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 
 ### Floating town widgets
 
-The town view uses a small set of floating interface widgets rather than a conventional top navigation bar:
+The town view uses a small set of floating interface widgets rather than a conventional top navigation bar. Their selected arrangement is **corner-based**:
 
-- Player profile card, including a profile avatar.
-- Resource and currency displays.
-- Mailbox.
-- Settings.
-- Current events.
+- **Top-left:** Player profile card and profile avatar.
+- **Top-centre / upper-right:** Currency and resource displays.
+- **Top-right:** Mailbox and current events.
+- **Bottom-right:** Settings.
 - Other small status or notification indicators may be added later, but their behaviour is not yet designed.
+
+Keep the widgets compact and visually separated where their screen areas meet. They should not obscure important building entrances, the Mission Board or key paths through the panorama.
 
 The player can choose **one owned hero to showcase on their profile**. This showcase hero is separate from the profile avatar. The showcase selection is intended to support public player profiles and sharing in a future online/social feature set.
 
 ### Mission Board and activities
 
-- A **Mission Board** (working name) is an interactable feature located within the sanctuary panorama. It is not a tenth building.
+- A **Mission Board** (working name) is a physical, interactable noticeboard within the sanctuary panorama. It is not a tenth building and is **not** a floating HUD panel. Its proposed placement is at the edge of the central plaza beside a main path, making it easy to reach from the Hero Hall without competing with the Beacon or the Summoning Hall.
 - It provides access to daily quests, weekly quests and achievements.
 - These activities are optional in the sense that they do not block the main campaign or building progression, but their rewards are intended to be important over the long term.
 - Rewards may include Aethermarks, hero experience items and summoning resources.
@@ -849,6 +874,8 @@ No backend provider, account system or online feature is locked for the first ve
 - The sanctuary is intended to feel like a place that gradually becomes more lively and developed as the player progresses.
 - Buildings can gain new rooms, job spaces, upgrades, and visual improvements.
 - The town has a predefined layout with plots that can be expanded over time.
+
+- **Spatial expression for the panorama:** The town should read as a small, secluded coastal sanctuary and place of refuge, not a large capital city or fortress. A sheltered harbour and calm water define one edge; greenery, cultivated garden spaces and natural scenery soften the other districts; the lighthouse Beacon gives the settlement a reassuring point of orientation. Weathered stone paths, timber-and-stone buildings, warm lantern light and a restrained magical atmosphere should preserve the established cozy, slightly mysterious fantasy tone. This is a visual composition direction, not a new gameplay system or a requirement to add another building.
 
 ## 2.2 The five Aspects
 
@@ -954,7 +981,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
  
 ## 3.4 Town, interface and account progression questions
 
-29. **Town unlock progression:** What are the exact unlock conditions and order for the nine buildings, and which should be available during the first tutorial/session?
+29. **Town unlock triggers and tutorial pacing:** The broad building phases are selected (four during opening onboarding, one early, two midgame and two later). What exact campaign/story or account milestones trigger each unlock, and in what order should the four start-phase buildings be introduced during the tutorial?
 30. **Workplace system:** How many assignment workplaces does each building have, what is the exact ideal-workplace productivity bonus, and can assigned heroes still be used in combat?
 31. **Summoning Hall:** What is its final name, does it have a passive resource output, and which summon resources or tickets are used there?
 32. **Mission Board and Account Level:** What actions grant Account XP, how does Account Level progress, and what are the daily/weekly task reset rules and reward-scaling curves?
@@ -977,8 +1004,11 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 
 - **Working project name:** Eternal Sanctuary (not confirmed as the final public title).
 - **Game structure:** Gacha RPG with fully automated, idle-able combat and a sanctuary-management layer.
-- **Hub:** One expandable, pan-able sanctuary panorama is the primary navigation interface. Nine buildings unlock progressively; locked plots remain visible. Building UIs open as large modal overlays after an immediate camera focus change. The Mission Board is a separate town interaction, not a building.
-- **Town navigation:** No conventional side/bottom navigation. The town panorama is pannable within limits; unlocked buildings open large modal interfaces; floating widgets provide profile, currencies, mailbox, settings and current events.
+- **Hub:** One expandable, wide sanctuary panorama is the primary navigation interface. Its buildings are arranged organically and radially around a central plaza, with predefined camera zones and an adaptive overview.
+- **Town layout:** Hero Hall faces the central plaza; Summoning Hall stands just behind it. The left garden district contains the Conservatory and Spirit Sanctuary; the upper-left quiet district contains the Grand Archive; the right workshop district contains the Forge and Alchemical Laboratory; the upper-right secluded area contains the Shrine; and the Harbour / Lighthouse sits at the lower waterfront. Its lantern tower is the town's visual Beacon, not an additional building.
+- **Building unlocks:** Hero Hall, Summoning Hall, Harbour and Forge unlock during opening onboarding; Grand Archive in early progression; Conservatory and Spirit Sanctuary in midgame; Alchemical Laboratory and Shrine later. Unlocks use mixed campaign/story and account/meta progression; exact triggers and tutorial reveal order remain open. Locked plots remain visible.
+- **Town navigation:** No conventional side/bottom navigation. Camera movement is zone-based; selecting a building focuses its area and opens a large modal interface over the town. Floating widgets use a corner layout: profile/avatar top-left, currencies/resources top-centre/right, mailbox/events top-right and settings bottom-right.
+- **Mission Board:** A physical town noticeboard, not a tenth building or floating HUD panel. Its proposed location is beside a main path at the edge of the central plaza.
 - **Summoning:** Dedicated ninth building (working name Summoning Hall), unlocked very early and required in the first playable version. First summon of a hero grants the full hero; later copies grant that hero's Hero Shards.
 - **Mission Board:** Daily quests, weekly quests and achievements are accessible from a board within the town. Tasks are optional but important long-term rewards; Aethermarks and hero XP scale with Account Level.
 - **Tutorial:** Required first-time guided sequence using the permanent account. Tutorial summons and campaign clears remain part of the player's normal progress.
