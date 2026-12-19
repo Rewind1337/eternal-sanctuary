@@ -1,0 +1,16 @@
+.playground-shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100svh;
+  min-height: 560px;
+  overflow: hidden;
+  color: var(--color-cream);
+  background: #101b20;
+}
+
+.playground-main {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}

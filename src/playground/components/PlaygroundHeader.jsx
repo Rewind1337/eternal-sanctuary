@@ -1,3 +1,6 @@
+import Button from '../../components/Button.jsx'
+import './PlaygroundHeader.scss'
+
 function PlaygroundHeader({ isRoadmapOpen, onToggleRoadmap }) {
   return (
     <header className="playground-header">
@@ -18,18 +21,17 @@ function PlaygroundHeader({ isRoadmapOpen, onToggleRoadmap }) {
         <span className="header-subtle">Prototype</span>
       </div>
 
-      <button
+      <Button
         className="roadmap-toggle"
-        type="button"
+        variant="secondary"
+        size="small"
+        icon="☷"
         aria-expanded={isRoadmapOpen}
         aria-controls="playground-roadmap"
         onClick={onToggleRoadmap}
       >
-        <span className="roadmap-toggle__icon" aria-hidden="true">
-          ☷
-        </span>
-        <span>Component roadmap</span>
-      </button>
+        Component roadmap
+      </Button>
     </header>
   )
 }

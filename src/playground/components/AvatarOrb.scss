@@ -1,0 +1,103 @@
+.avatar-orb {
+  position: relative;
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  overflow: hidden;
+  border: 2px solid rgba(244, 235, 211, 0.62);
+  border-radius: 50%;
+  color: #fff3d4;
+  background: #637e72;
+  box-shadow:
+    inset 0 0 0 1px rgba(18, 30, 30, 0.28),
+    0 5px 14px rgba(7, 16, 18, 0.3);
+}
+
+.avatar-orb--small {
+  width: 34px;
+  height: 34px;
+}
+
+.avatar-orb--medium {
+  width: 42px;
+  height: 42px;
+}
+
+.avatar-orb--large {
+  width: 82px;
+  height: 82px;
+  border-width: 3px;
+  box-shadow:
+    0 0 0 7px rgba(232, 199, 125, 0.08),
+    0 12px 25px rgba(7, 16, 18, 0.32);
+}
+
+.avatar-orb[data-variant='moon'] {
+  background:
+    radial-gradient(circle at 30% 23%, #f6e8c7 0 5%, transparent 6%),
+    radial-gradient(circle at 65% 70%, #6f6a96, transparent 50%),
+    linear-gradient(140deg, #c0a9ce, #465b70 72%);
+}
+
+.avatar-orb[data-variant='moss'],
+.avatar-orb[data-variant='verdant'] {
+  background:
+    radial-gradient(circle at 30% 24%, #e4edbe 0 5%, transparent 6%),
+    radial-gradient(circle at 70% 72%, #47734c, transparent 55%),
+    linear-gradient(145deg, #b6c68b, #456c54 72%);
+}
+
+.avatar-orb[data-variant='ember'],
+.avatar-orb[data-variant='radiant'] {
+  background:
+    radial-gradient(circle at 30% 24%, #fff0c1 0 5%, transparent 6%),
+    radial-gradient(circle at 68% 72%, #9f6047, transparent 55%),
+    linear-gradient(145deg, #e6bf83, #965b4e 72%);
+}
+
+.avatar-orb[data-variant='tide'],
+.avatar-orb[data-variant='tidal'] {
+  background:
+    radial-gradient(circle at 30% 24%, #e5f5ee 0 5%, transparent 6%),
+    radial-gradient(circle at 68% 72%, #3b6a7a, transparent 55%),
+    linear-gradient(145deg, #a5cfd0, #466e83 72%);
+}
+
+.avatar-orb[data-variant='machine'] {
+  background:
+    radial-gradient(circle at 30% 24%, #f5e6bf 0 5%, transparent 6%),
+    radial-gradient(circle at 68% 72%, #53646a, transparent 55%),
+    linear-gradient(145deg, #c3b9a2, #475b60 72%);
+}
+
+.avatar-orb[data-variant='hollow'] {
+  background:
+    radial-gradient(circle at 30% 24%, #e9d8fa 0 5%, transparent 6%),
+    radial-gradient(circle at 68% 72%, #54416d, transparent 55%),
+    linear-gradient(145deg, #b6a1cb, #423852 72%);
+}
+
+.avatar-orb__core {
+  position: relative;
+  z-index: 1;
+  color: rgba(255, 248, 226, 0.95);
+  font-family: var(--font-accent);
+  font-size: 15px;
+  text-shadow: 0 2px 6px rgba(15, 22, 24, 0.6);
+}
+
+.avatar-orb--large .avatar-orb__core {
+  font-size: 25px;
+}
+
+.avatar-orb__shine {
+  position: absolute;
+  top: 13%;
+  left: 18%;
+  width: 32%;
+  height: 18%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.55);
+  filter: blur(4px);
+  transform: rotate(-32deg);
+}

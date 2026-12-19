@@ -1,60 +1,74 @@
 import { useEffect, useRef, useState } from 'react'
-import { buildings, missionBoardMarker, TOWN_WIDTH } from '../data/buildings.js'
+import { useDraggable } from 'react-use-draggable-scroll-safe'
+import Modal from '../../components/Modal.jsx'
+import Paper from '../../components/Paper.jsx'
+import ProgressBar from '../../components/ProgressBar.jsx'
+import { buildings, questBoardMarker, TOWN_WIDTH } from '../data/buildings.js'
 import BuildingMarker from './BuildingMarker.jsx'
 import TownHud from './TownHud.jsx'
+import './TownView.scss'
 
 const EDGE_ZONE = 100
 const MAX_EDGE_SPEED = 520
 const SPEED_CURVE = 1.65
 
-function getInitialPanOffset(viewportWidth) {
-  return Math.max(0, (TOWN_WIDTH - viewportWidth) / 2)
-}
-
-function TownView() {
+function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
-  const [panOffset, setPanOffset] = useState(() =>
-    getInitialPanOffset(window.innerWidth),
-  )
+  const [selectedBuilding, setSelectedBuilding] = useState(null)
   const viewportRef = useRef(null)
-  const worldRef = useRef(null)
-  const panOffsetRef = useRef(panOffset)
-  const pointerXRef = useRef(null)
+  const scrollRef = useRef(null)
 
   const canPan = viewportWidth < TOWN_WIDTH
+  const { events: dragEvents } = useDraggable(scrollRef, {
+    isMounted: canPan,
+    safeDisplacement: 12,
+    decayRate: 0.94,
+  })
 
   useEffect(() => {
+    const viewport = viewportRef.current
+    const scrollArea = scrollRef.current
+
+    if (!viewport || !scrollArea) return undefined
+
+    let previousWidth = viewport.clientWidth
+    scrollArea.scrollLeft = Math.max(
+      0,
+      (TOWN_WIDTH - previousWidth) / 2,
+    )
+
     function handleResize() {
-      const nextWidth = window.innerWidth
-      const maxPan = Math.max(0, TOWN_WIDTH - nextWidth)
-      const nextOffset = Math.min(maxPan, panOffsetRef.current)
+      const nextWidth = viewport.clientWidth
+      const currentCenter = scrollArea.scrollLeft + previousWidth / 2
+      const maxScroll = Math.max(0, TOWN_WIDTH - nextWidth)
+      const nextScroll = nextWidth >= TOWN_WIDTH
+        ? 0
+        : Math.min(maxScroll, Math.max(0, currentCenter - nextWidth / 2))
 
-      panOffsetRef.current = nextOffset
+      previousWidth = nextWidth
+      scrollArea.scrollLeft = nextScroll
       setViewportWidth(nextWidth)
-      setPanOffset(nextOffset)
-
-      if (worldRef.current) {
-        worldRef.current.style.transform =
-          'translate3d(-' + nextOffset + 'px, 0, 0)'
-      }
     }
 
     window.addEventListener('resize', handleResize)
+
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
   useEffect(() => {
     const viewport = viewportRef.current
+    const scrollArea = scrollRef.current
 
-    if (!viewport || !canPan) {
+    if (!viewport || !scrollArea || !canPan) {
       return undefined
     }
 
     let animationFrame = null
     let previousFrameTime = 0
+    let pointerX = null
 
-    function stopPanning() {
-      pointerXRef.current = null
+    function stopEdgePan() {
+      pointerX = null
       previousFrameTime = 0
 
       if (animationFrame !== null) {
@@ -63,7 +77,13 @@ function TownView() {
       }
     }
 
-    function updatePan(timestamp) {
+    function updateEdgePan(timestamp) {
+      if (pointerX === null) {
+        animationFrame = null
+        previousFrameTime = 0
+        return
+      }
+
       if (previousFrameTime === 0) {
         previousFrameTime = timestamp
       }
@@ -74,86 +94,107 @@ function TownView() {
       )
       previousFrameTime = timestamp
 
-      const pointerX = pointerXRef.current
       let direction = 0
       let intensity = 0
 
-      if (pointerX !== null && pointerX < EDGE_ZONE) {
+      if (pointerX < EDGE_ZONE) {
         direction = -1
         intensity = (EDGE_ZONE - pointerX) / EDGE_ZONE
-      } else if (
-        pointerX !== null &&
-        pointerX > viewportWidth - EDGE_ZONE
-      ) {
+      } else if (pointerX > viewport.clientWidth - EDGE_ZONE) {
         direction = 1
-        intensity = (pointerX - (viewportWidth - EDGE_ZONE)) / EDGE_ZONE
+        intensity = (
+          pointerX - (viewport.clientWidth - EDGE_ZONE)
+        ) / EDGE_ZONE
       }
 
       if (direction === 0) {
-        animationFrame = null
-        previousFrameTime = 0
+        stopEdgePan()
         return
       }
 
       const speed = MAX_EDGE_SPEED * Math.pow(intensity, SPEED_CURVE)
-      const maxPan = Math.max(0, TOWN_WIDTH - viewportWidth)
-      const nextOffset = Math.max(
+      const maxScroll = scrollArea.scrollWidth - scrollArea.clientWidth
+      const nextScroll = Math.max(
         0,
         Math.min(
-          maxPan,
-          panOffsetRef.current + direction * speed * deltaSeconds,
+          maxScroll,
+          scrollArea.scrollLeft + direction * speed * deltaSeconds,
         ),
       )
 
-      if (nextOffset === panOffsetRef.current) {
+      if (nextScroll === scrollArea.scrollLeft) {
         animationFrame = null
         previousFrameTime = 0
         return
       }
 
-      panOffsetRef.current = nextOffset
-
-      if (worldRef.current) {
-        worldRef.current.style.transform =
-          'translate3d(-' + nextOffset + 'px, 0, 0)'
-      }
-
-      animationFrame = window.requestAnimationFrame(updatePan)
+      scrollArea.scrollLeft = nextScroll
+      animationFrame = window.requestAnimationFrame(updateEdgePan)
     }
 
     function handleMouseMove(event) {
-      pointerXRef.current = event.clientX
+      if (
+        event.buttons !== 0 ||
+        (event.target instanceof Element &&
+          event.target.closest('[data-town-ui]'))
+      ) {
+        stopEdgePan()
+        return
+      }
+
+      const bounds = viewport.getBoundingClientRect()
+      const nextPointerX = event.clientX - bounds.left
+      const inLeftZone = nextPointerX < EDGE_ZONE
+      const inRightZone = nextPointerX > bounds.width - EDGE_ZONE
+
+      if (!inLeftZone && !inRightZone) {
+        stopEdgePan()
+        return
+      }
+
+      pointerX = nextPointerX
 
       if (animationFrame === null) {
-        animationFrame = window.requestAnimationFrame(updatePan)
+        animationFrame = window.requestAnimationFrame(updateEdgePan)
       }
     }
 
     viewport.addEventListener('mousemove', handleMouseMove)
-    viewport.addEventListener('mouseleave', stopPanning)
+    viewport.addEventListener('mouseleave', stopEdgePan)
 
     return () => {
-      stopPanning()
+      stopEdgePan()
       viewport.removeEventListener('mousemove', handleMouseMove)
-      viewport.removeEventListener('mouseleave', stopPanning)
+      viewport.removeEventListener('mouseleave', stopEdgePan)
     }
-  }, [canPan, viewportWidth])
+  }, [canPan])
 
-  const worldStyle = {
-    width: TOWN_WIDTH,
-    transform: 'translate3d(-' + panOffset + 'px, 0, 0)',
+  function openBuilding(building) {
+    if (building.unlocked) setSelectedBuilding(building)
   }
 
   return (
-    <section className="town-view" aria-label="Sanctuary town panorama">
-      <div className="town-viewport" ref={viewportRef}>
+    <section
+      className="town-view"
+      aria-label="Sanctuary town panorama"
+      ref={viewportRef}
+    >
+      <div
+        className={[
+          'town-scroll-area',
+          canPan
+            ? 'town-scroll-area--pannable'
+            : 'town-scroll-area--centered',
+        ].join(' ')}
+        ref={scrollRef}
+        {...(canPan ? dragEvents : {})}
+      >
         <div
           className={[
             'town-world',
             canPan ? 'town-world--pannable' : 'town-world--centered',
           ].join(' ')}
-          ref={worldRef}
-          style={worldStyle}
+          style={{ width: TOWN_WIDTH }}
         >
           <div className="town-background" aria-hidden="true">
             <div className="town-background__shoreline" />
@@ -175,41 +216,48 @@ function TownView() {
           </div>
 
           {buildings.map((building) => (
-            <BuildingMarker key={building.id} building={building} />
+            <BuildingMarker
+              key={building.id}
+              building={building}
+              onClick={() => openBuilding(building)}
+            />
           ))}
 
-          <BuildingMarker building={missionBoardMarker} />
-        </div>
-
-        <TownHud />
-
-        {canPan && (
-          <>
-            <div
-              className="edge-pan-hint edge-pan-hint--left"
-              aria-hidden="true"
-            />
-            <div
-              className="edge-pan-hint edge-pan-hint--right"
-              aria-hidden="true"
-            />
-            <div className="pan-instruction" aria-live="polite">
-              Move your mouse to either edge to explore
-            </div>
-          </>
-        )}
-
-        {!canPan && (
-          <div className="pan-instruction pan-instruction--static">
-            Full panorama view
-          </div>
-        )}
-
-        <div className="town-view__prototype-tag">
-          <span />
-          Placeholder landscape · Fixed building positions
+          <BuildingMarker
+            building={questBoardMarker}
+            onClick={onOpenQuests}
+          />
         </div>
       </div>
+
+      <TownHud
+        isQuestsOpen={isQuestsOpen}
+        onOpenQuests={onOpenQuests}
+        onCloseQuests={onCloseQuests}
+      />
+
+      <Modal
+        isOpen={Boolean(selectedBuilding)}
+        onClose={() => setSelectedBuilding(null)}
+        eyebrow="SANCTUARY BUILDING"
+        title={selectedBuilding?.name ?? ''}
+        description={selectedBuilding?.description}
+      >
+        <Paper tone="soft" padding={18}>
+          <div className="building-preview">
+            <span className="building-preview__eyebrow">INTERFACE PREVIEW</span>
+            <p>
+              This is where the {selectedBuilding?.name} interface will live.
+              Its dedicated screen has not been implemented yet.
+            </p>
+            <div className="building-preview__progress">
+              <span>Building interface</span>
+              <ProgressBar value={0} max={1} />
+              <span>Planned</span>
+            </div>
+          </div>
+        </Paper>
+      </Modal>
     </section>
   )
 }

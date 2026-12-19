@@ -1,23 +1,21 @@
 :root {
-  font-family: 'Roboto', sans-serif;
-  color: #f5f2e9;
-  background: #101b20;
+  --font-body: 'Roboto', sans-serif;
+  --font-accent: 'Trade Winds', cursive;
+
+  --color-cream: #f5f2e9;
+  --color-muted: #b7c2b9;
+  --color-panel: rgba(20, 34, 38, 0.84);
+  --color-panel-border: rgba(235, 230, 205, 0.18);
+  --color-gold: #e8c77d;
+  --shadow-soft: 0 16px 42px rgba(8, 17, 20, 0.28);
+
+  font-family: var(--font-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-
-  --font-body: 'Roboto', sans-serif;
-  --font-accent: 'Trade Winds', cursive;
-
-  --color-ink: #17252a;
-  --color-cream: #f5f2e9;
-  --color-muted: #b7c2b9;
-  --color-panel: rgba(20, 34, 38, 0.82);
-  --color-panel-border: rgba(235, 230, 205, 0.18);
-  --color-gold: #e8c77d;
-  --color-gold-deep: #b58b4f;
-  --shadow-soft: 0 16px 42px rgba(8, 17, 20, 0.28);
+  color: var(--color-cream);
+  background: #101b20;
 }
 
 * {
@@ -36,6 +34,7 @@ body,
 
 body {
   overflow: hidden;
+  font-family: var(--font-body);
 }
 
 button,
@@ -49,7 +48,8 @@ button {
   color: inherit;
 }
 
-button:focus-visible {
+button:focus-visible,
+input:focus-visible {
   outline: 2px solid var(--color-gold);
   outline-offset: 3px;
 }
@@ -63,8 +63,15 @@ button:focus-visible {
   font-family: var(--font-accent);
 }
 
-.font-body {
-  font-family: var(--font-body);
+.hero-name {
+  letter-spacing: 0.01em;
+}
+
+.aspect-name,
+.status-name,
+.attribute-name,
+.special-effect-name {
+  font-size: 0.94em;
 }
 
 ::selection {

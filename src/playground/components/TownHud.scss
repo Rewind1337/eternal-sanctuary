@@ -1,0 +1,104 @@
+.town-hud {
+  position: absolute;
+  z-index: 12;
+  inset: 18px 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.town-hud > * {
+  pointer-events: auto;
+}
+
+.town-hud__currencies {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.town-hud__actions {
+  display: flex;
+  justify-self: end;
+  grid-column: 3;
+  grid-row: 1;
+  gap: 7px;
+}
+
+.town-hud__shortcut {
+  min-height: 42px;
+}
+
+.town-hud__settings {
+  justify-self: end;
+  align-self: end;
+  grid-column: 3;
+  grid-row: 3;
+}
+
+@media (max-width: 1200px) {
+  .town-hud {
+    inset: 14px 14px;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .town-hud__currencies {
+    grid-column: 2;
+  }
+
+  .town-hud__actions {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .town-hud__settings {
+    grid-column: 2;
+    grid-row: 3;
+  }
+}
+
+@media (max-width: 760px) {
+  .town-hud {
+    inset: 10px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+
+  .town-hud__currencies {
+    position: absolute;
+    top: 62px;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .town-hud__actions {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .town-hud__actions .ui-button__label {
+    display: none;
+  }
+
+  .town-hud__actions .ui-button {
+    width: 42px;
+    padding: 0;
+  }
+
+  .town-hud__settings {
+    align-self: end;
+  }
+
+  .quests-widget {
+    min-width: 0;
+    padding-inline: 9px;
+  }
+}

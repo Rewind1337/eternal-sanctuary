@@ -2,33 +2,30 @@ import { useState } from 'react'
 import PlaygroundHeader from './components/PlaygroundHeader.jsx'
 import RoadmapDrawer from './components/RoadmapDrawer.jsx'
 import TownView from './components/TownView.jsx'
-import './Playground.css'
+import './Playground.scss'
 
 function Playground() {
   const [isRoadmapOpen, setIsRoadmapOpen] = useState(false)
-
-  function toggleRoadmap() {
-    setIsRoadmapOpen((isOpen) => !isOpen)
-  }
-
-  function closeRoadmap() {
-    setIsRoadmapOpen(false)
-  }
+  const [isQuestsOpen, setIsQuestsOpen] = useState(false)
 
   return (
     <div className="playground-shell">
       <PlaygroundHeader
         isRoadmapOpen={isRoadmapOpen}
-        onToggleRoadmap={toggleRoadmap}
+        onToggleRoadmap={() => setIsRoadmapOpen((open) => !open)}
       />
 
       <main className="playground-main">
-        <TownView />
+        <TownView
+          isQuestsOpen={isQuestsOpen}
+          onOpenQuests={() => setIsQuestsOpen(true)}
+          onCloseQuests={() => setIsQuestsOpen(false)}
+        />
       </main>
 
       <RoadmapDrawer
         isOpen={isRoadmapOpen}
-        onClose={closeRoadmap}
+        onClose={() => setIsRoadmapOpen(false)}
       />
     </div>
   )

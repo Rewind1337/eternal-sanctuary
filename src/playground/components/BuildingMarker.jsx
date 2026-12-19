@@ -1,4 +1,7 @@
-function BuildingMarker({ building }) {
+import { cx } from '../../utility/cx.js'
+import './BuildingMarker.scss'
+
+function BuildingMarker({ building, onClick }) {
   const markerStyle = {
     left: building.x,
     top: building.y,
@@ -6,38 +9,32 @@ function BuildingMarker({ building }) {
     '--marker-size': building.size + 'px',
   }
 
-  const markerClass = [
-    'building-marker',
-    building.unlocked ? 'building-marker--unlocked' : 'building-marker--locked',
-    building.landmark ? 'building-marker--landmark' : '',
-    building.compact ? 'building-marker--compact' : '',
-  ]
-    .filter(Boolean)
-    .join(' ')
-
   return (
-    <div
-      className={markerClass}
+    <button
+      className={cx(
+        'building-marker',
+        building.unlocked
+          ? 'building-marker--unlocked'
+          : 'building-marker--locked',
+        building.landmark && 'building-marker--landmark',
+        building.compact && 'building-marker--compact',
+      )}
       style={markerStyle}
-      role="img"
+      type="button"
+      disabled={!building.unlocked}
+      onClick={onClick}
       aria-label={
         building.name + (building.unlocked ? '' : ', locked')
       }
     >
-      <div className="building-marker__ground" />
-      <div className="building-marker__orb">
+      <span className="building-marker__ground" aria-hidden="true" />
+      <span className="building-marker__orb" aria-hidden="true">
         <span className="building-marker__shine" />
         {building.landmark && (
-          <span className="building-marker__beacon" aria-hidden="true">
-            ✦
-          </span>
+          <span className="building-marker__beacon">✦</span>
         )}
-        {!building.unlocked && (
-          <span className="building-marker__lock" aria-hidden="true">
-            ◈
-          </span>
-        )}
-      </div>
+        {!building.unlocked && <span className="building-marker__lock">◈</span>}
+      </span>
 
       <span className="building-marker__name">{building.name}</span>
       {!building.unlocked && (
@@ -45,7 +42,7 @@ function BuildingMarker({ building }) {
           Unlock: {building.unlock}
         </span>
       )}
-    </div>
+    </button>
   )
 }
 

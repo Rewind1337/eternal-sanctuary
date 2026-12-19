@@ -1,0 +1,36 @@
+.currency-widget {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 100px;
+  border-color: rgba(232, 225, 203, 0.15);
+  background: rgba(20, 34, 38, 0.84);
+  backdrop-filter: blur(12px);
+}
+
+.currency-widget__icon {
+  color: var(--color-gold);
+  font-size: 18px;
+  line-height: 1;
+}
+
+.currency-widget__content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.currency-widget__content strong {
+  color: #f8f0db;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.currency-widget__content span {
+  color: #a6b8ad;
+  font-size: 9px;
+  line-height: 1.2;
+  white-space: nowrap;
+}

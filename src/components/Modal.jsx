@@ -1,0 +1,71 @@
+import { useEffect, useId } from 'react'
+import { cx } from '../utility/cx.js'
+import './Modal.scss'
+
+function Modal({
+  isOpen,
+  onClose,
+  eyebrow,
+  title,
+  description,
+  children,
+  size = 'medium',
+}) {
+  const titleId = useId()
+
+  useEffect(() => {
+    if (!isOpen) return undefined
+
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') onClose()
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [isOpen, onClose])
+
+  if (!isOpen) return null
+
+  return (
+    <div className="ui-modal-layer" data-town-ui>
+      <button
+        className="ui-modal-backdrop"
+        type="button"
+        aria-label="Close dialog"
+        onClick={onClose}
+      />
+
+      <section
+        className={cx('ui-modal', 'ui-modal--' + size)}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
+        <header className="ui-modal__header">
+          <div>
+            {eyebrow && <span className="ui-modal__eyebrow">{eyebrow}</span>}
+            <h2 className="ui-modal__title" id={titleId}>
+              {title}
+            </h2>
+            {description && (
+              <p className="ui-modal__description">{description}</p>
+            )}
+          </div>
+
+          <button
+            className="ui-modal__close"
+            type="button"
+            aria-label="Close dialog"
+            onClick={onClose}
+          >
+            ×
+          </button>
+        </header>
+
+        <div className="ui-modal__content">{children}</div>
+      </section>
+    </div>
+  )
+}
+
+export default Modal

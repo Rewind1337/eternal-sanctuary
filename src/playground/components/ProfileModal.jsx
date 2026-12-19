@@ -1,0 +1,163 @@
+import { useState } from 'react'
+import Button from '../../components/Button.jsx'
+import Paper from '../../components/Paper.jsx'
+import AvatarOrb from './AvatarOrb.jsx'
+import './ProfileModal.scss'
+
+const avatarOptions = [
+  { id: 'moon', label: 'Moonlight' },
+  { id: 'moss', label: 'Moss' },
+  { id: 'ember', label: 'Ember' },
+  { id: 'tide', label: 'Tide' },
+]
+
+const profileStats = [
+  { label: 'Stages cleared', value: '42' },
+  { label: 'Heroes collected', value: '18 / 25' },
+  { label: 'Total power', value: '84,260' },
+  { label: 'Sanctuary days', value: '12' },
+]
+
+const mostUsedHeroes = [
+  { name: 'Tessa', aspect: 'Verdant', variant: 'verdant' },
+  { name: 'Maelis', aspect: 'Tidal', variant: 'tidal' },
+  { name: 'Dax', aspect: 'Machine', variant: 'machine' },
+  { name: 'Serin', aspect: 'Radiant', variant: 'radiant' },
+]
+
+function ProfileModal({
+  displayName,
+  avatar,
+  onNameChange,
+  onAvatarChange,
+}) {
+  const [isEditingName, setIsEditingName] = useState(false)
+  const [nameDraft, setNameDraft] = useState(displayName)
+  const [showAvatarOptions, setShowAvatarOptions] = useState(false)
+
+  function saveName() {
+    const nextName = nameDraft.trim()
+    if (nextName) onNameChange(nextName)
+    setIsEditingName(false)
+  }
+
+  function cancelNameEdit() {
+    setNameDraft(displayName)
+    setIsEditingName(false)
+  }
+
+  return (
+    <div className="profile-modal">
+      <div className="profile-modal__identity">
+        <div className="profile-modal__avatar-block">
+          <AvatarOrb variant={avatar} size="large" label={displayName} />
+          <Button
+            variant="secondary"
+            size="small"
+            onClick={() => setShowAvatarOptions((show) => !show)}
+          >
+            Change avatar
+          </Button>
+        </div>
+
+        <div className="profile-modal__name-block">
+          <span className="profile-modal__field-label">DISPLAY NAME</span>
+          {isEditingName ? (
+            <div className="profile-modal__name-editor">
+              <input
+                value={nameDraft}
+                maxLength={24}
+                onChange={(event) => setNameDraft(event.target.value)}
+                aria-label="Profile display name"
+              />
+              <div className="profile-modal__name-actions">
+                <Button size="small" variant="primary" onClick={saveName}>
+                  Save
+                </Button>
+                <Button size="small" variant="quiet" onClick={cancelNameEdit}>
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="profile-modal__name-view">
+              <strong>{displayName}</strong>
+              <Button
+                size="small"
+                variant="quiet"
+                onClick={() => {
+                  setNameDraft(displayName)
+                  setIsEditingName(true)
+                }}
+              >
+                Change
+              </Button>
+            </div>
+          )}
+          <span className="profile-modal__account-id">Sanctuary Keeper · Level 1</span>
+        </div>
+      </div>
+
+      {showAvatarOptions && (
+        <Paper className="profile-modal__avatar-options" tone="soft">
+          <span className="profile-modal__section-label">CHOOSE AN AVATAR</span>
+          <div className="profile-modal__avatar-grid">
+            {avatarOptions.map((option) => (
+              <button
+                className="profile-modal__avatar-choice"
+                type="button"
+                key={option.id}
+                onClick={() => {
+                  onAvatarChange(option.id)
+                  setShowAvatarOptions(false)
+                }}
+              >
+                <AvatarOrb variant={option.id} size="medium" />
+                <span>{option.label}</span>
+              </button>
+            ))}
+          </div>
+        </Paper>
+      )}
+
+      <section className="profile-modal__section">
+        <div className="profile-modal__section-heading">
+          <h3>Journey overview</h3>
+          <span>Demo statistics</span>
+        </div>
+        <div className="profile-modal__stats">
+          {profileStats.map((stat) => (
+            <Paper className="profile-stat" tone="soft" key={stat.label}>
+              <span>{stat.label}</span>
+              <strong>{stat.value}</strong>
+            </Paper>
+          ))}
+        </div>
+      </section>
+
+      <section className="profile-modal__section">
+        <div className="profile-modal__section-heading">
+          <h3>Most used heroes</h3>
+          <span>Example roster activity</span>
+        </div>
+        <div className="profile-modal__heroes">
+          {mostUsedHeroes.map((hero) => (
+            <div className="profile-hero" key={hero.name}>
+              <AvatarOrb
+                variant={hero.variant}
+                size="medium"
+                label={hero.name}
+              />
+              <span className="profile-hero__name hero-name">{hero.name}</span>
+              <span className="profile-hero__aspect aspect-name">
+                {hero.aspect}
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
+
+export default ProfileModal

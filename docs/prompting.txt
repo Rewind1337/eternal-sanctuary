@@ -526,7 +526,7 @@ Generate one image per item. Append the Item Sheet Layout and Global Negative
 Prompt. Item rarity, quantities, volume labels and other numbers should be
 rendered by HTML/CSS, not baked into the artwork.
 
-01. Aethermarks — Main Currency
+01. Aether — Main Currency
 Prompt:
 "A small fantasy currency token or faceted coin made from warm pale metal
 with a distinctive central sanctuary-star or abstract aether motif. The shape
@@ -762,7 +762,7 @@ no display stand, no text, no UI, no watermark."
 2. Eight sanctuary buildings: one multi-use sheet per building.
 3. Main Sanctuary panorama and Sanctuary Plaza background.
 4. Five Aspect battle arena backgrounds.
-5. The three Experience items, Aethermarks and 25 Aspect material items.
+5. The three Experience items, Aether and 25 Aspect material items.
 6. Three skill manual families (12 individual volumes) and 25 hero fragments.
 7. Campaign map, Harbour/Expedition background, Endless Descent background,
    Summoning Chamber and five Aspect Tower environments.
@@ -776,7 +776,7 @@ IMPLEMENTATION NOTE
 Keep generated artwork separate from game data. Use stable asset IDs such as:
 - hero.tessa.art
 - building.hero_hall.art
-- item.aethermarks
+- item.aether
 - item.experience_wisp
 - item.aspect.verdant.faint_shard
 - item.skill_manual.magic.vol_1

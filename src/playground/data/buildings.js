@@ -10,6 +10,7 @@ export const buildings = [
     size: 112,
     unlock: 'Start',
     unlocked: true,
+    description: 'Manage your heroes, their training, equipment and teams.',
   },
   {
     id: 'summoning-hall',
@@ -20,6 +21,7 @@ export const buildings = [
     size: 104,
     unlock: 'Start',
     unlocked: true,
+    description: 'Browse banners, summon heroes and review summon results.',
   },
   {
     id: 'harbour',
@@ -31,6 +33,7 @@ export const buildings = [
     unlock: 'Start',
     unlocked: true,
     landmark: true,
+    description: 'Prepare expeditions and set out into the world beyond the sanctuary.',
   },
   {
     id: 'forge',
@@ -41,6 +44,7 @@ export const buildings = [
     size: 100,
     unlock: 'Start',
     unlocked: true,
+    description: 'Craft, refine, enhance and dismantle equipment.',
   },
   {
     id: 'grand-archive',
@@ -51,6 +55,7 @@ export const buildings = [
     size: 96,
     unlock: 'Early',
     unlocked: false,
+    description: 'Browse the collected knowledge of heroes, creatures and materials.',
   },
   {
     id: 'conservatory',
@@ -61,6 +66,7 @@ export const buildings = [
     size: 102,
     unlock: 'Midgame',
     unlocked: false,
+    description: 'Grow plants, gather harvests and sell them when the market is right.',
   },
   {
     id: 'spirit-sanctuary',
@@ -71,6 +77,7 @@ export const buildings = [
     size: 100,
     unlock: 'Midgame',
     unlocked: false,
+    description: 'Discover, hatch and develop your companions.',
   },
   {
     id: 'alchemical-laboratory',
@@ -81,6 +88,7 @@ export const buildings = [
     size: 104,
     unlock: 'Later',
     unlocked: false,
+    description: 'Refine materials and produce one selected resource over time.',
   },
   {
     id: 'shrine',
@@ -91,12 +99,13 @@ export const buildings = [
     size: 92,
     unlock: 'Later',
     unlocked: false,
+    description: 'Exchange Hero Shards for Remembrance Sigils and selected shards.',
   },
 ]
 
-export const missionBoardMarker = {
-  id: 'mission-board',
-  name: 'Mission Board',
+export const questBoardMarker = {
+  id: 'quest-board',
+  name: 'Quest Board',
   x: 1450,
   y: '47%',
   color: '#e5c27b',

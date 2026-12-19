@@ -1,0 +1,96 @@
+.quests-widget {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
+  justify-self: start;
+  min-width: 132px;
+}
+
+.quests-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.quests-drawer__tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.quests-drawer__summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(235, 230, 205, 0.1);
+  color: #9fb0a7;
+  font-size: 11px;
+}
+
+.quests-drawer__summary strong {
+  color: #e8dcbf;
+  font-size: 11px;
+}
+
+.quests-drawer__list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quest-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.quest-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.quest-card__top h3 {
+  margin: 0;
+  color: #eee5cf;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.quest-card__top p {
+  margin: 5px 0 0;
+  color: #91a69a;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.quest-card__reward {
+  flex: 0 0 auto;
+  color: #d5bc83;
+  font-size: 10px;
+  text-align: right;
+}
+
+.quest-card__progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.quest-card__progress > span {
+  flex: 0 0 42px;
+  color: #93a79c;
+  font-size: 10px;
+  text-align: right;
+}
+
+.quests-drawer__note {
+  margin: 0;
+  color: #7f958b;
+  font-size: 10px;
+  line-height: 1.5;
+}

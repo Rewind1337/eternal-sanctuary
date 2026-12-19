@@ -1,195 +1,681 @@
 export const roadmapSections = [
   {
-    id: 'foundation',
-    title: 'Shared UI and foundations',
-    description: 'Reusable pieces used across the whole game.',
-    items: [
-      'Application shell and screen layout',
-      'Design tokens, typography and Aspect colour system',
-      'Buttons, icon buttons, tabs, badges and progress bars',
-      'Cards, panels, tooltips and context menus',
-      'Modal and confirmation dialog system',
-      'Toast notifications and reward popups',
-      'Loading, empty, locked and error states',
-      'Player profile, avatar and account-level display',
-      'Currency and resource widgets',
-      'Mailbox, event shortcuts and settings',
-      'Reusable hero, enemy, item and resource cards',
-    ],
+    "id": "foundations",
+    "title": "Shared UI foundations",
+    "description": "Reusable primitives used across the game.",
+    "items": [
+      {
+        "id": "type-system",
+        "label": "Roboto and Trade Winds typography roles",
+        "done": true
+      },
+      {
+        "id": "paper",
+        "label": "Reusable Paper surface component",
+        "done": true
+      },
+      {
+        "id": "button",
+        "label": "Reusable Button component and variants",
+        "done": true
+      },
+      {
+        "id": "progress-bar",
+        "label": "Reusable ProgressBar component",
+        "done": true
+      },
+      {
+        "id": "modal",
+        "label": "Reusable centered Modal component",
+        "done": true
+      },
+      {
+        "id": "side-drawer",
+        "label": "Reusable left / right SideDrawer component",
+        "done": true
+      },
+      {
+        "id": "avatar-orb",
+        "label": "Reusable CSS AvatarOrb placeholder",
+        "done": true
+      },
+      {
+        "id": "tabs",
+        "label": "Reusable tab and segmented-control components",
+        "done": false
+      },
+      {
+        "id": "tooltip",
+        "label": "Reusable tooltip and popover components",
+        "done": false
+      },
+      {
+        "id": "toast",
+        "label": "Toast and notification system",
+        "done": false
+      },
+      {
+        "id": "empty-states",
+        "label": "Loading, empty, locked and error states",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'sanctuary',
-    title: 'Sanctuary town',
-    description: 'The main hub and the primary navigation surface.',
-    items: [
-      'Wide sanctuary panorama with fixed building positions',
-      'Camera zones and edge-based horizontal panning',
-      'Building markers, locked plots and unlock indicators',
-      'Building focus and reusable building modal shell',
-      'Mission Board noticeboard and task entry point',
-      'Town HUD widgets and responsive screen composition',
-    ],
+    "id": "town",
+    "title": "Sanctuary Town View",
+    "description": "The panorama, navigation and building entry points.",
+    "items": [
+      {
+        "id": "panorama-layout",
+        "label": "2,500px-wide panorama world and responsive viewport",
+        "done": true
+      },
+      {
+        "id": "town-background",
+        "label": "Coastal sanctuary CSS placeholder background",
+        "done": true
+      },
+      {
+        "id": "building-markers",
+        "label": "Nine fixed-position building markers",
+        "done": true
+      },
+      {
+        "id": "locked-markers",
+        "label": "Locked building appearance and unlock labels",
+        "done": true
+      },
+      {
+        "id": "quest-orb",
+        "label": "Small Quest Board orb marker",
+        "done": true
+      },
+      {
+        "id": "drag-pan",
+        "label": "Click-and-drag camera movement with safe threshold",
+        "done": true
+      },
+      {
+        "id": "edge-pan",
+        "label": "Accelerating edge-pan with camera limits",
+        "done": true
+      },
+      {
+        "id": "building-modal",
+        "label": "Reusable building entry modal shell",
+        "done": true
+      },
+      {
+        "id": "panorama-art",
+        "label": "Replace CSS scenery with one panorama image",
+        "done": false
+      },
+      {
+        "id": "building-art",
+        "label": "Replace orb placeholders with building sprites",
+        "done": false
+      },
+      {
+        "id": "camera-polish",
+        "label": "Final camera zones, easing and small-screen tuning",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'hero-hall',
-    title: 'Hero Hall',
-    description: 'Hero collection, growth and team management.',
-    items: [
-      'Hero roster grid and hero portrait card',
-      'Roster sorting, filters and search',
-      'Hero detail overview and combat statistics',
-      'Skills tab and skill descriptions',
-      'Training tab and shared enhancement track',
-      'Equipment tab and equipment slots',
-      'Hero levelling, breakthroughs and rank promotion',
-      'Five-slot team formation with drag and drop',
-      'Three saved team presets',
-      'Hero showcase selection',
-    ],
+    "id": "hud-profile",
+    "title": "Player profile and town HUD",
+    "description": "Always-visible player, resource and shortcut widgets.",
+    "items": [
+      {
+        "id": "profile-widget",
+        "label": "Interactable player profile widget",
+        "done": true
+      },
+      {
+        "id": "profile-modal",
+        "label": "Profile modal with demo statistics and hero highlights",
+        "done": true
+      },
+      {
+        "id": "profile-name",
+        "label": "Local display-name editing UI",
+        "done": true
+      },
+      {
+        "id": "profile-avatar",
+        "label": "CSS avatar choices and change-avatar UI",
+        "done": true
+      },
+      {
+        "id": "currency-chips",
+        "label": "Separate currency / resource widgets",
+        "done": true
+      },
+      {
+        "id": "hud-layout",
+        "label": "Corner-based HUD layout and responsive placement",
+        "done": true
+      },
+      {
+        "id": "events-widget",
+        "label": "Events shortcut button",
+        "done": true
+      },
+      {
+        "id": "settings-widget",
+        "label": "Settings shortcut button",
+        "done": true
+      },
+      {
+        "id": "profile-backend",
+        "label": "Persist profile name, avatar and account stats",
+        "done": false
+      },
+      {
+        "id": "resource-bindings",
+        "label": "Connect HUD values to player resource data",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'summoning',
-    title: 'Summoning Hall',
-    description: 'Banner browsing and the complete summon flow.',
-    items: [
-      'Banner list, banner overview and featured hero preview',
-      'Summon rates, guarantees and pity information',
-      'Single and multi-summon controls',
-      'Summon result presentation',
-      'First-copy hero acquisition and duplicate-to-shard result',
-      'Summon history and relevant resource-cost displays',
-    ],
+    "id": "quests",
+    "title": "Quests and achievements",
+    "description": "The Quest Board orb and separate Quests drawer.",
+    "items": [
+      {
+        "id": "quests-widget",
+        "label": "Bottom-left Quests HUD button",
+        "done": true
+      },
+      {
+        "id": "quests-drawer",
+        "label": "Reusable left-side Quests drawer",
+        "done": true
+      },
+      {
+        "id": "quests-tabs",
+        "label": "Daily, weekly and achievement sections",
+        "done": true
+      },
+      {
+        "id": "quests-demo",
+        "label": "Example quest cards, progress and claim states",
+        "done": true
+      },
+      {
+        "id": "quests-rules",
+        "label": "Quest objectives, progress tracking and reset rules",
+        "done": false
+      },
+      {
+        "id": "quests-rewards",
+        "label": "Real rewards, claiming and Account Level scaling",
+        "done": false
+      },
+      {
+        "id": "achievements",
+        "label": "Achievement milestones and permanent rewards",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'forge',
-    title: 'Forge / Armory',
-    description: 'Equipment management and improvement.',
-    items: [
-      'Equipment inventory and item detail panel',
-      'Four equipment slots and equipped-item comparison',
-      'Crafting interface',
-      'Equipment enhancement and refinement',
-      'Equipment dismantling and material rewards',
-    ],
+    "id": "inventory-mail",
+    "title": "Inventory and Mailbox",
+    "description": "Resource browsing and incoming gifts / correspondence.",
+    "items": [
+      {
+        "id": "inventory-widget",
+        "label": "Inventory shortcut beside Mailbox",
+        "done": true
+      },
+      {
+        "id": "inventory-drawer",
+        "label": "Inventory drawer with category filters",
+        "done": true
+      },
+      {
+        "id": "inventory-data",
+        "label": "Real item stacks, sorting, details and use actions",
+        "done": false
+      },
+      {
+        "id": "mail-widget",
+        "label": "Interactable Mailbox shortcut",
+        "done": true
+      },
+      {
+        "id": "mail-drawer",
+        "label": "Right-side Mailbox drawer with example messages",
+        "done": true
+      },
+      {
+        "id": "mail-actions",
+        "label": "Local read states and reward-claim interactions",
+        "done": true
+      },
+      {
+        "id": "mail-expiry",
+        "label": "Real mail delivery, attachment claims and expiry rules",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'conservatory',
-    title: 'Conservatory',
-    description: 'Growing, harvesting and selling plants.',
-    items: [
-      'Garden plot layout and plot states',
-      'Plant selection and plant detail cards',
-      'Growth timers and harvest interaction',
-      'Harvest stock and inventory display',
-      'Hourly market prices and sell-quantity controls',
-    ],
+    "id": "hero-hall",
+    "title": "Hero Hall",
+    "description": "Collection, development and team management.",
+    "items": [
+      {
+        "id": "hero-roster",
+        "label": "Hero roster grid and portrait cards",
+        "done": false
+      },
+      {
+        "id": "hero-filters",
+        "label": "Roster sorting, filters and search",
+        "done": false
+      },
+      {
+        "id": "hero-overview",
+        "label": "Hero Overview tab and combat statistics",
+        "done": false
+      },
+      {
+        "id": "hero-skills",
+        "label": "Skills tab and styled skill descriptions",
+        "done": false
+      },
+      {
+        "id": "hero-training",
+        "label": "Training tab and shared enhancement track",
+        "done": false
+      },
+      {
+        "id": "hero-equipment",
+        "label": "Equipment tab and equipment slots",
+        "done": false
+      },
+      {
+        "id": "hero-progression",
+        "label": "Levelling, breakthroughs and rank promotion UI",
+        "done": false
+      },
+      {
+        "id": "team-formation",
+        "label": "Five-slot drag-and-drop team formation",
+        "done": false
+      },
+      {
+        "id": "team-presets",
+        "label": "Three saved team presets",
+        "done": false
+      },
+      {
+        "id": "showcase-hero",
+        "label": "Showcase hero selection",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'harbour',
-    title: 'Harbour / Lighthouse',
-    description: 'Expeditions and the main adventure entry point.',
-    items: [
-      'Expedition board, mission details and reward previews',
-      'Hero assignment and expedition progress',
-      'Campaign chapter map',
-      'Stage selection and enemy formation preview',
-      'The Endless Descent depth interface',
-      'Five Aspect Tower interfaces',
-    ],
+    "id": "summoning",
+    "title": "Summoning Hall",
+    "description": "Banners, summon interactions and results.",
+    "items": [
+      {
+        "id": "summon-banners",
+        "label": "Banner list and featured hero preview",
+        "done": false
+      },
+      {
+        "id": "summon-rates",
+        "label": "Rates, guarantees and pity information",
+        "done": false
+      },
+      {
+        "id": "summon-controls",
+        "label": "Single and multi-summon controls",
+        "done": false
+      },
+      {
+        "id": "summon-results",
+        "label": "Summon result presentation",
+        "done": false
+      },
+      {
+        "id": "summon-duplicates",
+        "label": "First-copy hero and duplicate-shard results",
+        "done": false
+      },
+      {
+        "id": "summon-history",
+        "label": "Summon history and resource-cost displays",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'archive',
-    title: 'Grand Archive',
-    description: 'The catalogue of the world and its discoveries.',
-    items: [
-      'Catalogue categories and browsing filters',
-      'Hero, enemy, item, equipment and companion entries',
-      'Aspect, status and material reference entries',
-      'Entry detail and discovery presentation',
-      'Future collection milestones and permanent boons',
-    ],
+    "id": "forge",
+    "title": "Forge / Armory",
+    "description": "Equipment browsing, crafting and improvement.",
+    "items": [
+      {
+        "id": "equipment-inventory",
+        "label": "Equipment inventory and item detail panel",
+        "done": false
+      },
+      {
+        "id": "equipment-slots",
+        "label": "Four equipment slots and comparison view",
+        "done": false
+      },
+      {
+        "id": "equipment-crafting",
+        "label": "Crafting interface",
+        "done": false
+      },
+      {
+        "id": "equipment-enhance",
+        "label": "Equipment enhancement and refinement",
+        "done": false
+      },
+      {
+        "id": "equipment-salvage",
+        "label": "Equipment dismantling and material rewards",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'alchemy',
-    title: 'Alchemical Laboratory',
-    description: 'Resource conversion and selected passive production.',
-    items: [
-      'Recipe and conversion list',
-      'Recipe detail, input and output preview',
-      'Passive production output selector',
-      'Production rate and accumulated output display',
-    ],
+    "id": "conservatory",
+    "title": "Conservatory",
+    "description": "Garden plots, plant growth and the market.",
+    "items": [
+      {
+        "id": "garden-plots",
+        "label": "Garden plot layout and plot states",
+        "done": false
+      },
+      {
+        "id": "garden-plants",
+        "label": "Plant selection and plant detail cards",
+        "done": false
+      },
+      {
+        "id": "garden-growth",
+        "label": "Growth timers and harvest interaction",
+        "done": false
+      },
+      {
+        "id": "garden-stock",
+        "label": "Harvest stock and inventory display",
+        "done": false
+      },
+      {
+        "id": "garden-market",
+        "label": "Hourly market prices and sell-quantity controls",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'spirits',
-    title: 'Spirit Sanctuary',
-    description: 'Companion discovery and development.',
-    items: [
-      'Companion collection and companion cards',
-      'Discovery and hatching interface',
-      'Companion detail and attributes',
-      'Companion levelling and ability management',
-    ],
+    "id": "harbour",
+    "title": "Harbour / Lighthouse",
+    "description": "Expeditions and the main adventure entry point.",
+    "items": [
+      {
+        "id": "expedition-board",
+        "label": "Expedition board, details and reward previews",
+        "done": false
+      },
+      {
+        "id": "expedition-assign",
+        "label": "Hero assignment and expedition progress",
+        "done": false
+      },
+      {
+        "id": "campaign-map",
+        "label": "Campaign chapter map",
+        "done": false
+      },
+      {
+        "id": "campaign-stage",
+        "label": "Stage selection and enemy formation preview",
+        "done": false
+      },
+      {
+        "id": "endless-descent",
+        "label": "The Endless Descent interface",
+        "done": false
+      },
+      {
+        "id": "aspect-towers",
+        "label": "Five Aspect Tower interfaces",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'shrine',
-    title: 'Shrine',
-    description: 'Manual Hero Shard exchange.',
-    items: [
-      'Hero Shard quantity selector',
-      'Conversion preview and confirmation',
-      'Remembrance Sigil balance',
-      'Selected-hero shard shop',
-      'Future lifetime-conversion reward track',
-    ],
+    "id": "archive",
+    "title": "Grand Archive",
+    "description": "The catalogue of the world and its discoveries.",
+    "items": [
+      {
+        "id": "archive-categories",
+        "label": "Catalogue categories and browsing filters",
+        "done": false
+      },
+      {
+        "id": "archive-entries",
+        "label": "Hero, enemy, item, equipment and companion entries",
+        "done": false
+      },
+      {
+        "id": "archive-reference",
+        "label": "Aspect, status and material reference entries",
+        "done": false
+      },
+      {
+        "id": "archive-details",
+        "label": "Entry detail and discovery presentation",
+        "done": false
+      },
+      {
+        "id": "archive-milestones",
+        "label": "Collection milestones and permanent boons",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'mission-board',
-    title: 'Mission Board',
-    description: 'Recurring tasks and account achievements.',
-    items: [
-      'Daily quest list and progress',
-      'Weekly quest list and progress',
-      'Achievement catalogue and milestones',
-      'Task reward previews and claim states',
-      'Account Level progress and reward scaling',
-    ],
+    "id": "alchemy",
+    "title": "Alchemical Laboratory",
+    "description": "Resource conversion and selected passive production.",
+    "items": [
+      {
+        "id": "alchemy-recipes",
+        "label": "Recipe and conversion list",
+        "done": false
+      },
+      {
+        "id": "alchemy-detail",
+        "label": "Recipe inputs and output preview",
+        "done": false
+      },
+      {
+        "id": "alchemy-selector",
+        "label": "Passive production output selector",
+        "done": false
+      },
+      {
+        "id": "alchemy-rate",
+        "label": "Production rate and accumulated output display",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'combat',
-    title: 'Combat and results',
-    description: 'The automated battle presentation.',
-    items: [
-      'Battlefield layout and five-position formations',
-      'Hero and enemy battle units',
-      'Health bars, Ultimate gauges and status indicators',
-      'Battle speed controls',
-      'Battle result screen and reward summary',
-      'Combat statistics and damage/healing breakdown',
-    ],
+    "id": "spirits",
+    "title": "Spirit Sanctuary",
+    "description": "Companion discovery and development.",
+    "items": [
+      {
+        "id": "companion-list",
+        "label": "Companion collection and cards",
+        "done": false
+      },
+      {
+        "id": "companion-hatch",
+        "label": "Discovery and hatching interface",
+        "done": false
+      },
+      {
+        "id": "companion-detail",
+        "label": "Companion detail and attributes",
+        "done": false
+      },
+      {
+        "id": "companion-growth",
+        "label": "Companion levelling and ability management",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'account',
-    title: 'Account, tutorial and meta progression',
-    description: 'The player-facing systems connecting all activities.',
-    items: [
-      'First-launch guided tutorial',
-      'Account XP and Account Level progression',
-      'Offline campaign reward collection',
-      'Resource inventory and reward summaries',
-      'Save/load feedback and settings screens',
-    ],
+    "id": "shrine",
+    "title": "Shrine",
+    "description": "Manual Hero Shard exchange and selected-hero shard shop.",
+    "items": [
+      {
+        "id": "shard-quantity",
+        "label": "Hero Shard quantity selector",
+        "done": false
+      },
+      {
+        "id": "shard-preview",
+        "label": "Conversion preview and confirmation",
+        "done": false
+      },
+      {
+        "id": "sigil-balance",
+        "label": "Remembrance Sigil balance",
+        "done": false
+      },
+      {
+        "id": "shard-shop",
+        "label": "Selected-hero shard shop",
+        "done": false
+      },
+      {
+        "id": "shard-milestones",
+        "label": "Lifetime conversion reward track",
+        "done": false
+      }
+    ]
   },
   {
-    id: 'online',
-    title: 'Future online and social features',
-    description: 'Deferred until the offline game is established.',
-    items: [
-      'Online player profile and public showcase',
-      'Friends list and friend discovery',
-      'Daily energy gifts and claims',
-      'Asynchronous Arena and defensive team setup',
-      'Global, seasonal and friends-only leaderboards',
-    ],
+    "id": "combat",
+    "title": "Combat and results",
+    "description": "The automated battle presentation.",
+    "items": [
+      {
+        "id": "battlefield",
+        "label": "Battlefield layout and five-position formations",
+        "done": false
+      },
+      {
+        "id": "battle-units",
+        "label": "Hero and enemy battle units",
+        "done": false
+      },
+      {
+        "id": "battle-status",
+        "label": "Health, Ultimate gauges and status indicators",
+        "done": false
+      },
+      {
+        "id": "battle-speed",
+        "label": "Battle speed controls",
+        "done": false
+      },
+      {
+        "id": "battle-results",
+        "label": "Battle result screen and reward summary",
+        "done": false
+      },
+      {
+        "id": "battle-stats",
+        "label": "Combat statistics and damage / healing breakdown",
+        "done": false
+      }
+    ]
   },
+  {
+    "id": "account",
+    "title": "Account, tutorial and progression",
+    "description": "Player-facing systems connecting all activities.",
+    "items": [
+      {
+        "id": "tutorial",
+        "label": "First-launch guided tutorial",
+        "done": false
+      },
+      {
+        "id": "account-level",
+        "label": "Account XP and Account Level progression",
+        "done": false
+      },
+      {
+        "id": "offline-rewards",
+        "label": "Offline campaign reward collection",
+        "done": false
+      },
+      {
+        "id": "settings-screen",
+        "label": "Settings screen and preferences",
+        "done": false
+      },
+      {
+        "id": "save-feedback",
+        "label": "Save / load feedback and state persistence",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "online",
+    "title": "Future online and social",
+    "description": "Deferred until the offline game is established.",
+    "items": [
+      {
+        "id": "public-profile",
+        "label": "Online player profile and public showcase",
+        "done": false
+      },
+      {
+        "id": "friends",
+        "label": "Friends list and friend discovery",
+        "done": false
+      },
+      {
+        "id": "gifts",
+        "label": "Daily energy gifts and claims",
+        "done": false
+      },
+      {
+        "id": "arena",
+        "label": "Asynchronous Arena and defensive team setup",
+        "done": false
+      },
+      {
+        "id": "leaderboards",
+        "label": "Global, seasonal and friends-only leaderboards",
+        "done": false
+      }
+    ]
+  }
 ]

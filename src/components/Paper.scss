@@ -1,0 +1,24 @@
+.paper {
+  min-width: 0;
+  border: 1px solid rgba(226, 218, 191, 0.14);
+  border-radius: 10px;
+  background: rgba(25, 40, 42, 0.9);
+  box-shadow: 0 12px 30px rgba(8, 17, 20, 0.16);
+}
+
+.paper--raised {
+  background: rgba(32, 50, 50, 0.96);
+  box-shadow: 0 16px 38px rgba(8, 17, 20, 0.24);
+}
+
+.paper--soft {
+  border-color: rgba(226, 218, 191, 0.1);
+  background: rgba(255, 255, 255, 0.035);
+  box-shadow: none;
+}
+
+.paper--transparent {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}

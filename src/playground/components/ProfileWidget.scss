@@ -1,0 +1,91 @@
+.profile-widget {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 236px;
+  padding: 9px 11px;
+  border: 1px solid rgba(232, 225, 203, 0.18);
+  border-radius: 10px;
+  color: #f8f0db;
+  text-align: left;
+  background: rgba(20, 34, 38, 0.84);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  backdrop-filter: blur(12px);
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    transform 150ms ease;
+}
+
+.profile-widget:hover {
+  border-color: rgba(232, 199, 125, 0.52);
+  background: rgba(29, 48, 48, 0.94);
+  transform: translateY(-1px);
+}
+
+.profile-widget:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+.profile-widget__copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profile-widget__name {
+  overflow: hidden;
+  color: #f8f0db;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-widget__level {
+  color: #afc0b3;
+  font-size: 10px;
+}
+
+.profile-widget__progress {
+  display: block;
+  width: 100%;
+  height: 3px;
+  overflow: hidden;
+  margin-top: 2px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.profile-widget__progress span {
+  display: block;
+  width: 32%;
+  height: 100%;
+  border-radius: inherit;
+  background: #d9b96f;
+}
+
+.profile-widget__chevron {
+  color: var(--color-gold);
+  font-size: 22px;
+  line-height: 1;
+}
+
+@media (max-width: 700px) {
+  .profile-widget {
+    width: 206px;
+    padding: 7px;
+  }
+
+  .profile-widget__name {
+    font-size: 10px;
+  }
+
+  .profile-widget__level {
+    font-size: 9px;
+  }
+}

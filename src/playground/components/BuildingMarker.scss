@@ -1,0 +1,169 @@
+.building-marker {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 220px;
+  padding: 0;
+  border: 0;
+  color: #f8f2dc;
+  text-align: center;
+  background: transparent;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+}
+
+.building-marker:focus-visible {
+  outline: 2px solid #fff0bc;
+  outline-offset: 7px;
+  border-radius: 12px;
+}
+
+.building-marker:disabled {
+  cursor: default;
+}
+
+.building-marker__ground {
+  position: absolute;
+  top: calc(var(--marker-size) * 0.68);
+  width: calc(var(--marker-size) * 1.35);
+  height: calc(var(--marker-size) * 0.37);
+  border-radius: 50%;
+  background: rgba(36, 57, 43, 0.3);
+  filter: blur(7px);
+}
+
+.building-marker__orb {
+  position: relative;
+  display: grid;
+  width: var(--marker-size);
+  height: var(--marker-size);
+  place-items: center;
+  border: 4px solid rgba(248, 242, 220, 0.8);
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 31% 25%,
+      rgba(255, 255, 255, 0.84),
+      transparent 20%
+    ),
+    radial-gradient(
+      circle at 37% 30%,
+      color-mix(in srgb, var(--building-color) 48%, white),
+      var(--building-color) 60%,
+      #263c3a 100%
+    );
+  box-shadow:
+    0 0 0 7px rgba(248, 242, 220, 0.14),
+    0 13px 23px rgba(31, 48, 38, 0.38),
+    0 0 34px color-mix(in srgb, var(--building-color) 38%, transparent);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    filter 160ms ease;
+}
+
+.building-marker:not(:disabled):hover .building-marker__orb {
+  transform: translateY(-4px) scale(1.035);
+  box-shadow:
+    0 0 0 8px rgba(248, 242, 220, 0.2),
+    0 18px 26px rgba(31, 48, 38, 0.4),
+    0 0 42px color-mix(in srgb, var(--building-color) 48%, transparent);
+}
+
+.building-marker__shine {
+  position: absolute;
+  top: 15%;
+  left: 19%;
+  width: 30%;
+  height: 18%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.52);
+  filter: blur(3px);
+  transform: rotate(-32deg);
+}
+
+.building-marker__name {
+  position: relative;
+  margin-top: 16px;
+  padding: 5px 11px;
+  border: 1px solid rgba(248, 242, 220, 0.28);
+  border-radius: 5px;
+  color: #fff9e8;
+  background: rgba(30, 48, 43, 0.76);
+  box-shadow: 0 4px 12px rgba(27, 44, 37, 0.18);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.building-marker__unlock {
+  margin-top: 5px;
+  color: rgba(246, 238, 214, 0.9);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px rgba(20, 34, 29, 0.65);
+}
+
+.building-marker--locked .building-marker__orb {
+  filter: saturate(0.52);
+  opacity: 0.72;
+}
+
+.building-marker--locked .building-marker__name {
+  border-color: rgba(237, 228, 200, 0.18);
+  color: #e5dfcd;
+  background: rgba(39, 49, 43, 0.76);
+}
+
+.building-marker__lock {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.56);
+  border-radius: 50%;
+  color: #fff9e7;
+  background: rgba(29, 45, 42, 0.62);
+  font-size: 20px;
+}
+
+.building-marker--landmark .building-marker__orb {
+  box-shadow:
+    0 0 0 9px rgba(238, 221, 175, 0.18),
+    0 0 0 18px rgba(238, 221, 175, 0.08),
+    0 14px 28px rgba(31, 48, 38, 0.34),
+    0 0 42px rgba(205, 224, 202, 0.46);
+}
+
+.building-marker__beacon {
+  position: absolute;
+  top: -25px;
+  color: #fff4bf;
+  font-size: 29px;
+  text-shadow: 0 0 18px #fff1b1;
+}
+
+.building-marker--compact .building-marker__orb {
+  border-width: 3px;
+  box-shadow:
+    0 0 0 5px rgba(248, 242, 220, 0.13),
+    0 9px 16px rgba(31, 48, 38, 0.34),
+    0 0 22px color-mix(in srgb, var(--building-color) 32%, transparent);
+}
+
+.building-marker--compact .building-marker__name {
+  margin-top: 9px;
+  padding: 4px 8px;
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .building-marker__orb {
+    transition: none;
+  }
+}
