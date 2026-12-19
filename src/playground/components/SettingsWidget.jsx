@@ -5,8 +5,8 @@ import Modal from '../../components/Modal.jsx'
 import Paper from '../../components/Paper.jsx'
 import Tabs from '../../components/Tabs.jsx'
 import Badge from '../../components/Badge.jsx'
-import { useGame } from '../../game/state/GameProvider.jsx'
-import { useToast } from '../../components/ToastProvider.jsx'
+import { useGame } from '../../game/state/GameContext.js'
+import { useToast } from '../../components/ToastContext.js'
 import './SettingsWidget.scss'
 
 const defaultSettings = {

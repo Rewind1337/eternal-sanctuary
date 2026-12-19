@@ -1,5 +1,5 @@
-import { useGame } from '../../game/state/GameProvider.jsx'
-import { useToast } from '../../components/ToastProvider.jsx'
+import { useGame } from '../../game/state/GameContext.js'
+import { useToast } from '../../components/ToastContext.js'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import SideDrawer from '../../components/SideDrawer.jsx'

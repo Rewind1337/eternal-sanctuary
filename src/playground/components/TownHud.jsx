@@ -6,7 +6,7 @@ import ProfileWidget from './ProfileWidget.jsx'
 import QuestsWidget from './QuestsWidget.jsx'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import SettingsWidget from './SettingsWidget.jsx'
-import { useGame } from '../../game/state/GameProvider.jsx'
+import { useGame } from '../../game/state/GameContext.js'
 import './TownHud.scss'
 
 function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenEvents }) {

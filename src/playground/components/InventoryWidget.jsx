@@ -6,9 +6,9 @@ import Modal from '../../components/Modal.jsx'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
 import EmptyState from '../../components/EmptyState.jsx'
-import { useToast } from '../../components/ToastProvider.jsx'
+import { useToast } from '../../components/ToastContext.js'
 import { demoHeroes } from '../data/demoHeroes.js'
-import { useGame } from '../../game/state/GameProvider.jsx'
+import { useGame } from '../../game/state/GameContext.js'
 import './InventoryWidget.scss'
 
 const initialItems = [

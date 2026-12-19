@@ -1,32 +1,29 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
+import { GameContext } from './GameContext.js'
 import gameReducer from './gameReducer.js'
-import { createInitialGameState } from './initialGameState.js'
 import { loadGame, saveGame } from './saveService.js'
 
-const GameContext = createContext(null)
 
 function GameProvider({ children }) {
-  const [state, dispatch] = useReducer(gameReducer, undefined, createInitialGameState)
-  const [loaded, setLoaded] = useState(false)
+  const [state, dispatch] = useReducer(gameReducer, undefined, loadGame)
   const [saveStatus, setSaveStatus] = useState('loading')
   const [lastSavedAt, setLastSavedAt] = useState(null)
 
   useEffect(() => {
-    dispatch({ type: 'game/replace', payload: loadGame() })
-    setLoaded(true)
-  }, [])
-
-  useEffect(() => {
-    if (!loaded) return
-    setSaveStatus('saving')
+    let nextStatus = 'saved'
+    let savedAt = null
     try {
       saveGame(state)
-      setSaveStatus('saved')
-      setLastSavedAt(Date.now())
+      savedAt = Date.now()
     } catch {
-      setSaveStatus('error')
+      nextStatus = 'error'
     }
-  }, [state, loaded])
+
+    Promise.resolve().then(() => {
+      setSaveStatus(nextStatus)
+      if (savedAt !== null) setLastSavedAt(savedAt)
+    })
+  }, [state])
 
   const resetGame = useCallback(() => dispatch({ type: 'game/reset' }), [])
   const value = useMemo(() => ({
@@ -40,10 +37,5 @@ function GameProvider({ children }) {
   return <GameContext.Provider value={value}>{children}</GameContext.Provider>
 }
 
-function useGame() {
-  const context = useContext(GameContext)
-  if (!context) throw new Error('useGame must be used inside GameProvider')
-  return context
-}
 
-export { GameProvider, useGame }
+export { GameProvider }

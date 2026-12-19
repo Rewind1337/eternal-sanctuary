@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Compass, ScrollText, Shield, Sparkles,
 import Button from '../../components/Button.jsx'
 import Modal from '../../components/Modal.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
-import { useToast } from '../../components/ToastProvider.jsx'
+import { useToast } from '../../components/ToastContext.js'
 import './TutorialGuide.scss'
 
 const steps = [

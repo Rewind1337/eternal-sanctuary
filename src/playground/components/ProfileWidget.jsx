@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useGame } from '../../game/state/GameProvider.jsx'
+import { useGame } from '../../game/state/GameContext.js'
 import Modal from '../../components/Modal.jsx'
 import AvatarOrb from './AvatarOrb.jsx'
 import ProfileModal from './ProfileModal.jsx'

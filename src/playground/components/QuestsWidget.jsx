@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { useToast } from '../../components/ToastProvider.jsx'
-import { useGame } from '../../game/state/GameProvider.jsx'
+import { useToast } from '../../components/ToastContext.js'
+import { useGame } from '../../game/state/GameContext.js'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
