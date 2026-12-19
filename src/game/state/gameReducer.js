@@ -87,15 +87,53 @@ function gameReducer(state, action) {
     }
 
     case 'gacha/record-pulls': {
-      const { count, introAPlusObtained, introSObtained } = action.payload ?? {}
+      const { count, introAPlusObtained, introSObtained, pulls } = action.payload ?? {}
       if (!Number.isInteger(count) || count < 1 || count > 10) return state
       if (typeof introAPlusObtained !== 'boolean' || typeof introSObtained !== 'boolean') return state
+
+      let duplicateCounts = state.gacha.duplicateCounts
+      let history = state.gacha.history
+      if (pulls !== undefined) {
+        if (!Array.isArray(pulls) || pulls.length !== count) return state
+        const validBanners = ['Introduction Banner', 'Permanent Banner']
+        const validRanks = ['C', 'B', 'A', 'S']
+        const validAspects = ['Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant']
+        const isValidPull = (pull, index) => {
+          const pullNumber = state.gacha.totalSummons + index + 1
+          return pull
+            && typeof pull === 'object'
+            && !Array.isArray(pull)
+            && typeof pull.id === 'string'
+            && pull.id.length > 0
+            && pull.pullNumber === pullNumber
+            && validBanners.includes(pull.banner)
+            && pull.banner === (pullNumber <= 20 ? 'Introduction Banner' : 'Permanent Banner')
+            && typeof pull.heroId === 'string'
+            && pull.heroId.length > 0
+            && typeof pull.name === 'string'
+            && typeof pull.title === 'string'
+            && validRanks.includes(pull.rank)
+            && validAspects.includes(pull.aspect)
+            && typeof pull.isNew === 'boolean'
+        }
+        if (!pulls.every(isValidPull)) return state
+
+        duplicateCounts = { ...duplicateCounts }
+        for (const pull of pulls) {
+          if (!pull.isNew) duplicateCounts[pull.heroId] = (duplicateCounts[pull.heroId] ?? 0) + 1
+        }
+        history = [...pulls, ...history].slice(0, 50)
+      }
+
       return {
         ...state,
         gacha: {
+          ...state.gacha,
           totalSummons: state.gacha.totalSummons + count,
           introAPlusObtained: state.gacha.introAPlusObtained || introAPlusObtained,
           introSObtained: state.gacha.introSObtained || introSObtained,
+          duplicateCounts,
+          history,
         },
       }
     }
