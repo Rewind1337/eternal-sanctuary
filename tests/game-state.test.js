@@ -311,8 +311,7 @@ test('gacha result batches persist duplicate totals and summon history', () => {
     isNew: true,
   }
   const garrickCopy = { ...firstGarrick, id: '3-garrick', pullNumber: 3, isNew: false }
-  const unlocked = gameReducer(initial, { type: 'hero/unlock', payload: 'garrick' })
-  const recorded = gameReducer(unlocked, {
+  const recorded = gameReducer(initial, {
     type: 'gacha/record-pulls',
     payload: {
       count: 3,
@@ -330,12 +329,24 @@ test('gacha result batches persist duplicate totals and summon history', () => {
       pulls: [{ ...tessaCopy, pullNumber: 2 }],
     },
   })
+  const inconsistentOwnership = gameReducer(initial, {
+    type: 'gacha/record-pulls',
+    payload: {
+      count: 1,
+      introAPlusObtained: true,
+      introSObtained: false,
+      pulls: [{ ...firstGarrick, isNew: false }],
+    },
+  })
 
   assert.equal(recorded.gacha.totalSummons, 3)
   assert.equal(recorded.gacha.duplicateCounts.tessa, 1)
   assert.equal(recorded.gacha.duplicateCounts.garrick, 1)
   assert.deepEqual(recorded.gacha.history, [tessaCopy, firstGarrick, garrickCopy])
+  assert.equal(recorded.heroes.ownedHeroIds.includes('garrick'), true)
+  assert.equal(recorded.heroes.levels.garrick, 1)
   assert.equal(invalid, initial)
+  assert.equal(inconsistentOwnership, initial)
 })
 
 test('gacha history retains only the latest 50 pulls', () => {
