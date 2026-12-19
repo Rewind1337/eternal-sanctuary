@@ -39,6 +39,7 @@ const filters = [
 function InventoryWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
+  const availableHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))
   const items = useMemo(() => initialItems.map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })), [state.resources])
   const [activeFilter, setActiveFilter] = useState('all')
   const [search, setSearch] = useState('')
@@ -56,7 +57,7 @@ function InventoryWidget() {
 
   function useExperienceItem() {
     if (!selectedItem?.xp || selectedItem.amount < 1) return
-    const hero = demoHeroes.find(item => item.id === targetHeroId)
+    const hero = availableHeroes.find(item => item.id === targetHeroId)
     dispatch({ type: 'resource/consume', payload: { resource: selectedItem.resourceKey, amount: 1 } })
     setXpUsed(value => value + selectedItem.xp)
     addToast({ title: selectedItem.name + ' used', description: selectedItem.xp.toLocaleString() + ' example XP assigned to ' + hero.name + '. Hero progression is not connected to this inventory preview.' })
@@ -91,7 +92,7 @@ function InventoryWidget() {
               <strong>{selectedItem.amount.toLocaleString()} in inventory</strong>
               <p>{selectedItem.description}</p>
               {selectedItem.xp ? <>
-                <label className="building-field">Use on hero<select value={targetHeroId} onChange={event => setTargetHeroId(event.target.value)}>{demoHeroes.map(hero => <option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
+                <label className="building-field">Use on hero<select value={targetHeroId} onChange={event => setTargetHeroId(event.target.value)}>{availableHeroes.map(hero => <option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
                 <div className="inventory-detail__effect">Effect preview: +{selectedItem.xp.toLocaleString()} Hero XP</div>
                 <Button size="small" disabled={selectedItem.amount < 1} onClick={useExperienceItem}>Use one item</Button>
               </> : <p className="inventory-modal__note">No direct use action is defined for this item in the current preview.</p>}
