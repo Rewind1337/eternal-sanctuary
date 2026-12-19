@@ -215,11 +215,24 @@ test('team formations swap duplicate selections and reject unowned heroes', () =
 })
 
 test('normalizes and persists introductory summon progress', () => {
+  const historyEntry = {
+    id: '17-tessa',
+    pullNumber: 17,
+    banner: 'Introduction Banner',
+    heroId: 'tessa',
+    name: 'Tessa',
+    title: 'Sprout',
+    aspect: 'Verdant',
+    rank: 'C',
+    isNew: false,
+  }
   const saved = normalizeGameState({
     gacha: {
       totalSummons: 17,
       introAPlusObtained: true,
       introSObtained: false,
+      duplicateCounts: { tessa: 3, invalid: -1, broken: 'two' },
+      history: [historyEntry, { id: 'invalid' }],
       unknownField: 99,
     },
   })
@@ -227,6 +240,8 @@ test('normalizes and persists introductory summon progress', () => {
     totalSummons: 17,
     introAPlusObtained: true,
     introSObtained: false,
+    duplicateCounts: { tessa: 3 },
+    history: [historyEntry],
   })
 
   const olderSave = normalizeGameState({ resources: { aether: 10 } })
@@ -234,6 +249,8 @@ test('normalizes and persists introductory summon progress', () => {
     totalSummons: 0,
     introAPlusObtained: false,
     introSObtained: false,
+    duplicateCounts: {},
+    history: [],
   })
 })
 
@@ -267,6 +284,58 @@ test('records valid summon batches and keeps introductory guarantees monotonic',
     payload: { count: 11, introAPlusObtained: true, introSObtained: false },
   })
   assert.equal(invalidBatch, initial)
+})
+
+test('gacha result batches persist duplicate totals and the latest 50 results', () => {
+  const initial = createInitialGameState()
+  const tessaCopy = {
+    id: '1-tessa',
+    pullNumber: 1,
+    banner: 'Introduction Banner',
+    heroId: 'tessa',
+    name: 'Tessa',
+    title: 'Sprout',
+    aspect: 'Verdant',
+    rank: 'C',
+    isNew: false,
+  }
+  const firstGarrick = {
+    id: '2-garrick',
+    pullNumber: 2,
+    banner: 'Introduction Banner',
+    heroId: 'garrick',
+    name: 'Garrick',
+    title: 'Warden',
+    aspect: 'Verdant',
+    rank: 'A',
+    isNew: true,
+  }
+  const garrickCopy = { ...firstGarrick, id: '3-garrick', pullNumber: 3, isNew: false }
+  const unlocked = gameReducer(initial, { type: 'hero/unlock', payload: 'garrick' })
+  const recorded = gameReducer(unlocked, {
+    type: 'gacha/record-pulls',
+    payload: {
+      count: 3,
+      introAPlusObtained: true,
+      introSObtained: false,
+      pulls: [tessaCopy, firstGarrick, garrickCopy],
+    },
+  })
+  const invalid = gameReducer(initial, {
+    type: 'gacha/record-pulls',
+    payload: {
+      count: 1,
+      introAPlusObtained: false,
+      introSObtained: false,
+      pulls: [{ ...tessaCopy, pullNumber: 2 }],
+    },
+  })
+
+  assert.equal(recorded.gacha.totalSummons, 3)
+  assert.equal(recorded.gacha.duplicateCounts.tessa, 1)
+  assert.equal(recorded.gacha.duplicateCounts.garrick, 1)
+  assert.deepEqual(recorded.gacha.history, [tessaCopy, firstGarrick, garrickCopy])
+  assert.equal(invalid, initial)
 })
 
 test('campaign clears cannot skip locked stages', () => {
