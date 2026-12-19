@@ -724,7 +724,7 @@ export const roadmapSections = [
       },
       {
         "id": "battle-engine",
-        "label": "Real continuous action-queue combat engine with damage, healing, statuses and reactions",
+        "label": "Connect the tested combat core to campaign enemy data, wave progression, BattlePreview and persistent battle results",
         "done": false
       },
       {
