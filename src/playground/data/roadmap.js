@@ -571,6 +571,16 @@ export const roadmapSections = [
         "id": "campaign-stage-progression",
         "label": "Chapter 1 stage unlocks and local clear-preview progression",
         "done": true
+      },
+      {
+        "id": "idle-chapter-selection",
+        "label": "Choose a fully cleared Campaign Chapter as the offline idle target and apply its Aether-per-minute rate",
+        "done": false
+      },
+      {
+        "id": "idle-accumulation-cap",
+        "label": "Decide and enforce the maximum offline accumulation period and overflow behaviour",
+        "done": false
       }
     ]
   },
@@ -766,7 +776,7 @@ export const roadmapSections = [
       },
       {
         "id": "offline-rewards",
-        "label": "Offline campaign reward collection",
+        "label": "Persistent idle Aether reward chest with a 15-minute collection threshold",
         "done": true
       },
       {
@@ -788,6 +798,11 @@ export const roadmapSections = [
         "id": "save-backup",
         "label": "Export and import validated versioned local save backups",
         "done": true
+      },
+      {
+        "id": "tutorial-scripted-pulls",
+        "label": "Distribute 25 introductory pulls across tutorial steps, fixing A-rank at pulls 10 and 20 and Legendary S-rank at pull 25",
+        "done": false
       }
     ]
   },
