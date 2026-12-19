@@ -175,7 +175,7 @@ export const roadmapSections = [
       },
       {
         "id": "profile-modal",
-        "label": "Profile modal with demo statistics and hero highlights",
+        "label": "Profile modal with journey statistics and the selected owned-hero showcase",
         "done": true
       },
       {
@@ -529,7 +529,7 @@ export const roadmapSections = [
       },
       {
         "id": "expedition-assign",
-        "label": "Hero assignment and expedition progress",
+        "label": "Owned-hero expedition assignment and local progress timers",
         "done": true
       },
       {
