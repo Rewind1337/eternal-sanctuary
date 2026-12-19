@@ -537,27 +537,32 @@ export const roadmapSections = [
       {
         "id": "archive-categories",
         "label": "Catalogue categories and browsing filters",
-        "done": false
+        "done": true
       },
       {
         "id": "archive-entries",
         "label": "Hero, enemy, item, equipment and companion entries",
-        "done": false
+        "done": true
       },
       {
         "id": "archive-reference",
         "label": "Aspect, status and material reference entries",
-        "done": false
+        "done": true
       },
       {
         "id": "archive-details",
         "label": "Entry detail and discovery presentation",
-        "done": false
+        "done": true
       },
       {
         "id": "archive-milestones",
         "label": "Collection milestones and permanent boons",
         "done": false
+      },
+      {
+        "id": "archive-reference-data",
+        "label": "Data-driven catalogue reference for 25 heroes, equipment, Aspects, statuses and resources",
+        "done": true
       }
     ]
   },

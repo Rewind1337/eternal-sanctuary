@@ -17,6 +17,7 @@ import {
   ScrollText,
   Compass,
   Crown,
+  Star,
 } from 'lucide-react'
 import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
@@ -31,6 +32,8 @@ import { demoHeroes } from '../data/demoHeroes.js'
 import { demoEquipment } from '../data/demoEquipment.js'
 import { demoPlants } from '../data/demoPlants.js'
 import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
+import { demoArchiveEntries } from '../data/demoArchiveEntries.js'
+import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
 import './BuildingWorkspace.scss'
@@ -1008,12 +1011,95 @@ function Lighthouse({ tab }) {
 
 function BadgeLike({label}) { return <span className="building-badge">{label}</span> }
 
-function Archive({tab}) {
- const [category,setCategory]=useState('Heroes')
- const [query,setQuery]=useState('')
- const entries={Heroes:heroes.map(hero=>hero.name),Enemies:['Mossbound Sentinel','Tidal Wisp','Hollow Stag'],Equipment:['Dawnthread Blade','Warden Mantle'],Aspects:['Verdant','Tidal','Machine','Hollow','Radiant'],Statuses:['Rooted','Soaked','Jammed','Unravelled','Soulmarked','Bleed','Hemorrhage'],Materials:['Tempering Dust','Hero Shards','Remembrance Sigils']}
- const list=entries[category].filter(name=>name.toLowerCase().includes(query.toLowerCase()))
- return <div className="building-stack"><SectionHeading title={tab==='Discoveries'?'Discoveries':'World catalogue'} detail="A reference catalogue; completion milestones can be added later."/><SegmentedControl value={category} onChange={setCategory} options={Object.keys(entries)}/><label className="building-search"><Search size={16}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search catalogue"/></label><div className="archive-list">{list.map(name=><Paper tone="soft" key={name}><BookOpen size={16}/><span>{name}</span><span className="archive-list__state">Recorded</span></Paper>)}</div></div>
+function Archive({ tab }) {
+  const [category, setCategory] = useState('Heroes')
+  const [filterMode, setFilterMode] = useState('All')
+  const [query, setQuery] = useState('')
+  const [selectedId, setSelectedId] = useState('tessa')
+  const allowedCategories = tab === 'Reference'
+    ? ['Aspects', 'Statuses', 'Materials']
+    : ['Heroes', 'Enemies', 'Equipment', 'Companions', 'Aspects', 'Statuses', 'Materials', 'Buildings']
+
+  const activeCategory = allowedCategories.includes(category) ? category : allowedCategories[0]
+
+  const categories = {
+    Heroes: demoHeroes.map(hero => ({
+      id: hero.id,
+      name: hero.name + ' — ' + hero.title,
+      description: hero.role,
+      metadata: hero.aspect + ' · ' + hero.rank + ' Rank · ' + hero.primary,
+      details: 'Power ' + hero.power + ' · Magic ' + hero.magic + ' · Focus ' + hero.focus + ' · Health ' + hero.health + ' · Defence ' + hero.defence + ' · Speed ' + hero.speed,
+      skills: hero.basicSkill.name + ' · ' + hero.ultimateSkill.name,
+      discovered: true,
+    })),
+    Enemies: demoArchiveEntries.enemies,
+    Equipment: demoEquipment.map(item => ({
+      id: item.id,
+      name: item.name,
+      description: item.description,
+      metadata: item.slot + ' · ' + item.rarity + ' · Level ' + item.level,
+      details: item.mainStat + ' +' + item.mainValue + ' · ' + item.secondary.map(stat => stat.stat + ' +' + stat.value).join(' · '),
+      discovered: true,
+    })),
+    Companions: demoArchiveEntries.companions,
+    Aspects: demoArchiveEntries.aspects,
+    Statuses: demoArchiveEntries.statuses,
+    Materials: demoArchiveEntries.materials,
+    Buildings: buildings.map(building => ({
+      id: building.id,
+      name: building.name,
+      description: building.description,
+      metadata: building.unlocked ? 'Sanctuary building · Available in this preview' : 'Sanctuary building · Locked in this preview',
+      details: building.unlock + ' unlock phase',
+      discovered: true,
+    })),
+  }
+
+  const entries = (categories[activeCategory] ?? []).filter(entry =>
+    (filterMode === 'All' || (filterMode === 'Discovered' ? entry.discovered : !entry.discovered)) &&
+    (entry.name + ' ' + (entry.metadata ?? '')).toLowerCase().includes(query.toLowerCase())
+  )
+  const selectedEntry = entries.find(entry => entry.id === selectedId) ?? entries[0]
+  const detail = tab === 'Discoveries'
+    ? 'Browse recorded entries and silhouettes that have not yet been discovered.'
+    : tab === 'Reference'
+      ? 'A quick reference for Aspects, status effects and important materials.'
+      : 'An informative catalogue of the sanctuary and the world beyond it.'
+
+  return (
+    <div className="building-stack">
+      <SectionHeading title={tab === 'Discoveries' ? 'Discoveries' : tab === 'Reference' ? 'Field reference' : 'World catalogue'} detail={detail} />
+      <div className="archive-toolbar">
+        <SegmentedControl value={category} onChange={setCategory} options={allowedCategories} size="small" />
+        {tab === 'Discoveries' && <SegmentedControl value={filterMode} onChange={setFilterMode} options={['All', 'Discovered', 'Undiscovered']} size="small" />}
+      </div>
+      <label className="building-search"><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder={'Search ' + activeCategory.toLowerCase()} /></label>
+      <div className="archive-layout">
+        <div className="archive-list">
+          {entries.length ? entries.map(entry => (
+            <button type="button" className={selectedEntry?.id === entry.id ? 'archive-entry is-selected' : 'archive-entry'} key={entry.id} onClick={() => setSelectedId(entry.id)}>
+              <span className="archive-entry__icon">{entry.discovered ? <BookOpen size={16} /> : <CircleHelp size={16} />}</span>
+              <span><strong>{entry.name}</strong><small>{entry.metadata}</small></span>
+              <Badge variant={entry.discovered ? 'neutral' : 'gold'}>{entry.discovered ? 'Recorded' : 'Unknown'}</Badge>
+            </button>
+          )) : <EmptyState icon={<Search size={18} />} title="No entries found" description="Try another search or category filter." size="compact" />}
+        </div>
+        {selectedEntry && <Paper tone="soft" className="archive-detail">
+          <div className="archive-detail__header">
+            <span className="building-eyebrow">{activeCategory.toUpperCase()}</span>
+            <Badge variant={selectedEntry.discovered ? 'neutral' : 'gold'}>{selectedEntry.discovered ? 'Recorded' : 'Undiscovered'}</Badge>
+          </div>
+          <h3 className="font-accent">{selectedEntry.discovered ? selectedEntry.name : 'Undiscovered silhouette'}</h3>
+          <p>{selectedEntry.description}</p>
+          {selectedEntry.metadata && <small>{selectedEntry.metadata}</small>}
+          {selectedEntry.details && <div className="archive-detail__facts">{selectedEntry.details}</div>}
+          {selectedEntry.skills && <div className="archive-detail__facts"><strong>Skills</strong>{selectedEntry.skills}</div>}
+          {!selectedEntry.discovered && <p className="building-note">This entry will reveal its full details when the player discovers it in the game.</p>}
+        </Paper>}
+      </div>
+      <p className="building-note">The Archive is an information-first compendium. Completion milestones and collection bonuses are intentionally deferred; unknown enemy and companion entries are generic silhouettes, not invented content.</p>
+    </div>
+  )
 }
 
 function Alchemy({tab}) {
@@ -1032,13 +1118,66 @@ function Spirits({tab}) {
  return <div className="building-stack"><SectionHeading title={tab==='Hatching'?'Discover a companion':tab==='Development'?'Companion development':'Companion collection'} detail="Companions have their own progression and do not require hunger or maintenance."/><div className="companion-grid">{companions.map((name,index)=><button key={name} className={selected===name?'companion-card is-selected':'companion-card'} onClick={()=>setSelected(name)}><span className="companion-card__orb"><PawPrint/></span><strong>{name}</strong><small>{['Verdant','Tidal','Machine'][index]} · Lv. {index===0?level:1}</small></button>)}</div><Paper tone="soft"><span className="building-eyebrow">SELECTED COMPANION</span><h3>{selected}</h3><p>Bond level {level} · Companion ability slots unlock as it grows.</p><StatCard label="Companion Feed" value={feed} icon={<Heart/>}/><Button disabled={feed<25} onClick={()=>{setFeed(v=>v-25);setLevel(v=>v+1)}}>Use 25 Feed · Level up</Button><Button variant="quiet" onClick={()=>setLevel(v=>v+1)}>Demo: develop ability</Button></Paper></div>
 }
 
-function Shrine({tab}) {
- const [shards,setShards]=useState(120)
- const [sigils,setSigils]=useState(12)
- const [quantity,setQuantity]=useState(10)
- const [hero,setHero]=useState(heroes[0].name)
- const [purchased,setPurchased]=useState(0)
- return <div className="building-stack"><SectionHeading title={tab==='Shard Shop'?'Choose hero shards':'Remembrance exchange'} detail="You choose exactly how many Hero Shards to convert; no automatic reservation is applied."/><div className="building-stat-grid"><StatCard label="Hero Shards" value={shards} icon={<Gem/>}/><StatCard label="Remembrance Sigils" value={sigils} icon={<Sparkles/>}/></div>{tab==='Milestones'?<Paper tone="soft"><h3>Lifetime exchange milestones</h3><ProgressBar value={3} max={10}/><p>Example milestone progress · rewards to be defined.</p></Paper>:tab==='Shard Shop'?<Paper tone="soft"><label className="building-field">Hero<select value={hero} onChange={event=>setHero(event.target.value)}>{heroes.map(item=><option key={item.id}>{item.name}</option>)}</select></label><p>10 Hero Shards · 5 Remembrance Sigils</p><Button disabled={sigils<5} onClick={()=>{setSigils(v=>v-5);setPurchased(v=>v+10)}}>Purchase 10 shards</Button><StatCard label="Purchased this session" value={purchased} icon={<Gem/>}/></Paper>:<Paper tone="soft"><label className="building-field">Shards to convert<input type="number" min="1" max={shards} value={quantity} onChange={event=>setQuantity(Math.max(1,Math.min(shards,Number(event.target.value)||1)))}/></label><p>Preview: {quantity} Hero Shards → {Math.floor(quantity/10)} Remembrance Sigils</p><Button disabled={shards<quantity||quantity<10} onClick={()=>{const amount=Math.floor(quantity/10)*10;setShards(v=>v-amount);setSigils(v=>v+Math.floor(amount/10))}}>Confirm exchange</Button></Paper>}</div>
+function Shrine({ tab }) {
+  const addToast = useToast()
+  const [shards, setShards] = useState(120)
+  const [sigils, setSigils] = useState(12)
+  const [quantity, setQuantity] = useState(10)
+  const [heroId, setHeroId] = useState(demoHeroes[0].id)
+  const [shardBalances, setShardBalances] = useState({})
+  const selectedHero = demoHeroes.find(hero => hero.id === heroId) ?? demoHeroes[0]
+  const sampleConversionRate = 10
+  const sampleShopCost = 5
+  const convertedSigils = Math.floor(quantity / sampleConversionRate)
+
+  if (tab === 'Milestones') {
+    return <EmptyState icon={<Star size={20} />} title="Lifetime exchange milestones" description="A cumulative shard-conversion reward track is planned for a later feature phase and is intentionally not part of this first implementation." />
+  }
+
+  if (tab === 'Shard Shop') {
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Selected-hero shard shop" detail="Choose a hero and exchange Remembrance Sigils for their Hero Shards." />
+        <label className="building-field">Choose hero<select value={heroId} onChange={event => setHeroId(event.target.value)}>{demoHeroes.map(hero => <option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
+        <Paper tone="soft" className="shrine-hero-preview">
+          <span className={'hero-card__portrait aspect-' + selectedHero.aspect.toLowerCase()}>{selectedHero.name.slice(0, 1)}</span>
+          <div><strong>{selectedHero.name} — {selectedHero.title}</strong><small>{selectedHero.aspect} · {selectedHero.rank} Rank</small></div>
+          <Badge>{shardBalances[heroId] ?? 0} owned</Badge>
+        </Paper>
+        <Paper tone="soft" className="shrine-exchange-card">
+          <div className="building-stat-grid"><StatCard label="Remembrance Sigils" value={sigils} icon={<Gem size={16} />} /><StatCard label="Selected hero shards" value={shardBalances[heroId] ?? 0} icon={<Sparkles size={16} />} /></div>
+          <p>Example shop offer: 10 {selectedHero.name} Shards for 5 Remembrance Sigils.</p>
+          <Button disabled={sigils < sampleShopCost} onClick={() => {
+            setSigils(value => value - sampleShopCost)
+            setShardBalances(current => ({ ...current, [heroId]: (current[heroId] ?? 0) + 10 }))
+            addToast({ title: 'Hero Shards purchased', description: '10 shards for ' + selectedHero.name + ' were added to this preview.' })
+          }}>Purchase 10 shards · 5 Sigils</Button>
+        </Paper>
+        <p className="building-note">The shop price and exchange economy are illustrative placeholders. Final conversion ratios, shard prices and purchase limits remain undecided.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="building-stack">
+      <SectionHeading title="Remembrance exchange" detail="Choose how many common Hero Shards to convert. The game never reserves shards automatically for Promotion." />
+      <div className="building-stat-grid"><StatCard label="Common Hero Shards" value={shards} icon={<Gem size={16} />} /><StatCard label="Remembrance Sigils" value={sigils} icon={<Sparkles size={16} />} /></div>
+      <Paper tone="soft" className="shrine-exchange-card">
+        <label className="building-field">Shards to convert<input type="number" min="10" max={shards} step="1" value={quantity} onChange={event => setQuantity(Math.max(10, Math.min(shards, Number(event.target.value) || 10)))} /></label>
+        <div className="shrine-conversion-preview"><strong>{quantity} Hero Shards</strong><span>→</span><strong>{convertedSigils} Remembrance Sigils</strong></div>
+        <p>Example conversion rate: {sampleConversionRate} Hero Shards → 1 Remembrance Sigil.</p>
+        <Button disabled={shards < quantity || quantity < sampleConversionRate} onClick={() => {
+          const amount = Math.floor(quantity / sampleConversionRate) * sampleConversionRate
+          const reward = amount / sampleConversionRate
+          setShards(value => value - amount)
+          setSigils(value => value + reward)
+          setQuantity(Math.max(10, Math.min(shards - amount, 10)))
+          addToast({ title: 'Hero Shards converted', description: amount + ' shards became ' + reward + ' Remembrance Sigils in this preview.' })
+        }}>Confirm exchange</Button>
+      </Paper>
+      <p className="building-note">The conversion ratio is a placeholder, not a decided game value. Any leftover shards remain in your balance; you choose when and how many to convert.</p>
+    </div>
+  )
 }
 
 function BuildingWorkspace({ building }) {
