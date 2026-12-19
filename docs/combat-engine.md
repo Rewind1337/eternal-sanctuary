@@ -65,7 +65,7 @@ The Speed-to-delay formula is still open in the game design. The prototype there
 
 `action delay = baseActionInterval ÷ effective Speed`
 
-The default `baseActionInterval` is 10,000 virtual time units. Higher Speed therefore creates shorter delays and earlier first actions. This is a working simulation curve, not a final balance decision. Equal-time actions use stable unit insertion order as the tie-break.
+The default `baseActionInterval` is 10,000 virtual time units. Higher Speed therefore creates shorter delays and earlier first actions. When a Speed modifier is applied partway through a pending interval, the prototype rescales the remaining interval by the ratio of old to new effective Speed. This is a working simulation curve, not a final balance decision. Equal-time actions use stable unit insertion order as the tie-break.
 
 Rooted reduces effective Speed by 10%; Rising Tide multiplies it by 1.25. A unit's status durations are counted in that unit's own actions, not global time.
 

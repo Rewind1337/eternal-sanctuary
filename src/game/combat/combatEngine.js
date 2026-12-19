@@ -324,12 +324,21 @@ function removeStatus(unit, status) {
   if (index >= 0) unit.statuses.splice(index, 1)
 }
 
+function reschedulePendingActionForSpeedChange(state, unit, previousSpeed) {
+  const nextSpeed = getEffectiveStats(unit).speed
+  if (!(previousSpeed > 0) || !(nextSpeed > 0) || unit.nextActionAt <= state.currentTime) return
+  const remainingTime = unit.nextActionAt - state.currentTime
+  unit.nextActionAt = state.currentTime + remainingTime * previousSpeed / nextSpeed
+}
+
 function addTemporaryStatus(state, target, id, category, turns, effects = {}) {
   if (!isAlive(target) || getEffectiveStats(target).buffBlocked && category === 'buff') return false
+  const previousSpeed = getEffectiveStats(target).speed
   const existing = getStatus(target, id)
   if (existing) {
     existing.turnsRemaining = Math.max(existing.turnsRemaining, turns)
     existing.effects = { ...existing.effects, ...effects }
+    reschedulePendingActionForSpeedChange(state, target, previousSpeed)
     return true
   }
   target.statuses.push({
@@ -342,6 +351,7 @@ function addTemporaryStatus(state, target, id, category, turns, effects = {}) {
     reactionGenerated: true,
   })
   appendEvent(state, { type: 'status', targetId: target.id, statusId: id, category, turns, sourceId: null })
+  reschedulePendingActionForSpeedChange(state, target, previousSpeed)
   return true
 }
 
@@ -497,6 +507,7 @@ function applyPrimaryStatus(state, actor, target, incoming, skill, rng) {
     return true
   }
 
+  const previousSpeed = getEffectiveStats(target).speed
   target.statuses.push({
     id: incoming.id,
     category: 'debuff',
@@ -506,6 +517,7 @@ function applyPrimaryStatus(state, actor, target, incoming, skill, rng) {
     sourceSide: actor.side,
   })
   appendEvent(state, { type: 'status', sourceId: actor.id, targetId: target.id, statusId: incoming.id, category: 'debuff', turns: incoming.turnsRemaining ?? 1 })
+  reschedulePendingActionForSpeedChange(state, target, previousSpeed)
   return true
 }
 

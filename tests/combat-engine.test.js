@@ -391,3 +391,25 @@ test('bounce targets are selected after each hit and can skip enemies defeated b
   assert.equal(state.units.find(unit => unit.id === 'front-secondary').health, 0)
   assert.ok(state.log.some(event => event.type === 'reaction' && event.reaction === 'Breaker Wave'))
 })
+ 
+
+test('Rooted rescales the pending action delay when applied between turns', () => {
+  const actor = makeUnit('rooting-actor', {
+    stats: { speed: 1000 },
+    skills: {
+      basic: makeDamageSkill({ status: { id: 'Rooted', chance: 100 } }),
+    },
+  })
+  const target = makeUnit('rooted-target', {
+    stats: { speed: 100, health: 1000, defence: 0 },
+    skills: { basic: makeDamageSkill() },
+  })
+
+  const initial = makeBattle(actor, [target])
+  assert.equal(initial.units.find(unit => unit.id === 'rooted-target').nextActionAt, 100)
+  const state = advanceBattle(initial, { rng: () => 0.99 })
+  const rooted = state.units.find(unit => unit.id === 'rooted-target')
+
+  assert.equal(getEffectiveStats(rooted).speed, 90)
+  assert.equal(rooted.nextActionAt, 110)
+})
