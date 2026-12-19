@@ -18,35 +18,36 @@ const defaultSettings = {
   battleSpeed: '1×',
 }
 
+function readSettings() {
+  try {
+    const saved = window.localStorage.getItem('eternal-sanctuary-settings')
+    if (!saved) return defaultSettings
+    const parsed = JSON.parse(saved)
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed)
+      ? { ...defaultSettings, ...parsed }
+      : defaultSettings
+  } catch {
+    return defaultSettings
+  }
+}
+
 const settingsTabs = ['General', 'Audio', 'Gameplay', 'Data']
 
 function SettingsWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const [activeTab, setActiveTab] = useState('General')
-  const [settings, setSettings] = useState(defaultSettings)
-  const [loaded, setLoaded] = useState(false)
+  const [settings, setSettings] = useState(readSettings)
   const [lastSaved, setLastSaved] = useState('')
   const addToast = useToast()
   const { saveStatus, lastSavedAt } = useGame()
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem('eternal-sanctuary-settings')
-      if (saved) setSettings({ ...defaultSettings, ...JSON.parse(saved) })
-    } catch {
-      // Ignore unavailable or malformed local settings and use defaults.
-    }
-    setLoaded(true)
-  }, [])
-
-  useEffect(() => {
-    if (!loaded) return
-    try {
       window.localStorage.setItem('eternal-sanctuary-settings', JSON.stringify(settings))
     } catch {
       // The settings remain usable for the current session if storage is unavailable.
     }
-  }, [settings, loaded])
+  }, [settings])
 
   function updateSetting(key, value) {
     setSettings(current => ({ ...current, [key]: value }))

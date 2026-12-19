@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { ArrowLeft, Heart, Shield, Zap, Swords, Activity } from 'lucide-react'
 import Badge from '../../components/Badge.jsx'
 import Button from '../../components/Button.jsx'
@@ -10,7 +10,18 @@ import './BattlePreview.scss'
 
 const teamIds = ['tessa', 'corin', 'dorian', 'serin', 'solenne']
 const sampleGauge = [25, 50, 75, 0, 10]
-const sampleStatuses = ['Rooted', 'Soaked', 'Jammed', 'Unravelled', 'Soulmarked', 'Bleed']
+
+function readBattlePreferences() {
+  try {
+    const settings = JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings') ?? '{}')
+    return {
+      speed: settings.battleSpeed === '1×' || settings.battleSpeed === '2×' ? settings.battleSpeed : '1×',
+      reducedMotion: Boolean(settings.reducedMotion),
+    }
+  } catch {
+    return { speed: '1×', reducedMotion: false }
+  }
+}
 
 function BattleUnit({ unit, side }) {
   const isHero = side === 'hero'
@@ -39,19 +50,10 @@ function BattleUnit({ unit, side }) {
 
 function BattlePreview({ stage, onExit, onClear }) {
   const [wave, setWave] = useState(1)
-  const [speed, setSpeed] = useState('1×')
-  const [reducedMotion, setReducedMotion] = useState(false)
+  const [initialPreferences] = useState(readBattlePreferences)
+  const [speed, setSpeed] = useState(initialPreferences.speed)
+  const [reducedMotion] = useState(initialPreferences.reducedMotion)
   const [showResults, setShowResults] = useState(false)
-
-  useEffect(() => {
-    try {
-      const settings = JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings') ?? '{}')
-      if (settings.battleSpeed === '1×' || settings.battleSpeed === '2×') setSpeed(settings.battleSpeed)
-      setReducedMotion(Boolean(settings.reducedMotion))
-    } catch {
-      // Use default presentation settings when browser preferences are unavailable.
-    }
-  }, [])
   const team = teamIds.map((id, index) => {
     const hero = demoHeroes.find(item => item.id === id)
     return { ...hero, position: ['F1', 'F2', 'B1', 'B2', 'B3'][index], health: hero.health, maxHealth: hero.health, gauge: sampleGauge[index], statuses: index === 1 ? ['Soaked'] : [] }

@@ -65,8 +65,16 @@ const steps = [
   },
 ]
 
+function shouldShowTutorial() {
+  try {
+    return window.localStorage.getItem('eternal-sanctuary-tutorial-complete') !== 'true'
+  } catch {
+    return true
+  }
+}
+
 function TutorialGuide() {
-  const [isOpen, setIsOpen] = useState(false)
+  const [isOpen, setIsOpen] = useState(shouldShowTutorial)
   const [stepIndex, setStepIndex] = useState(0)
   const addToast = useToast()
   const step = steps[stepIndex]
@@ -79,16 +87,6 @@ function TutorialGuide() {
     }
     window.addEventListener('eternal-sanctuary:replay-tutorial', replayTutorial)
     return () => window.removeEventListener('eternal-sanctuary:replay-tutorial', replayTutorial)
-  }, [])
-
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem('eternal-sanctuary-tutorial-complete') !== 'true') {
-        setIsOpen(true)
-      }
-    } catch {
-      setIsOpen(true)
-    }
   }, [])
 
   function completeTutorial() {
