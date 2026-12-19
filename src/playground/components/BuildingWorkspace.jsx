@@ -345,10 +345,11 @@ function HeroHall({ tab }) {
 
 function SummoningHall({ tab }) {
   const addToast = useToast()
-  const [summons, setSummons] = useState(0)
-  const [hasAPlus, setHasAPlus] = useState(false)
-  const [hasS, setHasS] = useState(false)
-  const [ownedIds, setOwnedIds] = useState([])
+  const { state: gameState, dispatch } = useGame()
+  const summons = gameState.gacha.totalSummons
+  const hasAPlus = gameState.gacha.introAPlusObtained
+  const hasS = gameState.gacha.introSObtained
+  const ownedIds = gameState.heroes.ownedHeroIds
   const [duplicateCounts, setDuplicateCounts] = useState({})
   const [results, setResults] = useState([])
   const [history, setHistory] = useState([])
@@ -397,11 +398,18 @@ function SummoningHall({ tab }) {
       })
     }
 
-    setHasAPlus(nextAPlus)
-    setHasS(nextS)
-    setOwnedIds(nextOwned)
+    generated.forEach(result => {
+      if (result.isNew) dispatch({ type: 'hero/unlock', payload: result.heroId })
+    })
+    dispatch({
+      type: 'gacha/record-pulls',
+      payload: {
+        count,
+        introAPlusObtained: nextAPlus,
+        introSObtained: nextS,
+      },
+    })
     setDuplicateCounts(nextDuplicates)
-    setSummons(current => current + count)
     setResults(generated)
     setHistory(current => [...generated, ...current].slice(0, 50))
     addToast({
