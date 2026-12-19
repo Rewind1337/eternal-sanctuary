@@ -24,6 +24,8 @@ function ProfileModal({
   accountLevel = 1,
   stagesCleared = 0,
   heroesCollected = 0,
+  totalPower = 0,
+  sanctuaryDays = 1,
   showcaseHero,
   onNameChange,
   onAvatarChange,
@@ -31,8 +33,8 @@ function ProfileModal({
   const profileStats = [
     { label: 'Stages cleared', value: String(stagesCleared) },
     { label: 'Heroes collected', value: heroesCollected + ' / 25' },
-    { label: 'Total power', value: '84,260' },
-    { label: 'Sanctuary days', value: '12' },
+    { label: 'Total power', value: totalPower.toLocaleString() },
+    { label: 'Sanctuary days', value: String(sanctuaryDays) },
   ]
 
   const [isEditingName, setIsEditingName] = useState(false)
@@ -143,7 +145,7 @@ function ProfileModal({
       <section className="profile-modal__section">
         <div className="profile-modal__section-heading">
           <h3>Journey overview</h3>
-          <span>Demo statistics</span>
+          <span>Saved account record</span>
         </div>
         <div className="profile-modal__stats">
           {profileStats.map((stat) => (
