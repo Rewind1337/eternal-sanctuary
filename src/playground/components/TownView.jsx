@@ -1,17 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { buildings, TOWN_WIDTH } from '../data/buildings.js'
+import { buildings, missionBoardMarker, TOWN_WIDTH } from '../data/buildings.js'
 import BuildingMarker from './BuildingMarker.jsx'
-import MissionBoardMarker from './MissionBoardMarker.jsx'
 import TownHud from './TownHud.jsx'
 
 const EDGE_ZONE = 100
 const MAX_EDGE_SPEED = 520
 const SPEED_CURVE = 1.65
 
+function getInitialPanOffset(viewportWidth) {
+  return Math.max(0, (TOWN_WIDTH - viewportWidth) / 2)
+}
+
 function TownView() {
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
-  const [panOffset, setPanOffset] = useState(0)
-  const panOffsetRef = useRef(0)
+  const viewportRef = useRef(null)
+  const worldRef = useRef(null)
+  const panOffsetRef = useRef(getInitialPanOffset(window.innerWidth))
   const pointerXRef = useRef(null)
 
   const canPan = viewportWidth < TOWN_WIDTH
@@ -19,15 +23,16 @@ function TownView() {
   useEffect(() => {
     function handleResize() {
       const nextWidth = window.innerWidth
-      setViewportWidth(nextWidth)
-
       const maxPan = Math.max(0, TOWN_WIDTH - nextWidth)
-      const nextOffset = nextWidth >= TOWN_WIDTH
-        ? 0
-        : Math.max(-maxPan, Math.min(0, panOffsetRef.current))
+      const nextOffset = Math.min(maxPan, panOffsetRef.current)
 
       panOffsetRef.current = nextOffset
-      setPanOffset(nextOffset)
+      setViewportWidth(nextWidth)
+
+      if (worldRef.current) {
+        worldRef.current.style.transform =
+          'translate3d(-' + nextOffset + 'px, 0, 0)'
+      }
     }
 
     window.addEventListener('resize', handleResize)
@@ -35,6 +40,12 @@ function TownView() {
   }, [])
 
   useEffect(() => {
+    const viewport = viewportRef.current
+
+    if (!viewport || !canPan) {
+      return undefined
+    }
+
     let animationFrame = null
     let previousFrameTime = 0
 
@@ -60,79 +71,84 @@ function TownView() {
       previousFrameTime = timestamp
 
       const pointerX = pointerXRef.current
+      let direction = 0
+      let intensity = 0
 
-      if (pointerX !== null && canPan) {
-        let direction = 0
-        let intensity = 0
-
-        if (pointerX < EDGE_ZONE) {
-          direction = -1
-          intensity = (EDGE_ZONE - pointerX) / EDGE_ZONE
-        } else if (pointerX > viewportWidth - EDGE_ZONE) {
-          direction = 1
-          intensity = (pointerX - (viewportWidth - EDGE_ZONE)) / EDGE_ZONE
-        }
-
-        if (direction !== 0) {
-          const speed = MAX_EDGE_SPEED * Math.pow(intensity, SPEED_CURVE)
-          const maxPan = TOWN_WIDTH - viewportWidth
-          const nextOffset = Math.max(
-            -maxPan,
-            Math.min(0, panOffsetRef.current + direction * speed * deltaSeconds),
-          )
-
-          if (nextOffset !== panOffsetRef.current) {
-            panOffsetRef.current = nextOffset
-            setPanOffset(nextOffset)
-          }
-
-          animationFrame = window.requestAnimationFrame(updatePan)
-          return
-        }
+      if (pointerX !== null && pointerX < EDGE_ZONE) {
+        direction = -1
+        intensity = (EDGE_ZONE - pointerX) / EDGE_ZONE
+      } else if (
+        pointerX !== null &&
+        pointerX > viewportWidth - EDGE_ZONE
+      ) {
+        direction = 1
+        intensity = (pointerX - (viewportWidth - EDGE_ZONE)) / EDGE_ZONE
       }
 
-      animationFrame = null
-      previousFrameTime = 0
-    }
-
-    function startPanning() {
-      if (canPan && animationFrame === null) {
-        animationFrame = window.requestAnimationFrame(updatePan)
+      if (direction === 0) {
+        animationFrame = null
+        previousFrameTime = 0
+        return
       }
+
+      const speed = MAX_EDGE_SPEED * Math.pow(intensity, SPEED_CURVE)
+      const maxPan = Math.max(0, TOWN_WIDTH - viewportWidth)
+      const nextOffset = Math.max(
+        0,
+        Math.min(
+          maxPan,
+          panOffsetRef.current + direction * speed * deltaSeconds,
+        ),
+      )
+
+      if (nextOffset === panOffsetRef.current) {
+        animationFrame = null
+        previousFrameTime = 0
+        return
+      }
+
+      panOffsetRef.current = nextOffset
+
+      if (worldRef.current) {
+        worldRef.current.style.transform =
+          'translate3d(-' + nextOffset + 'px, 0, 0)'
+      }
+
+      animationFrame = window.requestAnimationFrame(updatePan)
     }
 
     function handleMouseMove(event) {
       pointerXRef.current = event.clientX
-      startPanning()
+
+      if (animationFrame === null) {
+        animationFrame = window.requestAnimationFrame(updatePan)
+      }
     }
 
-    function handleMouseLeave() {
-      stopPanning()
-    }
-
-    window.addEventListener('mousemove', handleMouseMove)
-    window.addEventListener('mouseleave', handleMouseLeave)
+    viewport.addEventListener('mousemove', handleMouseMove)
+    viewport.addEventListener('mouseleave', stopPanning)
 
     return () => {
       stopPanning()
-      window.removeEventListener('mousemove', handleMouseMove)
-      window.removeEventListener('mouseleave', handleMouseLeave)
+      viewport.removeEventListener('mousemove', handleMouseMove)
+      viewport.removeEventListener('mouseleave', stopPanning)
     }
   }, [canPan, viewportWidth])
 
   const worldStyle = {
     width: TOWN_WIDTH,
-    transform: 'translate3d(' + panOffset + 'px, 0, 0)',
+    transform: 'translate3d(-' + panOffsetRef.current + 'px, 0, 0)',
   }
 
   return (
     <section className="town-view" aria-label="Sanctuary town panorama">
-      <div className="town-viewport">
+      <div className="town-viewport" ref={viewportRef}>
         <div
           className={[
             'town-world',
             canPan ? 'town-world--pannable' : 'town-world--centered',
           ].join(' ')}
+          ref={worldRef}
           style={worldStyle}
         >
           <div className="town-background" aria-hidden="true">
@@ -158,7 +174,7 @@ function TownView() {
             <BuildingMarker key={building.id} building={building} />
           ))}
 
-          <MissionBoardMarker />
+          <BuildingMarker building={missionBoardMarker} />
         </div>
 
         <TownHud />

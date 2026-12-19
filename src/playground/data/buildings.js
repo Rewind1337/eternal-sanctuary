@@ -93,3 +93,14 @@ export const buildings = [
     unlocked: false,
   },
 ]
+
+export const missionBoardMarker = {
+  id: 'mission-board',
+  name: 'Mission Board',
+  x: 1450,
+  y: '47%',
+  color: '#e5c27b',
+  size: 62,
+  unlocked: true,
+  compact: true,
+}

@@ -1,3 +1,6 @@
+import { useState } from 'react'
+import MissionsWidget from './MissionsWidget.jsx'
+
 const resources = [
   { id: 'aethermarks', label: 'Aethermarks', value: '12,450', icon: '✧' },
   { id: 'wisps', label: 'Experience Wisps', value: '24', icon: '✦' },
@@ -19,16 +22,20 @@ function ResourceChip({ resource }) {
 function TownHud() {
   return (
     <div className="town-hud" aria-label="Town interface preview">
-      <section className="profile-widget" aria-label="Player profile">
-        <div className="profile-widget__avatar">ES</div>
-        <div className="profile-widget__copy">
-          <span className="profile-widget__name">Sanctuary Keeper</span>
-          <span className="profile-widget__level">Account Level 1</span>
-        </div>
-        <div className="profile-widget__progress">
-          <span />
-        </div>
-      </section>
+      <div className="town-hud__left-stack">
+        <section className="profile-widget" aria-label="Player profile">
+          <div className="profile-widget__avatar">ES</div>
+          <div className="profile-widget__copy">
+            <span className="profile-widget__name">Sanctuary Keeper</span>
+            <span className="profile-widget__level">Account Level 1</span>
+          </div>
+          <div className="profile-widget__progress">
+            <span />
+          </div>
+        </section>
+
+        <MissionsWidget />
+      </div>
 
       <section className="resource-widget" aria-label="Resources">
         {resources.map((resource) => (

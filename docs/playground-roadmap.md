@@ -12,7 +12,8 @@ The UI Playground is a visual development area for reusable React components and
 - Edge panning begins within 100px of either viewport edge. Speed increases toward the edge and is capped at 520px per second.
 - The nine buildings are represented by coloured CSS-gradient circles with labels below them.
 - Locked buildings remain visible and show their broad unlock phase.
-- The Mission Board is a separate physical noticeboard marker near the central plaza.
+- The Mission Board is a smaller orb marker near the central plaza, using the same visual language as the building markers.
+- A separate Missions HUD widget sits directly below the player profile and opens a placeholder Missions destination. Daily, weekly and achievement functionality remains unimplemented.
 - Profile, currency, mailbox, events and settings widgets are layout placeholders.
 - The landscape is currently one CSS-gradient background layer with simple CSS scenery. Replace that background layer with a single panorama image when artwork is available.
 

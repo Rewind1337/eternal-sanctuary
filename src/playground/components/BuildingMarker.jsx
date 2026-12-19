@@ -10,6 +10,7 @@ function BuildingMarker({ building }) {
     'building-marker',
     building.unlocked ? 'building-marker--unlocked' : 'building-marker--locked',
     building.landmark ? 'building-marker--landmark' : '',
+    building.compact ? 'building-marker--compact' : '',
   ]
     .filter(Boolean)
     .join(' ')
