@@ -254,36 +254,62 @@ test('normalizes and persists introductory summon progress', () => {
   })
 })
 
-test('records valid summon batches and keeps introductory guarantees monotonic', () => {
+test('records complete summon batches and enforces introductory guarantees', () => {
   const initial = createInitialGameState()
-  const firstBatch = gameReducer(initial, {
-    type: 'gacha/record-pulls',
-    payload: { count: 10, introAPlusObtained: true, introSObtained: false },
+  const createPulls = (start, count) => Array.from({ length: count }, (_, index) => {
+    const pullNumber = start + index
+    const rank = pullNumber === 10 ? 'A' : pullNumber === 20 ? 'S' : 'C'
+    return {
+      id: pullNumber + '-tessa',
+      pullNumber,
+      banner: pullNumber <= 20 ? 'Introduction Banner' : 'Permanent Banner',
+      heroId: 'tessa',
+      name: 'Tessa',
+      title: 'Sprout',
+      aspect: 'Verdant',
+      rank,
+      isNew: false,
+    }
   })
+  const recordBatch = (state, pulls) => gameReducer(state, {
+    type: 'gacha/record-pulls',
+    payload: {
+      count: pulls.length,
+      introAPlusObtained: state.gacha.introAPlusObtained || pulls.some(pull => ['A', 'S'].includes(pull.rank)),
+      introSObtained: state.gacha.introSObtained || pulls.some(pull => pull.rank === 'S'),
+      pulls,
+    },
+  })
+
+  const firstBatch = recordBatch(initial, createPulls(1, 10))
   assert.equal(firstBatch.gacha.totalSummons, 10)
   assert.equal(firstBatch.gacha.introAPlusObtained, true)
   assert.equal(firstBatch.gacha.introSObtained, false)
 
-  const secondBatch = gameReducer(firstBatch, {
-    type: 'gacha/record-pulls',
-    payload: { count: 10, introAPlusObtained: true, introSObtained: true },
-  })
+  const secondBatch = recordBatch(firstBatch, createPulls(11, 10))
   assert.equal(secondBatch.gacha.totalSummons, 20)
   assert.equal(secondBatch.gacha.introSObtained, true)
 
-  const permanentPull = gameReducer(secondBatch, {
-    type: 'gacha/record-pulls',
-    payload: { count: 1, introAPlusObtained: false, introSObtained: false },
-  })
+  const permanentPull = recordBatch(secondBatch, createPulls(21, 1))
   assert.equal(permanentPull.gacha.totalSummons, 21)
   assert.equal(permanentPull.gacha.introAPlusObtained, true)
   assert.equal(permanentPull.gacha.introSObtained, true)
 
   const invalidBatch = gameReducer(initial, {
     type: 'gacha/record-pulls',
-    payload: { count: 11, introAPlusObtained: true, introSObtained: false },
+    payload: {
+      count: 11,
+      introAPlusObtained: true,
+      introSObtained: false,
+      pulls: createPulls(1, 11),
+    },
+  })
+  const missingResults = gameReducer(initial, {
+    type: 'gacha/record-pulls',
+    payload: { count: 1, introAPlusObtained: false, introSObtained: false },
   })
   assert.equal(invalidBatch, initial)
+  assert.equal(missingResults, initial)
 })
 
 test('gacha result batches persist duplicate totals and summon history', () => {
