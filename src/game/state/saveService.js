@@ -49,6 +49,37 @@ export function normalizeGameState(savedState) {
   const activePresetId = Object.hasOwn(normalizedTeamPresets, teams.activePresetId)
     ? teams.activePresetId
     : initial.teams.activePresetId
+  const duplicateCounts = isRecord(gacha.duplicateCounts)
+    ? Object.fromEntries(Object.entries(gacha.duplicateCounts)
+      .filter(([heroId, count]) => heroId.trim().length > 0 && Number.isInteger(count) && count > 0))
+    : {}
+  const validBanners = ['Introduction Banner', 'Permanent Banner']
+  const validRanks = ['C', 'B', 'A', 'S']
+  const validAspects = ['Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant']
+  const history = Array.isArray(gacha.history)
+    ? gacha.history.filter(entry => isRecord(entry)
+      && typeof entry.id === 'string' && entry.id.trim().length > 0
+      && Number.isInteger(entry.pullNumber) && entry.pullNumber >= 1
+      && validBanners.includes(entry.banner)
+      && typeof entry.heroId === 'string' && entry.heroId.trim().length > 0
+      && typeof entry.name === 'string'
+      && typeof entry.title === 'string'
+      && validAspects.includes(entry.aspect)
+      && validRanks.includes(entry.rank)
+      && typeof entry.isNew === 'boolean')
+      .slice(0, 50)
+      .map(entry => ({
+        id: entry.id,
+        pullNumber: entry.pullNumber,
+        banner: entry.banner,
+        heroId: entry.heroId,
+        name: entry.name,
+        title: entry.title,
+        aspect: entry.aspect,
+        rank: entry.rank,
+        isNew: entry.isNew,
+      }))
+    : []
   const normalizedGacha = {
     totalSummons: Number.isInteger(gacha.totalSummons) && gacha.totalSummons >= 0
       ? gacha.totalSummons
@@ -59,6 +90,8 @@ export function normalizeGameState(savedState) {
     introSObtained: typeof gacha.introSObtained === 'boolean'
       ? gacha.introSObtained
       : initial.gacha.introSObtained,
+    duplicateCounts,
+    history,
   }
 
   const clearedStagesSource = Array.isArray(campaign.clearedStages)
