@@ -348,3 +348,46 @@ test('Soultide converts damage to its reacted target into a shield even after So
   source = state.units.find(unit => unit.id === 'soultide-trigger')
   assert.equal(source.shield, 10)
 })
+ 
+
+test('bounce targets are selected after each hit and can skip enemies defeated by a reaction', () => {
+  const actor = makeUnit('bouncer', {
+    stats: { speed: 10000, power: 1000, criticalRate: 0 },
+    gauge: 100,
+    skills: {
+      ultimate: {
+        name: 'Sequential Chain',
+        scaling: 'Power',
+        targetPattern: 'bounce-three',
+        damageCoefficients: [0, 0, 0],
+        status: { id: 'Bleed', chance: 100 },
+      },
+    },
+  })
+  const enemies = [
+    makeUnit('front-primary', {
+      position: 'F1',
+      stats: { speed: 1, health: 1000, defence: 0 },
+      statuses: [{ id: 'Soaked' }],
+    }),
+    makeUnit('front-secondary', {
+      position: 'F2',
+      stats: { speed: 1, health: 50, defence: 0 },
+    }),
+    makeUnit('back-one', {
+      position: 'B1',
+      stats: { speed: 1, health: 1000, defence: 0 },
+    }),
+    makeUnit('back-two', {
+      position: 'B2',
+      stats: { speed: 1, health: 1000, defence: 0 },
+    }),
+  ]
+
+  const state = advanceBattle(makeBattle(actor, enemies), { rng: () => 0.99 })
+  const skill = state.log.find(event => event.type === 'skill' && event.sourceId === 'bouncer')
+
+  assert.deepEqual(skill.targetIds, ['front-primary', 'back-one', 'back-two'])
+  assert.equal(state.units.find(unit => unit.id === 'front-secondary').health, 0)
+  assert.ok(state.log.some(event => event.type === 'reaction' && event.reaction === 'Breaker Wave'))
+})

@@ -605,52 +605,89 @@ function resolveSkillExtras(state, actor, skill, context) {
 
 function resolveSkill(state, actor, skill, slot, rng) {
   const pattern = skill.targetPattern
+  const isBounce = pattern === 'bounce-two' || pattern === 'bounce-three'
   const supportsOnly = ALLY_PATTERNS.has(pattern) && !skill.damageCoefficients?.length
-  const targets = skill.damageCoefficients?.length && !supportsOnly
-    ? resolveEnemyTargets(actor, state, pattern, { rng, bypassFrontline: skill.bypassFrontline })
+  const initialTargets = skill.damageCoefficients?.length && !supportsOnly
+    ? resolveEnemyTargets(actor, state, isBounce ? 'single' : pattern, { rng, bypassFrontline: skill.bypassFrontline })
     : []
-  const snapshots = Object.fromEntries(targets.map(target => {
-    const statusIds = new Set(target.statuses.filter(status => status.turnsRemaining > 0).map(status => status.id))
-    return [target.id, { has: id => statusIds.has(id) }]
-  }))
+  const targets = isBounce ? [] : [...initialTargets]
+  const snapshots = {}
   const damageByTarget = {}
   const receivedHitTargets = new Set()
+  const statusAppliedTargets = new Set()
+
+  function snapshotTarget(target) {
+    const statusIds = new Set(target.statuses.filter(status => status.turnsRemaining > 0).map(status => status.id))
+    snapshots[target.id] = { has: id => statusIds.has(id) }
+    return snapshots[target.id]
+  }
+
+  function applyTargetHit(target, coefficient, preHit) {
+    if (!isAlive(target)) return
+    let bonusMultiplier = 1
+    if (skill.damageBonus && preHit.has(skill.damageBonus.targetStatus)) {
+      bonusMultiplier *= 1 + skill.damageBonus.percent / 100
+    }
+    const calculated = calculateDamage(actor, target, coefficient, {
+      scaling: skill.scaling,
+      bonusMultiplier,
+    }, rng)
+    const applied = applyDamage(state, actor, target, calculated.amount, {
+      critical: calculated.critical,
+      kind: 'direct',
+    })
+    damageByTarget[target.id] = (damageByTarget[target.id] ?? 0) + applied.totalDamage
+    receivedHitTargets.add(target.id)
+    applyLifeLeech(state, actor, target, applied.totalDamage)
+  }
 
   if (skill.damageCoefficients?.length) {
-    targets.forEach((target, targetIndex) => {
-      const preHit = snapshots[target.id]
-      const hasPerTargetHits = pattern === 'three-hit-single' || pattern === 'two-hit-single'
-        || pattern === 'three-hit-all-enemies' || pattern === 'two-hit-all-enemies'
-      let coefficients
-      if (pattern === 'bounce-two' || pattern === 'bounce-three') {
-        coefficients = [skill.damageCoefficients[targetIndex] ?? skill.damageCoefficients[skill.damageCoefficients.length - 1]]
-      } else if (pattern === 'adjacent') {
-        coefficients = [targetIndex === 0 ? skill.damageCoefficients[0] : skill.damageCoefficients[1] ?? skill.damageCoefficients[0]]
-      } else if (hasPerTargetHits) {
-        coefficients = skill.damageCoefficients
-      } else {
-        coefficients = [skill.damageCoefficients[0]]
-      }
+    if (isBounce) {
+      const maximumTargets = pattern === 'bounce-two' ? 2 : 3
+      const selectedIds = new Set()
+      let target = initialTargets[0] ?? null
+      let targetIndex = 0
 
-      for (const coefficient of coefficients) {
-        if (!isAlive(target)) break
-        let bonusMultiplier = 1
-        if (skill.damageBonus && preHit.has(skill.damageBonus.targetStatus)) {
-          bonusMultiplier *= 1 + skill.damageBonus.percent / 100
+      while (target && targetIndex < maximumTargets) {
+        targets.push(target)
+        selectedIds.add(target.id)
+        const preHit = snapshotTarget(target)
+        const coefficient = skill.damageCoefficients[targetIndex]
+          ?? skill.damageCoefficients[skill.damageCoefficients.length - 1]
+        applyTargetHit(target, coefficient, preHit)
+
+        if (skill.status) {
+          applyPrimaryStatus(state, actor, target, {
+            ...skill.status,
+            turnsRemaining: skill.status.turns ?? 1,
+          }, skill, rng)
+          statusAppliedTargets.add(target.id)
         }
-        const calculated = calculateDamage(actor, target, coefficient, {
-          scaling: skill.scaling,
-          bonusMultiplier,
-        }, rng)
-        const applied = applyDamage(state, actor, target, calculated.amount, {
-          critical: calculated.critical,
-          kind: 'direct',
-        })
-        damageByTarget[target.id] = (damageByTarget[target.id] ?? 0) + applied.totalDamage
-        receivedHitTargets.add(target.id)
-        applyLifeLeech(state, actor, target, applied.totalDamage)
+
+        target = sortByFormation(getLivingTeam(state, getOpposingSide(actor.side))
+          .filter(unit => !selectedIds.has(unit.id)))[0] ?? null
+        targetIndex += 1
       }
-    })
+    } else {
+      targets.forEach((target, targetIndex) => {
+        const preHit = snapshotTarget(target)
+        const hasPerTargetHits = pattern === 'three-hit-single' || pattern === 'two-hit-single'
+          || pattern === 'three-hit-all-enemies' || pattern === 'two-hit-all-enemies'
+        let coefficients
+        if (pattern === 'adjacent') {
+          coefficients = [targetIndex === 0 ? skill.damageCoefficients[0] : skill.damageCoefficients[1] ?? skill.damageCoefficients[0]]
+        } else if (hasPerTargetHits) {
+          coefficients = skill.damageCoefficients
+        } else {
+          coefficients = [skill.damageCoefficients[0]]
+        }
+
+        for (const coefficient of coefficients) {
+          if (!isAlive(target)) break
+          applyTargetHit(target, coefficient, preHit)
+        }
+      })
+    }
   }
 
   for (const targetId of receivedHitTargets) {
@@ -660,7 +697,11 @@ function resolveSkill(state, actor, skill, slot, rng) {
 
   if (skill.status) {
     for (const target of targets) {
-      applyPrimaryStatus(state, actor, target, { ...skill.status, turnsRemaining: skill.status.turns ?? 1 }, skill, rng)
+      if (statusAppliedTargets.has(target.id)) continue
+      applyPrimaryStatus(state, actor, target, {
+        ...skill.status,
+        turnsRemaining: skill.status.turns ?? 1,
+      }, skill, rng)
     }
   }
 
