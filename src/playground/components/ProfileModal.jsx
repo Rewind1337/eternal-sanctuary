@@ -24,6 +24,7 @@ function ProfileModal({
   accountLevel = 1,
   stagesCleared = 0,
   heroesCollected = 0,
+  showcaseHero,
   onNameChange,
   onAvatarChange,
 }) {
@@ -121,6 +122,22 @@ function ProfileModal({
             ))}
           </div>
         </Paper>
+      )}
+
+      {showcaseHero && (
+        <section className="profile-modal__section">
+          <div className="profile-modal__section-heading">
+            <h3>Showcase hero</h3>
+            <span>Selected in the Hero Hall</span>
+          </div>
+          <div className="profile-modal__showcase">
+            <AvatarOrb variant={showcaseHero.aspect.toLowerCase()} size="large" label={showcaseHero.name} />
+            <div className="profile-modal__showcase-copy">
+              <strong>{showcaseHero.name} — {showcaseHero.title}</strong>
+              <span>{showcaseHero.aspect} · {showcaseHero.rank} Rank</span>
+            </div>
+          </div>
+        </section>
       )}
 
       <section className="profile-modal__section">
