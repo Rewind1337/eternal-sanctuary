@@ -310,68 +310,83 @@ patterns. Majestic and hopeful, not excessively ornate. Rich gold, warm ivory,
 pale amber and a few bright dawn highlights."
 
 ===================================================================
-2. BUILDING SPRITES — EIGHT SANCTUARY BUILDINGS
+2. BUILDING SPRITES — TEN SANCTUARY BUILDINGS
 ===================================================================
 
 Generate one image per building. Append the Building Sheet Layout and Global
-Negative Prompt. Keep all eight buildings in a coherent architectural world
+Negative Prompt. Keep all ten buildings in a coherent architectural world
 and use the same camera perspective and visual complexity.
 
 01. Hero Hall / Adventurer's Lodge
 Prompt:
 "A welcoming fantasy guild hall and sanctuary lodge, sturdy timber-and-stone
 architecture, broad front steps, a clear central doorway, a simple crest
-above the entrance and a few practical notice boards or training details.
-Warm, welcoming, lived-in and slightly mysterious. Avoid modern office
-architecture."
+above the entrance and a few practical training details. Warm, welcoming,
+lived-in and slightly mysterious. Avoid modern office architecture."
 
-02. Forge / Armory
+02. Summoning Hall
+Prompt:
+"A distinctive fantasy summoning hall in the heart of a secluded sanctuary.
+A broad stone entrance framed by subtle arcane geometry, a softly glowing
+summoning aperture or crystal above the doorway, delicate runic ornament and
+warm timber details. Magical and inviting rather than ominous or imposing."
+
+03. Forge / Armory
 Prompt:
 "A compact but substantial fantasy forge built from dark stone and timber,
 with a wide workshop entrance, a visible furnace glow, chimney, anvil motif
 and a few copper mechanical details. Communicate crafting and equipment
 without looking like an industrial factory."
 
-03. Conservatory / Greenhouse
+04. Conservatory / Greenhouse
 Prompt:
 "A fantasy botanical conservatory with a curved glass roof, timber or brass
 supports, lush plants visible through the glazing, a small attached potting
 area and a distinctive greenhouse entrance. Rich greens, glass highlights
 and warm natural materials."
 
-04. Harbour / Lighthouse
+05. Harbour
 Prompt:
-"A combined coastal harbour office and lighthouse structure, weathered stone
-base, timber dockside details, a clear lantern tower and nautical fittings.
-Include a small readable silhouette of mooring posts or a short jetty, but
-keep the building itself isolated as the central subject."
+"A cosy working fantasy harbour office and expedition lodge beside calm
+coastal water. Weathered stone foundations, timber upper storey, a sheltered
+dock, mooring posts, ropes, a few crates and a small jetty extending toward
+the water. Clearly communicate travel, departures and exploration. Do not
+include a lighthouse or tall beacon tower."
 
-05. Grand Archive
+06. Lighthouse
+Prompt:
+"A separate slender coastal lighthouse standing beside the sanctuary
+harbour, built from pale weathered stone with a warm lantern room near its
+top, a small keeper's entrance and subtle maritime details. It should feel
+quiet, old and slightly mysterious, distinct from the practical Harbour
+building. Keep the entire tower silhouette readable."
+
+07. Grand Archive
 Prompt:
 "An elegant fantasy archive with tall narrow windows, layered shelves
 suggested through the windows, a high roofline and a large arched entrance.
 Stone and aged wood, subtle geometric ornament and a scholarly, ancient
-atmosphere. Avoid unreadable text or visible lettering."
+atmosphere. Avoid readable text or visible lettering."
 
-06. Alchemical Laboratory
+08. Alchemical Laboratory
 Prompt:
 "A whimsical but practical alchemical laboratory with a compact stone base,
 copper piping, glass distillation vessels visible through a window, a small
 chimney and a distinctive round or faceted roof element. No modern science
 equipment or labels."
 
-07. Spirit Sanctuary
+09. Spirit Sanctuary
 Prompt:
 "A serene fantasy sanctuary for companions and guardian spirits, with a
 central arch, softly glowing crystal or spirit lantern, curved stone forms
 and a few natural motifs. Calm and protective rather than a large temple."
 
-08. Spirit Inn / Shrine
+10. Shrine
 Prompt:
-"A cozy supernatural inn combined with a modest shrine, warm windows, a
-welcoming porch, hanging lanterns and restrained spiritual ornament. Blend
-hospitality with a quiet sacred atmosphere. Avoid making it visually
-identical to the Hero Hall."
+"A secluded and modest fantasy shrine tucked into a quiet garden corner.
+Pale weathered stone, a small open sanctuary, a simple altar, hanging
+lanterns and restrained sacred ornament. Peaceful and intimate rather than
+a grand cathedral. Keep the structure distinct from the Lighthouse."
 
 ===================================================================
 3. TOWN AND ENVIRONMENT BACKGROUNDS
@@ -385,7 +400,7 @@ No text, labels, characters in the foreground or interface-like symbols.
 Prompt:
 "A wide 16:9 isometric or elevated three-quarter panorama of the Eternal
 Sanctuary, a cozy slightly mysterious fantasy settlement built around a
-welcoming central plaza. Show clear spaces where the eight distinctive
+welcoming central plaza. Show clear spaces where the ten distinctive
 sanctuary buildings can sit, connecting paths, a small garden, water or
 harbour edge, warm lanterns and distant natural scenery. The environment
 should feel alive and expandable, with no characters large enough to compete
@@ -759,13 +774,13 @@ no display stand, no text, no UI, no watermark."
 
 1. First-batch heroes: 25 multi-use character sheets. These are immediately
    reusable for roster, hero detail, portraits and battle sprites.
-2. Eight sanctuary buildings: one multi-use sheet per building.
+2. Ten sanctuary buildings: one multi-use sheet per building.
 3. Main Sanctuary panorama and Sanctuary Plaza background.
 4. Five Aspect battle arena backgrounds.
 5. The three Experience items, Aether and 25 Aspect material items.
 6. Three skill manual families (12 individual volumes) and 25 hero fragments.
 7. Campaign map, Harbour/Expedition background, Endless Descent background,
-   Summoning Chamber and five Aspect Tower environments.
+   Summoning Hall and five Aspect Tower environments.
 8. Enemies and companions after their actual roster concepts exist.
 9. Equipment and additional sanctuary production resources after their
    underlying systems and item catalogues are designed.
