@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import gameReducer from '../src/game/state/gameReducer.js'
 import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from '../src/game/state/initialGameState.js'
-import { loadGame, normalizeGameState, saveGame } from '../src/game/state/saveService.js'
+import { loadGame, normalizeGameState, parseGameSave, saveGame, serializeGameSave } from '../src/game/state/saveService.js'
 
 function createStorage(initialEntries = {}) {
   const values = new Map(Object.entries(initialEntries))
@@ -120,6 +120,30 @@ test('writes a normalized versioned save', () => {
     assert.deepEqual(payload.state.heroes.ownedHeroIds, ['tessa'])
     assert.equal(typeof payload.savedAt, 'string')
   })
+})
+
+test('exports and imports a normalized versioned game save', () => {
+  const original = normalizeGameState({
+    profile: { displayName: 'Keeper of the Vale' },
+    resources: { aether: 9876 },
+    heroes: { ownedHeroIds: ['tessa', 'garrick'], levels: { tessa: 14, garrick: 27 } },
+    gacha: { totalSummons: 22, introAPlusObtained: true, introSObtained: true },
+  })
+  const exported = serializeGameSave(original)
+  const imported = parseGameSave(exported)
+
+  assert.equal(typeof exported, 'string')
+  assert.equal(imported.profile.displayName, 'Keeper of the Vale')
+  assert.equal(imported.resources.aether, 9876)
+  assert.deepEqual(imported.heroes.ownedHeroIds, ['tessa', 'garrick'])
+  assert.deepEqual(imported.heroes.levels, { tessa: 14, garrick: 27 })
+  assert.equal(imported.gacha.totalSummons, 22)
+})
+
+test('rejects malformed or unsupported save imports', () => {
+  assert.throws(() => parseGameSave('not json'), /valid JSON/)
+  assert.throws(() => parseGameSave(JSON.stringify({ version: SAVE_VERSION + 1, state: {} })), /version is not supported/)
+  assert.throws(() => parseGameSave(JSON.stringify({ version: SAVE_VERSION, state: [] })), /valid game data/)
 })
 
 test('rejects invalid resource changes and prevents overspending', () => {
@@ -254,36 +278,62 @@ test('normalizes and persists introductory summon progress', () => {
   })
 })
 
-test('records valid summon batches and keeps introductory guarantees monotonic', () => {
+test('records complete summon batches and enforces introductory guarantees', () => {
   const initial = createInitialGameState()
-  const firstBatch = gameReducer(initial, {
-    type: 'gacha/record-pulls',
-    payload: { count: 10, introAPlusObtained: true, introSObtained: false },
+  const createPulls = (start, count) => Array.from({ length: count }, (_, index) => {
+    const pullNumber = start + index
+    const rank = pullNumber === 10 ? 'A' : pullNumber === 20 ? 'S' : 'C'
+    return {
+      id: pullNumber + '-tessa',
+      pullNumber,
+      banner: pullNumber <= 20 ? 'Introduction Banner' : 'Permanent Banner',
+      heroId: 'tessa',
+      name: 'Tessa',
+      title: 'Sprout',
+      aspect: 'Verdant',
+      rank,
+      isNew: false,
+    }
   })
+  const recordBatch = (state, pulls) => gameReducer(state, {
+    type: 'gacha/record-pulls',
+    payload: {
+      count: pulls.length,
+      introAPlusObtained: state.gacha.introAPlusObtained || pulls.some(pull => ['A', 'S'].includes(pull.rank)),
+      introSObtained: state.gacha.introSObtained || pulls.some(pull => pull.rank === 'S'),
+      pulls,
+    },
+  })
+
+  const firstBatch = recordBatch(initial, createPulls(1, 10))
   assert.equal(firstBatch.gacha.totalSummons, 10)
   assert.equal(firstBatch.gacha.introAPlusObtained, true)
   assert.equal(firstBatch.gacha.introSObtained, false)
 
-  const secondBatch = gameReducer(firstBatch, {
-    type: 'gacha/record-pulls',
-    payload: { count: 10, introAPlusObtained: true, introSObtained: true },
-  })
+  const secondBatch = recordBatch(firstBatch, createPulls(11, 10))
   assert.equal(secondBatch.gacha.totalSummons, 20)
   assert.equal(secondBatch.gacha.introSObtained, true)
 
-  const permanentPull = gameReducer(secondBatch, {
-    type: 'gacha/record-pulls',
-    payload: { count: 1, introAPlusObtained: false, introSObtained: false },
-  })
+  const permanentPull = recordBatch(secondBatch, createPulls(21, 1))
   assert.equal(permanentPull.gacha.totalSummons, 21)
   assert.equal(permanentPull.gacha.introAPlusObtained, true)
   assert.equal(permanentPull.gacha.introSObtained, true)
 
   const invalidBatch = gameReducer(initial, {
     type: 'gacha/record-pulls',
-    payload: { count: 11, introAPlusObtained: true, introSObtained: false },
+    payload: {
+      count: 11,
+      introAPlusObtained: true,
+      introSObtained: false,
+      pulls: createPulls(1, 11),
+    },
+  })
+  const missingResults = gameReducer(initial, {
+    type: 'gacha/record-pulls',
+    payload: { count: 1, introAPlusObtained: false, introSObtained: false },
   })
   assert.equal(invalidBatch, initial)
+  assert.equal(missingResults, initial)
 })
 
 test('gacha result batches persist duplicate totals and summon history', () => {
@@ -311,8 +361,7 @@ test('gacha result batches persist duplicate totals and summon history', () => {
     isNew: true,
   }
   const garrickCopy = { ...firstGarrick, id: '3-garrick', pullNumber: 3, isNew: false }
-  const unlocked = gameReducer(initial, { type: 'hero/unlock', payload: 'garrick' })
-  const recorded = gameReducer(unlocked, {
+  const recorded = gameReducer(initial, {
     type: 'gacha/record-pulls',
     payload: {
       count: 3,
@@ -330,12 +379,24 @@ test('gacha result batches persist duplicate totals and summon history', () => {
       pulls: [{ ...tessaCopy, pullNumber: 2 }],
     },
   })
+  const inconsistentOwnership = gameReducer(initial, {
+    type: 'gacha/record-pulls',
+    payload: {
+      count: 1,
+      introAPlusObtained: true,
+      introSObtained: false,
+      pulls: [{ ...firstGarrick, isNew: false }],
+    },
+  })
 
   assert.equal(recorded.gacha.totalSummons, 3)
   assert.equal(recorded.gacha.duplicateCounts.tessa, 1)
   assert.equal(recorded.gacha.duplicateCounts.garrick, 1)
   assert.deepEqual(recorded.gacha.history, [tessaCopy, firstGarrick, garrickCopy])
+  assert.equal(recorded.heroes.ownedHeroIds.includes('garrick'), true)
+  assert.equal(recorded.heroes.levels.garrick, 1)
   assert.equal(invalid, initial)
+  assert.equal(inconsistentOwnership, initial)
 })
 
 test('gacha history retains only the latest 50 pulls', () => {

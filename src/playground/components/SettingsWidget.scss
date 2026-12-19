@@ -15,4 +15,5 @@
 .settings-data-card strong { color:#eee5d2; font-size:11px; }
 .settings-data-card p { margin:0; color:#91a69a; font-size:10px; line-height:1.5; }
 .settings-data-card small { color:#d8c184; font-size:9px; }
+.settings-data-actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
 .settings-modal__footer { display:flex; justify-content:flex-end; gap:8px; padding-top:12px; border-top:1px solid rgba(235,230,205,.1); }

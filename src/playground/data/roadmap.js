@@ -793,6 +793,11 @@ export const roadmapSections = [
         "id": "versioned-local-game-save",
         "label": "Versioned local save provider with safe loading and persistence feedback",
         "done": true
+      },
+      {
+        "id": "save-backup",
+        "label": "Export and import validated versioned local save backups",
+        "done": true
       }
     ]
   },
