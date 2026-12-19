@@ -17,7 +17,6 @@ import {
   ScrollText,
   Compass,
   Crown,
-  Star,
 } from 'lucide-react'
 import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
@@ -420,7 +419,7 @@ function SummoningHall({ tab }) {
     return (
       <div className="building-stack">
         <SectionHeading title="Summon history" detail="The most recent 50 local preview results." />
-        {history.length ? history.map(item => (
+        {history.length ? [...history].reverse().map(item => (
           <Paper tone="soft" key={item.id} className="history-row">
             <span className={'hero-card__portrait aspect-' + item.aspect.toLowerCase()}>{item.name.slice(0, 1)}</span>
             <span><strong>{item.name} — {item.title}</strong><small>{item.banner} · Pull {item.pullNumber} · {item.isNew ? 'New hero' : 'Duplicate'}</small></span>
