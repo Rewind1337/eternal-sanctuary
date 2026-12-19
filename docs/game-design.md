@@ -171,13 +171,13 @@ Every hero has two required skills:
 - No other active skills. The player never has to choose, trigger or time a skill.
 - Passives may exist later, including passives gained through a hero's kit, Promotion or equipment. The first 25-hero batch has no passives.
 - Combat must always be fully idle-able.
-- During active play, the player may optionally override an eligible **enemy** target for a skill that supports direct enemy selection. The player can never manually select an ally target; ally effects are resolved automatically using `all-allies`, `random-ally` or `self`.
+- During active play, the player may optionally override an eligible **enemy** target for a skill that supports direct enemy selection. The player can never manually select an ally target; ally effects are resolved automatically using `all-allies`, `lowest-health-ally`, optional `random-ally` or `self`.
 
 ### Skill properties and scaling
 
 Each skill explicitly defines:
 - **Scaling source:** Power, Magic or Focus (normally the hero's Primary Attribute). Health and Speed are possible special sources for future skills, but are not used in the first roster.
-- **Targeting patterns:** Enemy and ally effect-target patterns are declared separately. Enemy patterns include single, lowest-health, random groups, adjacency, bounce, multi-hit and all-enemy patterns. Ally support patterns are limited to `all-allies`, `random-ally` and `self`.
+- **Targeting patterns:** Enemy and ally effect-target patterns are declared separately. Enemy patterns include `single`, `lowest-health-enemy`, random groups, adjacency, bounce, multi-hit and `all-enemies`. Ally support patterns include `all-allies`, `lowest-health-ally`, optional `random-ally` and `self`.
 - **Effect:** Damage, healing, shielding, buff, debuff, control or another supported effect.
 - **Status application:** Status type, base chance and duration, where relevant. Bleed is guaranteed when listed; it has no application chance.
 
@@ -253,7 +253,7 @@ These are initial test values and should be tuned through simulations.
 
 ### Skill target patterns and hit resolution
 
-- See [First-Pass Combat Damage Simulation](combat-balance-simulation.md) for a normalized coefficient and formation comparison across single-target, random-two, adjacent, bounce and all-enemy attacks. Its assumptions and unresolved frontline-targeting interaction are documented separately from the core rules.
+- Targeting patterns, formation interactions and coefficients are defined here and in the hero roster. Temporary comparison calculations can be performed during balance work without maintaining a separate report or helper script.
 
 - Every skill declares its enemy target pattern separately from its scaling attribute and coefficient. Any secondary effect on the player's team declares a separate ally target pattern.
 - The supported target-pattern catalogue is:
@@ -261,7 +261,7 @@ These are initial test values and should be tuned through simulations.
 | Pattern | Meaning | Target side |
 |---|---|---|
 | `single` | One eligible enemy chosen by autoplay priority. | Enemy |
-| `lowest-health` | The eligible enemy with the lowest current Health. | Enemy |
+| `lowest-health-enemy` | The eligible enemy with the lowest current Health. | Enemy |
 | `random-one` | One randomly selected eligible enemy. | Enemy |
 | `random-two` | Two distinct randomly selected eligible enemies. | Enemy |
 | `random-three` | Three distinct randomly selected eligible enemies. | Enemy |
@@ -276,10 +276,11 @@ These are initial test values and should be tuned through simulations.
 | `three-hit-all-enemies` | Three sequential hits against every living enemy. | Enemy |
 | `all-enemies` | One hit against every living enemy. | Enemy |
 | `all-allies` | Applies the support effect to every living ally. | Ally |
+| `lowest-health-ally` | Applies the support effect to the living ally with the lowest current Health, including the acting hero if they qualify. | Ally |
 | `random-ally` | Applies the support effect to one randomly selected living ally, including the acting hero. | Ally |
 | `self` | Applies the support effect to the acting unit only. | Self |
 
-- **No manual ally targeting:** The player never directly selects a unit on their own team as a skill target. There is no ally-target cursor and no `single-ally` or `lowest-health-ally` pattern. Any effect on the player's team must use `all-allies`, `random-ally` or `self`; these are resolved automatically. A skill can combine an enemy target pattern with a separate ally effect pattern, such as a single-enemy attack that also heals a random ally.
+- **No manual ally targeting:** The player never directly selects a unit on their own team as a skill target. There is no ally-target cursor or manually selected `single-ally` pattern. Ally effects use `all-allies`, `lowest-health-ally`, optional `random-ally` or `self`, all resolved automatically. `lowest-health-ally` chooses the living ally with the lowest current absolute Health; `random-ally` is available for future skills but is not used by the current roster. A skill can combine an enemy target pattern with a separate ally effect pattern, such as a single-enemy attack that also heals the lowest-Health ally. Ally effects have no Front Row / Back Row restriction.
 - Random enemy patterns select their full set of distinct targets once at the beginning of the skill action. If fewer eligible enemies exist than requested, the skill affects all eligible enemies; it does not repeat a target to fill the count.
 - Bounce counts describe the maximum number of distinct enemies hit in total, including the initial target. `bounce-one` has no additional bounce; `bounce-two` can hit one additional enemy; `bounce-three` can hit two additional enemies. Each next target is selected after the previous hit and may use a different coefficient.
 - `two-hit-single`, `three-hit-single`, `two-hit-all-enemies` and `three-hit-all-enemies` are explicit multi-hit presets. Each hit is a separate damage instance. Multi-hit patterns may also be represented as a target pattern plus a hit-count/per-hit-coefficient definition in the skill data.
@@ -319,7 +320,7 @@ Use one consistent resolution sequence for all player and enemy skills:
 
 **Automatic targeting — decided direction:**
 - Each skill defines a targeting pattern, such as one selected enemy, a random enemy, multiple random enemies, all enemies, one or more random allies, or all allies.
-- For enemy patterns that allow priority selection, autoplay uses simple, role-based priorities to select an eligible enemy. The behaviour should be deterministic and understandable rather than elaborate. Ally support patterns (`all-allies`, `random-ally`, `self`) resolve automatically and are never manually targeted by the player.
+- For enemy patterns that allow priority selection, autoplay uses simple, role-based priorities to select an eligible enemy. The behaviour should be deterministic and understandable rather than elaborate. Ally support patterns (`all-allies`, `lowest-health-ally`, `random-ally`, `self`) resolve automatically and are never manually targeted by the player.
 - Aspect matchup advantage may be one targeting priority when relevant. Other possible priorities include lowest Health, highest threat, or an ally most in need of support; exact role priorities remain open.
 - Skills that explicitly target random units remain random by design; the AI must not silently replace their random pattern with a preferred target.
 - During active play, the player may optionally choose or override an eligible enemy target for a skill that supports direct enemy selection. This does not let the player activate or delay a skill. The player cannot select or override an ally target.
@@ -816,7 +817,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Reactions:** 21 total pairings. A reaction resolves at most once per original skill action. Enemy-applied statuses can trigger the same reaction rules against the player's team.
 - **Hero kit:** One Basic Attack and one automatically triggered Ultimate; no additional active skills. Passives may be introduced later; the first 25 heroes have none.
 - **Turn system:** Continuous action queue; Speed controls the delay until a unit acts again. No global rounds.
-- **Targeting:** Role-based autoplay priorities with skill-defined target patterns; manual target override during active play is a possible convenience.
+- **Targeting:** Role-based autoplay priorities with skill-defined enemy target patterns. Enemy target override during active play is optional; ally effects (`all-allies`, `lowest-health-ally`, `random-ally`, `self`) are always resolved automatically.
 - **Ultimate gauge:** 100 maximum, +25 after a Basic Attack, +10 when hit. The starting Ultimate activation threshold is 100; an individual Ultimate's skill-upgrade track may lower that threshold.
 - **Critical baseline:** 10% Critical Rate and 150% Critical Damage for all heroes. Healing, shields, Bleed and Hemorrhage cannot critically hit.
 - **Aspect advantage multipliers:** 150% / 100% / 75% for advantage / neutral / disadvantage.
