@@ -369,32 +369,37 @@ export const roadmapSections = [
       {
         "id": "summon-banners",
         "label": "Banner list and featured hero preview",
-        "done": false
+        "done": true
       },
       {
         "id": "summon-rates",
         "label": "Rates, guarantees and pity information",
-        "done": false
+        "done": true
       },
       {
         "id": "summon-controls",
         "label": "Single and multi-summon controls",
-        "done": false
+        "done": true
       },
       {
         "id": "summon-results",
         "label": "Summon result presentation",
-        "done": false
+        "done": true
       },
       {
         "id": "summon-duplicates",
         "label": "First-copy hero and duplicate-shard results",
-        "done": false
+        "done": true
       },
       {
         "id": "summon-history",
         "label": "Summon history and resource-cost displays",
-        "done": false
+        "done": true
+      },
+      {
+        "id": "summon-pool-preview",
+        "label": "All 25 documented heroes browsable in the summon pool preview",
+        "done": true
       }
     ]
   },
@@ -406,27 +411,32 @@ export const roadmapSections = [
       {
         "id": "equipment-inventory",
         "label": "Equipment inventory and item detail panel",
-        "done": false
+        "done": true
       },
       {
         "id": "equipment-slots",
         "label": "Four equipment slots and comparison view",
-        "done": false
+        "done": true
       },
       {
         "id": "equipment-crafting",
         "label": "Crafting interface",
-        "done": false
+        "done": true
       },
       {
         "id": "equipment-enhance",
         "label": "Equipment enhancement and refinement",
-        "done": false
+        "done": true
       },
       {
         "id": "equipment-salvage",
         "label": "Equipment dismantling and material rewards",
-        "done": false
+        "done": true
+      },
+      {
+        "id": "equipment-refinement",
+        "label": "Equipment refinement placeholder with unresolved rules clearly deferred",
+        "done": true
       }
     ]
   },

@@ -23,6 +23,7 @@ import Badge from '../../components/Badge.jsx'
 import Popover from '../../components/Popover.jsx'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
+import { demoEquipment } from '../data/demoEquipment.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
 import './BuildingWorkspace.scss'
@@ -30,7 +31,7 @@ import './BuildingWorkspace.scss'
 const tabDefinitions = {
   'hero-hall': ['Roster', 'Overview', 'Skills', 'Training', 'Equipment', 'Teams', 'Showcase'],
   'summoning-hall': ['Banners', 'History', 'Rates'],
-  forge: ['Equipment', 'Crafting', 'Enhancement', 'Salvage'],
+  forge: ['Inventory', 'Crafting', 'Enhancement', 'Refinement', 'Salvage'],
   conservatory: ['Garden', 'Market', 'Stock'],
   harbour: ['Campaign', 'Expeditions', 'Endless Descent', 'Aspect Towers', 'Events'],
   lighthouse: ['Beacon', 'Records'],
@@ -321,49 +322,318 @@ function HeroHall({ tab }) {
 
 function SummoningHall({ tab }) {
   const addToast = useToast()
-  const [banner, setBanner] = useState('Introduction')
+  const [summons, setSummons] = useState(0)
+  const [hasAPlus, setHasAPlus] = useState(false)
+  const [hasS, setHasS] = useState(false)
+  const [ownedIds, setOwnedIds] = useState([])
+  const [duplicateCounts, setDuplicateCounts] = useState({})
   const [results, setResults] = useState([])
   const [history, setHistory] = useState([])
-  const [summons, setSummons] = useState(0)
-  const banners = ['Introduction', 'Sanctuary Call']
-  function summon(count) {
-    const pool = ['Lumi — Little Dawn', 'Corin — Harbour Breaker', 'Dorian — Keeper of the Empty Name', 'Serin — Hands of Morning', 'Solenne — The First Light', 'Neri — Little Wave']
-    const next = Array.from({ length: count }, (_, index) => ({
-      id: Date.now() + index,
-      name: pool[Math.floor(Math.random() * pool.length)],
-      rank: Math.random() > 0.9 ? 'S' : Math.random() > 0.65 ? 'A' : 'B',
-    }))
-    setResults(next)
-    setHistory(current => [...next, ...current].slice(0, 30))
+  const [poolAspect, setPoolAspect] = useState('All')
+  const [previewHeroId, setPreviewHeroId] = useState('solenne')
+  const introductionActive = summons < 20
+  const bannerName = introductionActive ? 'Introduction Banner' : 'Permanent Banner'
+  const filteredPool = demoHeroes.filter(hero => poolAspect === 'All' || hero.aspect === poolAspect)
+  const previewHero = demoHeroes.find(hero => hero.id === previewHeroId) ?? demoHeroes[0]
+  const remainingIntro = Math.max(0, 20 - summons)
+
+  function summon(requestedCount) {
+    if (introductionActive && requestedCount === 10 && remainingIntro < 10) return
+    const count = requestedCount
+    let nextAPlus = hasAPlus
+    let nextS = hasS
+    const nextOwned = [...ownedIds]
+    const nextDuplicates = { ...duplicateCounts }
+    const generated = []
+
+    for (let index = 0; index < count; index += 1) {
+      const pullNumber = summons + index + 1
+      const introPull = pullNumber <= 20
+      let pool = demoHeroes
+      if (introPull && pullNumber >= 20 && !nextS) {
+        pool = demoHeroes.filter(hero => hero.rank === 'S')
+      } else if (introPull && pullNumber >= 10 && !nextAPlus) {
+        pool = demoHeroes.filter(hero => ['A', 'S'].includes(hero.rank))
+      }
+      const hero = pool[Math.floor(Math.random() * pool.length)]
+      const isNew = !nextOwned.includes(hero.id)
+      if (isNew) nextOwned.push(hero.id)
+      else nextDuplicates[hero.id] = (nextDuplicates[hero.id] ?? 0) + 1
+      if (['A', 'S'].includes(hero.rank)) nextAPlus = true
+      if (hero.rank === 'S') nextS = true
+      generated.push({
+        id: pullNumber + '-' + hero.id,
+        pullNumber,
+        banner: introPull ? 'Introduction Banner' : 'Permanent Banner',
+        heroId: hero.id,
+        name: hero.name,
+        title: hero.title,
+        aspect: hero.aspect,
+        rank: hero.rank,
+        isNew,
+      })
+    }
+
+    setHasAPlus(nextAPlus)
+    setHasS(nextS)
+    setOwnedIds(nextOwned)
+    setDuplicateCounts(nextDuplicates)
     setSummons(current => current + count)
-    addToast({ title: 'Summon preview complete', description: count + ' sample result' + (count === 1 ? '' : 's') + ' added to your history.' })
+    setResults(generated)
+    setHistory(current => [...generated, ...current].slice(0, 50))
+    addToast({
+      title: 'Summon preview complete',
+      description: generated.length + ' result' + (generated.length === 1 ? '' : 's') + ' added. ' + generated.filter(result => result.isNew).length + ' new heroes acquired.',
+    })
   }
-  if (tab === 'History') return <div className="building-stack"><SectionHeading title="Recent summons" detail="Local demo history" />{history.length ? history.map(item => <Paper tone="soft" key={item.id} className="history-row"><span>{item.name}</span><strong>{item.rank}</strong></Paper>) : <EmptyState icon={<Sparkles size={20} />} title="No summons yet" description="Your recent summon results will appear here." size="compact" />}</div>
-  if (tab === 'Rates') return <div className="building-stack"><SectionHeading title="Summon information" detail="Placeholder rates — final probabilities are still undecided." /><StatCard label="A-rank guarantee" value="By summon 10" icon={<Shield size={16} />} /><StatCard label="S-rank guarantee" value="By summon 20" icon={<Sparkles size={16} />} /><p className="building-note">The Introduction Banner is available for the first 20 summons. Permanent banner rules and exact rates remain to be designed.</p></div>
-  return <div className="building-stack">
-    <SectionHeading title="Choose a banner" detail="A first look at the summon flow." />
-    <SegmentedControl value={banner} onChange={setBanner} options={banners} />
-    <Paper className="summon-banner" tone="raised">
-      <span className="building-eyebrow">{banner.toUpperCase()} BANNER</span>
-      <h3 className="font-accent">{banner === 'Introduction' ? 'A New Light Awakens' : 'Call of the Sanctuary'}</h3>
-      <p>{banner === 'Introduction' ? 'A guided first call with the introductory guarantees.' : 'The permanent pool of sanctuary heroes.'}</p>
-      <div className="summon-banner__featured"><span className="hero-card__portrait aspect-radiant">SL</span><div><strong>Solenne — The First Light</strong><small>Featured hero preview</small></div></div>
-      <div className="summon-actions"><Button onClick={() => summon(1)}>Summon ×1 · 1 token</Button><Button onClick={() => summon(10)}>Summon ×10 · 10 tokens</Button></div>
-      <small>{summons} demo summons performed in this session.</small>
-    </Paper>
-    {results.length > 0 && <div className="summon-results"><SectionHeading title="Summon results" detail="New copies become Hero Shards after first acquisition." /><div className="summon-results__grid">{results.map(result => <Paper tone="soft" key={result.id}><span>{result.rank}</span><strong>{result.name}</strong><small>{demoHeroes.some(hero => hero.name + ' — ' + hero.title === result.name || hero.name === result.name) ? 'Duplicate conversion is preview-only' : 'New hero preview'}</small></Paper>)}</div></div>}
-  </div>
+
+  if (tab === 'History') {
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Summon history" detail="The most recent 50 local preview results." />
+        {history.length ? history.map(item => (
+          <Paper tone="soft" key={item.id} className="history-row">
+            <span className={'hero-card__portrait aspect-' + item.aspect.toLowerCase()}>{item.name.slice(0, 1)}</span>
+            <span><strong>{item.name} — {item.title}</strong><small>{item.banner} · Pull {item.pullNumber} · {item.isNew ? 'New hero' : 'Duplicate'}</small></span>
+            <Badge variant={item.rank === 'S' ? 'gold' : 'neutral'}>{item.rank}</Badge>
+          </Paper>
+        )) : <EmptyState icon={<Sparkles size={20} />} title="No summons yet" description="Your recent summon results will appear here." size="compact" />}
+      </div>
+    )
+  }
+
+  if (tab === 'Rates') {
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Guarantees and summon information" detail="The confirmed introductory guarantees, without inventing undecided rates." />
+        <Paper tone="soft" className="summon-guarantee">
+          <div className="summon-guarantee__heading"><strong>A-rank or higher guarantee</strong><Badge>{hasAPlus ? 'Obtained' : Math.min(summons, 10) + ' / 10'}</Badge></div>
+          <ProgressBar value={hasAPlus ? 10 : Math.min(summons, 10)} max={10} />
+          <p>The first A-rank hero is guaranteed within the first 10 summons.</p>
+        </Paper>
+        <Paper tone="soft" className="summon-guarantee">
+          <div className="summon-guarantee__heading"><strong>S-rank guarantee</strong><Badge>{hasS ? 'Obtained' : Math.min(summons, 20) + ' / 20'}</Badge></div>
+          <ProgressBar value={hasS ? 20 : Math.min(summons, 20)} max={20} />
+          <p>The first S-rank hero is guaranteed within the first 20 summons.</p>
+        </Paper>
+        <div className="building-stat-grid">
+          <StatCard label="Total summons" value={summons} icon={<Sparkles size={16} />} />
+          <StatCard label="Unique heroes" value={ownedIds.length + ' / 25'} icon={<Shield size={16} />} />
+          <StatCard label="Duplicate copies" value={Object.values(duplicateCounts).reduce((sum, value) => sum + value, 0)} icon={<Gem size={16} />} />
+        </div>
+        <EmptyState icon={<CircleHelp size={20} />} title="Exact summon rates are not decided"
+          description="Permanent-banner rates, pity reset behaviour, featured selection and duplicate shard quantities remain open design decisions. This preview deliberately does not assign percentages." size="compact" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="building-stack">
+      <SectionHeading title={bannerName} detail={introductionActive
+        ? 'The only available banner for the first 20 total summons.'
+        : 'The permanent pool contains all heroes currently in the documented roster.'} />
+      <Paper className="summon-banner" tone="raised">
+        <div className="summon-banner__heading">
+          <div><span className="building-eyebrow">{introductionActive ? 'WELCOME TO THE SANCTUARY' : 'THE SANCTUARY POOL'}</span><h3 className="font-accent">{introductionActive ? 'A New Light Awakens' : 'Call of the Sanctuary'}</h3></div>
+          <Badge variant="gold">{introductionActive ? remainingIntro + ' intro pulls left' : 'Permanent'}</Badge>
+        </div>
+        <p>{introductionActive
+          ? 'Meet the heroes of the sanctuary. The introductory guarantees apply to your first 20 summons.'
+          : 'The permanent banner now includes all 25 heroes in the current roster.'}</p>
+        <div className="summon-banner__stats">
+          <StatCard label="A-rank or higher" value={hasAPlus ? 'Obtained' : 'By pull 10'} icon={<Shield size={16} />} />
+          <StatCard label="S-rank" value={hasS ? 'Obtained' : 'By pull 20'} icon={<Sparkles size={16} />} />
+        </div>
+        <div className="summon-actions">
+          <Button onClick={() => summon(1)}>Summon ×1</Button>
+          <Button disabled={introductionActive && remainingIntro < 10} onClick={() => summon(10)}>Summon ×10</Button>
+        </div>
+        <p className="building-note">Summoning resource and costs are still undecided. Results use an illustrative equal-per-hero pool, not final summon rates.</p>
+        <small>{summons} / 20 introductory summons completed.</small>
+      </Paper>
+
+      <div className="summon-pool">
+        <SectionHeading title="Hero pool preview" detail="Browse the documented heroes before summoning. The final featured-hero selection mechanic is not decided." />
+        <SegmentedControl value={poolAspect} onChange={setPoolAspect}
+          options={['All', 'Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant'].map(value => ({ value, label: value }))} size="small" />
+        <div className="summon-pool-layout">
+          <div className="summon-pool-grid">
+            {filteredPool.map(hero => (
+              <button key={hero.id} type="button" className={previewHeroId === hero.id ? 'summon-pool-card is-selected' : 'summon-pool-card'} onClick={() => setPreviewHeroId(hero.id)}>
+                <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}>{hero.name.slice(0, 1)}</span>
+                <strong>{hero.name}</strong><small>{hero.title}</small><Badge variant={hero.rank === 'S' ? 'gold' : 'neutral'}>{hero.rank}</Badge>
+              </button>
+            ))}
+          </div>
+          <Paper tone="soft" className="summon-hero-preview">
+            <span className={'hero-card__portrait aspect-' + previewHero.aspect.toLowerCase()}>{previewHero.name.slice(0, 1)}</span>
+            <span className="building-eyebrow">{previewHero.aspect.toUpperCase()} · {previewHero.rank} RANK</span>
+            <h3 className="font-accent">{previewHero.name} — {previewHero.title}</h3>
+            <p>{previewHero.role}</p>
+            <small>{previewHero.primary} · {previewHero.power} Power · {previewHero.magic} Magic · {previewHero.focus} Focus</small>
+          </Paper>
+        </div>
+      </div>
+
+      {results.length > 0 && (
+        <div className="summon-results">
+          <SectionHeading title="Latest results" detail="A first summon grants the complete hero. Later copies become Hero Shards." />
+          <div className="summon-results__grid">
+            {results.map(result => (
+              <Paper tone="soft" key={result.id} className="summon-result-card">
+                <span className={'hero-card__portrait aspect-' + result.aspect.toLowerCase()}>{result.name.slice(0, 1)}</span>
+                <Badge variant={result.rank === 'S' ? 'gold' : 'neutral'}>{result.rank} Rank</Badge>
+                <strong>{result.name}</strong><small>{result.title}</small>
+                <span className="summon-result-card__status">{result.isNew ? 'Hero acquired' : 'Duplicate · Hero Shards'}</span>
+                {!result.isNew && <small>Shard quantity remains to be balanced.</small>}
+              </Paper>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
 
 function Forge({ tab }) {
-  const [selected, setSelected] = useState('Dawnthread Blade')
+  const addToast = useToast()
+  const [inventory, setInventory] = useState(() => demoEquipment.map(item => ({ ...item, favourite: false })))
   const [dust, setDust] = useState(2400)
-  const [level, setLevel] = useState(3)
-  const [crafted, setCrafted] = useState(0)
-  const items = ['Dawnthread Blade', 'Warden Mantle', 'Glasswing Charm', 'Quiet Ember']
-  if (tab === 'Crafting') return <div className="building-stack"><SectionHeading title="Craft equipment" detail="A simple material-cost prototype." /><div className="equipment-slots">{items.map(item => <Paper tone="soft" key={item}><strong>{item}</strong><span>Cost: 300 Tempering Dust</span><Button size="small" disabled={dust < 300} onClick={() => {setDust(v=>v-300);setCrafted(v=>v+1)}}>Craft</Button></Paper>)}</div><StatCard label="Crafted this session" value={crafted} icon={<Hammer size={16}/>} /></div>
-  if (tab === 'Salvage') return <div className="building-stack"><SectionHeading title="Dismantle equipment" detail="Recover a portion of the materials." /><SegmentedControl value={selected} onChange={setSelected} options={items.map(item=>({value:item,label:item}))}/><Button onClick={()=>setDust(v=>v+120)}>Dismantle {selected} · +120 Dust</Button><StatCard label="Tempering Dust" value={dust.toLocaleString()} icon={<Gem size={16}/>} /></div>
-  return <div className="building-stack"><SectionHeading title={tab === 'Enhancement' ? 'Enhance equipment' : 'Equipment inventory'} detail="Four equipment slots are planned for each hero."/><div className="equipment-slots">{items.map(item=><button key={item} className={selected===item?'equipment-item is-selected':'equipment-item'} onClick={()=>setSelected(item)}><span className="equipment-item__icon"><Shield/></span><strong>{item}</strong><small>Rare · Level {level}</small></button>)}</div><Paper tone="soft" className="building-detail-card"><h3>{selected}</h3><p>Equipment level {level} · Sample defensive and offensive bonuses.</p><Button disabled={dust<150} onClick={()=>{setDust(v=>v-150);setLevel(v=>v+1)}}>Enhance · 150 Dust</Button><StatCard label="Dust remaining" value={dust.toLocaleString()} icon={<Gem size={16}/>} /></Paper></div>
+  const [selectedId, setSelectedId] = useState('dawnthread-blade')
+  const [compareId, setCompareId] = useState('tideglass-spear')
+  const [slotFilter, setSlotFilter] = useState('All')
+  const [search, setSearch] = useState('')
+  const [salvageSelection, setSalvageSelection] = useState([])
+  const [craftedCount, setCraftedCount] = useState(0)
+  const [refinementPreview, setRefinementPreview] = useState(0)
+  const selected = inventory.find(item => item.id === selectedId) ?? inventory[0]
+  const comparison = inventory.find(item => item.id === compareId && item.slot === selected?.slot)
+    ?? inventory.find(item => item.id !== selected?.id && item.slot === selected?.slot)
+  const visibleInventory = inventory.filter(item =>
+    (slotFilter === 'All' || item.slot === slotFilter) && item.name.toLowerCase().includes(search.toLowerCase())
+  )
+  const recipes = [
+    { id: 'weapon', name: 'Workshop Weapon', slot: 'Weapon', cost: 300, itemId: 'copperbound-tool' },
+    { id: 'armour', name: 'Warden Armour', slot: 'Armour', cost: 300, itemId: 'harbourguard-coat' },
+    { id: 'accessory', name: 'Glasswork Accessory', slot: 'Accessory', cost: 300, itemId: 'tidepool-pendant' },
+    { id: 'relic', name: 'Quiet Relic', slot: 'Relic', cost: 300, itemId: 'old-root-token' },
+  ]
+
+  function craft(recipe) {
+    if (dust < recipe.cost) return
+    const base = demoEquipment.find(item => item.id === recipe.itemId)
+    const created = { ...base, id: base.id + '-crafted-' + (craftedCount + 1), level: 1, favourite: false }
+    setDust(value => value - recipe.cost)
+    setInventory(current => [...current, created])
+    setSelectedId(created.id)
+    setCraftedCount(value => value + 1)
+    addToast({ title: 'Equipment crafted', description: created.name + ' was added to the sample inventory.' })
+  }
+
+  function enhance() {
+    if (!selected || dust < 150 || selected.level >= 20) return
+    setInventory(current => current.map(item => item.id === selected.id ? { ...item, level: item.level + 1, mainValue: item.mainValue + 2 } : item))
+    setDust(value => value - 150)
+    addToast({ title: 'Equipment enhanced', description: selected.name + ' reached Level ' + (selected.level + 1) + ' in this preview.' })
+  }
+
+  if (tab === 'Crafting') return (
+    <div className="building-stack">
+      <SectionHeading title="Craft equipment" detail="Recipe costs and material returns are illustrative placeholders until the equipment economy is designed." />
+      <div className="forge-recipe-grid">{recipes.map(recipe => (
+        <Paper tone="soft" key={recipe.id} className="forge-recipe">
+          <span className="building-eyebrow">{recipe.slot.toUpperCase()} RECIPE</span><h3>{recipe.name}</h3>
+          <p>Creates {demoEquipment.find(item => item.id === recipe.itemId).name}.</p>
+          <div className="forge-recipe__cost"><Sprite name="resources:tempering-dust" size={15} /> Example cost: {recipe.cost} Dust</div>
+          <Button size="small" disabled={dust < recipe.cost} onClick={() => craft(recipe)}>Craft sample item</Button>
+        </Paper>
+      ))}</div>
+      <div className="building-stat-grid"><StatCard label="Tempering Dust" value={dust.toLocaleString()} icon={<Gem size={16} />} /><StatCard label="Crafted this session" value={craftedCount} icon={<Hammer size={16} />} /></div>
+    </div>
+  )
+
+  if (tab === 'Enhancement') return (
+    <div className="building-stack">
+      <SectionHeading title="Enhance equipment" detail="The sample cost and stat increase are placeholders, not final balance values." />
+      <SegmentedControl value={selectedId} onChange={setSelectedId} options={inventory.map(item => ({ value: item.id, label: item.name }))} size="small" />
+      {selected ? <Paper tone="soft" className="building-detail-card">
+        <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selected.rarity.toUpperCase()} · {selected.slot.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3></div><Badge>Level {selected.level} / 20</Badge></div>
+        <div className="building-stat-grid"><StatCard label={selected.mainStat} value={selected.mainValue} icon={<ArrowUpRight size={16} />} />{selected.secondary.map(stat => <StatCard key={stat.stat} label={stat.stat} value={stat.value} icon={<Sparkles size={16} />} />)}</div>
+        <div className="forge-enhance-preview"><p>Next level preview</p><strong>{selected.mainStat}: {selected.mainValue} → {selected.mainValue + 2}</strong><small>Example cost: 150 Tempering Dust</small></div>
+        <Button disabled={dust < 150 || selected.level >= 20} onClick={enhance}>Enhance · 150 Dust</Button>
+      </Paper> : <EmptyState title="No equipment selected" description="Craft or collect an item first." />}
+      <StatCard label="Tempering Dust" value={dust.toLocaleString()} icon={<Gem size={16} />} />
+    </div>
+  )
+
+  if (tab === 'Refinement') return (
+    <div className="building-stack">
+      <SectionHeading title="Equipment refinement" detail="A placeholder for the future refinement system. Its tiers, costs and stat rules are intentionally not invented." />
+      <Paper tone="soft" className="building-detail-card">
+        <span className="building-eyebrow">REFINEMENT PREVIEW</span><h3 className="font-accent">{selected?.name ?? 'Select equipment'}</h3>
+        <p>Refinement will eventually provide another equipment progression layer. The exact rules are still deferred in the game design.</p>
+        <div className="refinement-placeholder">{Array.from({ length: 4 }, (_, index) => <span key={index} className={index <= refinementPreview ? 'is-selected' : ''}>{index + 1}</span>)}</div>
+        <Button variant="secondary" onClick={() => setRefinementPreview(value => (value + 1) % 4)}>Cycle visual preview</Button>
+        <p className="building-note">This control changes only the preview indicator; it does not refine the item or consume materials.</p>
+      </Paper>
+    </div>
+  )
+
+  if (tab === 'Salvage') {
+    const selectedItems = inventory.filter(item => salvageSelection.includes(item.id))
+    const sampleReturn = selectedItems.length * 120
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Dismantle equipment" detail="Select unwanted equipment and review the illustrative material return before confirming." />
+        <div className="forge-salvage-list">{inventory.map(item => (
+          <label className="forge-salvage-row" key={item.id}>
+            <input type="checkbox" checked={salvageSelection.includes(item.id)} onChange={event => setSalvageSelection(current => event.target.checked ? [...current, item.id] : current.filter(id => id !== item.id))} />
+            <span><strong>{item.name}</strong><small>{item.slot} · {item.rarity} · Lv. {item.level}</small></span>
+          </label>
+        ))}</div>
+        <Paper tone="soft" className="forge-salvage-summary"><span>{selectedItems.length} selected</span><strong>Example return: {sampleReturn} Tempering Dust</strong>
+          <Button disabled={!selectedItems.length} onClick={() => {
+            setInventory(current => current.filter(item => !salvageSelection.includes(item.id)))
+            setDust(value => value + sampleReturn)
+            setSalvageSelection([])
+            if (selectedItems.some(item => item.id === selectedId)) setSelectedId(inventory.find(item => !salvageSelection.includes(item.id))?.id ?? '')
+            addToast({ title: 'Equipment dismantled', description: selectedItems.length + ' item(s) removed. The example Dust return was added.' })
+          }}>Confirm dismantling</Button>
+        </Paper>
+        <p className="building-note">The sample yield is not a final salvage formula. Exact material returns and duplicate-item rules remain undecided.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="building-stack">
+      <SectionHeading title="Equipment inventory" detail="Browse sample equipment, inspect stats and compare it with another item in the same slot." />
+      <div className="building-roster-tools">
+        <label className="building-search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search equipment" /></label>
+        <SegmentedControl value={slotFilter} onChange={setSlotFilter} options={['All', 'Weapon', 'Armour', 'Accessory', 'Relic']} size="small" />
+      </div>
+      {visibleInventory.length ? (
+        <div className="forge-inventory-layout">
+          <div className="forge-inventory-grid">{visibleInventory.map(item => (
+            <button key={item.id} type="button" className={selectedId === item.id ? 'equipment-item is-selected' : 'equipment-item'} onClick={() => setSelectedId(item.id)}>
+              <span className="equipment-item__icon"><Sprite name="actions:equipment" size={20} /></span><strong>{item.name}</strong><small>{item.rarity} · Lv. {item.level}</small>
+            </button>
+          ))}</div>
+          {selected && <Paper tone="soft" className="forge-item-detail">
+            <span className="building-eyebrow">{selected.rarity.toUpperCase()} {selected.slot.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3><p>{selected.description}</p>
+            <div className="building-stat-grid"><StatCard label={selected.mainStat} value={selected.mainValue} icon={<ArrowUpRight size={16} />} />{selected.secondary.map(stat => <StatCard key={stat.stat} label={stat.stat} value={stat.value} icon={<Sparkles size={16} />} />)}</div>
+            <div className="forge-item-actions"><Button size="small" variant="quiet" onClick={() => setInventory(current => current.map(item => item.id === selected.id ? { ...item, favourite: !item.favourite } : item))}>{selected.favourite ? '★ Favourite' : '☆ Mark favourite'}</Button><Button size="small" onClick={() => addToast({ title: 'Equipment selected', description: selected.name + ' is ready to be assigned from the Hero Hall.' })}>Prepare to equip</Button></div>
+          </Paper>}
+        </div>
+      ) : <EmptyState icon={<Search size={20} />} title="No equipment found" description="Try another search or equipment slot." size="compact" />}
+      {selected && comparison && <Paper tone="soft" className="forge-comparison">
+        <SectionHeading title="Compare equipment" detail="Same-slot comparison. Values are illustrative." />
+        <label className="building-field">Compare against<select value={comparison.id} onChange={event => setCompareId(event.target.value)}>{inventory.filter(item => item.slot === selected.slot && item.id !== selected.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+        <div className="forge-comparison__columns">{[selected, comparison].map(item => <div key={item.id}><strong>{item.name}</strong><small>{item.rarity} · Level {item.level}</small><span>{item.mainStat}: {item.mainValue}</span>{item.secondary.map(stat => <span key={stat.stat}>{stat.stat}: {stat.value}</span>)}</div>)}</div>
+      </Paper>}
+      <StatCard label="Tempering Dust" value={dust.toLocaleString()} icon={<Gem size={16} />} />
+    </div>
+  )
 }
 
 function Conservatory({ tab }) {
