@@ -8,7 +8,8 @@ The current implementation contains:
 
 - `heroSkillData.js`: structured Basic Attack and Ultimate effect definitions for all 25 roster heroes. It uses the existing roster data for names, scaling attributes and base target patterns, and keeps effect rules out of JSX.
 - `combatEngine.js`: battle-state creation, continuous action scheduling, targeting, damage / healing / shields, gauge changes, status application, status reactions, turn-duration handling and battle-end detection.
-- `tests/combat-engine.test.js`: regression coverage for roster coverage, damage and Aspect math, frontline targeting, all 21 reaction pairings, DoT timing, gauge effects, Soulmarked / Soultide interactions, support effects and battle completion.
+- `tests/combat-engine.test.js`: regression coverage for roster coverage, damage and Aspect math, frontline targeting, sequential bounce targeting, all 21 reaction pairings, DoT timing, gauge effects, Soulmarked / Soultide interactions, support effects and battle completion.
+- `scripts/combat-balance-simulation.js`: deterministic comparison of five real roster skill patterns against five controlled enemy formations and 1-, 3- and 5-unit teams. Run it with `npm run simulate:combat`.
 
 ## Public API
 
@@ -151,3 +152,8 @@ The current Harbour and BattlePreview screens remain presentation-only. The pure
 - Victory / defeat rewards, stage-clear validation and persistent result handling.
 
 These are deliberately separate integration tasks. The exact action-delay formula and enemy decision priorities should be reviewed before the combat core becomes the live campaign battle system.
+
+
+## Balance comparison
+
+The repeatable formation comparison is documented in [Combat Balance Baseline](combat-balance-baseline.md). It uses the real coefficient and targeting definitions for Sable, Ilyra, Dax, Rook and Neri while normalizing their relevant scaling stats. Neutral, high-Health enemies with 50 Defence isolate targeting patterns and coefficients; this is not intended to represent campaign enemy balance.

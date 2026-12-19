@@ -726,6 +726,11 @@ export const roadmapSections = [
         "id": "battle-engine",
         "label": "Real continuous action-queue combat engine with damage, healing, statuses and reactions",
         "done": false
+      },
+      {
+        "id": "combat-balance-simulator",
+        "label": "Repeatable damage comparison across real skill patterns, enemy formations and party sizes",
+        "done": true
       }
     ]
   },

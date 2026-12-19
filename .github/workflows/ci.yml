@@ -29,5 +29,7 @@ jobs:
         run: npm run lint
       - name: Run regression tests
         run: npm test
+      - name: Run combat balance comparison
+        run: npm run simulate:combat
       - name: Build production bundle
         run: npm run build
