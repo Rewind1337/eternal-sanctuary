@@ -135,14 +135,17 @@ function HeroHall({ tab }) {
       (hero.name + ' ' + hero.title).toLowerCase().includes(search.toLowerCase()) &&
       (rank === 'All' || hero.rank === rank) &&
       (aspect === 'All' || hero.aspect === aspect)
-    )
+    ).map(hero => ({
+      ...hero,
+      level: gameState.heroes.levels[hero.id] ?? hero.level,
+    }))
     return filtered.sort((a, b) => {
       if (sortBy === 'Rank') return ['S', 'A', 'B', 'C'].indexOf(a.rank) - ['S', 'A', 'B', 'C'].indexOf(b.rank)
       if (sortBy === 'Speed') return b.speed - a.speed
       if (sortBy === 'Primary stat') return b[b.primary.toLowerCase()] - a[a.primary.toLowerCase()]
       return a.name.localeCompare(b.name)
     })
-  }, [heroStates, ownedHeroIds, search, rank, aspect, sortBy])
+  }, [heroStates, ownedHeroIds, gameState.heroes.levels, search, rank, aspect, sortBy])
 
   function updateSelected(patch) {
     setHeroStates(current => current.map(hero => hero.id === selectedId
@@ -161,7 +164,7 @@ function HeroHall({ tab }) {
     return (
       <div className="building-stack">
         <div className="building-roster-tools">
-          <label className="building-search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search all 25 heroes" /></label>
+          <label className="building-search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search collected heroes" /></label>
           <div className="hero-filter-row">
             <SegmentedControl value={rank} onChange={setRank} options={ranks.map(value => ({ value, label: value }))} size="small" ariaLabel="Filter by rank" />
             <SegmentedControl value={aspect} onChange={setAspect} options={aspects.map(value => ({ value, label: value === 'All' ? 'All Aspects' : value }))} size="small" ariaLabel="Filter by Aspect" />
