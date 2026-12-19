@@ -405,11 +405,12 @@ function resolveReaction(state, actor, target, skill, firstStatus, secondStatus,
     case 'Black Tide':
       removeOnePositiveBuff(state, target)
       break
-    case 'Soultide':
+    case 'Soultide': {
       addTemporaryStatus(state, actor, 'Soultide', 'buff', 1, { damageToShieldRatio: 0.1 })
       const soultide = getStatus(actor, 'Soultide')
       if (soultide) soultide.targetId = target.id
       break
+    }
     case 'Overdrive':
       grantGauge(state, actor, 25, 'Overdrive')
       break
@@ -528,9 +529,9 @@ function resolveSupport(state, actor, effect, skill, rng) {
   }
 
   for (const target of targets) {
-    let amount = 0
-    if (effect.maxHealthPercent !== undefined) amount = target.maxHealth * effect.maxHealthPercent / 100
-    else amount = actor.stats[(effect.scaling ?? skill.scaling).toLowerCase()] * (effect.coefficient ?? 0) / 100
+    let amount = effect.maxHealthPercent !== undefined
+      ? target.maxHealth * effect.maxHealthPercent / 100
+      : actor.stats[(effect.scaling ?? skill.scaling).toLowerCase()] * (effect.coefficient ?? 0) / 100
 
     if (effect.conditional?.anyEnemyStatus) {
       const anyEnemyHasStatus = getLivingTeam(state, getOpposingSide(actor.side))

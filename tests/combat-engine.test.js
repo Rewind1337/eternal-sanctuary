@@ -29,7 +29,7 @@ function makeUnit(id, options = {}) {
     aspect: options.aspect ?? 'Neutral',
     position: options.position ?? 'F1',
     stats: { ...defaultStats, ...options.stats },
-    health: options.health,
+    currentHealth: options.health,
     shield: options.shield ?? 0,
     gauge: options.gauge ?? 0,
     statuses: options.statuses ?? [],
