@@ -12,7 +12,7 @@
 - **Hero skills:** Every hero in this batch has exactly two skills: one Basic Attack and one Ultimate. No additional active skills and no passives are included in this first batch.
 - **Automation:** Combat is fully idle-able. On a hero's turn, the game automatically uses their Ultimate if their gauge is full; otherwise, it uses their Basic Attack.
 - **Turn order:** Continuous action queue. Speed determines how long a unit waits before acting again; there are no global rounds.
-- **Targeting:** Skills define enemy and ally effect-target patterns separately. Autoplay resolves targets automatically. The player may never directly select an ally as a target: ally effects must use `all-allies`, `random-ally` or `self`. Manual target override, if enabled, is limited to eligible enemies.
+- **Targeting:** Skills define enemy and ally effect-target patterns separately. Autoplay resolves targets automatically. The player may never directly select an ally as a target: ally effects use `all-allies`, `lowest-health-ally`, optional `random-ally` or `self`. Manual target override, if enabled, is limited to eligible enemies.
 - **Status duration:** Every status application in this first roster lasts **1 Turn** of the affected unit. The duration is reduced after that unit completes its next action.
 - **Team size:** Five regular heroes. A possible companion sixth slot is a future concept, not part of this initial roster.
 - **Workplace specialties:** Every hero has one ideal workplace at C/B rank and two at A/S rank. These are places where that hero's profession makes them especially effective.
@@ -21,12 +21,12 @@
 
 ### Targeting patterns, hit counts and coefficient guidelines
 
-Every skill declares its target pattern separately from its scaling attribute and coefficient. A skill can also define a separate ally-target pattern for a secondary heal, shield or buff. Supported patterns are listed here even when the current 25-hero batch does not use them all.
+Every skill declares its enemy target pattern separately from its scaling attribute and coefficient. A skill can also define a separate ally-target pattern for a secondary heal, shield or buff. Supported patterns are listed here even when the current 25-hero batch does not use them all.
 
 | Pattern | Meaning | Current example |
 |---|---|---|
 | `single` | One eligible enemy chosen by autoplay priority. | Tessa — Seedshot |
-| `lowest-health` | The eligible enemy with the lowest current Health. | Sable — Quiet Cut |
+| `lowest-health-enemy` | The eligible enemy with the lowest current Health. | Sable — Quiet Cut |
 | `random-one` | One randomly selected eligible enemy. | Maelis — Current Lash |
 | `random-two` | Two distinct randomly selected eligible enemies. | Maren — Deep Current; Ilyra — Margin of Erasure |
 | `random-three` | Three distinct randomly selected eligible enemies. | Not used yet |
@@ -41,11 +41,12 @@ Every skill declares its target pattern separately from its scaling attribute an
 | `three-hit-all-enemies` | Three sequential hits against every living enemy. | Not used yet |
 | `all-enemies` | One hit against every living enemy. | All five S-rank Ultimates |
 | `all-allies` | A support effect applies to every living ally. | Lumi — Morning Bell |
-| `random-ally` | A support effect applies to one randomly selected living ally, including the acting hero. | Corin — Breaker Throw; Lumi — Candleglow |
+| `lowest-health-ally` | A support effect applies to the living ally with the lowest current Health. The acting hero is eligible. | Corin — Breaker Throw; Dorian — Name Unspoken; Lumi — Candleglow; Serin — Gentle Dawn; Solenne — First Radiance |
+| `random-ally` | A support effect applies to one randomly selected living ally, including the acting hero. | Not used yet |
 | `self` | A support effect applies only to the acting hero. | Corin — Spear Cast; Moss — Rootbound Fist |
 
-- Enemy and ally target patterns are separate. A damaging skill may target an enemy with `single` and also apply a secondary support effect using `random-ally`, `all-allies` or `self`.
-- **The player never directly selects an ally target.** There is no manual ally-target cursor and no `single-ally` or `lowest-health-ally` pattern. Player-team support effects must use area targeting (`all-allies`), random selection (`random-ally`) or self targeting (`self`). These targets are resolved automatically.
+- Enemy and ally target patterns are separate. A damaging skill may target an enemy with `single` and also apply a secondary support effect using `lowest-health-ally`, `all-allies`, `random-ally` or `self`.
+- **The player never directly selects an ally target.** There is no manual ally-target cursor and no manually selected `single-ally` pattern. Ally effects resolve automatically: `lowest-health-ally` chooses the living ally with the lowest current absolute Health; `all-allies` affects every living ally; `random-ally` selects one living ally at random; and `self` affects only the acting hero. Ally targeting has no Front Row / Back Row restriction.
 - `random-two`, `random-three` and `random-four` select their full set of distinct targets at the start of the skill action. If fewer eligible enemies exist than requested, the skill affects all eligible enemies; it does not repeat a target to fill the count.
 - Bounce counts describe the **maximum number of distinct enemies hit in total**, including the initial target. Therefore, `bounce-one` has no follow-up bounce, `bounce-two` can hit one additional enemy, and `bounce-three` can hit two additional enemies. Each next target is selected sequentially after the previous hit.
 - `two-hit-single`, `three-hit-single`, `two-hit-all-enemies` and `three-hit-all-enemies` are explicit hit-pattern presets. Each hit is a separate damage instance. A multi-hit skill can also specify a custom per-hit coefficient sequence.
@@ -215,7 +216,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Base attributes:** Power 46 · Magic 30 · Focus 29 (**Total: 105**)
 - **Base combat stats:** Health 1,020 · Defence 48 · Speed 105
 - **Basic Attack — Spear Cast [Targeting: single] [Ally Targeting: self] [Scaling: Power]:** Deals **130% Power** damage to one enemy and grants Corin a self-shield equal to **10% of his Max Health**.
-- **Ultimate — Breaker Throw [Targeting: single] [Ally Targeting: random-ally] [Scaling: Power]:** Deals **175% Power** damage to one enemy and grants one randomly selected living ally a shield equal to **15% of that ally's Max Health**.
+- **Ultimate — Breaker Throw [Targeting: single] [Ally Targeting: lowest-health-ally] [Scaling: Power]:** Deals **175% Power** damage to one enemy and grants the living ally with the lowest current Health a shield equal to **15% of that ally's Max Health**.
 - **Noteworthy:** A direct damage dealer with no special setup requirement.
 
 ### Maelis — Voice of the Undertow
@@ -240,7 +241,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Harbour / Lighthouse — Salvage Diver; Alchemical Laboratory — Reagent Finder.
 - **Base attributes:** Power 31 · Magic 34 · Focus 55 (**Total: 120**)
 - **Base combat stats:** Health 1,100 · Defence 52 · Speed 116
-- **Basic Attack — Saltcut [Targeting: lowest-health] [Scaling: Focus]:** Deals **150% Focus** damage to the enemy with the lowest current Health and has a **50% chance** to apply Soaked for 1 Turn.
+- **Basic Attack — Saltcut [Targeting: lowest-health-enemy] [Scaling: Focus]:** Deals **150% Focus** damage to the enemy with the lowest current Health and has a **50% chance** to apply Soaked for 1 Turn.
 - **Ultimate — Saltwind Execution [Targeting: bounce-three] [Scaling: Focus]:** Strikes one selected enemy for **160% Focus** damage, then the attack bounces to up to two other living enemies, dealing **110% Focus** damage on the second hit and **75% Focus** damage on the third hit. Each bounce selects a different enemy; if no other enemy remains, the chain ends. Each hit deals **25% more damage** if its target is Soaked.
 - **Noteworthy:** A fast sequential-chain attacker whose opening strike is strongest and whose bounces spread damage across additional enemies.
 
@@ -296,7 +297,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Forge / Armory — Field Engineer; Harbour / Lighthouse — Expedition Technician.
 - **Base attributes:** Power 30 · Magic 36 · Focus 54 (**Total: 120**)
 - **Base combat stats:** Health 1,120 · Defence 55 · Speed 106
-- **Basic Attack — Lock-on Bolt [Targeting: lowest-health] [Scaling: Focus]:** Deals **150% Focus** damage to the enemy with the lowest current Health and has a **60% chance** to apply Jammed for 1 Turn.
+- **Basic Attack — Lock-on Bolt [Targeting: lowest-health-enemy] [Scaling: Focus]:** Deals **150% Focus** damage to the enemy with the lowest current Health and has a **60% chance** to apply Jammed for 1 Turn.
 - **Ultimate — Copper Hound Barrage [Targeting: all-enemies] [Scaling: Focus]:** Fires a spread of guided shots, dealing **105% Focus** damage to all enemies. Jammed enemies take **20% more damage**.
 - **Noteworthy:** Her Basic Attack can set up a stronger multi-target Ultimate.
 
@@ -352,8 +353,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Harbour / Lighthouse — Courier and Wayfinder.
 - **Base attributes:** Power 29 · Magic 28 · Focus 48 (**Total: 105**)
 - **Base combat stats:** Health 980 · Defence 46 · Speed 112
-- **Basic Attack — Quiet Cut [Targeting: lowest-health] [Scaling: Focus]:** Deals **135% Focus** damage to the enemy with the lowest current Health and applies Bleed for 1 Turn.
-- **Ultimate — Veil Crossing [Targeting: lowest-health] [Scaling: Focus]:** Strikes the enemy with the lowest current Health for **230% Focus** damage.
+- **Basic Attack — Quiet Cut [Targeting: lowest-health-enemy] [Scaling: Focus]:** Deals **135% Focus** damage to the enemy with the lowest current Health and applies Bleed for 1 Turn.
+- **Ultimate — Veil Crossing [Targeting: lowest-health-enemy] [Scaling: Focus]:** Strikes the enemy with the lowest current Health for **230% Focus** damage.
 - **Noteworthy:** A straightforward finisher who prioritizes weakened enemies without adding a complicated conditional effect to the B-rank kit.
 
 ### Ilyra — The Unwritten
@@ -378,7 +379,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Spirit Inn / Shrine — Spirit Medium; Grand Archive — Name Archivist.
 - **Base attributes:** Power 32 · Magic 36 · Focus 52 (**Total: 120**)
 - **Base combat stats:** Health 1,180 · Defence 57 · Speed 102
-- **Basic Attack — Name Unspoken [Targeting: single] [Ally Targeting: random-ally] [Scaling: Focus]:** Deals **140% Focus** damage to one enemy and restores Health to one randomly selected living ally equal to **25% Focus**.
+- **Basic Attack — Name Unspoken [Targeting: single] [Ally Targeting: lowest-health-ally] [Scaling: Focus]:** Deals **140% Focus** damage to one enemy and restores Health to the living ally with the lowest current Health equal to **25% Focus**.
 - **Ultimate — Empty Communion [Targeting: single] [Ally Targeting: all-allies] [Scaling: Focus]:** Deals **220% Focus** damage to one enemy and restores Health to all allies equal to **20% of the damage dealt**. If the target is Unravelled, the healing increases to **30% of damage dealt**.
 - **Noteworthy:** A hybrid damage-and-sustain hero whose support improves against weakened enemies.
 
@@ -408,7 +409,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Spirit Inn / Shrine — Shrine Attendant.
 - **Base attributes:** Power 26 · Magic 40 · Focus 24 (**Total: 90**)
 - **Base combat stats:** Health 910 · Defence 46 · Speed 99
-- **Basic Attack — Candleglow [Targeting: single] [Ally Targeting: random-ally] [Scaling: Magic]:** Deals **110% Magic** damage to one enemy and restores Health to one randomly selected living ally equal to **25% Magic**.
+- **Basic Attack — Candleglow [Targeting: single] [Ally Targeting: lowest-health-ally] [Scaling: Magic]:** Deals **110% Magic** damage to one enemy and restores Health to the living ally with the lowest current Health equal to **25% Magic**.
 - **Ultimate — Morning Bell [Targeting: all-allies] [Scaling: Magic]:** Calls a gentle wave of light that restores Health to all allies equal to **95% Magic**.
 - **Noteworthy:** A low-rank support hero with modest but reliable team sustain.
 
@@ -447,7 +448,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Conservatory — Medicinal Herb Cultivator; Alchemical Laboratory — Herbal Apothecary.
 - **Base attributes:** Power 28 · Magic 62 · Focus 30 (**Total: 120**)
 - **Base combat stats:** Health 1,240 · Defence 62 · Speed 104
-- **Basic Attack — Gentle Dawn [Targeting: single] [Ally Targeting: random-ally] [Scaling: Magic]:** Deals **140% Magic** damage to one enemy and heals one randomly selected living ally for **25% Magic**.
+- **Basic Attack — Gentle Dawn [Targeting: single] [Ally Targeting: lowest-health-ally] [Scaling: Magic]:** Deals **140% Magic** damage to one enemy and heals the living ally with the lowest current Health for **25% Magic**.
 - **Ultimate — Hands of Morning [Targeting: all-allies] [Scaling: Magic]:** Restores Health to all allies equal to **150% Magic**. Healing is increased by **25%** while at least one enemy is Soulmarked.
 - **Noteworthy:** A dedicated healer whose output benefits from Radiant status application elsewhere in the team.
 
@@ -460,7 +461,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Spirit Inn / Shrine — Dawn Healer; Spirit Sanctuary — Spirit Guide.
 - **Base attributes:** Power 34 · Magic 72 · Focus 34 (**Total: 140**)
 - **Base combat stats:** Health 1,400 · Defence 76 · Speed 110
-- **Basic Attack — First Radiance [Targeting: single] [Ally Targeting: random-ally] [Scaling: Magic]:** Deals **165% Magic** damage to one enemy and applies Soulmarked for 1 Turn. If the target is Unravelled when hit, one randomly selected living ally is healed for **25% Magic**.
+- **Basic Attack — First Radiance [Targeting: single] [Ally Targeting: lowest-health-ally] [Scaling: Magic]:** Deals **165% Magic** damage to one enemy and applies Soulmarked for 1 Turn. If the target is Unravelled when hit, the living ally with the lowest current Health is healed for **25% Magic**.
 - **Ultimate — Daybreak Ascendant [Targeting: all-enemies] [Ally Targeting: all-allies] [Scaling: Magic]:** Deals **100% Magic** damage to all enemies. Soulmarked enemies take **30% more damage**, and all allies recover Health equal to **10% of damage dealt to Soulmarked enemies**.
 - **Noteworthy:** A durable S-rank support-damage hybrid whose Basic Attack and Ultimate both exploit Soulmarked.
 
@@ -475,7 +476,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Tune the gauge with simulations.** Test the shared baseline of 100 maximum, +25 after a Basic Attack and +10 when hit against different Speed values, team roles and enemy damage. Later passives, Promotion effects and equipment may modify it.
 - **Implement per-unit Turn durations.** Buffs, debuffs and control effects count down after the affected unit completes a Basic Attack or Ultimate. Bleed and Hemorrhage tick at the start of the affected unit's Turn, before its action. There are no global rounds.
 - **Implement all 21 reactions.** Both triggering applications are consumed. Five same-Aspect reactions apply a self-buff or immediate benefit to the unit that applied the second status; Bleed + Bleed creates a 1-Turn Hemorrhage status on the affected target.
-- **Build simple role-based enemy target priorities.** Keep skill target patterns separate from AI choice. A manual target override may be added for enemy-targeting skills during active play; ally effects must always resolve automatically as `all-allies`, `random-ally` or `self`.
+- **Build simple role-based enemy target priorities.** Keep skill target patterns separate from AI choice. A manual target override may be added for enemy-targeting skills during active play; ally effects must always resolve automatically as `all-allies`, `lowest-health-ally`, optional `random-ally` or `self`.
 - **Model campaign content as data.** Chapters, Stages, Waves, enemy layouts and boss modifiers should be authored in structured data, not generated randomly.
 - **Revisit passive skills later.** This first batch intentionally leaves every passive slot empty. Add passives only when a hero needs identity that cannot be expressed through their Basic Attack and Ultimate.
 - **Keep the rank budgets visible during balance passes.** C = 90, B = 105, A = 120 and S = 140 primary-attribute points at level 1. These are a current baseline, not immutable final values.
