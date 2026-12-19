@@ -92,26 +92,29 @@ function StatCard({ label, value, icon }) {
 }
 
 function HeroHall({ tab }) {
+  const { state: gameState, dispatch } = useGame()
+  const ownedHeroIds = gameState.heroes.ownedHeroIds
   const [heroStates, setHeroStates] = useState(() => demoHeroes.map(hero => ({
     ...hero, level: 1, experience: 0, breakthroughs: 0, enhancements: [],
     equipment: { Weapon: 'Unassigned', Armour: 'Unassigned', Accessory: 'Unassigned', Relic: 'Unassigned' },
   })))
-  const [selectedId, setSelectedId] = useState('tessa')
+  const [selectedId, setSelectedId] = useState(() => ownedHeroIds[0] ?? 'tessa')
   const [search, setSearch] = useState('')
   const [rank, setRank] = useState('All')
   const [aspect, setAspect] = useState('All')
   const [sortBy, setSortBy] = useState('Name')
   const [trainingItem, setTrainingItem] = useState('Experience Tome')
-  const [teamPreset, setTeamPreset] = useState('Favourites')
-  const [teams, setTeams] = useState({
-    Favourites: ['tessa', 'corin', 'dorian', 'serin', 'solenne'],
-    Campaign: ['vaela', 'garrick', 'maelis', 'orla', 'lumi'],
-    Expeditions: ['neri', 'sable', 'pip', 'elowen', 'aric'],
-  })
+  const teamPreset = gameState.teams.activePresetId
+  const teams = gameState.teams.presets
   const [draggedHero, setDraggedHero] = useState(null)
-  const [showcaseId, setShowcaseId] = useState('solenne')
+  const [showcaseId, setShowcaseId] = useState(() => gameState.profile.showcaseHeroId ?? ownedHeroIds[0] ?? 'tessa')
   const addToast = useToast()
-  const selectedHero = heroStates.find(hero => hero.id === selectedId) ?? heroStates[0]
+  const ownedHeroStates = heroStates.filter(hero => ownedHeroIds.includes(hero.id))
+  const selectedHeroBase = ownedHeroStates.find(hero => hero.id === selectedId) ?? ownedHeroStates[0] ?? heroStates[0]
+  const selectedHero = {
+    ...selectedHeroBase,
+    level: gameState.heroes.levels[selectedHeroBase.id] ?? selectedHeroBase.level,
+  }
   const ranks = ['All', 'C', 'B', 'A', 'S']
   const aspects = ['All', 'Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant']
   const experienceItems = [
@@ -128,6 +131,7 @@ function HeroHall({ tab }) {
 
   const filteredHeroes = useMemo(() => {
     const filtered = heroStates.filter(hero =>
+      ownedHeroIds.includes(hero.id) &&
       (hero.name + ' ' + hero.title).toLowerCase().includes(search.toLowerCase()) &&
       (rank === 'All' || hero.rank === rank) &&
       (aspect === 'All' || hero.aspect === aspect)
@@ -138,7 +142,7 @@ function HeroHall({ tab }) {
       if (sortBy === 'Primary stat') return b[b.primary.toLowerCase()] - a[a.primary.toLowerCase()]
       return a.name.localeCompare(b.name)
     })
-  }, [heroStates, search, rank, aspect, sortBy])
+  }, [heroStates, ownedHeroIds, search, rank, aspect, sortBy])
 
   function updateSelected(patch) {
     setHeroStates(current => current.map(hero => hero.id === selectedId
@@ -147,12 +151,9 @@ function HeroHall({ tab }) {
   }
 
   function updateTeamSlot(slotIndex, heroId) {
-    setTeams(current => {
-      const next = [...current[teamPreset]]
-      const existing = next.indexOf(heroId)
-      if (existing >= 0 && existing !== slotIndex) next[existing] = next[slotIndex]
-      next[slotIndex] = heroId
-      return { ...current, [teamPreset]: next }
+    dispatch({
+      type: 'team/set-slot',
+      payload: { presetId: teamPreset, slotIndex, heroId: heroId || null },
     })
   }
 
@@ -182,7 +183,7 @@ function HeroHall({ tab }) {
             ))}
           </div>
         ) : <EmptyState icon={<Search size={20} />} title="No heroes found" description="Try a different name, Rank or Aspect filter." size="compact" action={<Button size="small" variant="quiet" onClick={() => { setSearch(''); setRank('All'); setAspect('All') }}>Clear filters</Button>} />}
-        <p className="building-note">Showing {filteredHeroes.length} of {heroStates.length} collected heroes. Select a hero to inspect them, or drag a hero card into a team slot.</p>
+        <p className="building-note">Showing {filteredHeroes.length} of {ownedHeroStates.length} collected heroes. The other documented heroes remain visible in the Summoning Hall and Archive until acquired.</p>
       </div>
     )
   }
@@ -255,7 +256,11 @@ function HeroHall({ tab }) {
           </div>
           <div className="training-controls">
             <div><span className="building-eyebrow">LEVEL PREVIEW</span><p className="building-note">The exact XP curve is still being finalized; this previews level progression.</p></div>
-            <Button disabled={selectedHero.level >= 100} onClick={() => { updateSelected(hero => ({ level: Math.min(100, hero.level + 1) })); addToast({ title: 'Level increased', description: selectedHero.name + ' is now level ' + Math.min(100, selectedHero.level + 1) + ' in this local preview.' }) }}>Preview +1 level</Button>
+            <Button disabled={selectedHero.level >= 100 || !ownedHeroIds.includes(selectedHero.id)} onClick={() => {
+              const nextLevel = Math.min(100, selectedHero.level + 1)
+              dispatch({ type: 'hero/set-level', payload: { heroId: selectedHero.id, level: nextLevel } })
+              addToast({ title: 'Level increased', description: selectedHero.name + ' is now level ' + nextLevel + '. This level is saved locally.' })
+            }}>Preview +1 level</Button>
           </div>
           <div className="breakthrough-track"><SectionHeading title="Breakthrough milestones" detail="A 10% base-stat increase at each milestone, as currently specified." />
             <div className="breakthrough-track__steps">{Array.from({ length: 10 }, (_, index) => (index + 1) * 10).map(level => <span key={level} className={selectedHero.breakthroughs >= level / 10 ? 'is-complete' : selectedHero.level >= level ? 'is-ready' : ''}>{level}</span>)}</div>
@@ -307,27 +312,30 @@ function HeroHall({ tab }) {
     return (
       <div className="building-stack">
         <SectionHeading title="Team formation" detail="Five positions · two front, three back. Drag heroes from the roster into a slot or use the selectors." />
-        <SegmentedControl value={teamPreset} onChange={setTeamPreset} options={Object.keys(teams)} />
+        <SegmentedControl value={teamPreset} onChange={presetId => dispatch({ type: 'team/set-active-preset', payload: presetId })} options={Object.keys(teams)} />
         <div className="formation-grid">{['F1', 'F2', 'B1', 'B2', 'B3'].map((slot, index) => {
           const hero = heroStates.find(item => item.id === team[index])
           return <Paper className="formation-slot" tone="soft" key={slot} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); if (draggedHero) updateTeamSlot(index, draggedHero); setDraggedHero(null) }}>
             <span>{slot}</span><strong>{hero ? hero.name + ' — ' + hero.title : 'Empty slot'}</strong>
-            <label className="building-field">Assigned hero<select value={team[index] ?? ''} onChange={event => updateTeamSlot(index, event.target.value)}><option value="">Empty</option>{heroStates.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+            <label className="building-field">Assigned hero<select value={team[index] ?? ''} onChange={event => updateTeamSlot(index, event.target.value)}><option value="">Empty</option>{ownedHeroStates.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
             <small>{hero ? hero.aspect + ' · ' + hero.rank + ' Rank' : 'Drop a hero here'}</small>
           </Paper>
         })}</div>
-        <div className="team-presets__actions"><Button size="small" onClick={() => addToast({ title: teamPreset + ' preset saved', description: 'This formation is saved for this preview session.' })}>Save {teamPreset} preset</Button></div>
+        <div className="team-presets__actions"><Button size="small" onClick={() => addToast({ title: teamPreset + ' preset saved', description: 'This formation is saved in your local game save.' })}>Confirm {teamPreset} preset</Button></div>
         {renderRoster()}
       </div>
     )
   }
 
   if (tab === 'Showcase') {
-    const showcase = heroStates.find(hero => hero.id === showcaseId) ?? heroStates[0]
+    const showcase = ownedHeroStates.find(hero => hero.id === showcaseId) ?? ownedHeroStates[0] ?? heroStates[0]
     return <div className="building-stack"><SectionHeading title="Sanctuary showcase" detail="Choose the hero displayed on your player profile." />
-      <label className="building-field">Showcase hero<select value={showcaseId} onChange={event => setShowcaseId(event.target.value)}>{heroStates.map(hero => <option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
+      <label className="building-field">Showcase hero<select value={showcaseId} onChange={event => setShowcaseId(event.target.value)}>{ownedHeroStates.map(hero => <option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
       <Paper tone="raised" className="showcase-preview"><span className={'hero-card__portrait aspect-' + showcase.aspect.toLowerCase()}>{showcase.name.slice(0, 1)}</span><span className="building-eyebrow">{showcase.aspect.toUpperCase()} · {showcase.rank} RANK</span><h3 className="font-accent">{showcase.name} — {showcase.title}</h3><p>{showcase.role}</p>
-        <Button onClick={() => addToast({ title: 'Showcase updated', description: showcase.name + ' is your local profile showcase hero.' })}>Set as showcase hero</Button>
+        <Button onClick={() => {
+          dispatch({ type: 'profile/update', payload: { showcaseHeroId: showcase.id } })
+          addToast({ title: 'Showcase updated', description: showcase.name + ' is now saved as your profile showcase hero.' })
+        }}>Set as showcase hero</Button>
       </Paper>
     </div>
   }
