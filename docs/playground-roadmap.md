@@ -44,11 +44,11 @@ The UI Playground is the visual development area for reusable React components a
 
 ### Player HUD
 
-- Player profile widget opens a modal with a locally editable display name, CSS-only avatar choices, example account statistics and a small most-used-heroes section.
+- Player profile widget opens a modal with a locally editable display name, CSS-only avatar choices persisted in browser local storage, example account statistics and a small most-used-heroes section.
 - Resource values are separate individual widgets, not a shared enclosing panel. The main currency is named **Aether**.
 - Inventory shortcut opens a centered modal with example resources and category filters.
 - Mailbox shortcut opens a right-side drawer with example messages, unread states and local reward-claim interactions.
-- Events and Settings remain visual shortcuts/placeholders.
+- Events opens the Harbour directly on its Events tab. Settings opens a modal with General, Audio, Gameplay and Data preferences, persisted locally in the browser.
 - Quests shortcut lives in the bottom-left corner. It opens a centered modal containing Daily, Weekly and Achievement sections with example tasks, progress bars and local claim states.
 - The Quest Board orb and the Quests HUD shortcut lead to the same Quests modal.
 
@@ -68,7 +68,7 @@ The in-app roadmap is data-driven by `src/playground/data/roadmap.js`. Each entr
 - Spirit Sanctuary: a local sample companion collection with Aspect identities and profile details; deterministic Aspect-aligned hatch previews; Companion Feed level-up previews; and ability-slot placeholders. Companion names, hatch probabilities, duplicate handling, attributes, ability effects and Feed costs remain illustrative or undecided. No hunger or maintenance timer is introduced.
 - Shrine: manual Hero Shard quantity selection, conversion preview and confirmation, Remembrance Sigil balance, and a selected-hero shard shop. The conversion ratio and shop prices shown are illustrative placeholders. The lifetime milestone screen is a deferred placeholder, matching the design decision to leave collection reward tracks out of the first draft.
 - Combat: campaign stages with known formations can open a dedicated battle presentation showing the five-position hero formation, enemy units, Health bars, Ultimate gauges, sample status indicators, wave selection, display-speed controls, a result preview and example damage / healing breakdown. This is deliberately presentation-only: the continuous action queue, damage, healing, status application / reactions, victory logic and rewards are not implemented yet.
-- Account and meta progression: first-launch tutorial, Account Level, offline campaign rewards, save/load feedback and settings.
+- Account and meta progression: first-launch tutorial preview is implemented and remembers completion locally; Account Level, offline campaign rewards and persistent game save/load remain unfinished. Settings preferences and profile identity are stored locally, separately from game progress.
 - Future online features: public profiles, friends, energy gifts, asynchronous Arena and leaderboards.
 
 The town/navigation surface, shared HUD interactions, reusable notification / empty-state foundations and first-pass tabbed building workspaces are prototypes at this stage. Example quantities, building rewards, profile statistics, mailbox contents and quest progress are local presentation data. The 25 hero definitions and skill descriptions are sourced from the documented hero roster, while their current level, experience, equipment and team assignments in the Playground are demo state, not connected to save data or game systems.

@@ -212,6 +212,11 @@ export const roadmapSections = [
         "id": "resource-bindings",
         "label": "Connect HUD values to player resource data",
         "done": false
+      },
+      {
+        "id": "profile-local-persistence",
+        "label": "Persist profile display name and CSS avatar in browser local storage",
+        "done": true
       }
     ]
   },
@@ -712,7 +717,7 @@ export const roadmapSections = [
       {
         "id": "tutorial",
         "label": "First-launch guided tutorial",
-        "done": false
+        "done": true
       },
       {
         "id": "account-level",
@@ -727,7 +732,7 @@ export const roadmapSections = [
       {
         "id": "settings-screen",
         "label": "Settings screen and preferences",
-        "done": false
+        "done": true
       },
       {
         "id": "save-feedback",

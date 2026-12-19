@@ -1351,9 +1351,9 @@ function Shrine({ tab }) {
   )
 }
 
-function BuildingWorkspace({ building }) {
+function BuildingWorkspace({ building, initialTab }) {
   const tabs = tabDefinitions[building.id] ?? ['Overview']
-  const [activeTab,setActiveTab]=useState(tabs[0])
+  const [activeTab,setActiveTab]=useState(() => initialTab ?? tabs[0])
   const title = building.name
   let content
   switch(building.id) {

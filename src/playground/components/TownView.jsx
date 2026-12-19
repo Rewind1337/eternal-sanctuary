@@ -10,6 +10,7 @@ import './TownView.scss'
 function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
   const [selectedBuilding, setSelectedBuilding] = useState(null)
+  const [selectedBuildingTab, setSelectedBuildingTab] = useState(null)
   const viewportRef = useRef(null)
   const scrollRef = useRef(null)
 
@@ -43,8 +44,11 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
-  function openBuilding(building) {
-    if (building.unlocked) setSelectedBuilding(building)
+  function openBuilding(building, initialTab = null) {
+    if (building.unlocked) {
+      setSelectedBuilding(building)
+      setSelectedBuildingTab(initialTab)
+    }
   }
 
   return (
@@ -99,17 +103,18 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
         isQuestsOpen={isQuestsOpen}
         onOpenQuests={onOpenQuests}
         onCloseQuests={onCloseQuests}
+        onOpenEvents={() => openBuilding(buildings.find(building => building.id === 'harbour'), 'Events')}
       />
 
       <Modal
         isOpen={Boolean(selectedBuilding)}
-        onClose={() => setSelectedBuilding(null)}
+        onClose={() => { setSelectedBuilding(null); setSelectedBuildingTab(null) }}
         eyebrow="SANCTUARY BUILDING"
         title={selectedBuilding?.name ?? ''}
         description={selectedBuilding?.description}
         size="large"
       >
-        {selectedBuilding && <BuildingWorkspace building={selectedBuilding} />}
+        {selectedBuilding && <BuildingWorkspace building={selectedBuilding} initialTab={selectedBuildingTab} />}
       </Modal>
     </section>
   )

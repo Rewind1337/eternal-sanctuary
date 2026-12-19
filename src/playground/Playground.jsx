@@ -2,6 +2,7 @@ import { useState } from 'react'
 import PlaygroundHeader from './components/PlaygroundHeader.jsx'
 import RoadmapDrawer from './components/RoadmapDrawer.jsx'
 import TownView from './components/TownView.jsx'
+import TutorialGuide from './components/TutorialGuide.jsx'
 import './Playground.scss'
 
 function Playground() {
@@ -22,6 +23,8 @@ function Playground() {
           onCloseQuests={() => setIsQuestsOpen(false)}
         />
       </main>
+
+      <TutorialGuide />
 
       <RoadmapDrawer
         isOpen={isRoadmapOpen}

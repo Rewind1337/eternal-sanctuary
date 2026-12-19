@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Modal from '../../components/Modal.jsx'
 import AvatarOrb from './AvatarOrb.jsx'
 import ProfileModal from './ProfileModal.jsx'
@@ -8,6 +8,30 @@ function ProfileWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const [displayName, setDisplayName] = useState('Sanctuary Keeper')
   const [avatar, setAvatar] = useState('moon')
+  const [profileLoaded, setProfileLoaded] = useState(false)
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('eternal-sanctuary-profile')
+      if (saved) {
+        const profile = JSON.parse(saved)
+        if (typeof profile.displayName === 'string' && profile.displayName.trim()) setDisplayName(profile.displayName)
+        if (typeof profile.avatar === 'string') setAvatar(profile.avatar)
+      }
+    } catch {
+      // Ignore unavailable or malformed profile data.
+    }
+    setProfileLoaded(true)
+  }, [])
+
+  useEffect(() => {
+    if (!profileLoaded) return
+    try {
+      window.localStorage.setItem('eternal-sanctuary-profile', JSON.stringify({ displayName, avatar }))
+    } catch {
+      // Keep profile editing available for this session if storage is unavailable.
+    }
+  }, [displayName, avatar, profileLoaded])
 
   return (
     <>

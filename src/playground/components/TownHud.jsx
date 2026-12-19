@@ -13,7 +13,7 @@ const currencies = [
   { id: 'energy', label: 'Expedition Energy', value: '8 / 10', icon: 'expedition-energy' },
 ]
 
-function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
+function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenEvents }) {
   return (
     <div className="town-hud" data-town-ui aria-label="Town interface preview">
       <ProfileWidget />
@@ -36,8 +36,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
           className="town-hud__shortcut"
           variant="hud"
           icon={<Sprite name="actions:events" size={17} />}
-          disabled
-          title="Events are not implemented yet"
+          onClick={onOpenEvents}
         >
           Events
         </Button>

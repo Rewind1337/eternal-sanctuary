@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react'
+import { SlidersHorizontal, ShieldCheck, Database } from 'lucide-react'
+import Button from '../../components/Button.jsx'
+import Modal from '../../components/Modal.jsx'
+import Paper from '../../components/Paper.jsx'
+import Tabs from '../../components/Tabs.jsx'
+import { useToast } from '../../components/ToastProvider.jsx'
+import './SettingsWidget.scss'
+
+const defaultSettings = {
+  musicEnabled: true,
+  soundEnabled: true,
+  masterVolume: 70,
+  reducedMotion: false,
+  confirmBeforeSpend: true,
+  battleSpeed: '1×',
+}
+
+const settingsTabs = ['General', 'Audio', 'Gameplay', 'Data']
+
+function SettingsWidget() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState('General')
+  const [settings, setSettings] = useState(defaultSettings)
+  const [loaded, setLoaded] = useState(false)
+  const [lastSaved, setLastSaved] = useState('')
+  const addToast = useToast()
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem('eternal-sanctuary-settings')
+      if (saved) setSettings({ ...defaultSettings, ...JSON.parse(saved) })
+    } catch {
+      // Ignore unavailable or malformed local settings and use defaults.
+    }
+    setLoaded(true)
+  }, [])
+
+  useEffect(() => {
+    if (!loaded) return
+    try {
+      window.localStorage.setItem('eternal-sanctuary-settings', JSON.stringify(settings))
+    } catch {
+      // The settings remain usable for the current session if storage is unavailable.
+    }
+  }, [settings, loaded])
+
+  function updateSetting(key, value) {
+    setSettings(current => ({ ...current, [key]: value }))
+  }
+
+  function saveSettings() {
+    try {
+      window.localStorage.setItem('eternal-sanctuary-settings', JSON.stringify(settings))
+      setLastSaved(new Date().toLocaleTimeString())
+      addToast({ title: 'Preferences saved', description: 'Your settings are stored in this browser.' })
+    } catch {
+      addToast({ title: 'Could not save preferences', description: 'Browser storage is unavailable in this session.', variant: 'warning' })
+    }
+  }
+
+  function resetSettings() {
+    setSettings(defaultSettings)
+    setLastSaved('')
+    addToast({ title: 'Preferences reset', description: 'Default settings have been restored.' })
+  }
+
+  return (
+    <>
+      <Button className="town-hud__settings" variant="hud" icon={<SlidersHorizontal size={17} />} onClick={() => setIsOpen(true)}>
+        Settings
+      </Button>
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} eyebrow="SANCTUARY PREFERENCES" title="Settings" description="Adjust local presentation and gameplay preferences." size="large">
+        <div className="settings-modal">
+          <Tabs tabs={settingsTabs} value={activeTab} onChange={setActiveTab} ariaLabel="Settings categories" />
+          {activeTab === 'General' && <div className="settings-section">
+            <Paper tone="soft" className="settings-option"><div><strong>Reduced motion</strong><small>Prefer calmer transitions and fewer animated effects.</small></div><input type="checkbox" checked={settings.reducedMotion} onChange={event => updateSetting('reducedMotion', event.target.checked)} /></Paper>
+            <Paper tone="soft" className="settings-option"><div><strong>Confirm before spending</strong><small>Show a confirmation step before spending rare resources.</small></div><input type="checkbox" checked={settings.confirmBeforeSpend} onChange={event => updateSetting('confirmBeforeSpend', event.target.checked)} /></Paper>
+          </div>}
+          {activeTab === 'Audio' && <div className="settings-section">
+            <Paper tone="soft" className="settings-option"><div><strong>Music</strong><small>Background music preference.</small></div><input type="checkbox" checked={settings.musicEnabled} onChange={event => updateSetting('musicEnabled', event.target.checked)} /></Paper>
+            <Paper tone="soft" className="settings-option"><div><strong>Sound effects</strong><small>Interface and gameplay sound effects.</small></div><input type="checkbox" checked={settings.soundEnabled} onChange={event => updateSetting('soundEnabled', event.target.checked)} /></Paper>
+            <Paper tone="soft" className="settings-volume"><div><strong>Master volume</strong><span>{settings.masterVolume}%</span></div><input type="range" min="0" max="100" value={settings.masterVolume} onChange={event => updateSetting('masterVolume', Number(event.target.value))} /></Paper>
+          </div>}
+          {activeTab === 'Gameplay' && <div className="settings-section">
+            <Paper tone="soft" className="settings-option"><div><strong>Default battle speed</strong><small>Initial speed used by the battle presentation.</small></div><Tabs tabs={['1×', '2×']} value={settings.battleSpeed} onChange={value => updateSetting('battleSpeed', value)} size="small" /></Paper>
+            <p className="settings-note">These are local preferences. The real combat engine and unlock rules for additional speeds are not implemented yet.</p>
+          </div>}
+          {activeTab === 'Data' && <div className="settings-section">
+            <Paper tone="soft" className="settings-data-card"><Database size={22}/><div><strong>Browser preferences</strong><p>Settings are saved locally in this browser. Game progress, account data and cloud synchronisation are not connected yet.</p>{lastSaved && <small>Last saved: {lastSaved}</small>}</div></Paper>
+            <Paper tone="soft" className="settings-data-card"><ShieldCheck size={22}/><div><strong>Save data status</strong><p>No permanent game save has been created by this Playground preview.</p><Button size="small" variant="quiet" onClick={() => window.dispatchEvent(new Event("eternal-sanctuary:replay-tutorial"))}>Replay introduction</Button></div></Paper>
+          </div>}
+          <div className="settings-modal__footer"><Button variant="quiet" onClick={resetSettings}>Reset defaults</Button><Button onClick={saveSettings}>Save preferences</Button></div>
+        </div>
+      </Modal>
+    </>
+  )
+}
+
+export default SettingsWidget
