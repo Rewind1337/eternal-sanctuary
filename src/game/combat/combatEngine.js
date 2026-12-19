@@ -25,7 +25,7 @@ const ALLY_PATTERNS = new Set(['all-allies', 'lowest-health-ally', 'random-ally'
 
 const REACTION_NAMES = {
   'Rooted+Soaked': 'Mirebloom',
-  'Rooted+Jammed': 'Rootbreaker',
+  'Jammed+Rooted': 'Rootbreaker',
   'Rooted+Unravelled': 'Nightbloom',
   'Rooted+Soulmarked': 'Soulbloom',
   'Jammed+Soaked': 'Corrosion',
@@ -355,7 +355,7 @@ function removeOnePositiveBuff(state, unit) {
 
 function copyOnePositiveBuff(state, fromUnit, toUnit) {
   const status = fromUnit.statuses.find(isBuff)
-  if (!status || !isAlive(toUnit)) return
+  if (!status || !isAlive(toUnit) || getEffectiveStats(toUnit).buffBlocked) return
   toUnit.statuses.push({
     ...status,
     effects: { ...status.effects },
@@ -407,6 +407,8 @@ function resolveReaction(state, actor, target, skill, firstStatus, secondStatus,
       break
     case 'Soultide':
       addTemporaryStatus(state, actor, 'Soultide', 'buff', 1, { damageToShieldRatio: 0.1 })
+      const soultide = getStatus(actor, 'Soultide')
+      if (soultide) soultide.targetId = target.id
       break
     case 'Overdrive':
       grantGauge(state, actor, 25, 'Overdrive')
@@ -465,7 +467,7 @@ function applyPrimaryStatus(state, actor, target, incoming, skill, rng) {
   const chance = incoming.id === 'Bleed'
     ? 100
     : clamp(incoming.chance + getEffectiveStats(actor).effectAccuracy - getEffectiveStats(target).effectResistance, 0, 100)
-  if (rng() * 100 >= chance) {
+  if (chance < 100 && rng() * 100 >= chance) {
     appendEvent(state, { type: 'status-resisted', sourceId: actor.id, targetId: target.id, statusId: incoming.id, chance })
     return false
   }
@@ -501,15 +503,19 @@ function applyPrimaryStatus(state, actor, target, incoming, skill, rng) {
 }
 
 function applyLifeLeech(state, actor, target, actualDamage) {
-  if (!actualDamage || !hasStatus(target, 'Soulmarked')) return
-  const leech = 10 + getEffectiveStats(actor).lifeLeechBonus
-  const healed = healUnit(state, actor, actor, actualDamage * leech / 100, 'Soulmarked')
-  const shieldRatio = getEffectiveStats(actor).damageToShieldRatio
+  if (!actualDamage) return
+  const marked = hasStatus(target, 'Soulmarked')
+  const soultide = getStatus(actor, 'Soultide')
+  const soultideApplies = soultide?.targetId === target.id
+  const healed = marked
+    ? healUnit(state, actor, actor, actualDamage * (10 + getEffectiveStats(actor).lifeLeechBonus) / 100, 'Soulmarked')
+    : 0
+  const shieldRatio = soultideApplies ? 0.1 : 0
   if (shieldRatio > 0) addShield(state, actor, actor, actualDamage * shieldRatio, 'Soultide')
-  if (healed > 0 || shieldRatio > 0) appendEvent(state, { type: 'life-leech', sourceId: actor.id, targetId: target.id, amount: healed })
+  if (healed > 0 || shieldRatio > 0) appendEvent(state, { type: 'life-leech', sourceId: actor.id, targetId: target.id, amount: healed, shield: shieldRatio > 0 ? Math.round(actualDamage * shieldRatio) : 0 })
 }
 
-function resolveSupport(state, actor, effect, skill, resultContext, rng) {
+function resolveSupport(state, actor, effect, skill, rng) {
   const targets = resolveAllyTargets(actor, state, effect.target ?? 'self', rng)
   if (!targets.length) return
 
@@ -590,15 +596,16 @@ function resolveSkillExtras(state, actor, skill, context) {
   }
 }
 
-function resolveSkill(state, actor, skill, rng) {
+function resolveSkill(state, actor, skill, slot, rng) {
   const pattern = skill.targetPattern
   const supportsOnly = ALLY_PATTERNS.has(pattern) && !skill.damageCoefficients?.length
   const targets = skill.damageCoefficients?.length && !supportsOnly
     ? resolveEnemyTargets(actor, state, pattern, { rng, bypassFrontline: skill.bypassFrontline })
     : []
-  const snapshots = Object.fromEntries(targets.map(target => [target.id, {
-    has: id => hasStatus(target, id),
-  }]))
+  const snapshots = Object.fromEntries(targets.map(target => {
+    const statusIds = new Set(target.statuses.filter(status => status.turnsRemaining > 0).map(status => status.id))
+    return [target.id, { has: id => statusIds.has(id) }]
+  }))
   const damageByTarget = {}
   const receivedHitTargets = new Set()
 
@@ -651,12 +658,12 @@ function resolveSkill(state, actor, skill, rng) {
   }
 
   resolveSkillExtras(state, actor, skill, { targets, snapshots, damageByTarget })
-  if (skill.support) skill.support.forEach(effect => resolveSupport(state, actor, effect, skill, { targets, snapshots, damageByTarget }, rng))
+  if (skill.support) skill.support.forEach(effect => resolveSupport(state, actor, effect, skill, rng))
   appendEvent(state, {
     type: 'skill',
     sourceId: actor.id,
     skillName: skill.name,
-    skillSlot: actor.gauge >= actor.ultimateThreshold ? 'ultimate' : 'basic',
+    skillSlot: slot,
     targetIds: targets.map(target => target.id),
     damageByTarget,
   })
@@ -757,7 +764,7 @@ export function advanceBattle(previousState, options = {}) {
   }
 
   if (isUltimate) actor.gauge = 0
-  resolveSkill(state, actor, skill, rng)
+  resolveSkill(state, actor, skill, isUltimate ? 'ultimate' : 'basic', rng)
   if (!isUltimate) grantGauge(state, actor, 25, 'Basic Attack')
 
   decrementTurnStatuses(actor, actionId)
