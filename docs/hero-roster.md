@@ -199,8 +199,8 @@ Individual heroes vary slightly around these rank baselines to support different
 ### Rook — The Saltwind Duelist
 
 - **Starting Rank:** A
-- **Theme / role:** A fast coastal salvager and duelist who fights with a hooked blade, using sudden shifts in momentum to overwhelm one target.
-- **Combat identity:** A fast, precision-based single-target finisher that exploits Soaked targets.
+- **Theme / role:** A fast coastal salvager and duelist who fights with a hooked blade, using sudden shifts in momentum to overwhelm a chain of opponents.
+- **Combat identity:** A fast sequential-chain attacker whose opening strike is strongest and whose bounces spread damage across additional enemies.
 - **Primary Attribute:** Focus
 - **Ideal workplaces:** Harbour / Lighthouse — Salvage Diver; Alchemical Laboratory — Reagent Finder.
 - **Base attributes:** Power 31 · Magic 34 · Focus 55 (**Total: 120**)
@@ -218,7 +218,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Harbour / Lighthouse — Deep-Sea Navigator; Grand Archive — Oceanic Lorekeeper.
 - **Base attributes:** Power 36 · Magic 70 · Focus 34 (**Total: 140**)
 - **Base combat stats:** Health 1,300 · Defence 64 · Speed 116
-- **Basic Attack — Deep Current [Targeting: two-random] [Scaling: Magic]:** Deals **105% Magic** damage to two randomly selected enemies and applies Soaked for 1 Turn. Enemies that are Rooted when hit take **15% more damage**.
+- **Basic Attack — Deep Current [Targeting: two-random] [Scaling: Magic]:** Deals **130% Magic** damage to two randomly selected enemies and applies Soaked for 1 Turn. Enemies that are Rooted when hit take **15% more damage**.
 - **Ultimate — Leviathan's Wake [Targeting: all-enemies] [Scaling: Magic]:** Deals **100% Magic** damage to all enemies. Soaked enemies take **30% more damage** from this attack.
 - **Noteworthy:** Both attacks interact with Soaked; her multi-target Basic Attack helps prepare the entire enemy group for her Ultimate.
 
@@ -249,7 +249,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Base attributes:** Power 50 · Magic 25 · Focus 30 (**Total: 105**)
 - **Base combat stats:** Health 1,120 · Defence 56 · Speed 98
 - **Basic Attack — Hammer Blow [Targeting: single] [Scaling: Power]:** Deals **135% Power** damage to one enemy.
-- **Ultimate — Furnace Slam [Targeting: adjacent] [Scaling: Power]:** Slams the ground with a heated hammer, dealing **100% Power** damage to one selected enemy and all enemies adjacent to it.
+- **Ultimate — Furnace Slam [Targeting: adjacent] [Scaling: Power]:** Slams the ground with a heated hammer, dealing **100% Power** damage to the primary target and **60% Power** damage to each enemy adjacent to it.
 - **Noteworthy:** Simple, reliable area pressure without conditional effects.
 
 ### Vexa — The Copper Hound
@@ -330,7 +330,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Grand Archive — Occult Archivist; Alchemical Laboratory — Transmutation Researcher.
 - **Base attributes:** Power 27 · Magic 58 · Focus 35 (**Total: 120**)
 - **Base combat stats:** Health 1,120 · Defence 52 · Speed 109
-- **Basic Attack — Margin of Erasure [Targeting: random-two] [Scaling: Magic]:** Deals **2 × 75% Magic** damage to two randomly selected enemies, with one hit each and has a **60% chance** to apply Unravelled for 1 Turn.
+- **Basic Attack — Margin of Erasure [Targeting: two-random] [Scaling: Magic]:** Deals **110% Magic** damage to two randomly selected enemies, with one hit each, and has a **60% chance** to apply Unravelled for 1 Turn.
 - **Ultimate — Unwritten Sentence [Targeting: all-enemies] [Scaling: Magic]:** Deals **100% Magic** damage to all enemies. Unravelled enemies take **20% more damage**.
 - **Noteworthy:** A status-oriented area attacker with a clear but situational damage payoff.
 
