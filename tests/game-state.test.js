@@ -336,7 +336,7 @@ test('records complete summon batches and enforces introductory guarantees', () 
   const finalIntroBatch = recordBatch(secondBatch, createPulls(21, 5))
   assert.equal(finalIntroBatch.gacha.totalSummons, 25)
   assert.equal(finalIntroBatch.gacha.introSObtained, true)
-  assert.equal(finalIntroBatch.gacha.history[0].rank, 'S')
+  assert.equal(finalIntroBatch.gacha.history.find(pull => pull.pullNumber === 25).rank, 'S')
 
   const permanentPull = recordBatch(finalIntroBatch, createPulls(26, 1))
   assert.equal(permanentPull.gacha.totalSummons, 26)
