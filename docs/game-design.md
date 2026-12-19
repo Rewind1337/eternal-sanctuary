@@ -1010,7 +1010,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Town navigation:** No conventional side/bottom navigation. Camera movement is zone-based; selecting a building focuses its area and opens a large modal interface over the town. Floating widgets use a corner layout: profile/avatar top-left, currencies/resources top-centre/right, mailbox/events top-right and settings bottom-right.
 - **Mission Board:** A physical town noticeboard, not a tenth building or floating HUD panel. Its proposed location is beside a main path at the edge of the central plaza.
 - **Summoning:** Dedicated ninth building (working name Summoning Hall), unlocked very early and required in the first playable version. First summon of a hero grants the full hero; later copies grant that hero's Hero Shards.
-- **Mission Board:** Daily quests, weekly quests and achievements are accessible from a board within the town. Tasks are optional but important long-term rewards; Aethermarks and hero XP scale with Account Level.
+- **Mission Board activities:** The physical board provides daily quests, weekly quests and achievements. Tasks are optional but important long-term rewards; Aethermarks and hero XP scale with Account Level.
 - **Tutorial:** Required first-time guided sequence using the permanent account. Tutorial summons and campaign clears remain part of the player's normal progress.
 - **Hero profile display:** The player can select one owned hero as a showcase hero, separately from their profile avatar.
 - **Hero management UI:** Roster grid with sorting/filters; hero detail tabs Overview, Skills, Training and Equipment; drag-and-drop five-slot team formation and three saved team presets.
