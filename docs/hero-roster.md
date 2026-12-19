@@ -103,7 +103,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Skill progression:** Basic Attack and Ultimate each have their own independent eight-node path using shared upgrade templates and level gates. Nodes 1/5 improve coefficients, 3/7 improve status chance or an effect-specific numerical fallback, and 2/4/6/8 adjust Ultimate gauge economy. Skill upgrades use manuals matching the skill's scaling attribute.
 - **Hero enhancement:** Every hero uses the same eight-node template. Primary-attribute nodes resolve from the hero's Primary Attribute; all other nodes are shared across the roster. See `game-design.md` for the node table and effects.
 - **Sprite prompts:** Use the multi-crop prompt workflow in [`prompting.txt`](prompting.txt) to generate one reusable image sheet per hero, from which the full-body sprite, bust portrait and face close-up can be cropped.
-- **Promotion:** Every hero can eventually be promoted to S. Promotion is separate from levels and breakthroughs and uses Aethermarks, rank materials and hero-specific fragments. Duplicate summons become fragments but are not mandatory.
+- **Promotion:** Every hero can eventually be promoted to S. Promotion is separate from levels and breakthroughs and uses Aethermarks, rank materials and Hero Shards. Duplicate summons become Hero Shards but are not mandatory.
 - **Scaling source:** Every skill explicitly names its scaling source and all coefficients use that stat directly. The hero's Primary Attribute is the default; a skill may deliberately choose another of Power, Magic or Focus. Health and Speed are possible special scaling sources for future skills, but are not used in this first batch.
 - **Base calculation:** A skill dealing 200% Focus damage uses the hero's Focus × 2.00 as its starting value. There is no Attack conversion stat.
 - **Coefficient caveat:** Percentages are explicit first-pass balance values. They should be tested against the attribute totals, upgrade effects and target Defence formula before final tuning.
@@ -156,7 +156,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A thornweaver who cultivates defensive hedges and turns them into precise, living weapons.
 - **Combat identity:** A single-target Rooted specialist whose Ultimate punishes controlled enemies.
 - **Primary Attribute:** Magic
-- **Ideal workplaces:** Conservatory — Botanical Researcher; Grand Archive — Botanical Scholar.
+- **Ideal workplaces:** Conservatory — Botanical Researcher; Grand Archive — Botanical Cataloguer.
 - **Base attributes:** Power 28 · Magic 57 · Focus 35 (**Total: 120**)
 - **Base combat stats:** Health 1,150 · Defence 54 · Speed 108
 - **Basic Attack — Thornweave [Targeting: single] [Scaling: Magic]:** Deals **145% Magic** damage to one enemy and has a **60% chance** to apply Rooted for 1 Turn.
@@ -182,7 +182,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** An ancient spirit embodying the first living grove; a battlefield controller who spreads Rooted across enemy groups.
 - **Combat identity:** A high-rank area controller whose skills benefit from Aspect-status combinations.
 - **Primary Attribute:** Magic
-- **Ideal workplaces:** Conservatory — Verdant Warden; Spirit Inn / Shrine — Life Ritualist.
+- **Ideal workplaces:** Conservatory — Verdant Warden; Shrine — Life Ritualist.
 - **Base attributes:** Power 35 · Magic 72 · Focus 33 (**Total: 140**)
 - **Base combat stats:** Health 1,340 · Defence 67 · Speed 113
 - **Basic Attack — Verdant Pulse [Targeting: single] [Scaling: Magic]:** Deals **165% Magic** damage to one enemy and applies Rooted for 1 Turn. If the target is Soaked when hit, this attack deals **20% more damage**.
@@ -225,7 +225,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A current-dancer who spreads Soaked through enemy formations and amplifies follow-up damage.
 - **Combat identity:** An area-damage specialist who prepares enemies with Soaked.
 - **Primary Attribute:** Magic
-- **Ideal workplaces:** Harbour / Lighthouse — Current Cartographer; Grand Archive — Tidal Researcher.
+- **Ideal workplaces:** Harbour / Lighthouse — Current Cartographer; Grand Archive — Oceanic Archivist.
 - **Base attributes:** Power 29 · Magic 59 · Focus 32 (**Total: 120**)
 - **Base combat stats:** Health 1,140 · Defence 54 · Speed 110
 - **Basic Attack — Current Lash [Targeting: random-one] [Scaling: Magic]:** Deals **145% Magic** damage to one randomly selected enemy and has a **60% chance** to apply Soaked for 1 Turn.
@@ -320,7 +320,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** An ancient self-maintaining engine whose purpose has been forgotten, but whose mechanisms continue to adapt and execute flawless calculations.
 - **Combat identity:** A high-rank disruptor who builds Jammed pressure and converts it into area damage.
 - **Primary Attribute:** Focus
-- **Ideal workplaces:** Forge / Armory — Arcane Mechanist; Grand Archive — Ancient-Machine Researcher.
+- **Ideal workplaces:** Forge / Armory — Arcane Mechanist; Grand Archive — Machine Historian.
 - **Base attributes:** Power 36 · Magic 40 · Focus 64 (**Total: 140**)
 - **Base combat stats:** Health 1,380 · Defence 72 · Speed 108
 - **Basic Attack — Clockwork Verdict [Targeting: single] [Scaling: Focus]:** Deals **170% Focus** damage to one enemy and applies Jammed for 1 Turn. If the target is Unravelled when hit, this attack deals **20% more damage**.
@@ -337,7 +337,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A quiet lantern keeper who tends the paths that disappear into the mist beyond the sanctuary.
 - **Combat identity:** A fragile single-target debuffer who introduces Unravelled.
 - **Primary Attribute:** Magic
-- **Ideal workplace:** Spirit Inn / Shrine — Lantern Keeper.
+- **Ideal workplace:** Shrine — Lantern Keeper.
 - **Base attributes:** Power 24 · Magic 42 · Focus 24 (**Total: 90**)
 - **Base combat stats:** Health 850 · Defence 40 · Speed 107
 - **Basic Attack — Gloam Spark [Targeting: single] [Scaling: Magic]:** Deals **110% Magic** damage to one enemy and has a **40% chance** to apply Unravelled for 1 Turn.
@@ -363,7 +363,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** An archivist who weakens enemy resistance to status effects, setting up the team's more specialized applications.
 - **Combat identity:** An area debuffer who spreads Unravelled and punishes affected enemies.
 - **Primary Attribute:** Magic
-- **Ideal workplaces:** Grand Archive — Occult Archivist; Alchemical Laboratory — Transmutation Researcher.
+- **Ideal workplaces:** Grand Archive — Occult Archivist; Alchemical Laboratory — Transmutation Specialist.
 - **Base attributes:** Power 27 · Magic 58 · Focus 35 (**Total: 120**)
 - **Base combat stats:** Health 1,120 · Defence 52 · Speed 109
 - **Basic Attack — Margin of Erasure [Targeting: random-two] [Scaling: Magic]:** Deals **105% Magic** damage to two randomly selected enemies, with one hit each, and has a **60% chance** to apply Unravelled for 1 Turn.
@@ -376,7 +376,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A wandering medium who carries a collection of abandoned names and speaks with things that no longer have a place in the world.
 - **Combat identity:** A damage-and-healing hybrid whose Ultimate converts offensive output into team recovery.
 - **Primary Attribute:** Focus
-- **Ideal workplaces:** Spirit Inn / Shrine — Spirit Medium; Grand Archive — Name Archivist.
+- **Ideal workplaces:** Shrine — Spirit Medium; Grand Archive — Name Archivist.
 - **Base attributes:** Power 32 · Magic 36 · Focus 52 (**Total: 120**)
 - **Base combat stats:** Health 1,180 · Defence 57 · Speed 102
 - **Basic Attack — Name Unspoken [Targeting: single] [Ally Targeting: lowest-health-ally] [Scaling: Focus]:** Deals **140% Focus** damage to one enemy and restores Health to the living ally with the lowest current Health equal to **25% Focus**.
@@ -389,7 +389,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A mysterious sovereign of the Hollow, associated with the silence that remains after the world forgets something ever existed.
 - **Combat identity:** A fast, high-output Hollow caster who exploits Unravelled and Soulmarked combinations.
 - **Primary Attribute:** Magic
-- **Ideal workplaces:** Spirit Inn / Shrine — Keeper of Forgotten Names; Spirit Sanctuary — Soul Tender.
+- **Ideal workplaces:** Shrine — Keeper of Forgotten Names; Spirit Sanctuary — Soul Tender.
 - **Base attributes:** Power 32 · Magic 73 · Focus 35 (**Total: 140**)
 - **Base combat stats:** Health 1,260 · Defence 60 · Speed 120
 - **Basic Attack — Silence Thread [Targeting: single] [Scaling: Magic]:** Deals **175% Magic** damage to one enemy and applies Unravelled for 1 Turn. If the target is Soulmarked when hit, this attack deals **20% more damage**.
@@ -406,7 +406,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A young shrine attendant who tends lanterns and helps visitors find their way through the sanctuary at night.
 - **Combat identity:** A simple dedicated healer with a small single-target heal and a team-wide healing Ultimate.
 - **Primary Attribute:** Magic
-- **Ideal workplace:** Spirit Inn / Shrine — Shrine Attendant.
+- **Ideal workplace:** Shrine — Shrine Attendant.
 - **Base attributes:** Power 26 · Magic 40 · Focus 24 (**Total: 90**)
 - **Base combat stats:** Health 910 · Defence 46 · Speed 99
 - **Basic Attack — Candleglow [Targeting: single] [Ally Targeting: lowest-health-ally] [Scaling: Magic]:** Deals **110% Magic** damage to one enemy and restores Health to the living ally with the lowest current Health equal to **25% Magic**.
@@ -432,7 +432,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A scribe of radiant scripture who records old prayers and turns their meaning into focused beams of light.
 - **Combat identity:** A Soulmarked setup specialist whose area Ultimate converts marked targets into team sustain.
 - **Primary Attribute:** Focus
-- **Ideal workplaces:** Grand Archive — Sacred Scribe; Spirit Inn / Shrine — Ritual Scholar.
+- **Ideal workplaces:** Grand Archive — Sacred Scribe; Shrine — Ritual Scholar.
 - **Base attributes:** Power 30 · Magic 42 · Focus 48 (**Total: 120**)
 - **Base combat stats:** Health 1,140 · Defence 53 · Speed 112
 - **Basic Attack — Golden Script [Targeting: single] [Scaling: Focus]:** Deals **145% Focus** damage to one enemy and has a **60% chance** to apply Soulmarked for 1 Turn.
@@ -458,7 +458,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A herald of the first sunrise who marks priority targets and converts their vulnerability into team-wide sustain.
 - **Combat identity:** A high-rank damage-support hybrid who marks priority targets and sustains allies through damage.
 - **Primary Attribute:** Magic
-- **Ideal workplaces:** Spirit Inn / Shrine — Dawn Healer; Spirit Sanctuary — Spirit Guide.
+- **Ideal workplaces:** Shrine — Dawn Healer; Spirit Sanctuary — Spirit Guide.
 - **Base attributes:** Power 34 · Magic 72 · Focus 34 (**Total: 140**)
 - **Base combat stats:** Health 1,400 · Defence 76 · Speed 110
 - **Basic Attack — First Radiance [Targeting: single] [Ally Targeting: lowest-health-ally] [Scaling: Magic]:** Deals **165% Magic** damage to one enemy and applies Soulmarked for 1 Turn. If the target is Unravelled when hit, the living ally with the lowest current Health is healed for **25% Magic**.
