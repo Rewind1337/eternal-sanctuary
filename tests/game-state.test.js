@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import gameReducer from '../src/game/state/gameReducer.js'
 import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from '../src/game/state/initialGameState.js'
+import { buildingWorkspaceDefinitions } from '../src/game/data/buildingWorkspaces.js'
 import { loadGame, normalizeGameState, parseGameSave, saveGame, serializeGameSave } from '../src/game/state/saveService.js'
 
 function createStorage(initialEntries = {}) {
@@ -254,6 +255,48 @@ test('team formations swap duplicate selections and reject unowned heroes', () =
   const selectedPreset = gameReducer(cleared, { type: 'team/set-active-preset', payload: 'Campaign' })
   assert.equal(selectedPreset.teams.activePresetId, 'Campaign')
   assert.equal(gameReducer(selectedPreset, { type: 'team/set-active-preset', payload: 'Missing' }), selectedPreset)
+})
+
+test('initializes one Level 1 workspace for every sanctuary building', () => {
+  const state = createInitialGameState()
+
+  assert.equal(state.sanctuary.buildings.length, 10)
+  assert.equal(buildingWorkspaceDefinitions.length, 10)
+
+  for (const building of state.sanctuary.buildings) {
+    assert.equal(building.level, 1)
+    assert.equal(building.workspaces.length, 1)
+    assert.equal(building.workspaces[0].assignedHeroId, null)
+  }
+})
+
+test('sanctuary workplace assignments are exclusive and persist in saves', () => {
+  const initial = createInitialGameState()
+  const assign = (state, buildingId, heroId) => gameReducer(state, {
+    type: 'sanctuary/assign-hero',
+    payload: {
+      buildingId,
+      workspaceId: buildingId + '-workspace-1',
+      heroId,
+    },
+  })
+
+  const firstAssignment = assign(initial, 'conservatory', 'tessa')
+  assert.equal(firstAssignment.sanctuary.buildings.find(building => building.buildingId === 'conservatory').workspaces[0].assignedHeroId, 'tessa')
+
+  const movedAssignment = assign(firstAssignment, 'harbour', 'tessa')
+  assert.equal(movedAssignment.sanctuary.buildings.find(building => building.buildingId === 'conservatory').workspaces[0].assignedHeroId, null)
+  assert.equal(movedAssignment.sanctuary.buildings.find(building => building.buildingId === 'harbour').workspaces[0].assignedHeroId, 'tessa')
+
+  const invalidHero = assign(movedAssignment, 'forge', 'garrick')
+  assert.equal(invalidHero, movedAssignment)
+
+  const restored = parseGameSave(serializeGameSave(movedAssignment))
+  assert.equal(restored.sanctuary.buildings.find(building => building.buildingId === 'harbour').workspaces[0].assignedHeroId, 'tessa')
+  assert.equal(restored.sanctuary.buildings.find(building => building.buildingId === 'conservatory').workspaces[0].assignedHeroId, null)
+
+  const cleared = assign(restored, 'harbour', null)
+  assert.equal(cleared.sanctuary.buildings.find(building => building.buildingId === 'harbour').workspaces[0].assignedHeroId, null)
 })
 
 test('normalizes and persists introductory summon progress', () => {
