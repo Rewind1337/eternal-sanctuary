@@ -1,3 +1,5 @@
+import { createInitialSanctuaryState } from '../data/buildingWorkspaces.js'
+
 export const SAVE_VERSION = 1
 export const SAVE_KEY = 'eternal-sanctuary-save'
 
@@ -60,6 +62,7 @@ export function createInitialGameState() {
         lastCollectedAt: Date.now(),
       },
     },
+    sanctuary: createInitialSanctuaryState(),
     mailbox: {
       readMessageIds: ['notice'],
       claimedMessageIds: [],
