@@ -25,6 +25,8 @@ The UI Playground is the visual development area for reusable React components a
 - `Tooltip` and `Popover`: accessible hover/focus hints and click-triggered contextual panels.
 - `Sprite` / `sprites`: central Lucide icon registry for Aspects, buildings, resources and actions.
 - `Flex`, `Grid`, `Badge` and `ScrollArea`: adapted layout and presentation primitives from idle-omnimancer.
+- `ToastProvider` / `useToast`: shared, dismissible success / info / warning notifications with timed dismissal.
+- `EmptyState`: reusable empty, no-results and not-yet-populated presentation with optional action.
 - Roboto is the default interface font. Trade Winds is reserved for hero names, Aspects, status effects, primary attributes, special-effect terms and prominent fantasy headings.
 
 ### Sanctuary Town View
@@ -56,7 +58,7 @@ The in-app roadmap is data-driven by `src/playground/data/roadmap.js`. Each entr
 
 ## Planned component areas
 
-- Hero Hall: roster grid, sorting/filters/search, hero Overview / Skills / Training / Equipment tabs, stats, skill descriptions, levelling, breakthroughs, rank promotion, team formation, saved presets and showcase selection.
+- Hero Hall: data-driven roster of all 25 documented heroes; portrait placeholders; search, Rank / Aspect filters and sorting; Overview stats and workplace information; Basic / Ultimate skill descriptions with targeting and scaling; experience-item previews, level / breakthrough / rank-promotion UI, the eight-node shared enhancement track, four equipment slots, drag-and-drop five-position team formation, three team presets and showcase selection. Interactions are local previews and do not yet mutate a persistent player save.
 - Summoning Hall: banner list, featured hero preview, summon rates and guarantees, single/multi summon controls, results, duplicates-to-shards and summon history.
 - Forge / Armory: equipment inventory, item details, four equipment slots, comparisons, crafting, enhancement, refinement and dismantling.
 - Conservatory: garden plots, plant selection, growth timers, harvest, stock and hourly market selling.
@@ -69,4 +71,4 @@ The in-app roadmap is data-driven by `src/playground/data/roadmap.js`. Each entr
 - Account and meta progression: first-launch tutorial, Account Level, offline campaign rewards, save/load feedback and settings.
 - Future online features: public profiles, friends, energy gifts, asynchronous Arena and leaderboards.
 
-The town/navigation surface, shared HUD interactions and first-pass tabbed building workspaces are prototypes at this stage. Example quantities, hero roster entries, building rewards, profile statistics, mailbox contents and quest progress are local presentation data, not connected to save data or game systems.
+The town/navigation surface, shared HUD interactions, reusable notification / empty-state foundations and first-pass tabbed building workspaces are prototypes at this stage. Example quantities, building rewards, profile statistics, mailbox contents and quest progress are local presentation data. The 25 hero definitions and skill descriptions are sourced from the documented hero roster, while their current level, experience, equipment and team assignments in the Playground are demo state, not connected to save data or game systems.

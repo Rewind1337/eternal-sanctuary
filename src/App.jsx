@@ -1,7 +1,12 @@
 import Playground from './playground/Playground.jsx'
+import { ToastProvider } from './components/ToastProvider.jsx'
 
 function App() {
-  return <Playground />
+  return (
+    <ToastProvider>
+      <Playground />
+    </ToastProvider>
+  )
 }
 
 export default App

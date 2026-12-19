@@ -1,0 +1,18 @@
+.ui-empty-state {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 18px;
+  border: 1px dashed rgba(235,230,205,.16);
+  border-radius: 10px;
+  color: #e9e1d0;
+  text-align: center;
+}
+.ui-empty-state--compact { padding: 18px 12px; }
+.ui-empty-state__icon { display: grid; width: 38px; height: 38px; place-items: center; border: 1px solid rgba(232,199,125,.22); border-radius: 50%; color: #d9c184; background: rgba(232,199,125,.07); }
+.ui-empty-state h3 { margin: 0; font-family: var(--font-accent); font-size: 14px; font-weight: 400; }
+.ui-empty-state p { max-width: 360px; margin: 0; color: #91a69a; font-size: 11px; line-height: 1.55; }
+.ui-empty-state__action { margin-top: 5px; }

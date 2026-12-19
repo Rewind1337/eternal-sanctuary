@@ -82,3 +82,54 @@
 .lighthouse-preview__icon { color:#e8cf91; }
 .building-badge { width:fit-content; padding:5px 9px; border:1px solid rgba(232,199,125,.22); border-radius:99px; color:#ddc58e; font-size:9px; text-transform:uppercase; letter-spacing:.1em; }
 @media(max-width:680px) { .building-detail-layout { grid-template-columns:1fr; } .formation-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+
+.hero-filter-row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.building-sort { min-width:125px; }
+.building-field select { min-height:32px; padding:6px 8px; border:1px solid rgba(235,230,205,.14); border-radius:6px; background:#20363a; color:#f1ead8; }
+.hero-card__title { color:#b5c3b8; font-size:10px; }
+.hero-profile-heading { display:flex; align-items:center; gap:12px; min-width:0; }
+.hero-profile-heading h3 { margin:5px 0; }
+.hero-profile-heading p { margin:0; color:#aabbb0; font-size:11px; }
+.hero-overview-meta { display:grid; gap:5px; }
+.hero-overview-meta p { margin:0; color:#aabbb0; font-size:11px; }
+.skill-preview__header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.skill-preview__header h3 { margin:6px 0; }
+.skill-preview__metadata { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.training-controls { display:flex; flex-wrap:wrap; align-items:end; gap:12px; margin-top:14px; }
+.training-controls > * { flex:1 1 160px; }
+.training-item-preview { display:flex; flex-direction:column; gap:3px; color:#e8d8b5; font-size:12px; }
+.training-item-preview small { color:#91a69a; font-size:10px; }
+.breakthrough-track { display:flex; flex-direction:column; gap:12px; margin-top:20px; }
+.breakthrough-track__steps { display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:5px; }
+.breakthrough-track__steps span { display:grid; min-width:0; aspect-ratio:1; place-items:center; border:1px solid rgba(235,230,205,.14); border-radius:6px; color:#879b90; font-size:10px; background:rgba(255,255,255,.025); }
+.breakthrough-track__steps span.is-ready { border-color:rgba(232,199,125,.55); color:#f0d79d; background:rgba(232,199,125,.09); }
+.breakthrough-track__steps span.is-complete { border-color:rgba(131,183,127,.45); color:#b7d9a1; background:rgba(131,183,127,.1); }
+.promotion-preview { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:18px; padding-top:14px; border-top:1px solid rgba(235,230,205,.1); }
+.promotion-preview p { margin:5px 0 0; color:#91a69a; font-size:10px; line-height:1.5; }
+.equipment-slot-card { display:flex; flex-direction:column; gap:10px; min-width:0; }
+.equipment-slot-card strong { color:#f1e8d4; font-size:12px; }
+.equipment-comparison { display:flex; flex-direction:column; gap:12px; }
+.team-presets__actions { display:flex; justify-content:flex-end; gap:8px; }
+.formation-slot { min-width:0; }
+.formation-slot .building-field { margin-top:8px; }
+.formation-slot select { width:100%; min-width:0; }
+.showcase-preview { display:flex; flex-direction:column; align-items:center; gap:12px; padding:26px; text-align:center; }
+.showcase-preview .hero-card__portrait { width:88px; height:88px; font-size:24px; }
+.showcase-preview h3 { margin:0; }
+.showcase-preview p { max-width:440px; margin:0; color:#aabbb0; font-size:12px; line-height:1.5; }
+
+
+.hero-enhancement-track { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
+.hero-enhancement-list { display:grid; gap:7px; }
+.hero-enhancement-node { display:grid; grid-template-columns:28px minmax(0,1fr) auto; align-items:center; gap:10px; padding:10px; }
+.hero-enhancement-node.is-unlocked { border-color:rgba(131,183,127,.35); }
+.hero-enhancement-node__number { display:grid; width:26px; height:26px; place-items:center; border:1px solid rgba(232,199,125,.3); border-radius:50%; color:#e8c77d; font-size:11px; }
+.hero-enhancement-node strong { color:#eee5d2; font-size:11px; }
+.hero-enhancement-node p { margin:3px 0; color:#aabbb0; font-size:10px; }
+.hero-enhancement-node small { color:#80958a; font-size:9px; }
+@media (max-width:560px) {
+  .hero-enhancement-node { grid-template-columns:24px minmax(0,1fr); }
+  .hero-enhancement-node .ui-button { grid-column:2; justify-self:start; }
+  .promotion-preview { align-items:flex-start; flex-direction:column; }
+}

@@ -52,12 +52,12 @@ export const roadmapSections = [
       {
         "id": "toast",
         "label": "Toast and notification system",
-        "done": false
+        "done": true
       },
       {
         "id": "empty-states",
         "label": "Loading, empty, locked and error states",
-        "done": false
+        "done": true
       },
       {
         "id": "segmented-control",
@@ -307,52 +307,57 @@ export const roadmapSections = [
       {
         "id": "hero-roster",
         "label": "Hero roster grid and portrait cards",
-        "done": false
+        "done": true
       },
       {
         "id": "hero-filters",
         "label": "Roster sorting, filters and search",
-        "done": false
+        "done": true
       },
       {
         "id": "hero-overview",
         "label": "Hero Overview tab and combat statistics",
-        "done": false
+        "done": true
       },
       {
         "id": "hero-skills",
         "label": "Skills tab and styled skill descriptions",
-        "done": false
+        "done": true
       },
       {
         "id": "hero-training",
         "label": "Training tab and shared enhancement track",
-        "done": false
+        "done": true
       },
       {
         "id": "hero-equipment",
         "label": "Equipment tab and equipment slots",
-        "done": false
+        "done": true
       },
       {
         "id": "hero-progression",
         "label": "Levelling, breakthroughs and rank promotion UI",
-        "done": false
+        "done": true
       },
       {
         "id": "team-formation",
         "label": "Five-slot drag-and-drop team formation",
-        "done": false
+        "done": true
       },
       {
         "id": "team-presets",
         "label": "Three saved team presets",
-        "done": false
+        "done": true
       },
       {
         "id": "showcase-hero",
         "label": "Showcase hero selection",
-        "done": false
+        "done": true
+      },
+      {
+        "id": "hero-roster-data",
+        "label": "All 25 documented heroes represented in data-driven demo roster",
+        "done": true
       }
     ]
   },
