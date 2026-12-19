@@ -35,11 +35,12 @@ import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
 import { demoArchiveEntries } from '../data/demoArchiveEntries.js'
 import { demoAlchemyData } from '../data/demoAlchemyData.js'
 import { demoCompanions } from '../data/demoCompanions.js'
-import { useGame } from '../../game/state/GameProvider.jsx'
+import { useGame } from '../../game/state/GameContext.js'
 import BattlePreview from './BattlePreview.jsx'
 import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
-import { useToast } from '../../components/ToastProvider.jsx'
+import { useToast } from '../../components/ToastContext.js'
+import { getTimestamp } from '../../utility/time.js'
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
@@ -670,13 +671,15 @@ function Conservatory({ tab }) {
 
   useEffect(() => {
     if (!marketUpdatedAt) {
-      const startedAt = Date.now()
-      setNow(startedAt)
-      setMarketUpdatedAt(startedAt)
-      return undefined
+      const startTimer = window.setTimeout(() => {
+        const startedAt = getTimestamp()
+        setNow(startedAt)
+        setMarketUpdatedAt(startedAt)
+      }, 0)
+      return () => window.clearTimeout(startTimer)
     }
     const timer = window.setInterval(() => {
-      const current = Date.now()
+      const current = getTimestamp()
       setNow(current)
       if (current - marketUpdatedAt >= 60 * 60 * 1000) {
         setMarketFactors(Object.fromEntries(demoPlants.map(plant => [plant.id, Number((0.5 + Math.random() * 1.5).toFixed(2))])))
@@ -694,7 +697,7 @@ function Conservatory({ tab }) {
 
   function plantSeed(plotId) {
     const plant = demoPlants.find(item => item.id === selections[plotId]) ?? demoPlants[0]
-    const readyAt = Date.now() + plant.growthSeconds * 1000
+    const readyAt = getTimestamp() + plant.growthSeconds * 1000
     setPlots(current => current.map(plot => plot.id === plotId ? { ...plot, plantId: plant.id, readyAt } : plot))
     addToast({ title: plant.name + ' planted', description: 'This example crop will be ready in ' + formatRemaining(plant.growthSeconds * 1000) + '.' })
   }
@@ -709,8 +712,8 @@ function Conservatory({ tab }) {
 
   function refreshMarket() {
     setMarketFactors(Object.fromEntries(demoPlants.map(plant => [plant.id, Number((0.5 + Math.random() * 1.5).toFixed(2))])))
-    setMarketUpdatedAt(Date.now())
-    setNow(Date.now())
+    setMarketUpdatedAt(getTimestamp())
+    setNow(getTimestamp())
     addToast({ title: 'Market prices refreshed', description: 'The preview prices have been independently updated within the 50–200% range.' })
   }
 
@@ -816,8 +819,7 @@ function Harbour({ tab }) {
   const [battleOpen, setBattleOpen] = useState(false)
 
   useEffect(() => {
-    setNow(Date.now())
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    const timer = window.setInterval(() => setNow(getTimestamp()), 1000)
     return () => window.clearInterval(timer)
   }, [])
 
@@ -837,11 +839,11 @@ function Harbour({ tab }) {
     const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId)
     if (!expedition || !assignedHeroes.length) return
     const dispatched = {
-      id: Date.now(),
+      id: getTimestamp(),
       expeditionId: expedition.id,
       name: expedition.name,
       heroIds: [...assignedHeroes],
-      readyAt: Date.now() + expedition.durationSeconds * 1000,
+      readyAt: getTimestamp() + expedition.durationSeconds * 1000,
       rewardPreview: expedition.rewardPreview,
     }
     setActiveExpeditions(current => [...current, dispatched])
@@ -856,7 +858,7 @@ function Harbour({ tab }) {
   }
 
   function acceptOperation(operation) {
-    const accepted = { ...operation, instanceId: Date.now(), readyAt: Date.now() + operation.durationSeconds * 1000 }
+    const accepted = { ...operation, instanceId: getTimestamp(), readyAt: getTimestamp() + operation.durationSeconds * 1000 }
     setActiveOperations(current => [...current, accepted])
     addToast({ title: 'Operation accepted', description: operation.name + ' has been added to your active operations.' })
   }
@@ -1127,11 +1129,16 @@ function Alchemy({ tab }) {
   const nextUnitRemaining = productionStartedAt ? rateMilliseconds - (elapsed % rateMilliseconds) : rateMilliseconds
 
   useEffect(() => {
-    const startedAt = Date.now()
-    setNow(startedAt)
-    setProductionStartedAt(startedAt)
-    const timer = window.setInterval(() => setNow(Date.now()), 1000)
-    return () => window.clearInterval(timer)
+    const startTimer = window.setTimeout(() => {
+      const startedAt = getTimestamp()
+      setNow(startedAt)
+      setProductionStartedAt(startedAt)
+    }, 0)
+    const timer = window.setInterval(() => setNow(getTimestamp()), 1000)
+    return () => {
+      window.clearTimeout(startTimer)
+      window.clearInterval(timer)
+    }
   }, [])
 
   function formatDuration(milliseconds) {
