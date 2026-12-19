@@ -3,12 +3,14 @@ import { useGame } from '../../game/state/GameContext.js'
 import Modal from '../../components/Modal.jsx'
 import AvatarOrb from './AvatarOrb.jsx'
 import ProfileModal from './ProfileModal.jsx'
+import { demoHeroes } from '../data/demoHeroes.js'
 import './ProfileWidget.scss'
 
 function ProfileWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
   const { displayName, avatar } = state.profile
+  const showcaseHero = demoHeroes.find(hero => hero.id === state.profile.showcaseHeroId) ?? null
 
   return (
     <>
@@ -42,6 +44,7 @@ function ProfileWidget() {
           accountLevel={state.account.level}
           stagesCleared={state.campaign.clearedStages.length}
           heroesCollected={state.heroes.ownedHeroIds.length}
+          showcaseHero={showcaseHero}
           onNameChange={value => dispatch({ type: 'profile/update', payload: { displayName: value } })}
           onAvatarChange={value => dispatch({ type: 'profile/update', payload: { avatar: value } })}
         />
