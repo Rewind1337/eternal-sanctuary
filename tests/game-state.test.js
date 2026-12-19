@@ -198,8 +198,7 @@ test('mailbox claims are idempotent and cannot grant negative resources', () => 
 
   assert.equal(claimed.resources.aether, initial.resources.aether + 50)
   assert.equal(duplicate.resources.aether, claimed.resources.aether)
-  assert.equal(invalid.resources.aether, initial.resources.aether)
-  assert.ok(invalid.mailbox.claimedMessageIds.includes('bad-reward'))
+  assert.equal(invalid, initial)
 })
 
 test('quest progress is bounded by its configured goal', () => {

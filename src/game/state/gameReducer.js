@@ -104,6 +104,7 @@ function gameReducer(state, action) {
         && Object.hasOwn(state.resources, reward.resource)
         && Number.isFinite(reward.amount)
         && reward.amount > 0
+      if (reward !== undefined && reward !== null && !hasValidReward) return state
       const resources = hasValidReward
         ? { ...state.resources, [reward.resource]: state.resources[reward.resource] + reward.amount }
         : state.resources

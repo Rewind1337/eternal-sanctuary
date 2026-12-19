@@ -40,13 +40,13 @@ function InventoryWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
   const availableHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))
-  const targetHero = availableHeroes.find(hero => hero.id === targetHeroId) ?? availableHeroes[0]
   const items = useMemo(() => initialItems.map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })), [state.resources])
   const [activeFilter, setActiveFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('Name')
   const [selectedId, setSelectedId] = useState('aether')
   const [targetHeroId, setTargetHeroId] = useState(demoHeroes[0].id)
+  const targetHero = availableHeroes.find(hero => hero.id === targetHeroId) ?? availableHeroes[0]
   const [xpUsed, setXpUsed] = useState(0)
   const addToast = useToast()
 
@@ -60,7 +60,7 @@ function InventoryWidget() {
     if (!selectedItem?.xp || selectedItem.amount < 1 || !targetHero) return
     dispatch({ type: 'resource/consume', payload: { resource: selectedItem.resourceKey, amount: 1 } })
     setXpUsed(value => value + selectedItem.xp)
-    addToast({ title: selectedItem.name + ' used', description: selectedItem.xp.toLocaleString() + ' example XP assigned to ' + hero.name + '. Hero progression is not connected to this inventory preview.' })
+    addToast({ title: selectedItem.name + ' used', description: selectedItem.xp.toLocaleString() + ' example XP assigned to ' + targetHero.name + '. Hero progression is not connected to this inventory preview.' })
   }
 
   return (
