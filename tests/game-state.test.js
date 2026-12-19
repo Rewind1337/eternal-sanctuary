@@ -67,6 +67,7 @@ test('normalizes malformed fields and removes invalid or unsupported data', () =
   assert.equal(state.profile.displayName, 'Sanctuary Keeper')
   assert.equal(state.account.level, 1)
   assert.equal(state.account.experience, 0)
+  assert.deepEqual(state.account.stats, { totalPower: 84260, sanctuaryDays: 12 })
   assert.equal(state.resources.aether, 0)
   assert.equal(state.resources.experienceWisp, 24)
   assert.equal(Object.hasOwn(state.resources, 'unknownResource'), false)
@@ -79,6 +80,23 @@ test('normalizes malformed fields and removes invalid or unsupported data', () =
   assert.deepEqual(state.quests.progress, { daily: 3.5 })
   assert.deepEqual(state.quests.claimedIds, ['quest-a'])
   assert.equal(Object.hasOwn(state, 'unexpected'), false)
+})
+
+test('normalizes and persists profile account statistics', () => {
+  const state = normalizeGameState({
+    profile: { displayName: 'Harbour Keeper', avatar: 'machine' },
+    account: { level: 8, experience: 450, stats: { totalPower: 125400, sanctuaryDays: 37 } },
+  })
+  const restored = parseGameSave(serializeGameSave(state))
+
+  assert.equal(restored.profile.displayName, 'Harbour Keeper')
+  assert.equal(restored.profile.avatar, 'machine')
+  assert.equal(restored.account.level, 8)
+  assert.equal(restored.account.experience, 450)
+  assert.deepEqual(restored.account.stats, { totalPower: 125400, sanctuaryDays: 37 })
+
+  const normalizedInvalid = normalizeGameState({ account: { stats: { totalPower: -2, sanctuaryDays: 0 } } })
+  assert.deepEqual(normalizedInvalid.account.stats, { totalPower: 84260, sanctuaryDays: 12 })
 })
 
 test('loads versioned saves through the normalizer', () => {
@@ -282,11 +300,11 @@ test('records complete summon batches and enforces introductory guarantees', () 
   const initial = createInitialGameState()
   const createPulls = (start, count) => Array.from({ length: count }, (_, index) => {
     const pullNumber = start + index
-    const rank = pullNumber === 10 ? 'A' : pullNumber === 20 ? 'S' : 'C'
+    const rank = pullNumber === 10 || pullNumber === 20 ? 'A' : pullNumber === 25 ? 'S' : 'C'
     return {
       id: pullNumber + '-tessa',
       pullNumber,
-      banner: pullNumber <= 20 ? 'Introduction Banner' : 'Permanent Banner',
+      banner: pullNumber <= 25 ? 'Introduction Banner' : 'Permanent Banner',
       heroId: 'tessa',
       name: 'Tessa',
       title: 'Sprout',
@@ -312,12 +330,17 @@ test('records complete summon batches and enforces introductory guarantees', () 
 
   const secondBatch = recordBatch(firstBatch, createPulls(11, 10))
   assert.equal(secondBatch.gacha.totalSummons, 20)
-  assert.equal(secondBatch.gacha.introSObtained, true)
+  assert.equal(secondBatch.gacha.introAPlusObtained, true)
+  assert.equal(secondBatch.gacha.introSObtained, false)
 
-  const permanentPull = recordBatch(secondBatch, createPulls(21, 1))
-  assert.equal(permanentPull.gacha.totalSummons, 21)
-  assert.equal(permanentPull.gacha.introAPlusObtained, true)
-  assert.equal(permanentPull.gacha.introSObtained, true)
+  const finalIntroBatch = recordBatch(secondBatch, createPulls(21, 5))
+  assert.equal(finalIntroBatch.gacha.totalSummons, 25)
+  assert.equal(finalIntroBatch.gacha.introSObtained, true)
+  assert.equal(finalIntroBatch.gacha.history[0].rank, 'S')
+
+  const permanentPull = recordBatch(finalIntroBatch, createPulls(26, 1))
+  assert.equal(permanentPull.gacha.totalSummons, 26)
+  assert.equal(permanentPull.gacha.history[0].banner, 'Permanent Banner')
 
   const invalidBatch = gameReducer(initial, {
     type: 'gacha/record-pulls',
@@ -406,11 +429,11 @@ test('gacha history retains only the latest 50 pulls', () => {
     const count = Math.min(10, 56 - start)
     const pulls = Array.from({ length: count }, (_, index) => {
       const pullNumber = start + index
-      const rank = pullNumber === 10 ? 'A' : pullNumber === 20 ? 'S' : 'C'
+      const rank = pullNumber === 10 || pullNumber === 20 ? 'A' : pullNumber === 25 ? 'S' : 'C'
       return {
         id: pullNumber + '-tessa',
         pullNumber,
-        banner: pullNumber <= 20 ? 'Introduction Banner' : 'Permanent Banner',
+        banner: pullNumber <= 25 ? 'Introduction Banner' : 'Permanent Banner',
         heroId: 'tessa',
         name: 'Tessa',
         title: 'Sprout',
@@ -435,6 +458,37 @@ test('gacha history retains only the latest 50 pulls', () => {
   assert.equal(Math.min(...state.gacha.history.map(pull => pull.pullNumber)), 6)
   assert.equal(Math.max(...state.gacha.history.map(pull => pull.pullNumber)), 55)
   assert.equal(state.gacha.duplicateCounts.tessa, 55)
+})
+
+test('campaign idle rewards require 15 minutes and persist the collection clock', () => {
+  const initial = createInitialGameState()
+  const startedAt = 1000000
+  const state = {
+    ...initial,
+    campaign: {
+      ...initial.campaign,
+      idle: { ...initial.campaign.idle, lastCollectedAt: startedAt, aetherPerMinute: 12 },
+    },
+  }
+
+  const tooEarly = gameReducer(state, {
+    type: 'campaign/collect-idle',
+    payload: { now: startedAt + 14 * 60 * 1000 },
+  })
+  assert.equal(tooEarly, state)
+
+  const collected = gameReducer(state, {
+    type: 'campaign/collect-idle',
+    payload: { now: startedAt + 15 * 60 * 1000 },
+  })
+  assert.equal(collected.resources.aether, initial.resources.aether + 180)
+  assert.equal(collected.campaign.idle.lastCollectedAt, startedAt + 15 * 60 * 1000)
+
+  const duplicate = gameReducer(collected, {
+    type: 'campaign/collect-idle',
+    payload: { now: startedAt + 15 * 60 * 1000 },
+  })
+  assert.equal(duplicate, collected)
 })
 
 test('campaign clears cannot skip locked stages', () => {
