@@ -42,7 +42,7 @@ export const buildings = [
     color: '#e8d39b',
     size: 104,
     unlock: 'Later',
-    unlocked: false,
+    unlocked: true,
     landmark: true,
     description: 'A separate coastal landmark reserved for a future sanctuary system.',
   },
@@ -65,7 +65,7 @@ export const buildings = [
     color: '#c4b77a',
     size: 96,
     unlock: 'Early',
-    unlocked: false,
+    unlocked: true,
     description: 'Browse the collected knowledge of heroes, creatures and materials.',
   },
   {
@@ -76,7 +76,7 @@ export const buildings = [
     color: '#83b77f',
     size: 102,
     unlock: 'Midgame',
-    unlocked: false,
+    unlocked: true,
     description: 'Grow plants, gather harvests and sell them when the market is right.',
   },
   {
@@ -87,7 +87,7 @@ export const buildings = [
     color: '#91b7d8',
     size: 100,
     unlock: 'Midgame',
-    unlocked: false,
+    unlocked: true,
     description: 'Discover, hatch and develop your companions.',
   },
   {
@@ -98,7 +98,7 @@ export const buildings = [
     color: '#bd8bc9',
     size: 104,
     unlock: 'Later',
-    unlocked: false,
+    unlocked: true,
     description: 'Refine materials and produce one selected resource over time.',
   },
   {
@@ -109,7 +109,7 @@ export const buildings = [
     color: '#e6d49b',
     size: 92,
     unlock: 'Later',
-    unlocked: false,
+    unlocked: true,
     description: 'Exchange Hero Shards for Remembrance Sigils and selected shards.',
   },
 ]
