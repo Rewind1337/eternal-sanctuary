@@ -286,7 +286,7 @@ test('records valid summon batches and keeps introductory guarantees monotonic',
   assert.equal(invalidBatch, initial)
 })
 
-test('gacha result batches persist duplicate totals and the latest 50 results', () => {
+test('gacha result batches persist duplicate totals and summon history', () => {
   const initial = createInitialGameState()
   const tessaCopy = {
     id: '1-tessa',
@@ -336,6 +336,44 @@ test('gacha result batches persist duplicate totals and the latest 50 results', 
   assert.equal(recorded.gacha.duplicateCounts.garrick, 1)
   assert.deepEqual(recorded.gacha.history, [tessaCopy, firstGarrick, garrickCopy])
   assert.equal(invalid, initial)
+})
+
+test('gacha history retains only the latest 50 pulls', () => {
+  let state = createInitialGameState()
+
+  for (let start = 1; start <= 55; start += 10) {
+    const count = Math.min(10, 56 - start)
+    const pulls = Array.from({ length: count }, (_, index) => {
+      const pullNumber = start + index
+      const rank = pullNumber === 10 ? 'A' : pullNumber === 20 ? 'S' : 'C'
+      return {
+        id: pullNumber + '-tessa',
+        pullNumber,
+        banner: pullNumber <= 20 ? 'Introduction Banner' : 'Permanent Banner',
+        heroId: 'tessa',
+        name: 'Tessa',
+        title: 'Sprout',
+        aspect: 'Verdant',
+        rank,
+        isNew: false,
+      }
+    })
+    state = gameReducer(state, {
+      type: 'gacha/record-pulls',
+      payload: {
+        count,
+        introAPlusObtained: state.gacha.introAPlusObtained || pulls.some(pull => ['A', 'S'].includes(pull.rank)),
+        introSObtained: state.gacha.introSObtained || pulls.some(pull => pull.rank === 'S'),
+        pulls,
+      },
+    })
+  }
+
+  assert.equal(state.gacha.totalSummons, 55)
+  assert.equal(state.gacha.history.length, 50)
+  assert.equal(Math.min(...state.gacha.history.map(pull => pull.pullNumber)), 6)
+  assert.equal(Math.max(...state.gacha.history.map(pull => pull.pullNumber)), 55)
+  assert.equal(state.gacha.duplicateCounts.tessa, 55)
 })
 
 test('campaign clears cannot skip locked stages', () => {
