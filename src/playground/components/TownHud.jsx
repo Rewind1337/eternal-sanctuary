@@ -4,6 +4,7 @@ import InventoryWidget from './InventoryWidget.jsx'
 import MailboxWidget from './MailboxWidget.jsx'
 import ProfileWidget from './ProfileWidget.jsx'
 import QuestsWidget from './QuestsWidget.jsx'
+import SanctuaryWidget from './SanctuaryWidget.jsx'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import SettingsWidget from './SettingsWidget.jsx'
 import { useGame } from '../../game/state/GameContext.js'
@@ -44,11 +45,14 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenEvents }) {
         </Button>
       </nav>
 
-      <QuestsWidget
-        isOpen={isQuestsOpen}
-        onOpen={onOpenQuests}
-        onClose={onCloseQuests}
-      />
+      <div className="town-hud__bottom-widgets">
+        <SanctuaryWidget />
+        <QuestsWidget
+          isOpen={isQuestsOpen}
+          onOpen={onOpenQuests}
+          onClose={onCloseQuests}
+        />
+      </div>
 
       <SettingsWidget />
     </div>
