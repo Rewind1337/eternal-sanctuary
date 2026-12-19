@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import gameReducer from '../src/game/state/gameReducer.js'
 import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from '../src/game/state/initialGameState.js'
-import { loadGame, normalizeGameState, saveGame } from '../src/game/state/saveService.js'
+import { loadGame, normalizeGameState, parseGameSave, saveGame, serializeGameSave } from '../src/game/state/saveService.js'
 
 function createStorage(initialEntries = {}) {
   const values = new Map(Object.entries(initialEntries))
@@ -120,6 +120,30 @@ test('writes a normalized versioned save', () => {
     assert.deepEqual(payload.state.heroes.ownedHeroIds, ['tessa'])
     assert.equal(typeof payload.savedAt, 'string')
   })
+})
+
+test('exports and imports a normalized versioned game save', () => {
+  const original = normalizeGameState({
+    profile: { displayName: 'Keeper of the Vale' },
+    resources: { aether: 9876 },
+    heroes: { ownedHeroIds: ['tessa', 'garrick'], levels: { tessa: 14, garrick: 27 } },
+    gacha: { totalSummons: 22, introAPlusObtained: true, introSObtained: true },
+  })
+  const exported = serializeGameSave(original)
+  const imported = parseGameSave(exported)
+
+  assert.equal(typeof exported, 'string')
+  assert.equal(imported.profile.displayName, 'Keeper of the Vale')
+  assert.equal(imported.resources.aether, 9876)
+  assert.deepEqual(imported.heroes.ownedHeroIds, ['tessa', 'garrick'])
+  assert.deepEqual(imported.heroes.levels, { tessa: 14, garrick: 27 })
+  assert.equal(imported.gacha.totalSummons, 22)
+})
+
+test('rejects malformed or unsupported save imports', () => {
+  assert.throws(() => parseGameSave('not json'), /valid JSON/)
+  assert.throws(() => parseGameSave(JSON.stringify({ version: SAVE_VERSION + 1, state: {} })), /version is not supported/)
+  assert.throws(() => parseGameSave(JSON.stringify({ version: SAVE_VERSION, state: [] })), /valid game data/)
 })
 
 test('rejects invalid resource changes and prevents overspending', () => {
