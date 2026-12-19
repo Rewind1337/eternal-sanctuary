@@ -1001,7 +1001,7 @@ function Harbour({ tab }) {
   const isBossStage = stageInfo.boss
   const canPreviewFormation = stageInfo.formationKnown
   if (battleOpen) {
-    return <BattlePreview stage={stageInfo} teamIds={activeTeam} onExit={() => setBattleOpen(false)} onClear={() => {
+    return <BattlePreview stage={stageInfo} teamIds={activeTeamIds} onExit={() => setBattleOpen(false)} onClear={() => {
       dispatch({ type: 'campaign/clear-stage', payload: selectedStage })
       setBattleOpen(false)
       addToast({ title: 'Stage preview cleared', description: 'Stage ' + selectedStage + ' was marked complete. No battle was simulated.' })
