@@ -20,6 +20,16 @@ function gameReducer(state, action) {
       }
     }
 
+    case 'account/update-stats': {
+      const stats = action.payload
+      if (!stats || typeof stats !== 'object' || Array.isArray(stats)) return state
+      const nextStats = { ...state.account.stats }
+      if (Number.isFinite(stats.totalPower) && stats.totalPower >= 0) nextStats.totalPower = Math.floor(stats.totalPower)
+      if (Number.isInteger(stats.sanctuaryDays) && stats.sanctuaryDays >= 1) nextStats.sanctuaryDays = stats.sanctuaryDays
+      if (nextStats.totalPower === state.account.stats.totalPower && nextStats.sanctuaryDays === state.account.stats.sanctuaryDays) return state
+      return { ...state, account: { ...state.account, stats: nextStats } }
+    }
+
     case 'resource/add': {
       const { resource, amount } = action.payload ?? {}
       if (!Object.hasOwn(state.resources, resource) || !Number.isFinite(amount) || amount <= 0) return state
@@ -111,7 +121,7 @@ function gameReducer(state, action) {
           && pull.id.length > 0
           && pull.pullNumber === pullNumber
           && validBanners.includes(pull.banner)
-          && pull.banner === (pullNumber <= 20 ? 'Introduction Banner' : 'Permanent Banner')
+          && pull.banner === (pullNumber <= 25 ? 'Introduction Banner' : 'Permanent Banner')
           && typeof pull.heroId === 'string'
           && pull.heroId.length > 0
           && typeof pull.name === 'string'
@@ -120,8 +130,8 @@ function gameReducer(state, action) {
           && validAspects.includes(pull.aspect)
           && typeof pull.isNew === 'boolean'
         if (!isValid || pull.isNew !== !nextOwned.has(pull.heroId)) return state
-        if (pullNumber === 10 && !nextAPlus && !['A', 'S'].includes(pull.rank)) return state
-        if (pullNumber === 20 && !nextS && pull.rank !== 'S') return state
+        if ((pullNumber === 10 || pullNumber === 20) && pull.rank !== 'A') return state
+        if (pullNumber === 25 && pull.rank !== 'S') return state
 
         if (pull.isNew) {
           nextOwned.add(pull.heroId)
@@ -148,7 +158,7 @@ function gameReducer(state, action) {
           totalSummons: state.gacha.totalSummons + count,
           introAPlusObtained: nextAPlus || introAPlusObtained,
           introSObtained: nextS || introSObtained,
-          duplicateCounts,
+          duplicateCounts: nextDuplicates,
           history,
         },
       }
@@ -208,6 +218,27 @@ function gameReducer(state, action) {
           ...state.mailbox,
           claimedMessageIds: [...state.mailbox.claimedMessageIds, messageId],
           readMessageIds: [...new Set([...state.mailbox.readMessageIds, messageId])],
+        },
+      }
+    }
+
+    case 'campaign/collect-idle': {
+      const idle = state.campaign.idle
+      const now = Number.isFinite(action.payload?.now) ? action.payload.now : Date.now()
+      if (!idle || !Number.isFinite(idle.lastCollectedAt) || !Number.isInteger(idle.aetherPerMinute) || idle.aetherPerMinute <= 0) return state
+
+      const elapsedMinutes = Math.floor((now - idle.lastCollectedAt) / 60000)
+      if (elapsedMinutes < 15) return state
+
+      const reward = elapsedMinutes * idle.aetherPerMinute
+      if (!Number.isSafeInteger(reward) || reward <= 0) return state
+
+      return {
+        ...state,
+        resources: { ...state.resources, aether: state.resources.aether + reward },
+        campaign: {
+          ...state.campaign,
+          idle: { ...idle, lastCollectedAt: idle.lastCollectedAt + elapsedMinutes * 60000 },
         },
       }
     }
