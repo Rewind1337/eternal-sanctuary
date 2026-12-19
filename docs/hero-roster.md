@@ -19,6 +19,30 @@
 - **Assignment bonus proposal:** A hero stationed at an ideal workplace receives **+50% assignment effectiveness** there. The exact output affected (production, research, expedition preparation, spiritual tending, etc.) is a working proposal and may be tuned.
 - **Critical stats:** All heroes begin with 10% Critical Rate and 150% Critical Damage. Effect Accuracy and Effect Resistance default to 0% unless explicitly modified.
 
+### Targeting patterns, hit counts and coefficient guidelines
+
+Every skill declares a target pattern separately from its scaling attribute and coefficient. The patterns currently used in this roster are:
+
+| Pattern | Meaning | Current example |
+|---|---|---|
+| `single` | One eligible enemy chosen by autoplay priority. | Tessa — Seedshot |
+| `lowest-health` | The eligible enemy with the lowest current Health. | Sable — Quiet Cut |
+| `random-one` | One randomly selected eligible enemy. | Maelis — Current Lash |
+| `two-random` | Two distinct randomly selected eligible enemies. | Maren — Deep Current; Ilyra — Margin of Erasure |
+| `adjacent` | One primary enemy and every living enemy adjacent to it. | Dax — Furnace Slam |
+| `bounce-three` | One primary target followed by up to two sequential bounces to distinct enemies. | Rook — Saltwind Execution |
+| `three-hit-single` | Three separate hits against one selected enemy. | Pip — Springloaded Strike |
+| `all-enemies` | Every living enemy. | All five S-rank Ultimates |
+| `all-allies` | Every living ally. | Lumi — Morning Bell |
+
+- A target pattern can be combined with any hit count. The pattern selects units; hit count determines the number of damage instances each selected unit receives.
+- `two-random` selects its full set of distinct targets at the start of the skill action. `bounce-three` is different: it resolves sequentially, selecting each next target after the previous hit. It is not just a random two-target skill with another name.
+- Multi-hit skills can be single-target, multi-target or AoE. The current three-hit single-target example deals 3 × 55% to the same target. Status application normally occurs once per affected target per skill action, not once per hit.
+- Coefficients are **per hit, per target**. Single-target attacks should generally have higher per-target coefficients than skills that hit multiple targets. Total damage across the enemy team is calculated separately from damage per target.
+- The intended normalized coefficient relationship is visible in the current roster: a C-starting single-target Basic Attack is 110%, slightly above the 100% per-target coefficient of an S-rank AoE Ultimate. An S-starting single-target Basic Attack is 165–175%, substantially above the 110% C-starting single-target Basic Attack. These comparisons assume equivalent scaling stats, as they are intended to be after all heroes reach S Rank.
+- Every hero can eventually reach S Rank and equivalent stat potential. Starting Rank is not a permanent stat ceiling; long-term kit differences come from targeting, coefficient, hit count, effects and synergies.
+- All five S-rank Ultimates intentionally retain the `all-enemies` targeting pattern.
+
 ## 2. First-pass stat framework
 
 All listed values are **level 1 base stats**, before equipment, buffs or other bonuses. Attack is not a hero stat in the current damage model.
@@ -27,14 +51,14 @@ All listed values are **level 1 base stats**, before equipment, buffs or other b
 
 The three primary attributes are **Power**, **Magic** and **Focus**. Each hero has a designated Primary Attribute, normally the highest of their three values.
 
-| Starting Rank | Power + Magic + Focus total | Basic Attack coefficient range |
-|---|---:|---:|
-| C | 90 | 80% Primary Attribute |
-| B | 105 | 90–110% Primary Attribute |
-| A | 120 | 100–120% Primary Attribute |
-| S | 140 | 100–150% Primary Attribute |
+| Starting Rank | Power + Magic + Focus total | Single-target Basic Attack coefficient | Two-target Basic Attack coefficient |
+|---|---:|---:|---:|
+| C | 90 | 110% | — |
+| B | 105 | 125–135% | — |
+| A | 120 | 140–150% | 110% |
+| S | 140 | 165–175% | 130% |
 
-The individual values are distributed to give heroes different profiles while preserving the total budget for their starting rank. The coefficient range is a Basic Attack guideline; Ultimate coefficients may be higher, as shown in the individual skill descriptions.
+The attribute totals describe starting stat budgets, while the skill coefficients depend on the actual skill kit and target pattern. The table shows the current roster's Basic Attack ranges, not hard limits for future heroes. All coefficients are per hit, per target.
 
 ### Base secondary-stat reference
 
@@ -207,7 +231,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Base combat stats:** Health 1,100 · Defence 52 · Speed 116
 - **Basic Attack — Saltcut [Targeting: lowest-health] [Scaling: Focus]:** Deals **150% Focus** damage to the enemy with the lowest current Health and has a **50% chance** to apply Soaked for 1 Turn.
 - **Ultimate — Saltwind Execution [Targeting: bounce-three] [Scaling: Focus]:** Strikes one selected enemy for **160% Focus** damage, then the attack bounces to up to two other living enemies, dealing **110% Focus** damage on the second hit and **75% Focus** damage on the third hit. Each bounce selects a different enemy; if no other enemy remains, the chain ends. Each hit deals **25% more damage** if its target is Soaked.
-- **Noteworthy:** A fast single-target specialist with a simple status-based damage bonus.
+- **Noteworthy:** A fast sequential-chain attacker whose opening strike is strongest and whose bounces spread damage across additional enemies.
 
 ### Maren — Crown of the Deep
 
