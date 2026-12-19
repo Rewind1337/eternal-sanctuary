@@ -1,5 +1,4 @@
 const damage = (coefficients, extra = {}) => ({ damageCoefficients: coefficients, ...extra })
-const status = (id, chance = 100) => ({ status: { id, chance } })
 const support = (...effects) => ({ support: effects })
 
 export const heroSkillEffects = {
