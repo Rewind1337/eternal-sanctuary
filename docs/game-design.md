@@ -533,7 +533,7 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 ### Functional purpose
 
 - The sanctuary is the central hub and an independent production, collection and management layer.
-- It contains **nine buildings**, unlocked progressively through campaign and other meta progression. Most are intended to become available relatively early, but the player does not begin with every building unlocked.
+- It contains **ten buildings**, unlocked progressively through campaign and other meta progression. Most are intended to become available relatively early, but the player does not begin with every building unlocked.
 - Building plots and structures are represented in the town panorama. Locked buildings remain visibly locked and cannot be opened until their unlock condition is met.
 - Production workplaces require an assigned hero. An empty workplace produces **nothing**. Any assigned hero provides its normal output; assigning a hero to one of their ideal workplaces makes them work somewhat more efficiently.
 - The ideal-workplace bonus is a simple productivity modifier, not a relationship system. There are no planned complex bonds, affinity conversations or relationship-management mechanics.
@@ -548,7 +548,8 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 | **Hero Hall / Adventurer's Lodge** | Hero management | View and organize heroes; level and promote heroes; manage skills, teams and equipped gear. Generates **Aether** (the main general-purpose currency, currently serving the Gold role). |
 | **Forge / Armory** | Equipment management | Manage, craft, enhance, refine and dismantle equipment. Generates **Tempering Dust** (working name), used for equipment improvements. The intended material economy is deliberately compact: Dust, Aether and possibly duplicate/unused equipment or salvage, rather than many separate crafting materials. |
 | **Conservatory / Greenhouse** | Cultivation and commodity market | Grow plants and herbs in timed plots, then harvest them into stored stock. It does **not** generate a generic passive resource. Each plant has a base value and a reward type, such as Aether, hero experience items or another material. |
-| **Harbour / Lighthouse** | Exploration and expeditions | Dispatch expeditions, discover locations and gather exploration rewards. Generates **Expedition Energy**, one source of the energy used to launch expeditions. Harbour upgrades can improve energy storage, idle regeneration and the number of concurrent expedition slots. It also hosts The Endless Descent and provides access to Campaign. |
+| **Harbour** | Main adventure hub | The player's main destination for Campaign combat, expeditions, missions / operations, The Endless Descent, Aspect Towers and events. Generates **Expedition Energy**; upgrades can improve capacity, idle regeneration and simultaneous expedition slots. |
+| **Lighthouse** | Future coastal landmark | A separate building beside the Harbour. Its eventual gameplay purpose is intentionally undecided and reserved for a later phase. |
 | **Grand Archive** | Encyclopedia and collection | Browse an informative in-game catalogue for heroes, enemies, items, equipment, companions, materials, Aspects, statuses and other game content. It generates **Experience Wisps**. Collection-based milestone rewards, such as unique-hero acquisition milestones that grant town boons, are planned for a later implementation phase rather than the first draft. |
 | **Alchemical Laboratory** | Resource conversion and transmutation | Convert or transmute materials using defined recipes, potentially including refinement between tiers. The player selects one unlocked material or resource to produce passively at a material-specific rate. No potions are planned. |
 | **Spirit Sanctuary** | Companion management | Discover, hatch, develop and manage companions and their abilities. Generates **Companion Feed** (working name), used to level or improve companions. No hunger or maintenance timer is planned. |
@@ -561,13 +562,13 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 
 | Unlock phase | Buildings | Intended pacing |
 |---|---|---|
-| **Start / first onboarding** | Hero Hall, Summoning Hall, Harbour / Lighthouse, Forge / Armory | All four become available during the opening tutorial and first-session progression. They do not all need to be interactive on the very first town screen; the tutorial may introduce them at appropriate moments. |
+| **Start / first onboarding** | Hero Hall, Summoning Hall, Harbour, Forge / Armory | All four become available during the opening tutorial and first-session progression. They do not all need to be interactive on the very first town screen; the tutorial may introduce them at appropriate moments. |
 | **Early progression** | Grand Archive | Introduces the catalogue and its passive Experience Wisp contribution after the core town and campaign loop are established. |
 | **Midgame** | Conservatory / Greenhouse, Spirit Sanctuary | Adds the plant market and companion-management loops once the player has a foundation in the core systems. |
 | **Later progression** | Alchemical Laboratory, Shrine | Adds deeper resource conversion and Hero Shard exchange after the player has begun building a broader resource and hero-investment economy. |
 
 - Building unlocks use a **mixed progression model**, combining campaign/story milestones with account or other meta-progression milestones where appropriate. The exact trigger for each building is not yet fixed.
-- The four start-phase buildings are part of the opening onboarding, but their reveal order and exact tutorial steps remain open. The other five plots can remain visible as locked locations from the beginning.
+- The four start-phase buildings are part of the opening onboarding, but their reveal order and exact tutorial steps remain open. The other six plots can remain visible as locked locations from the beginning.
 - These phases define the broad cadence, not exact Chapter, Stage or Account Level requirements.
 
 ### Hero assignments and workplace output
@@ -667,14 +668,14 @@ Every fifth Stage (5, 10, 15, and so on) is intended to be a **Boss Stage**:
 
 ### Expeditions
 
-- Expeditions are separate timed activities dispatched from the Harbour / Lighthouse.
+- Expeditions are separate timed activities dispatched from the Harbour.
 - The player assigns heroes to an expedition and receives focused resources when it completes.
 - Expeditions are an intended source of specialized progression materials, including resources that may be needed for hero breakthroughs and other upgrade systems.
 - Exact expedition duration, assignment limits, hero effectiveness, failure rules and reward tables remain open.
 
 ### Permanent Harbour challenge — The Endless Descent (working name)
 
-- The Harbour / Lighthouse will host a permanent, repeatable depth-based challenge provisionally named **The Endless Descent**.
+- The Harbour will host a permanent, repeatable depth-based challenge provisionally named **The Endless Descent**.
 - Progress begins at **Depth 1**. The player takes their current team as deep as that team can manage against increasingly difficult encounters.
 - The challenge is intended to provide substantial rewards as the player advances, with deeper progress offering better rewards.
 - It is a permanent progression mode rather than a limited-time event.
@@ -766,13 +767,13 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 - The sanctuary is the game's primary navigation interface. There is no conventional persistent side navigation or bottom navigation bar in the initial design.
 - The town is a **wide illustrated panorama** arranged around a central plaza in an **organic radial layout**. Main paths branch outward from the plaza into distinct garden, quiet, workshop, shrine and waterfront districts. The layout should feel like a small, connected sanctuary settlement rather than a rigidly symmetrical city plan.
 - The **central plaza** is the spatial hub. The Hero Hall sits at the centre facing the plaza, while the Summoning Hall stands immediately behind the plaza as a prominent civic landmark.
-- The **Harbour / Lighthouse** occupies the lower, waterside edge of the panorama. Its lantern tower is the town's main visual **Beacon**, visible from the other districts and across the settlement. The Beacon is part of the existing Harbour / Lighthouse building, not a separate tenth building or an additional unlock.
+- The **Harbour** and **Lighthouse** are two distinct buildings placed beside one another along the lower waterfront. The Harbour is the active adventure hub; the Lighthouse is a separate, later-unlocked landmark whose gameplay purpose remains open.
 - The other buildings follow the selected district layout:
   - **Left / garden district:** Conservatory / Greenhouse and Spirit Sanctuary.
   - **Upper-left / quiet district:** Grand Archive.
   - **Right / workshop district:** Forge / Armory and Alchemical Laboratory.
   - **Upper-right / secluded corner:** Shrine.
-  - **Lower waterfront:** Harbour / Lighthouse and its Beacon.
+  - **Lower waterfront:** Harbour and Lighthouse, placed beside one another at the coast.
 - The panorama uses **predefined camera zones** rather than relying on unrestricted free panning. Moving between town areas reframes the camera to the relevant zone; selecting a building focuses the camera on that building before opening its interface. The transitions may be immediate in the first version.
 - The overview adapts to the available screen size. Wider screens can show more of the connected settlement at once; narrower screens prioritize the current camera zone rather than shrinking the entire town until buildings and paths become difficult to read.
 - Buildings and plots are represented in this view. A building becomes interactive when it is unlocked; locked buildings remain visibly locked, even when they are outside the currently focused camera zone.
@@ -804,7 +805,7 @@ The player can choose **one owned hero to showcase on their profile**. This show
 ### Quest Board and activities
 
 - The **Quest Board** is a distinct, interactable town marker near the central plaza. It is not a tenth building. In the panorama it is represented by a smaller orb marker using the same visual language as the building markers, rather than a large physical noticeboard illustration.
-- A separate **Quests** HUD widget sits in the bottom-left corner and opens the Quests interface in a left-side drawer. The Quest Board orb and the Quests widget lead to the same quest interface.
+- A separate **Quests** HUD widget sits in the bottom-left corner and opens the Quests interface in a centered modal. The Quest Board orb and the Quests widget lead to the same quest interface.
 - The Quests interface provides access to daily quests, weekly quests and achievements.
 - These activities are optional in the sense that they do not block the main campaign or building progression, but their rewards are intended to be important over the long term.
 - Rewards may include Aether, hero experience items and summoning resources.
@@ -829,7 +830,7 @@ The player can choose **one owned hero to showcase on their profile**. This show
 
 ### Campaign and combat interface
 
-- The Harbour provides access to the Campaign. Campaign navigation uses a Chapter map with selectable Stages and clear completed, current and locked states.
+- The Harbour provides access to Campaign combat, expeditions, missions / operations, events, The Endless Descent and Aspect Towers. Campaign navigation uses a Chapter map with selectable Stages and clear completed, current and locked states.
 - Selecting a Stage displays enemy formations, wave count, boss indicators and possible rewards.
 - The battle view is a clean 2D battlefield with visible formation positions, Health bars, Ultimate gauges and status icons.
 - Initial battle speeds are **1× and 2×**. A **3×** speed may unlock after a progression milestone; faster speeds may be considered later.
@@ -869,7 +870,7 @@ No backend provider, account system or online feature is locked for the first ve
 - **Overall tone:** Cozy, slightly mysterious fantasy.
 - The central hub combines the atmosphere and visual language of:
   - A botanical garden.
-  - A lighthouse and harbour.
+  - A Harbour and a separate Lighthouse.
   - An ancient archive.
   - A mechanical workshop.
   - A supernatural shrine.
@@ -877,7 +878,7 @@ No backend provider, account system or online feature is locked for the first ve
 - Buildings can gain new rooms, job spaces, upgrades, and visual improvements.
 - The town has a predefined layout with plots that can be expanded over time.
 
-- **Spatial expression for the panorama:** The town should read as a small, secluded coastal sanctuary and place of refuge, not a large capital city or fortress. A sheltered harbour and calm water define one edge; greenery, cultivated garden spaces and natural scenery soften the other districts; the lighthouse Beacon gives the settlement a reassuring point of orientation. Weathered stone paths, timber-and-stone buildings, warm lantern light and a restrained magical atmosphere should preserve the established cozy, slightly mysterious fantasy tone. This is a visual composition direction, not a new gameplay system or a requirement to add another building.
+- **Spatial expression for the panorama:** The town should read as a small, secluded coastal sanctuary and place of refuge, not a large capital city or fortress. A sheltered harbour and calm water define one edge, with the separate Lighthouse standing beside the Harbour; greenery, cultivated garden spaces and natural scenery soften the other districts; the lighthouse Beacon gives the settlement a reassuring point of orientation. Weathered stone paths, timber-and-stone buildings, warm lantern light and a restrained magical atmosphere should preserve the established cozy, slightly mysterious fantasy tone. This is a visual composition direction, not a new gameplay system or a requirement to add another building.
 
 ## 2.2 The five Aspects
 
@@ -1008,10 +1009,10 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Working project name:** Eternal Sanctuary (not confirmed as the final public title).
 - **Game structure:** Gacha RPG with fully automated, idle-able combat and a sanctuary-management layer.
 - **Hub:** One expandable, wide sanctuary panorama is the primary navigation interface. Its buildings are arranged organically and radially around a central plaza, with predefined camera zones and an adaptive overview.
-- **Town layout:** Hero Hall faces the central plaza; Summoning Hall stands just behind it. The left garden district contains the Conservatory and Spirit Sanctuary; the upper-left quiet district contains the Grand Archive; the right workshop district contains the Forge and Alchemical Laboratory; the upper-right secluded area contains the Shrine; and the Harbour / Lighthouse sits at the lower waterfront. Its lantern tower is the town's visual Beacon, not an additional building.
-- **Building unlocks:** Hero Hall, Summoning Hall, Harbour and Forge unlock during opening onboarding; Grand Archive in early progression; Conservatory and Spirit Sanctuary in midgame; Alchemical Laboratory and Shrine later. Unlocks use mixed campaign/story and account/meta progression; exact triggers and tutorial reveal order remain open. Locked plots remain visible.
+- **Town layout:** Hero Hall faces the central plaza; Summoning Hall stands just behind it. The left garden district contains the Conservatory and Spirit Sanctuary; the upper-left quiet district contains the Grand Archive; the right workshop district contains the Forge and Alchemical Laboratory; the upper-right secluded area contains the Shrine; and the Harbour and Lighthouse sit beside one another along the lower waterfront. The Lighthouse is a separate building, not part of the Harbour.
+- **Building unlocks:** Hero Hall, Summoning Hall, Harbour and Forge unlock during opening onboarding; Grand Archive in early progression; Conservatory and Spirit Sanctuary in midgame; Alchemical Laboratory, Shrine and Lighthouse later. Unlocks use mixed campaign/story and account/meta progression; exact triggers and tutorial reveal order remain open. Locked plots remain visible.
 - **Town navigation:** No conventional side/bottom navigation. Camera movement is zone-based; selecting a building focuses its area and opens a large modal interface over the town. Floating widgets use a corner layout: profile/avatar top-left, currencies/resources top-centre/right, mailbox/events top-right and settings bottom-right.
-- **Quest Board:** A small orb marker near the central plaza, not a tenth building or a literal noticeboard illustration. A separate bottom-left **Quests** HUD widget opens the Quests drawer; the orb and widget lead to the same interface.
+- **Quest Board:** A small orb marker near the central plaza, not a tenth building or a literal noticeboard illustration. A separate bottom-left **Quests** HUD widget opens the Quests modal; the orb and widget lead to the same interface.
 - **Summoning:** Dedicated ninth building (working name Summoning Hall), unlocked very early and required in the first playable version. First summon of a hero grants the full hero; later copies grant that hero's Hero Shards.
 - **Quests:** The Quests interface provides daily quests, weekly quests and achievements. Tasks are optional but important long-term rewards; Aether and hero XP scale with Account Level.
 - **Tutorial:** Required first-time guided sequence using the permanent account. Tutorial summons and campaign clears remain part of the player's normal progress.
@@ -1054,7 +1055,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Permanent challenge:** The Harbour hosts The Endless Descent (working name), starting at Depth 1 and scaling indefinitely as far as the team can progress.
 - **Time-gated challenges:** Five Aspect Towers; one tower per weekday, cycling Verdant, Tidal, Machine, Hollow and Radiant Monday–Friday; all five open on weekends. Teams may contain only heroes matching the tower's Aspect.
 - **Gacha introduction:** Introduction Banner is the only banner for the first 20 summons; first A-rank hero guaranteed by summon 10 and first S-rank hero by summon 20. The permanent banner then becomes available with all current roster heroes.
-- **Sanctuary:** Nine buildings: Hero Hall (Aether), Forge (Tempering Dust), Greenhouse (harvestable market stock), Harbour (Expedition Energy), Grand Archive (Experience Wisps), Alchemical Laboratory (one chosen material at a material-specific rate), Spirit Sanctuary (Companion Feed), Shrine (Hero Shard-to-Remembrance Sigil exchange; passive output TBD), and Summoning Hall (name/output TBD). Empty workplaces produce nothing; any assigned hero produces normal output and ideal-workplace heroes receive a modest bonus.
+- **Sanctuary:** Ten buildings: Hero Hall (Aether), Forge (Tempering Dust), Conservatory (harvestable market stock), Harbour (Expedition Energy and the main adventure hub), Lighthouse (future purpose TBD), Grand Archive (Experience Wisps), Alchemical Laboratory (one chosen material at a material-specific rate), Spirit Sanctuary (Companion Feed), Shrine (Hero Shard-to-Remembrance Sigil exchange; passive output TBD), and Summoning Hall (name/output TBD). Empty workplaces produce nothing; any assigned hero produces normal output and ideal-workplace heroes receive a modest bonus.
 - **Technology:** React + Vite + JavaScript; combat logic in a framework-independent pure JavaScript engine; definitions data-driven and local saves versioned.
 - **Current design priority:** (1) Town panorama, building unlocks and building resource loops; (2) screen structure, hero management and summoning; (3) resource economy, Account Level and task rewards; (4) campaign and activity interfaces; (5) combat edge cases and equipment; (6) future online/social features.
 - **Prototype order:** Establish the town panorama, one building-modal interaction, Hero Hall, Summoning Hall, team formation and a small Campaign battle loop first. Then connect the other building resource systems; online features are a much later phase.

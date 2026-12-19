@@ -4,12 +4,13 @@ import InventoryWidget from './InventoryWidget.jsx'
 import MailboxWidget from './MailboxWidget.jsx'
 import ProfileWidget from './ProfileWidget.jsx'
 import QuestsWidget from './QuestsWidget.jsx'
+import { Sprite } from '../../data/spriteDatabase.jsx'
 import './TownHud.scss'
 
 const currencies = [
-  { id: 'aether', label: 'Aether', value: '12,450', icon: '✧' },
-  { id: 'wisps', label: 'Experience Wisps', value: '24', icon: '✦' },
-  { id: 'energy', label: 'Expedition Energy', value: '8 / 10', icon: '◉' },
+  { id: 'aether', label: 'Aether', value: '12,450', icon: 'aether' },
+  { id: 'wisps', label: 'Experience Wisps', value: '24', icon: 'experience-wisp' },
+  { id: 'energy', label: 'Expedition Energy', value: '8 / 10', icon: 'expedition-energy' },
 ]
 
 function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
@@ -34,7 +35,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
         <Button
           className="town-hud__shortcut"
           variant="hud"
-          icon="✧"
+          icon={<Sprite name="actions:events" size={17} />}
           disabled
           title="Events are not implemented yet"
         >
@@ -51,7 +52,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
       <Button
         className="town-hud__settings"
         variant="hud"
-        icon="⚙"
+        icon={<Sprite name="actions:settings" size={17} />}
         disabled
         title="Settings are not implemented yet"
       >

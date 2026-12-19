@@ -1,0 +1,10 @@
+.ui-scroll-area {
+  min-width: 0;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-color: rgba(190, 185, 157, .32) transparent;
+  scrollbar-width: thin;
+}
+.ui-scroll-area--y { overflow-x: hidden; overflow-y: auto; }
+.ui-scroll-area--x { overflow-x: auto; overflow-y: hidden; }
+.ui-scroll-area--both { overflow: auto; }

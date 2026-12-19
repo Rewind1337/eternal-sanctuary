@@ -1,0 +1,24 @@
+.ui-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+}
+
+.ui-tabs__tab {
+  min-width: 0;
+}
+
+.ui-tabs--underline {
+  gap: 4px;
+  padding-bottom: 7px;
+  border-bottom: 1px solid rgba(235, 230, 205, 0.12);
+}
+
+.ui-tabs--underline .ui-tabs__tab {
+  border-radius: 7px 7px 0 0;
+}
+
+.ui-tabs--pills .ui-tabs__tab {
+  border-radius: 999px;
+}

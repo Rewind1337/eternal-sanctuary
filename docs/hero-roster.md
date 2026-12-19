@@ -143,7 +143,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A woodland pathfinder who protects the overgrown trails around the sanctuary with a recurved bow.
 - **Combat identity:** A straightforward single-target marksman with a guaranteed Bleed application.
 - **Primary Attribute:** Power
-- **Ideal workplace:** Harbour / Lighthouse — Trail Forager.
+- **Ideal workplace:** Harbour — Trail Forager.
 - **Base attributes:** Power 48 · Magic 25 · Focus 32 (**Total: 105**)
 - **Base combat stats:** Health 1,100 · Defence 56 · Speed 96
 - **Basic Attack — Trail Arrow [Targeting: single] [Scaling: Power]:** Deals **130% Power** damage to one enemy and applies Bleed for 1 Turn.
@@ -199,7 +199,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A cheerful dockside runner who knows every tide pool and carries messages between the harbour and the sanctuary.
 - **Combat identity:** A simple early-game area-damage option with a chance to apply Soaked.
 - **Primary Attribute:** Magic
-- **Ideal workplace:** Harbour / Lighthouse — Tidepool Gatherer.
+- **Ideal workplace:** Harbour — Tidepool Gatherer.
 - **Base attributes:** Power 28 · Magic 40 · Focus 22 (**Total: 90**)
 - **Base combat stats:** Health 880 · Defence 42 · Speed 104
 - **Basic Attack — Shell Flick [Targeting: single] [Scaling: Magic]:** Deals **110% Magic** damage to one enemy. Has a **40% chance** to apply Soaked for 1 Turn.
@@ -212,7 +212,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A practical harbour escort who uses a long spear and weighted net to protect crews in cramped boats and rough water.
 - **Combat identity:** A defensive spear-user who protects himself and the weakest ally with shields.
 - **Primary Attribute:** Power
-- **Ideal workplace:** Harbour / Lighthouse — Fisher.
+- **Ideal workplace:** Harbour — Fisher.
 - **Base attributes:** Power 46 · Magic 30 · Focus 29 (**Total: 105**)
 - **Base combat stats:** Health 1,020 · Defence 48 · Speed 105
 - **Basic Attack — Spear Cast [Targeting: single] [Ally Targeting: self] [Scaling: Power]:** Deals **130% Power** damage to one enemy and grants Corin a self-shield equal to **10% of his Max Health**.
@@ -225,7 +225,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A current-dancer who spreads Soaked through enemy formations and amplifies follow-up damage.
 - **Combat identity:** An area-damage specialist who prepares enemies with Soaked.
 - **Primary Attribute:** Magic
-- **Ideal workplaces:** Harbour / Lighthouse — Current Cartographer; Grand Archive — Oceanic Archivist.
+- **Ideal workplaces:** Harbour — Current Cartographer; Grand Archive — Oceanic Archivist.
 - **Base attributes:** Power 29 · Magic 59 · Focus 32 (**Total: 120**)
 - **Base combat stats:** Health 1,140 · Defence 54 · Speed 110
 - **Basic Attack — Current Lash [Targeting: random-one] [Scaling: Magic]:** Deals **145% Magic** damage to one randomly selected enemy and has a **60% chance** to apply Soaked for 1 Turn.
@@ -238,7 +238,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A fast coastal salvager and duelist who fights with a hooked blade, using sudden shifts in momentum to overwhelm a chain of opponents.
 - **Combat identity:** A fast sequential-chain attacker whose opening strike is strongest and whose bounces spread damage across additional enemies.
 - **Primary Attribute:** Focus
-- **Ideal workplaces:** Harbour / Lighthouse — Salvage Diver; Alchemical Laboratory — Reagent Finder.
+- **Ideal workplaces:** Harbour — Salvage Diver; Alchemical Laboratory — Reagent Finder.
 - **Base attributes:** Power 31 · Magic 34 · Focus 55 (**Total: 120**)
 - **Base combat stats:** Health 1,100 · Defence 52 · Speed 116
 - **Basic Attack — Saltcut [Targeting: lowest-health-enemy] [Scaling: Focus]:** Deals **150% Focus** damage to the enemy with the lowest current Health and has a **50% chance** to apply Soaked for 1 Turn.
@@ -251,7 +251,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A deep-sea oracle who carries the presence of a leviathan and commands crushing currents rather than ordinary waves.
 - **Combat identity:** A multi-target Soaked applier whose broad Ultimate gains value against prepared enemies.
 - **Primary Attribute:** Magic
-- **Ideal workplaces:** Harbour / Lighthouse — Deep-Sea Navigator; Grand Archive — Oceanic Lorekeeper.
+- **Ideal workplaces:** Harbour — Deep-Sea Navigator; Grand Archive — Oceanic Lorekeeper.
 - **Base attributes:** Power 36 · Magic 70 · Focus 34 (**Total: 140**)
 - **Base combat stats:** Health 1,300 · Defence 64 · Speed 116
 - **Basic Attack — Deep Current [Targeting: random-two] [Scaling: Magic]:** Deals **130% Magic** damage to two randomly selected enemies and applies Soaked for 1 Turn. Enemies that are Rooted when hit take **15% more damage**.
@@ -294,7 +294,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A sharp-eyed engineer whose targeting rig specializes in disrupting enemy Ultimate generation.
 - **Combat identity:** A technical disruptor who applies Jammed and follows with guided area damage.
 - **Primary Attribute:** Focus
-- **Ideal workplaces:** Forge / Armory — Field Engineer; Harbour / Lighthouse — Expedition Technician.
+- **Ideal workplaces:** Forge / Armory — Field Engineer; Harbour — Expedition Technician.
 - **Base attributes:** Power 30 · Magic 36 · Focus 54 (**Total: 120**)
 - **Base combat stats:** Health 1,120 · Defence 55 · Speed 106
 - **Basic Attack — Lock-on Bolt [Targeting: lowest-health-enemy] [Scaling: Focus]:** Deals **150% Focus** damage to the enemy with the lowest current Health and has a **60% chance** to apply Jammed for 1 Turn.
@@ -350,7 +350,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Theme / role:** A masked courier who moves through forgotten passages and can cross a crowded room without drawing attention.
 - **Combat identity:** A focused executioner who consistently prioritizes the enemy with the lowest Health.
 - **Primary Attribute:** Focus
-- **Ideal workplace:** Harbour / Lighthouse — Courier and Wayfinder.
+- **Ideal workplace:** Harbour — Courier and Wayfinder.
 - **Base attributes:** Power 29 · Magic 28 · Focus 48 (**Total: 105**)
 - **Base combat stats:** Health 980 · Defence 46 · Speed 112
 - **Basic Attack — Quiet Cut [Targeting: lowest-health-enemy] [Scaling: Focus]:** Deals **135% Focus** damage to the enemy with the lowest current Health and applies Bleed for 1 Turn.

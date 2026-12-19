@@ -2,7 +2,9 @@ import { useState } from 'react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
-import SideDrawer from '../../components/SideDrawer.jsx'
+import Modal from '../../components/Modal.jsx'
+import { Sprite } from '../../data/spriteDatabase.jsx'
+import Tabs from '../../components/Tabs.jsx'
 import './QuestsWidget.scss'
 
 const questGroups = {
@@ -89,7 +91,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
       <Button
         className="quests-widget"
         variant="hud"
-        icon="☷"
+        icon={<Sprite name="actions:quests" size={17} />}
         trailingIcon="›"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -98,33 +100,24 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
         Quests
       </Button>
 
-      <SideDrawer
-        id="quests-drawer"
+      <Modal
+        size="large"
         isOpen={isOpen}
         onClose={onClose}
-        side="left"
         title="Quests"
-        eyebrow="QUEST BOARD"
+        eyebrow="SANCTUARY ACTIVITIES"
         description="Small goals and long-term milestones on your journey."
-        width="min(470px, 100vw)"
       >
-        <div className="quests-drawer">
-          <div className="quests-drawer__tabs" role="tablist">
-            {tabs.map((tab) => (
-              <Button
-                key={tab.id}
-                size="small"
-                variant={activeTab === tab.id ? 'primary' : 'quiet'}
-                role="tab"
-                aria-selected={activeTab === tab.id}
-                onClick={() => setActiveTab(tab.id)}
-              >
-                {tab.label}
-              </Button>
-            ))}
-          </div>
+        <div className="quests-modal">
+          <Tabs
+            tabs={tabs}
+            value={activeTab}
+            onChange={setActiveTab}
+            ariaLabel="Quest categories"
+            variant="pills"
+          />
 
-          <div className="quests-drawer__summary">
+          <div className="quests-modal__summary">
             <span>{tabs.find((tab) => tab.id === activeTab)?.label} progress</span>
             <strong>
               {questGroups[activeTab].filter(
@@ -135,7 +128,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
             </strong>
           </div>
 
-          <div className="quests-drawer__list">
+          <div className="quests-modal__list">
             {questGroups[activeTab].map((quest) => {
               const isComplete = quest.progress >= quest.goal
               const isClaimed = claimedQuests.includes(quest.id)
@@ -173,12 +166,12 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
             })}
           </div>
 
-          <p className="quests-drawer__note">
+          <p className="quests-modal__note">
             These are example quests for the Playground. Progress and rewards
             are not connected to game data yet.
           </p>
         </div>
-      </SideDrawer>
+      </Modal>
     </>
   )
 }

@@ -1,0 +1,7 @@
+.ui-grid {
+  display: grid;
+  grid-template-columns: var(--grid-columns, repeat(2, minmax(0, 1fr)));
+  gap: var(--grid-gap, 10px);
+  align-items: var(--grid-align, stretch);
+  min-width: 0;
+}

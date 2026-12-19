@@ -6,19 +6,19 @@
   min-width: 132px;
 }
 
-.quests-drawer {
+.quests-modal {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.quests-drawer__tabs {
+.quests-modal__tabs {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
 }
 
-.quests-drawer__summary {
+.quests-modal__summary {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -29,12 +29,12 @@
   font-size: 11px;
 }
 
-.quests-drawer__summary strong {
+.quests-modal__summary strong {
   color: #e8dcbf;
   font-size: 11px;
 }
 
-.quests-drawer__list {
+.quests-modal__list {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -88,7 +88,7 @@
   text-align: right;
 }
 
-.quests-drawer__note {
+.quests-modal__note {
   margin: 0;
   color: #7f958b;
   font-size: 10px;

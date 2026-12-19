@@ -2,6 +2,7 @@ import { useState } from 'react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import SideDrawer from '../../components/SideDrawer.jsx'
+import { Sprite } from '../../data/spriteDatabase.jsx'
 import './MailboxWidget.scss'
 
 const initialMessages = [
@@ -64,7 +65,7 @@ function MailboxWidget() {
       <Button
         variant="hud"
         size="medium"
-        icon="✉"
+        icon={<Sprite name="actions:mailbox" size={17} />}
         trailingIcon={unreadCount ? String(unreadCount) : undefined}
         onClick={() => setIsOpen(true)}
         aria-haspopup="dialog"

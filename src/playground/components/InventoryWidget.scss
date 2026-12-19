@@ -1,16 +1,16 @@
-.inventory-drawer {
+.inventory-modal {
   display: flex;
   flex-direction: column;
   gap: 15px;
 }
 
-.inventory-drawer__filters {
+.inventory-modal__filters {
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
 }
 
-.inventory-drawer__items {
+.inventory-modal__items {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 9px;
@@ -44,7 +44,7 @@
   font-size: 12px;
 }
 
-.inventory-drawer__note {
+.inventory-modal__note {
   margin: 0;
   color: #7f958b;
   font-size: 10px;
@@ -52,7 +52,7 @@
 }
 
 @media (max-width: 420px) {
-  .inventory-drawer__items {
+  .inventory-modal__items {
     grid-template-columns: 1fr;
   }
 }

@@ -1,0 +1,50 @@
+.ui-popover {
+  position: relative;
+  display: inline-flex;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.ui-popover__trigger {
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.ui-popover__panel {
+  position: absolute;
+  z-index: 125;
+  top: calc(100% + 9px);
+  left: 0;
+  width: min(320px, calc(100vw - 24px));
+  max-height: min(420px, 70vh);
+  overflow: auto;
+  padding: 14px;
+  border: 1px solid rgba(232, 199, 125, 0.24);
+  border-radius: 10px;
+  color: #f2ead8;
+  background: #17282d;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+}
+
+.ui-popover--top .ui-popover__panel {
+  top: auto;
+  bottom: calc(100% + 9px);
+}
+
+.ui-popover--right .ui-popover__panel {
+  right: 0;
+  left: auto;
+}
+
+.ui-popover__panel h3 {
+  margin: 0 0 9px;
+  color: #e8c77d;
+  font-family: var(--font-accent);
+  font-size: 13px;
+  font-weight: 400;
+}

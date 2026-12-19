@@ -24,6 +24,8 @@
   overflow-x: scroll;
   overflow-y: hidden;
   cursor: grab;
+  user-select: none;
+  touch-action: pan-y;
 }
 
 .town-scroll-area--pannable:active {
@@ -277,8 +279,3 @@
   font-size: 11px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .town-scroll-area {
-    scroll-behavior: auto;
-  }
-}

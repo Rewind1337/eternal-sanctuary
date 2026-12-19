@@ -1,4 +1,5 @@
 import { cx } from '../../utility/cx.js'
+import { Sprite } from '../../data/spriteDatabase.jsx'
 import './BuildingMarker.scss'
 
 function BuildingMarker({ building, onClick }) {
@@ -33,6 +34,9 @@ function BuildingMarker({ building, onClick }) {
       <span className="building-marker__ground" aria-hidden="true" />
       <span className="building-marker__orb" aria-hidden="true">
         <span className="building-marker__shine" />
+        <span className="building-marker__icon">
+          <Sprite name={'buildings:' + building.id} size={building.compact ? 20 : 32} />
+        </span>
         {building.landmark && (
           <span className="building-marker__beacon">✦</span>
         )}

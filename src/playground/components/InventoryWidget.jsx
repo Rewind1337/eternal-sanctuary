@@ -1,7 +1,9 @@
 import { useState } from 'react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
-import SideDrawer from '../../components/SideDrawer.jsx'
+import Modal from '../../components/Modal.jsx'
+import { Sprite } from '../../data/spriteDatabase.jsx'
+import SegmentedControl from '../../components/SegmentedControl.jsx'
 import './InventoryWidget.scss'
 
 const inventoryItems = [
@@ -36,40 +38,38 @@ function InventoryWidget() {
       <Button
         variant="hud"
         size="medium"
-        icon="▦"
+        icon={<Sprite name="actions:inventory" size={17} />}
         onClick={() => setIsOpen(true)}
         aria-haspopup="dialog"
       >
         Inventory
       </Button>
 
-      <SideDrawer
+      <Modal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        side="left"
         eyebrow="YOUR BELONGINGS"
         title="Inventory"
         description="A quick overview of the resources gathered on your journey."
+        size="large"
       >
-        <div className="inventory-drawer">
-          <div className="inventory-drawer__filters">
-            {filters.map((filter) => (
-              <Button
-                key={filter.id}
-                size="small"
-                variant={activeFilter === filter.id ? 'primary' : 'quiet'}
-                onClick={() => setActiveFilter(filter.id)}
-              >
-                {filter.label}
-              </Button>
-            ))}
-          </div>
+        <div className="inventory-modal">
+          <SegmentedControl
+            value={activeFilter}
+            onChange={setActiveFilter}
+            options={filters.map((filter) => ({
+              value: filter.id,
+              label: filter.label,
+            }))}
+            size="small"
+            ariaLabel="Inventory categories"
+          />
 
-          <div className="inventory-drawer__items">
+          <div className="inventory-modal__items">
             {visibleItems.map((item) => (
               <Paper className="inventory-item" tone="soft" key={item.id}>
                 <span className="inventory-item__icon" aria-hidden="true">
-                  {item.icon}
+                  <Sprite name={'resources:' + item.id} size={19} />
                 </span>
                 <span className="inventory-item__name">{item.name}</span>
                 <strong>{item.amount}</strong>
@@ -77,11 +77,11 @@ function InventoryWidget() {
             ))}
           </div>
 
-          <p className="inventory-drawer__note">
+          <p className="inventory-modal__note">
             Placeholder quantities for layout and interaction testing only.
           </p>
         </div>
-      </SideDrawer>
+      </Modal>
     </>
   )
 }

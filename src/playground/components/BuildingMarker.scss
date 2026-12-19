@@ -72,6 +72,13 @@
     0 0 42px color-mix(in srgb, var(--building-color) 48%, transparent);
 }
 
+.building-marker__icon {
+  display: grid;
+  place-items: center;
+  color: rgba(255, 250, 231, 0.94);
+  filter: drop-shadow(0 2px 3px rgba(20, 34, 29, 0.42));
+}
+
 .building-marker__shine {
   position: absolute;
   top: 15%;

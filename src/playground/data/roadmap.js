@@ -42,12 +42,12 @@ export const roadmapSections = [
       {
         "id": "tabs",
         "label": "Reusable tab and segmented-control components",
-        "done": false
+        "done": true
       },
       {
         "id": "tooltip",
         "label": "Reusable tooltip and popover components",
-        "done": false
+        "done": true
       },
       {
         "id": "toast",
@@ -58,6 +58,36 @@ export const roadmapSections = [
         "id": "empty-states",
         "label": "Loading, empty, locked and error states",
         "done": false
+      },
+      {
+        "id": "segmented-control",
+        "label": "Reusable SegmentedControl component",
+        "done": true
+      },
+      {
+        "id": "popover",
+        "label": "Reusable click-triggered Popover component",
+        "done": true
+      },
+      {
+        "id": "sprite-database",
+        "label": "Central Lucide sprite database for Aspects, buildings and resources",
+        "done": true
+      },
+      {
+        "id": "flex-grid",
+        "label": "Reusable Flex and Grid layout primitives",
+        "done": true
+      },
+      {
+        "id": "badge",
+        "label": "Reusable Badge component",
+        "done": true
+      },
+      {
+        "id": "scroll-area",
+        "label": "Reusable ScrollArea component",
+        "done": true
       }
     ]
   },
@@ -78,7 +108,7 @@ export const roadmapSections = [
       },
       {
         "id": "building-markers",
-        "label": "Nine fixed-position building markers",
+        "label": "Ten fixed-position building markers with Lucide sprite icons",
         "done": true
       },
       {
@@ -93,12 +123,7 @@ export const roadmapSections = [
       },
       {
         "id": "drag-pan",
-        "label": "Click-and-drag camera movement with safe threshold",
-        "done": true
-      },
-      {
-        "id": "edge-pan",
-        "label": "Accelerating edge-pan with camera limits",
+        "label": "Click-and-drag camera movement (only pan method)",
         "done": true
       },
       {
@@ -120,6 +145,16 @@ export const roadmapSections = [
         "id": "camera-polish",
         "label": "Final camera zones, easing and small-screen tuning",
         "done": false
+      },
+      {
+        "id": "harbour-lighthouse-split",
+        "label": "Separate Harbour and Lighthouse coastal buildings",
+        "done": true
+      },
+      {
+        "id": "building-workspaces",
+        "label": "Tabbed first-pass content workspace for all ten buildings",
+        "done": true
       }
     ]
   },
@@ -183,7 +218,7 @@ export const roadmapSections = [
   {
     "id": "quests",
     "title": "Quests and achievements",
-    "description": "The Quest Board orb and separate Quests drawer.",
+    "description": "The Quest Board orb and separate Quests modal.",
     "items": [
       {
         "id": "quests-widget",
@@ -191,8 +226,8 @@ export const roadmapSections = [
         "done": true
       },
       {
-        "id": "quests-drawer",
-        "label": "Reusable left-side Quests drawer",
+        "id": "quests-modal",
+        "label": "Centered Quests modal with daily, weekly and achievement sections",
         "done": true
       },
       {
@@ -233,8 +268,8 @@ export const roadmapSections = [
         "done": true
       },
       {
-        "id": "inventory-drawer",
-        "label": "Inventory drawer with category filters",
+        "id": "inventory-modal",
+        "label": "Centered Inventory modal with category filters",
         "done": true
       },
       {
@@ -424,8 +459,8 @@ export const roadmapSections = [
   },
   {
     "id": "harbour",
-    "title": "Harbour / Lighthouse",
-    "description": "Expeditions and the main adventure entry point.",
+    "title": "Harbour",
+    "description": "The main adventure hub: Campaign, expeditions, missions and events.",
     "items": [
       {
         "id": "expedition-board",
@@ -456,6 +491,11 @@ export const roadmapSections = [
         "id": "aspect-towers",
         "label": "Five Aspect Tower interfaces",
         "done": false
+      },
+      {
+        "id": "harbour-missions",
+        "label": "Harbour missions / operations interface",
+        "done": true
       }
     ]
   },
@@ -674,6 +714,23 @@ export const roadmapSections = [
       {
         "id": "leaderboards",
         "label": "Global, seasonal and friends-only leaderboards",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "lighthouse",
+    "title": "Lighthouse",
+    "description": "A separate coastal building reserved for future design.",
+    "items": [
+      {
+        "id": "lighthouse-marker",
+        "label": "Separate Lighthouse marker beside Harbour",
+        "done": true
+      },
+      {
+        "id": "lighthouse-purpose",
+        "label": "Define future Lighthouse gameplay system",
         "done": false
       }
     ]
