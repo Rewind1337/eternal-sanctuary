@@ -44,6 +44,8 @@ function ProfileWidget() {
           accountLevel={state.account.level}
           stagesCleared={state.campaign.clearedStages.length}
           heroesCollected={state.heroes.ownedHeroIds.length}
+          totalPower={state.account.stats.totalPower}
+          sanctuaryDays={state.account.stats.sanctuaryDays}
           showcaseHero={showcaseHero}
           onNameChange={value => dispatch({ type: 'profile/update', payload: { displayName: value } })}
           onAvatarChange={value => dispatch({ type: 'profile/update', payload: { avatar: value } })}
