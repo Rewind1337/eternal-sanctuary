@@ -745,17 +745,19 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 - Summoning is accessed through a dedicated ninth town building, provisionally named the **Summoning Hall**. It unlocks very early and is included in the first playable version.
 - The **Introduction Banner** is the only summon banner available when a new player begins.
 - The available heroes should be previewable before summoning, and the player should be able to make a selection ahead of time. The exact selection mechanism and eligible hero pool remain open.
-- The Introduction Banner has two early guarantees:
-  - The first A-rank hero is guaranteed within the first **10 summons**.
-  - The first S-rank hero is guaranteed within the first **20 summons**.
-- The Introduction Banner remains the only available banner for the first **20 total summons**.
-- After the twentieth summon, the Introduction Banner is replaced by the permanent banner.
+- The Introduction Banner has three fixed milestone results, regardless of earlier lucky pulls:
+  - Pull **10** is always an A-rank hero.
+  - Pull **20** is another guaranteed A-rank hero.
+  - Pull **25** is a guaranteed S-rank (Legendary) hero.
+- The Introduction Banner remains the only available banner for the first **25 total summons**.
+- Normal, non-guaranteed rarity odds are **45% C**, **35% B**, **19% A** and **1% S**. The guaranteed milestone pulls override these odds.
+- After the twenty-fifth summon, the Introduction Banner is replaced by the permanent banner.
 
 ### Permanent banner
 
 - The permanent banner contains **all heroes currently in the roster** at the time it becomes available, across C, B, A and S ranks.
 - Future heroes should be added to the permanent pool as they join the roster, subject to the eventual banner policy.
-- Exact summon rates, pity counters, guarantee reset behaviour, featured selection rules and the way an early S-rank result interacts with the A-rank guarantee remain open.
+- Permanent featured selection, summon currency / costs, pity reset behaviour outside the fixed introduction milestones and duplicate shard quantities remain open.
 - The first successful summon of a hero grants the complete hero. Each subsequent summon of that same hero grants a balance-tuned quantity of that hero's Hero Shards. Hero Shards can be used for Promotion, and gameplay routes should prevent duplicate summons from being mandatory for completion.
 
 
@@ -890,7 +892,7 @@ No backend provider, account system or online feature is locked for the first ve
 |---|---|---|
 | **Verdant** | Nature, growth, vitality, botanical life. | Fern / forest green (e.g. `#39794D`). |
 | **Tidal** | Water, currents, adaptation, the sea. | Teal blue (e.g. `#287F9D`). |
-| **Machine** | Machinery, craft, construction, engineered order. | Steel / gunmetal with copper accents (e.g. `#60666D`, `#C28C65`). |
+| **Machine** | Machinery, craft, construction, engineered order. | Warm stone and weathered brown-grey with muted copper accents (e.g. `#B9A58A`, `#655547`, `#B58B68`). |
 | **Hollow** | Void, absence, mystery, entropy. | Deep void purple with luminous violet accents (e.g. `#302043`, `#B48BEF`). |
 | **Radiant** | Light, spirit, restoration, warmth. | Bright golden yellow (e.g. `#EBC44A`). |
 
@@ -981,7 +983,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 23. **Expeditions:** What are the expedition durations, assignment limits, reward tables, hero effectiveness rules and failure conditions?
 24. **The Endless Descent:** How does Depth difficulty scale, how are rewards distributed, can players repeat cleared depths, and do they resume from their best depth or start at Depth 1 on a new run?
 25. **Aspect Towers:** What are the floor structures, weekly reset rules, attempt limits and rewards? Are tower rewards primarily the matching Aspect materials?
-26. **Gacha guarantees:** How do the first-10 A-rank and first-20 S-rank guarantees interact if a higher rank is summoned early? How does the hero-selection step work, and what are the permanent banner rates and pity rules?
+26. **Gacha guarantees:** The Introduction Banner now has fixed A-rank results on pulls 10 and 20 and an S-rank result on pull 25, with normal rarity odds of 45% C / 35% B / 19% A / 1% S. The remaining design questions are featured selection, summon costs and permanent-banner pity behaviour.
  
 ## 3.4 Town, interface and account progression questions
 
@@ -1054,7 +1056,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Expeditions:** Timed Harbour activities using assigned heroes for focused rewards.
 - **Permanent challenge:** The Harbour hosts The Endless Descent (working name), starting at Depth 1 and scaling indefinitely as far as the team can progress.
 - **Time-gated challenges:** Five Aspect Towers; one tower per weekday, cycling Verdant, Tidal, Machine, Hollow and Radiant Monday–Friday; all five open on weekends. Teams may contain only heroes matching the tower's Aspect.
-- **Gacha introduction:** Introduction Banner is the only banner for the first 20 summons; first A-rank hero guaranteed by summon 10 and first S-rank hero by summon 20. The permanent banner then becomes available with all current roster heroes.
+- **Gacha introduction:** Introduction Banner is the only banner for the first 25 summons; pull 10 and pull 20 are fixed A-rank heroes, and pull 25 is a fixed S-rank hero. Normal rarity odds are 45% C / 35% B / 19% A / 1% S. The permanent banner then becomes available with all current roster heroes.
 - **Sanctuary:** Ten buildings: Hero Hall (Aether), Forge (Tempering Dust), Conservatory (harvestable market stock), Harbour (Expedition Energy and the main adventure hub), Lighthouse (future purpose TBD), Grand Archive (Experience Wisps), Alchemical Laboratory (one chosen material at a material-specific rate), Spirit Sanctuary (Companion Feed), Shrine (Hero Shard-to-Remembrance Sigil exchange; passive output TBD), and Summoning Hall (name/output TBD). Empty workplaces produce nothing; any assigned hero produces normal output and ideal-workplace heroes receive a modest bonus.
 - **Technology:** React + Vite + JavaScript; combat logic in a framework-independent pure JavaScript engine; definitions data-driven and local saves versioned.
 - **Current design priority:** (1) Town panorama, building unlocks and building resource loops; (2) screen structure, hero management and summoning; (3) resource economy, Account Level and task rewards; (4) campaign and activity interfaces; (5) combat edge cases and equipment; (6) future online/social features.
