@@ -118,7 +118,7 @@ function resolveSkill(skill, formation) {
     case "random-two":
     case "random-three":
     case "random-four": {
-      const count = Number(skill.pattern.slice("random-".length));
+      const count = { "random-two": 2, "random-three": 3, "random-four": 4 }[skill.pattern];
       targets = eligible.slice(0, count);
       for (const target of targets) addTarget(target, skill.hitCoefficients[0]);
       break;
@@ -151,7 +151,7 @@ function resolveSkill(skill, formation) {
     case "bounce-one":
     case "bounce-two":
     case "bounce-three": {
-      const maxTargets = Number(skill.pattern.slice("bounce-".length));
+      const maxTargets = { "bounce-one": 1, "bounce-two": 2, "bounce-three": 3 }[skill.pattern];
       const primary = eligible[0];
       targets = primary
         ? [primary, ...formation.filter((position) => position !== primary)].slice(0, maxTargets)
