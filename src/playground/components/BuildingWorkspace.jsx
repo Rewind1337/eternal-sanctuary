@@ -53,7 +53,7 @@ const tabDefinitions = {
   'grand-archive': ['Catalogue', 'Discoveries', 'Reference'],
   'alchemical-laboratory': ['Conversion', 'Production'],
   'spirit-sanctuary': ['Companions', 'Hatching', 'Development'],
-  shrine: ['Exchange', 'Shard Shop', 'Milestones'],
+  shrine: ['Exchange', 'Shard Shop'],
 }
 
 const descriptions = {
@@ -350,19 +350,17 @@ function SummoningHall({ tab }) {
   const addToast = useToast()
   const { state: gameState, dispatch } = useGame()
   const summons = gameState.gacha.totalSummons
-  const hasAPlus = gameState.gacha.introAPlusObtained
-  const hasS = gameState.gacha.introSObtained
   const ownedIds = gameState.heroes.ownedHeroIds
   const duplicateCounts = gameState.gacha.duplicateCounts
   const history = gameState.gacha.history
   const [results, setResults] = useState([])
   const [poolAspect, setPoolAspect] = useState('All')
   const [previewHeroId, setPreviewHeroId] = useState('solenne')
-  const introductionActive = summons < 20
+  const introductionActive = summons < 25
   const bannerName = introductionActive ? 'Introduction Banner' : 'Permanent Banner'
   const filteredPool = demoHeroes.filter(hero => poolAspect === 'All' || hero.aspect === poolAspect)
   const previewHero = demoHeroes.find(hero => hero.id === previewHeroId) ?? demoHeroes[0]
-  const remainingIntro = Math.max(0, 20 - summons)
+  const remainingIntro = Math.max(0, 25 - summons)
 
   function summon(requestedCount) {
     if (introductionActive && requestedCount === 10 && remainingIntro < 10) return
@@ -374,14 +372,15 @@ function SummoningHall({ tab }) {
 
     for (let index = 0; index < count; index += 1) {
       const pullNumber = summons + index + 1
-      const introPull = pullNumber <= 20
-      let pool = demoHeroes
-      if (introPull && pullNumber >= 20 && !nextS) {
-        pool = demoHeroes.filter(hero => hero.rank === 'S')
-      } else if (introPull && pullNumber >= 10 && !nextAPlus) {
-        pool = demoHeroes.filter(hero => ['A', 'S'].includes(hero.rank))
-      }
-      const hero = pool[Math.floor(Math.random() * pool.length)]
+      const introPull = pullNumber <= 25
+      const guaranteedRank = pullNumber === 10 || pullNumber === 20
+        ? 'A'
+        : pullNumber === 25 ? 'S' : null
+      const rarityRoll = Math.random() * 100
+      const rolledRank = rarityRoll < 45 ? 'C' : rarityRoll < 80 ? 'B' : rarityRoll < 99 ? 'A' : 'S'
+      const selectedRank = guaranteedRank ?? rolledRank
+      const pool = demoHeroes.filter(hero => hero.rank === selectedRank)
+      const hero = pool[Math.floor(Math.random() * pool.length)] ?? demoHeroes[0]
       const isNew = !nextOwned.includes(hero.id)
       if (isNew) nextOwned.push(hero.id)
       if (['A', 'S'].includes(hero.rank)) nextAPlus = true
@@ -433,24 +432,33 @@ function SummoningHall({ tab }) {
   if (tab === 'Rates') {
     return (
       <div className="building-stack">
-        <SectionHeading title="Guarantees and summon information" detail="The confirmed introductory guarantees, without inventing undecided rates." />
+        <SectionHeading title="Rarity rates and introductory guarantees" detail="Normal pulls use the confirmed rarity distribution. Introductory milestone pulls are fixed." />
+        <div className="building-stat-grid">
+          <StatCard label="C Rank" value="45%" icon={<Shield size={16} />} />
+          <StatCard label="B Rank" value="35%" icon={<Shield size={16} />} />
+          <StatCard label="A Rank" value="19%" icon={<Shield size={16} />} />
+          <StatCard label="S Rank" value="1%" icon={<Sparkles size={16} />} />
+        </div>
         <Paper tone="soft" className="summon-guarantee">
-          <div className="summon-guarantee__heading"><strong>A-rank or higher guarantee</strong><Badge>{hasAPlus ? 'Obtained' : Math.min(summons, 10) + ' / 10'}</Badge></div>
-          <ProgressBar value={hasAPlus ? 10 : Math.min(summons, 10)} max={10} />
-          <p>The first A-rank hero is guaranteed within the first 10 summons.</p>
+          <div className="summon-guarantee__heading"><strong>Pull 10 · A-rank guaranteed</strong><Badge>{summons >= 10 ? 'Reached' : Math.min(summons, 10) + ' / 10'}</Badge></div>
+          <ProgressBar value={Math.min(summons, 10)} max={10} />
+          <p>The tenth introductory summon is always A-rank, even if an earlier pull was lucky.</p>
         </Paper>
         <Paper tone="soft" className="summon-guarantee">
-          <div className="summon-guarantee__heading"><strong>S-rank guarantee</strong><Badge>{hasS ? 'Obtained' : Math.min(summons, 20) + ' / 20'}</Badge></div>
-          <ProgressBar value={hasS ? 20 : Math.min(summons, 20)} max={20} />
-          <p>The first S-rank hero is guaranteed within the first 20 summons.</p>
+          <div className="summon-guarantee__heading"><strong>Pull 20 · A-rank guaranteed</strong><Badge>{summons >= 20 ? 'Reached' : Math.min(summons, 20) + ' / 20'}</Badge></div>
+          <ProgressBar value={Math.min(summons, 20)} max={20} />
+          <p>The twentieth introductory summon is another guaranteed A-rank hero.</p>
+        </Paper>
+        <Paper tone="soft" className="summon-guarantee">
+          <div className="summon-guarantee__heading"><strong>Pull 25 · S-rank guaranteed</strong><Badge>{summons >= 25 ? 'Reached' : Math.min(summons, 25) + ' / 25'}</Badge></div>
+          <ProgressBar value={Math.min(summons, 25)} max={25} />
+          <p>The final introductory summon, after the remaining five pulls, is always S-rank.</p>
         </Paper>
         <div className="building-stat-grid">
           <StatCard label="Total summons" value={summons} icon={<Sparkles size={16} />} />
           <StatCard label="Unique heroes" value={ownedIds.length + ' / 25'} icon={<Shield size={16} />} />
           <StatCard label="Duplicate copies" value={Object.values(duplicateCounts).reduce((sum, value) => sum + value, 0)} icon={<Gem size={16} />} />
         </div>
-        <EmptyState icon={<CircleHelp size={20} />} title="Exact summon rates are not decided"
-          description="Permanent-banner rates, pity reset behaviour, featured selection and duplicate shard quantities remain open design decisions. This preview deliberately does not assign percentages." size="compact" />
       </div>
     )
   }
@@ -458,7 +466,7 @@ function SummoningHall({ tab }) {
   return (
     <div className="building-stack">
       <SectionHeading title={bannerName} detail={introductionActive
-        ? 'The only available banner for the first 20 total summons.'
+        ? 'The only available banner for the first 25 total summons.'
         : 'The permanent pool contains all heroes currently in the documented roster.'} />
       <Paper className="summon-banner" tone="raised">
         <div className="summon-banner__heading">
@@ -466,18 +474,19 @@ function SummoningHall({ tab }) {
           <Badge variant="gold">{introductionActive ? remainingIntro + ' intro pulls left' : 'Permanent'}</Badge>
         </div>
         <p>{introductionActive
-          ? 'Meet the heroes of the sanctuary. The introductory guarantees apply to your first 20 summons.'
+          ? 'Meet the heroes of the sanctuary. A-rank heroes are fixed at pulls 10 and 20, followed by an S-rank hero at pull 25.'
           : 'The permanent banner now includes all 25 heroes in the current roster.'}</p>
         <div className="summon-banner__stats">
-          <StatCard label="A-rank or higher" value={hasAPlus ? 'Obtained' : 'By pull 10'} icon={<Shield size={16} />} />
-          <StatCard label="S-rank" value={hasS ? 'Obtained' : 'By pull 20'} icon={<Sparkles size={16} />} />
+          <StatCard label="A-rank" value="Pull 10" icon={<Shield size={16} />} />
+          <StatCard label="A-rank" value="Pull 20" icon={<Shield size={16} />} />
+          <StatCard label="S-rank" value="Pull 25" icon={<Sparkles size={16} />} />
         </div>
         <div className="summon-actions">
           <Button onClick={() => summon(1)}>Summon ×1</Button>
           <Button disabled={introductionActive && remainingIntro < 10} onClick={() => summon(10)}>Summon ×10</Button>
         </div>
-        <p className="building-note">Summoning resource and costs are still undecided. Results use an illustrative equal-per-hero pool, not final summon rates.</p>
-        <small>{summons} / 20 introductory summons completed.</small>
+        <p className="building-note">Summon resource and costs remain undecided. Non-guaranteed pulls use the 45% C / 35% B / 19% A / 1% S rarity rates; hero selection is random within the rolled tier.</p>
+        <small>{Math.min(summons, 25)} / 25 introductory summons completed.</small>
       </Paper>
 
       <div className="summon-pool">
@@ -815,7 +824,7 @@ function Conservatory({ tab }) {
 
 function Harbour({ tab }) {
   const addToast = useToast()
-  const [now, setNow] = useState(0)
+  const [now, setNow] = useState(() => getTimestamp())
   const [selectedStage, setSelectedStage] = useState(1)
   const { state: gameState, dispatch } = useGame()
   const maxUnlockedStage = gameState.campaign.maxUnlockedStage
@@ -992,6 +1001,11 @@ function Harbour({ tab }) {
     )
   }
 
+  const idleCampaign = gameState.campaign.idle
+  const idleElapsedMs = Math.max(0, now - idleCampaign.lastCollectedAt)
+  const idleElapsedMinutes = Math.floor(idleElapsedMs / 60000)
+  const pendingIdleAether = idleElapsedMinutes * idleCampaign.aetherPerMinute
+  const idleRewardReady = idleElapsedMinutes >= 15
   const stageInfo = demoHarbourActivities.campaignStages.find(item => item.stage === selectedStage)
   const isBossStage = stageInfo.boss
   const canPreviewFormation = stageInfo.formationKnown
@@ -1005,6 +1019,31 @@ function Harbour({ tab }) {
   return (
     <div className="building-stack">
       <SectionHeading title="Campaign" detail="Chapter 1 · Ten authored stages · Wave counts shown where specified." />
+      <section className="campaign-idle-section">
+        <SectionHeading title="Offline campaign rewards" detail="Your campaign continues to gather Aether while you are away." />
+        <Paper tone="soft" className="campaign-idle-card">
+          <div className="campaign-idle-card__overview">
+            <span className="building-eyebrow">ONGOING CAMPAIGN</span>
+            <h3 className="font-accent">Chapter {idleCampaign.chapter} — The Quiet Outskirts</h3>
+            <p>Currently idling in Chapter {idleCampaign.chapter}, earning <strong>{idleCampaign.aetherPerMinute.toLocaleString()} Aether / minute</strong>.</p>
+          </div>
+          <div className="campaign-idle-card__footer">
+            <div className="campaign-idle-card__amount">
+              <span>Uncollected Aether</span>
+              <strong>{pendingIdleAether.toLocaleString()}</strong>
+              <small>{idleElapsedMinutes} minute(s) accumulated</small>
+            </div>
+            {idleRewardReady ? (
+              <Button onClick={() => {
+                dispatch({ type: 'campaign/collect-idle', payload: { now } })
+                addToast({ title: 'Campaign rewards collected', description: pendingIdleAether.toLocaleString() + ' Aether collected from Chapter ' + idleCampaign.chapter + '.' })
+              }}>Collect</Button>
+            ) : (
+              <span className="campaign-idle-card__timer">Collect available in {formatRemaining(15 * 60 * 1000 - idleElapsedMs)}</span>
+            )}
+          </div>
+        </Paper>
+      </section>
       <div className="campaign-header">
         <div><span className="building-eyebrow">CURRENT CHAPTER</span><h3 className="font-accent">Chapter 1 — The Quiet Outskirts</h3></div>
         <Badge>{clearedStages.length} / 10 cleared</Badge>
@@ -1324,10 +1363,6 @@ function Shrine({ tab }) {
   const sampleConversionRate = 10
   const sampleShopCost = 5
   const convertedSigils = Math.floor(quantity / sampleConversionRate)
-
-  if (tab === 'Milestones') {
-    return <EmptyState icon={<Star size={20} />} title="Lifetime exchange milestones" description="A cumulative shard-conversion reward track is planned for a later feature phase and is intentionally not part of this first implementation." />
-  }
 
   if (tab === 'Shard Shop') {
     return (
