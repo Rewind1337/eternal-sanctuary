@@ -40,6 +40,7 @@ import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastContext.js'
 import { getTimestamp } from '../../utility/time.js'
+import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
@@ -1412,11 +1413,14 @@ function Shrine({ tab }) {
 }
 
 function BuildingWorkspace({ building, initialTab }) {
-  const tabs = tabDefinitions[building.id] ?? ['Overview']
+  const tabs = [...(tabDefinitions[building.id] ?? ['Overview']), 'Workspaces']
   const [activeTab,setActiveTab]=useState(() => initialTab ?? tabs[0])
   const title = building.name
   let content
-  switch(building.id) {
+  if (activeTab === 'Workspaces') {
+    content = <WorkspaceAssignmentPanel building={building} />
+  } else {
+    switch(building.id) {
     case 'hero-hall': content=<HeroHall tab={activeTab}/>; break
     case 'summoning-hall': content=<SummoningHall tab={activeTab}/>; break
     case 'forge': content=<Forge tab={activeTab}/>; break
@@ -1428,6 +1432,7 @@ function BuildingWorkspace({ building, initialTab }) {
     case 'spirit-sanctuary': content=<Spirits tab={activeTab}/>; break
     case 'shrine': content=<Shrine tab={activeTab}/>; break
     default: content=<p>Building content is being prepared.</p>
+    }
   }
   return <div className="building-workspace">
     <div className="building-workspace__intro">
@@ -1436,7 +1441,7 @@ function BuildingWorkspace({ building, initialTab }) {
     </div>
     <Tabs tabs={tabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
     <div className="building-workspace__content" role="tabpanel">{content}</div>
-    <div className="building-workspace__footer"><Tooltip content="These are local prototype interactions. No player save or production engine is connected yet."><span className="building-note"><CircleHelp size={14}/> Prototype data</span></Tooltip><Popover trigger={<Button size="small" variant="quiet">Details</Button>} title={title+' notes'}><p>{descriptions[building.id]}</p><small>All quantities and rewards are illustrative until the game systems are connected.</small></Popover></div>
+    <div className="building-workspace__footer"><Tooltip content="Hero workplace assignments are saved locally. Production focus is shown for reference; timed resource generation is not connected yet."><span className="building-note"><CircleHelp size={14}/> Prototype data</span></Tooltip><Popover trigger={<Button size="small" variant="quiet">Details</Button>} title={title+' notes'}><p>{descriptions[building.id]}</p><small>All quantities and rewards are illustrative until the game systems are connected.</small></Popover></div>
   </div>
 }
 
