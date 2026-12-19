@@ -3,6 +3,7 @@ import { advanceBattle, createBattleState } from '../src/game/combat/combatEngin
 import { getHeroSkillDefinition } from '../src/game/combat/heroSkillData.js'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import process from 'node:process'
 
 export const COMPARISON_TEAM_SIZES = [1, 3, 5]
 
