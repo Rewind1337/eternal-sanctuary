@@ -8,7 +8,6 @@ import SegmentedControl from '../../components/SegmentedControl.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
 import './BattlePreview.scss'
 
-const teamIds = ['tessa', 'corin', 'dorian', 'serin', 'solenne']
 const sampleGauge = [25, 50, 75, 0, 10]
 
 function readBattlePreferences() {
@@ -48,15 +47,23 @@ function BattleUnit({ unit, side }) {
   )
 }
 
-function BattlePreview({ stage, onExit, onClear }) {
+function BattlePreview({ stage, teamIds = [], onExit, onClear }) {
   const [wave, setWave] = useState(1)
   const [initialPreferences] = useState(readBattlePreferences)
   const [speed, setSpeed] = useState(initialPreferences.speed)
   const [reducedMotion] = useState(initialPreferences.reducedMotion)
   const [showResults, setShowResults] = useState(false)
-  const team = teamIds.map((id, index) => {
+  const team = teamIds.flatMap((id, index) => {
     const hero = demoHeroes.find(item => item.id === id)
-    return { ...hero, position: ['F1', 'F2', 'B1', 'B2', 'B3'][index], health: hero.health, maxHealth: hero.health, gauge: sampleGauge[index], statuses: index === 1 ? ['Soaked'] : [] }
+    if (!hero) return []
+    return [{
+      ...hero,
+      position: ['F1', 'F2', 'B1', 'B2', 'B3'][index],
+      health: hero.health,
+      maxHealth: hero.health,
+      gauge: sampleGauge[index] ?? 0,
+      statuses: index === 1 ? ['Soaked'] : [],
+    }]
   })
   const enemies = Array.from({ length: stage.enemiesPerWave }, (_, index) => {
     const isBoss = stage.boss && wave === stage.waves && index === 0
@@ -108,7 +115,7 @@ function BattlePreview({ stage, onExit, onClear }) {
       </div>
       <div className="battlefield">
         <section className="battlefield-side battlefield-side--heroes">
-          <div className="battlefield-side__heading"><span>YOUR TEAM</span><Badge>5 Heroes</Badge></div>
+          <div className="battlefield-side__heading"><span>YOUR TEAM</span><Badge>{team.length} Heroes</Badge></div>
           <div className="battlefield-units">{team.map(hero => <BattleUnit key={hero.id} unit={hero} side="hero"/>)}</div>
         </section>
         <div className="battlefield-divider"><Activity size={20}/><span>VS</span></div>
