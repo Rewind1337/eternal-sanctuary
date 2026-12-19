@@ -148,7 +148,9 @@ function gameReducer(state, action) {
         ...state.heroes.levels,
         ...Object.fromEntries(ownedHeroIds.map(heroId => [heroId, state.heroes.levels[heroId] ?? 1])),
       }
-      const history = [...pulls, ...state.gacha.history].slice(0, 50)
+      const history = [...state.gacha.history, ...pulls]
+        .sort((left, right) => left.pullNumber - right.pullNumber)
+        .slice(-50)
 
       return {
         ...state,
