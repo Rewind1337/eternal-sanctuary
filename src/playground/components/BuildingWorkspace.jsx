@@ -353,9 +353,9 @@ function SummoningHall({ tab }) {
   const hasAPlus = gameState.gacha.introAPlusObtained
   const hasS = gameState.gacha.introSObtained
   const ownedIds = gameState.heroes.ownedHeroIds
-  const [duplicateCounts, setDuplicateCounts] = useState({})
+  const duplicateCounts = gameState.gacha.duplicateCounts
+  const history = gameState.gacha.history
   const [results, setResults] = useState([])
-  const [history, setHistory] = useState([])
   const [poolAspect, setPoolAspect] = useState('All')
   const [previewHeroId, setPreviewHeroId] = useState('solenne')
   const introductionActive = summons < 20
@@ -370,7 +370,6 @@ function SummoningHall({ tab }) {
     let nextAPlus = hasAPlus
     let nextS = hasS
     const nextOwned = [...ownedIds]
-    const nextDuplicates = { ...duplicateCounts }
     const generated = []
 
     for (let index = 0; index < count; index += 1) {
@@ -385,7 +384,6 @@ function SummoningHall({ tab }) {
       const hero = pool[Math.floor(Math.random() * pool.length)]
       const isNew = !nextOwned.includes(hero.id)
       if (isNew) nextOwned.push(hero.id)
-      else nextDuplicates[hero.id] = (nextDuplicates[hero.id] ?? 0) + 1
       if (['A', 'S'].includes(hero.rank)) nextAPlus = true
       if (hero.rank === 'S') nextS = true
       generated.push({
@@ -410,11 +408,10 @@ function SummoningHall({ tab }) {
         count,
         introAPlusObtained: nextAPlus,
         introSObtained: nextS,
+        pulls: generated,
       },
     })
-    setDuplicateCounts(nextDuplicates)
     setResults(generated)
-    setHistory(current => [...generated, ...current].slice(0, 50))
     addToast({
       title: 'Summon preview complete',
       description: generated.length + ' result' + (generated.length === 1 ? '' : 's') + ' added. ' + generated.filter(result => result.isNew).length + ' new heroes acquired.',
