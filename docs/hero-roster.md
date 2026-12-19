@@ -97,8 +97,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Conservatory — Seed Cultivator.
 - **Base attributes:** Power 27 · Magic 38 · Focus 25 (**Total: 90**)
 - **Base combat stats:** Health 920 · Defence 44 · Speed 98
-- **Basic Attack — Seedshot [Scaling: Magic]:** Deals **80% Magic** damage to one enemy. Has a **20% chance** to apply Rooted for 1 Turn.
-- **Ultimate — Briarburst [Scaling: Magic]:** Deals **165% Magic** damage to one enemy and applies Rooted for 1 Turn.
+- **Basic Attack — Seedshot [Targeting: single] [Scaling: Magic]:** Deals **110% Magic** damage to one enemy. Has a **40% chance** to apply Rooted for 1 Turn.
+- **Ultimate — Briarburst [Targeting: single] [Scaling: Magic]:** Deals **175% Magic** damage to one enemy and applies Rooted for 1 Turn.
 - **Noteworthy:** A deliberately simple entry-level Verdant hero; her value comes from reliable access to Rooted rather than complex combinations.
 
 ### Garrick — Thornrunner
@@ -110,8 +110,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Harbour / Lighthouse — Trail Forager.
 - **Base attributes:** Power 48 · Magic 25 · Focus 32 (**Total: 105**)
 - **Base combat stats:** Health 1,100 · Defence 56 · Speed 96
-- **Basic Attack — Trail Arrow [Scaling: Power]:** Deals **100% Power** damage to one enemy and applies Bleed for 1 Turn.
-- **Ultimate — Falling Branch [Scaling: Power]:** Fires a heavy shot for **210% Power** damage to one enemy.
+- **Basic Attack — Trail Arrow [Targeting: single] [Scaling: Power]:** Deals **130% Power** damage to one enemy and applies Bleed for 1 Turn.
+- **Ultimate — Falling Branch [Targeting: single] [Scaling: Power]:** Fires a heavy shot for **220% Power** damage to one enemy.
 - **Noteworthy:** Straightforward single-target damage without a conditional combo. A dependable early-game ranger.
 
 ### Elowen — The Briar Matron
@@ -123,8 +123,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Conservatory — Botanical Researcher; Grand Archive — Botanical Scholar.
 - **Base attributes:** Power 28 · Magic 57 · Focus 35 (**Total: 120**)
 - **Base combat stats:** Health 1,150 · Defence 54 · Speed 108
-- **Basic Attack — Thornweave [Scaling: Magic]:** Deals **110% Magic** damage to one enemy and has a **30% chance** to apply Rooted for 1 Turn.
-- **Ultimate — Briar Verdict [Scaling: Magic]:** Deals **235% Magic** damage to one enemy. Deals **25% more damage** if the target is already Rooted.
+- **Basic Attack — Thornweave [Targeting: single] [Scaling: Magic]:** Deals **145% Magic** damage to one enemy and has a **60% chance** to apply Rooted for 1 Turn.
+- **Ultimate — Briar Verdict [Targeting: single] [Scaling: Magic]:** Deals **235% Magic** damage to one enemy. Deals **25% more damage** if the target is already Rooted.
 - **Noteworthy:** Her Basic Attack can set up her Ultimate, but the bonus depends on the target already being Rooted.
 
 ### Moss — Keeper of the Old Root
@@ -136,8 +136,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Conservatory — Grove Tender; Spirit Sanctuary — Ancient Companion Keeper.
 - **Base attributes:** Power 56 · Magic 28 · Focus 36 (**Total: 120**)
 - **Base combat stats:** Health 1,320 · Defence 68 · Speed 94
-- **Basic Attack — Rootbound Fist [Scaling: Power]:** Deals **105% Power** damage to one enemy. If that enemy is Rooted, Moss gains a shield equal to **25% Power**.
-- **Ultimate — Old-Growth Bastion [Scaling: Power]:** Deals **160% Power** damage to all enemies and grants all allies a shield equal to **95% Power**.
+- **Basic Attack — Rootbound Fist [Targeting: single] [Scaling: Power]:** Deals **140% Power** damage to one enemy. If that enemy is Rooted, Moss gains a shield equal to **25% Power**.
+- **Ultimate — Old-Growth Bastion [Targeting: all-enemies] [Scaling: Power]:** Deals **100% Power** damage to all enemies and grants all allies a shield equal to **95% Power**.
 - **Noteworthy:** A defensive A-rank hero whose Basic Attack has a situational connection to Verdant control.
 
 ### Vaela — Heart of the First Grove
@@ -149,8 +149,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Conservatory — Verdant Warden; Spirit Inn / Shrine — Life Ritualist.
 - **Base attributes:** Power 35 · Magic 72 · Focus 33 (**Total: 140**)
 - **Base combat stats:** Health 1,340 · Defence 67 · Speed 113
-- **Basic Attack — Verdant Pulse [Scaling: Magic]:** Deals **135% Magic** damage to one enemy and applies Rooted for 1 Turn. If the target is Soaked when hit, this attack deals **20% more damage**.
-- **Ultimate — Worldroot Awakening [Scaling: Magic]:** Deals **205% Magic** damage to all enemies. Rooted enemies take **35% more damage** from this attack.
+- **Basic Attack — Verdant Pulse [Targeting: single] [Scaling: Magic]:** Deals **165% Magic** damage to one enemy and applies Rooted for 1 Turn. If the target is Soaked when hit, this attack deals **20% more damage**.
+- **Ultimate — Worldroot Awakening [Targeting: all-enemies] [Scaling: Magic]:** Deals **105% Magic** damage to all enemies. Rooted enemies take **35% more damage** from this attack.
 - **Noteworthy:** Both skills interact directly with Rooted, making her Aspect identity and kit work together.
 
 ## Tidal
@@ -166,8 +166,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Harbour / Lighthouse — Tidepool Gatherer.
 - **Base attributes:** Power 28 · Magic 40 · Focus 22 (**Total: 90**)
 - **Base combat stats:** Health 880 · Defence 42 · Speed 104
-- **Basic Attack — Shell Flick [Scaling: Magic]:** Deals **80% Magic** damage to one enemy. Has a **20% chance** to apply Soaked for 1 Turn.
-- **Ultimate — Pocket Tide [Scaling: Magic]:** Sends a sudden surge through the enemy line, dealing **120% Magic** damage to all enemies.
+- **Basic Attack — Shell Flick [Targeting: single] [Scaling: Magic]:** Deals **110% Magic** damage to one enemy. Has a **40% chance** to apply Soaked for 1 Turn.
+- **Ultimate — Pocket Tide [Targeting: all-enemies] [Scaling: Magic]:** Sends a sudden surge through the enemy line, dealing **85% Magic** damage to all enemies.
 - **Noteworthy:** A simple, lightly supportive area-damage option at the lowest rank.
 
 ### Corin — Harbour Breaker
@@ -179,8 +179,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Harbour / Lighthouse — Fisher.
 - **Base attributes:** Power 46 · Magic 30 · Focus 29 (**Total: 105**)
 - **Base combat stats:** Health 1,020 · Defence 48 · Speed 105
-- **Basic Attack — Spear Cast [Scaling: Power]:** Deals **100% Power** damage to one enemy and grants Corin a shield equal to **10% of his Max Health**.
-- **Ultimate — Breaker Throw [Scaling: Power]:** Deals **175% Power** damage to one enemy and grants the ally with the lowest current Health a shield equal to **15% of that ally's Max Health**.
+- **Basic Attack — Spear Cast [Targeting: single] [Scaling: Power]:** Deals **130% Power** damage to one enemy and grants Corin a shield equal to **10% of his Max Health**.
+- **Ultimate — Breaker Throw [Targeting: single] [Scaling: Power]:** Deals **175% Power** damage to one enemy and grants the ally with the lowest current Health a shield equal to **15% of that ally's Max Health**.
 - **Noteworthy:** A direct damage dealer with no special setup requirement.
 
 ### Maelis — Voice of the Undertow
@@ -192,8 +192,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Harbour / Lighthouse — Current Cartographer; Grand Archive — Tidal Researcher.
 - **Base attributes:** Power 29 · Magic 59 · Focus 32 (**Total: 120**)
 - **Base combat stats:** Health 1,140 · Defence 54 · Speed 110
-- **Basic Attack — Current Lash [Scaling: Magic]:** Deals **110% Magic** damage to one enemy and has a **30% chance** to apply Soaked for 1 Turn.
-- **Ultimate — Undertow Waltz [Scaling: Magic]:** Deals **165% Magic** damage to all enemies. Soaked enemies take **20% more damage** from this attack.
+- **Basic Attack — Current Lash [Targeting: random-one] [Scaling: Magic]:** Deals **145% Magic** damage to one randomly selected enemy and has a **60% chance** to apply Soaked for 1 Turn.
+- **Ultimate — Undertow Waltz [Targeting: all-enemies] [Scaling: Magic]:** Deals **100% Magic** damage to all enemies. Soaked enemies take **20% more damage** from this attack.
 - **Noteworthy:** A light setup-and-payoff area attacker.
 
 ### Rook — The Saltwind Duelist
@@ -205,8 +205,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Harbour / Lighthouse — Salvage Diver; Alchemical Laboratory — Reagent Finder.
 - **Base attributes:** Power 31 · Magic 34 · Focus 55 (**Total: 120**)
 - **Base combat stats:** Health 1,100 · Defence 52 · Speed 116
-- **Basic Attack — Saltcut [Scaling: Focus]:** Deals **115% Focus** damage to one enemy and has a **25% chance** to apply Soaked for 1 Turn.
-- **Ultimate — Saltwind Execution [Scaling: Focus]:** Deals **245% Focus** damage to one enemy. Deals **25% more damage** if the target is Soaked.
+- **Basic Attack — Saltcut [Targeting: lowest-health] [Scaling: Focus]:** Deals **150% Focus** damage to the enemy with the lowest current Health and has a **50% chance** to apply Soaked for 1 Turn.
+- **Ultimate — Saltwind Execution [Targeting: single] [Scaling: Focus]:** Deals **245% Focus** damage to one enemy. Deals **25% more damage** if the target is Soaked.
 - **Noteworthy:** A fast single-target specialist with a simple status-based damage bonus.
 
 ### Maren — Crown of the Deep
@@ -218,8 +218,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Harbour / Lighthouse — Deep-Sea Navigator; Grand Archive — Oceanic Lorekeeper.
 - **Base attributes:** Power 36 · Magic 70 · Focus 34 (**Total: 140**)
 - **Base combat stats:** Health 1,300 · Defence 64 · Speed 116
-- **Basic Attack — Deep Current [Scaling: Magic]:** Deals **130% Magic** damage to two enemies and applies Soaked for 1 Turn. Enemies that are Rooted when hit take **15% more damage**.
-- **Ultimate — Leviathan's Wake [Scaling: Magic]:** Deals **215% Magic** damage to all enemies. Soaked enemies take **30% more damage** from this attack.
+- **Basic Attack — Deep Current [Targeting: two-random] [Scaling: Magic]:** Deals **105% Magic** damage to two randomly selected enemies and applies Soaked for 1 Turn. Enemies that are Rooted when hit take **15% more damage**.
+- **Ultimate — Leviathan's Wake [Targeting: all-enemies] [Scaling: Magic]:** Deals **110% Magic** damage to all enemies. Soaked enemies take **30% more damage** from this attack.
 - **Noteworthy:** Both attacks interact with Soaked; her multi-target Basic Attack helps prepare the entire enemy group for her Ultimate.
 
 ## Machine
@@ -235,8 +235,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Forge / Armory — Scrap Tinkerer.
 - **Base attributes:** Power 27 · Magic 24 · Focus 39 (**Total: 90**)
 - **Base combat stats:** Health 950 · Defence 48 · Speed 96
-- **Basic Attack — Wrench Tap [Scaling: Focus]:** Deals **80% Focus** damage to one enemy and applies Bleed for 1 Turn.
-- **Ultimate — Springloaded Strike [Scaling: Focus]:** Releases an over-wound mechanism for **170% Focus** damage to one enemy.
+- **Basic Attack — Wrench Tap [Targeting: single] [Scaling: Focus]:** Deals **110% Focus** damage to one enemy and applies Bleed for 1 Turn.
+- **Ultimate — Springloaded Strike [Targeting: three-hit-single] [Scaling: Focus]:** Releases an over-wound mechanism for **3 × 55% Focus** damage to one enemy in three hits.
 - **Noteworthy:** A deliberately uncomplicated Machine starter who relies on straightforward attacks.
 
 ### Dax — Ironhand
@@ -248,8 +248,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Forge / Armory — Foundry Smith.
 - **Base attributes:** Power 50 · Magic 25 · Focus 30 (**Total: 105**)
 - **Base combat stats:** Health 1,120 · Defence 56 · Speed 98
-- **Basic Attack — Hammer Blow [Scaling: Power]:** Deals **105% Power** damage to one enemy.
-- **Ultimate — Furnace Slam [Scaling: Power]:** Slams the ground with a heated hammer, dealing **140% Power** damage to all enemies.
+- **Basic Attack — Hammer Blow [Targeting: single] [Scaling: Power]:** Deals **135% Power** damage to one enemy.
+- **Ultimate — Furnace Slam [Targeting: adjacent] [Scaling: Power]:** Slams the ground with a heated hammer, dealing **100% Power** damage to one selected enemy and all enemies adjacent to it.
 - **Noteworthy:** Simple, reliable area pressure without conditional effects.
 
 ### Vexa — The Copper Hound
@@ -261,8 +261,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Forge / Armory — Field Engineer; Harbour / Lighthouse — Expedition Technician.
 - **Base attributes:** Power 30 · Magic 36 · Focus 54 (**Total: 120**)
 - **Base combat stats:** Health 1,120 · Defence 55 · Speed 106
-- **Basic Attack — Lock-on Bolt [Scaling: Focus]:** Deals **115% Focus** damage to one enemy and has a **30% chance** to apply Jammed for 1 Turn.
-- **Ultimate — Copper Hound Barrage [Scaling: Focus]:** Fires a spread of guided shots, dealing **175% Focus** damage to all enemies. Jammed enemies take **20% more damage**.
+- **Basic Attack — Lock-on Bolt [Targeting: lowest-health] [Scaling: Focus]:** Deals **150% Focus** damage to the enemy with the lowest current Health and has a **60% chance** to apply Jammed for 1 Turn.
+- **Ultimate — Copper Hound Barrage [Targeting: all-enemies] [Scaling: Focus]:** Fires a spread of guided shots, dealing **105% Focus** damage to all enemies. Jammed enemies take **20% more damage**.
 - **Noteworthy:** Her Basic Attack can set up a stronger multi-target Ultimate.
 
 ### Orla — The Brass Bastion
@@ -274,8 +274,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Forge / Armory — Automaton Maintainer; Spirit Sanctuary — Guardian Keeper.
 - **Base attributes:** Power 56 · Magic 29 · Focus 35 (**Total: 120**)
 - **Base combat stats:** Health 1,310 · Defence 69 · Speed 96
-- **Basic Attack — Brass Guard [Scaling: Power]:** Deals **105% Power** damage to one enemy.
-- **Ultimate — Aegis Protocol [Scaling: Power]:** Grants all allies a shield equal to **125% Power**. The shield amount is increased by **25%** while at least one enemy is Jammed.
+- **Basic Attack — Brass Guard [Targeting: single] [Scaling: Power]:** Deals **140% Power** damage to one enemy.
+- **Ultimate — Aegis Protocol [Targeting: all-allies] [Scaling: Power]:** Grants all allies a shield equal to **125% Power**. The shield amount is increased by **25%** while at least one enemy is Jammed.
 - **Noteworthy:** A defensive Machine hero whose Ultimate gains a situational bonus from the team's ability to disrupt enemies.
 
 ### Axiom — The Everturning
@@ -287,8 +287,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Forge / Armory — Arcane Mechanist; Grand Archive — Ancient-Machine Researcher.
 - **Base attributes:** Power 36 · Magic 40 · Focus 64 (**Total: 140**)
 - **Base combat stats:** Health 1,380 · Defence 72 · Speed 108
-- **Basic Attack — Clockwork Verdict [Scaling: Focus]:** Deals **135% Focus** damage to one enemy and applies Jammed for 1 Turn. If the target is Unravelled when hit, this attack deals **20% more damage**.
-- **Ultimate — Overclocked Judgment [Scaling: Focus]:** Deals **205% Focus** damage to all enemies. Jammed enemies take **30% more damage** from this attack.
+- **Basic Attack — Clockwork Verdict [Targeting: single] [Scaling: Focus]:** Deals **170% Focus** damage to one enemy and applies Jammed for 1 Turn. If the target is Unravelled when hit, this attack deals **20% more damage**.
+- **Ultimate — Overclocked Judgment [Targeting: all-enemies] [Scaling: Focus]:** Deals **110% Focus** damage to all enemies. Jammed enemies take **30% more damage** from this attack.
 - **Noteworthy:** A complete Jammed-based kit: the Basic Attack establishes disruption and the Ultimate exploits it across the enemy team.
 
 ## Hollow
@@ -304,8 +304,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Spirit Inn / Shrine — Lantern Keeper.
 - **Base attributes:** Power 24 · Magic 42 · Focus 24 (**Total: 90**)
 - **Base combat stats:** Health 850 · Defence 40 · Speed 107
-- **Basic Attack — Gloam Spark [Scaling: Magic]:** Deals **80% Magic** damage to one enemy and has a **20% chance** to apply Unravelled for 1 Turn.
-- **Ultimate — Lantern's End [Scaling: Magic]:** Releases a pulse of hollow light, dealing **165% Magic** damage to one enemy.
+- **Basic Attack — Gloam Spark [Targeting: single] [Scaling: Magic]:** Deals **110% Magic** damage to one enemy and has a **40% chance** to apply Unravelled for 1 Turn.
+- **Ultimate — Lantern's End [Targeting: single] [Scaling: Magic]:** Releases a pulse of hollow light, dealing **175% Magic** damage to one enemy.
 - **Noteworthy:** A fragile, quick starter with a small chance to weaken a target's resistance to effects.
 
 ### Sable — The Quiet Step
@@ -317,8 +317,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Harbour / Lighthouse — Courier and Wayfinder.
 - **Base attributes:** Power 29 · Magic 28 · Focus 48 (**Total: 105**)
 - **Base combat stats:** Health 980 · Defence 46 · Speed 112
-- **Basic Attack — Quiet Cut [Scaling: Focus]:** Deals **105% Focus** damage to the enemy with the lowest current Health and applies Bleed for 1 Turn.
-- **Ultimate — Veil Crossing [Scaling: Focus]:** Strikes the enemy with the lowest current Health for **210% Focus** damage.
+- **Basic Attack — Quiet Cut [Targeting: lowest-health] [Scaling: Focus]:** Deals **135% Focus** damage to the enemy with the lowest current Health and applies Bleed for 1 Turn.
+- **Ultimate — Veil Crossing [Targeting: lowest-health] [Scaling: Focus]:** Strikes the enemy with the lowest current Health for **230% Focus** damage.
 - **Noteworthy:** A straightforward finisher who prioritizes weakened enemies without adding a complicated conditional effect to the B-rank kit.
 
 ### Ilyra — The Unwritten
@@ -330,8 +330,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Grand Archive — Occult Archivist; Alchemical Laboratory — Transmutation Researcher.
 - **Base attributes:** Power 27 · Magic 58 · Focus 35 (**Total: 120**)
 - **Base combat stats:** Health 1,120 · Defence 52 · Speed 109
-- **Basic Attack — Margin of Erasure [Scaling: Magic]:** Deals **110% Magic** damage to one enemy and has a **30% chance** to apply Unravelled for 1 Turn.
-- **Ultimate — Unwritten Sentence [Scaling: Magic]:** Deals **170% Magic** damage to all enemies. Unravelled enemies take **20% more damage**.
+- **Basic Attack — Margin of Erasure [Targeting: random-two] [Scaling: Magic]:** Deals **2 × 75% Magic** damage to two randomly selected enemies, with one hit each and has a **60% chance** to apply Unravelled for 1 Turn.
+- **Ultimate — Unwritten Sentence [Targeting: all-enemies] [Scaling: Magic]:** Deals **100% Magic** damage to all enemies. Unravelled enemies take **20% more damage**.
 - **Noteworthy:** A status-oriented area attacker with a clear but situational damage payoff.
 
 ### Dorian — Keeper of the Empty Name
@@ -343,8 +343,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Spirit Inn / Shrine — Spirit Medium; Grand Archive — Name Archivist.
 - **Base attributes:** Power 32 · Magic 36 · Focus 52 (**Total: 120**)
 - **Base combat stats:** Health 1,180 · Defence 57 · Speed 102
-- **Basic Attack — Name Unspoken [Scaling: Focus]:** Deals **105% Focus** damage to one enemy and restores Health to the ally with the lowest Health equal to **25% Focus**.
-- **Ultimate — Empty Communion [Scaling: Focus]:** Deals **220% Focus** damage to one enemy and restores Health to all allies equal to **20% of the damage dealt**. If the target is Unravelled, the healing increases to **30% of damage dealt**.
+- **Basic Attack — Name Unspoken [Targeting: single] [Scaling: Focus]:** Deals **140% Focus** damage to one enemy and restores Health to the ally with the lowest Health equal to **25% Focus**.
+- **Ultimate — Empty Communion [Targeting: single] [Scaling: Focus]:** Deals **220% Focus** damage to one enemy and restores Health to all allies equal to **20% of the damage dealt**. If the target is Unravelled, the healing increases to **30% of damage dealt**.
 - **Noteworthy:** A hybrid damage-and-sustain hero whose support improves against weakened enemies.
 
 ### Veyra — The Last Silence
@@ -356,8 +356,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Spirit Inn / Shrine — Keeper of Forgotten Names; Spirit Sanctuary — Soul Tender.
 - **Base attributes:** Power 32 · Magic 73 · Focus 35 (**Total: 140**)
 - **Base combat stats:** Health 1,260 · Defence 60 · Speed 120
-- **Basic Attack — Silence Thread [Scaling: Magic]:** Deals **140% Magic** damage to one enemy and applies Unravelled for 1 Turn. If the target is Soulmarked when hit, this attack deals **20% more damage**.
-- **Ultimate — Last Silence [Scaling: Magic]:** Deals **215% Magic** damage to all enemies. Unravelled enemies take **35% more damage**, and their Unravelled duration is extended by **1 Turn**.
+- **Basic Attack — Silence Thread [Targeting: single] [Scaling: Magic]:** Deals **175% Magic** damage to one enemy and applies Unravelled for 1 Turn. If the target is Soulmarked when hit, this attack deals **20% more damage**.
+- **Ultimate — Last Silence [Targeting: all-enemies] [Scaling: Magic]:** Deals **110% Magic** damage to all enemies. Unravelled enemies take **35% more damage**, and their Unravelled duration is extended by **1 Turn**.
 - **Noteworthy:** A fast, fragile S-rank damage dealer whose entire kit revolves around maintaining and exploiting Unravelled.
 
 ## Radiant
@@ -373,8 +373,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Spirit Inn / Shrine — Shrine Attendant.
 - **Base attributes:** Power 26 · Magic 40 · Focus 24 (**Total: 90**)
 - **Base combat stats:** Health 910 · Defence 46 · Speed 99
-- **Basic Attack — Candleglow [Scaling: Magic]:** Deals **80% Magic** damage to one enemy and restores Health to the ally with the lowest Health equal to **25% Magic**.
-- **Ultimate — Morning Bell [Scaling: Magic]:** Calls a gentle wave of light that restores Health to all allies equal to **95% Magic**.
+- **Basic Attack — Candleglow [Targeting: single] [Scaling: Magic]:** Deals **110% Magic** damage to one enemy and restores Health to the ally with the lowest Health equal to **25% Magic**.
+- **Ultimate — Morning Bell [Targeting: all-allies] [Scaling: Magic]:** Calls a gentle wave of light that restores Health to all allies equal to **95% Magic**.
 - **Noteworthy:** A low-rank support hero with modest but reliable team sustain.
 
 ### Aric — Dawnbound
@@ -386,8 +386,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplace:** Spirit Sanctuary — Gate Guardian.
 - **Base attributes:** Power 47 · Magic 28 · Focus 30 (**Total: 105**)
 - **Base combat stats:** Health 1,150 · Defence 58 · Speed 94
-- **Basic Attack — Sunward Slash [Scaling: Power]:** Deals **95% Power** damage to one enemy and applies Bleed for 1 Turn.
-- **Ultimate — Dawnwall [Scaling: Power]:** Grants all allies **15% damage reduction for 1 Turn**.
+- **Basic Attack — Sunward Slash [Targeting: single] [Scaling: Power]:** Deals **125% Power** damage to one enemy and applies Bleed for 1 Turn.
+- **Ultimate — Dawnwall [Targeting: all-allies] [Scaling: Power]:** Grants all allies **15% damage reduction for 1 Turn**.
 - **Noteworthy:** A straightforward defensive B-rank hero with no conditional setup.
 
 ### Eira — The Golden Verse
@@ -399,8 +399,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Grand Archive — Sacred Scribe; Spirit Inn / Shrine — Ritual Scholar.
 - **Base attributes:** Power 30 · Magic 42 · Focus 48 (**Total: 120**)
 - **Base combat stats:** Health 1,140 · Defence 53 · Speed 112
-- **Basic Attack — Golden Script [Scaling: Focus]:** Deals **110% Focus** damage to one enemy and has a **30% chance** to apply Soulmarked for 1 Turn.
-- **Ultimate — Solar Verse [Scaling: Focus]:** Deals **170% Focus** damage to all enemies. Soulmarked enemies take **20% more damage**, and each ally recovers Health equal to **5% Focus** for every Soulmarked enemy hit by this skill.
+- **Basic Attack — Golden Script [Targeting: single] [Scaling: Focus]:** Deals **145% Focus** damage to one enemy and has a **60% chance** to apply Soulmarked for 1 Turn.
+- **Ultimate — Solar Verse [Targeting: all-enemies] [Scaling: Focus]:** Deals **100% Focus** damage to all enemies. Soulmarked enemies take **20% more damage**, and each ally recovers Health equal to **5% Focus** for every Soulmarked enemy hit by this skill.
 - **Noteworthy:** A focused support-damage hybrid with a situational payoff against Soulmarked enemies.
 
 ### Serin — Hands of Morning
@@ -412,8 +412,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Conservatory — Medicinal Herb Cultivator; Alchemical Laboratory — Herbal Apothecary.
 - **Base attributes:** Power 28 · Magic 62 · Focus 30 (**Total: 120**)
 - **Base combat stats:** Health 1,240 · Defence 62 · Speed 104
-- **Basic Attack — Gentle Dawn [Scaling: Magic]:** Deals **105% Magic** damage to one enemy and heals the ally with the lowest Health equal to **25% Magic**.
-- **Ultimate — Hands of Morning [Scaling: Magic]:** Restores Health to all allies equal to **150% Magic**. Healing is increased by **25%** while at least one enemy is Soulmarked.
+- **Basic Attack — Gentle Dawn [Targeting: single] [Scaling: Magic]:** Deals **140% Magic** damage to one enemy and heals the ally with the lowest Health equal to **25% Magic**.
+- **Ultimate — Hands of Morning [Targeting: all-allies] [Scaling: Magic]:** Restores Health to all allies equal to **150% Magic**. Healing is increased by **25%** while at least one enemy is Soulmarked.
 - **Noteworthy:** A dedicated healer whose output benefits from Radiant status application elsewhere in the team.
 
 ### Solenne — The First Light
@@ -425,8 +425,8 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Ideal workplaces:** Spirit Inn / Shrine — Dawn Healer; Spirit Sanctuary — Spirit Guide.
 - **Base attributes:** Power 34 · Magic 72 · Focus 34 (**Total: 140**)
 - **Base combat stats:** Health 1,400 · Defence 76 · Speed 110
-- **Basic Attack — First Radiance [Scaling: Magic]:** Deals **130% Magic** damage to one enemy and applies Soulmarked for 1 Turn. If the target is Unravelled when hit, the ally with the lowest Health is healed for **25% Magic**.
-- **Ultimate — Daybreak Ascendant [Scaling: Magic]:** Deals **200% Magic** damage to all enemies. Soulmarked enemies take **30% more damage**, and all allies recover Health equal to **10% of damage dealt to Soulmarked enemies**.
+- **Basic Attack — First Radiance [Targeting: single] [Scaling: Magic]:** Deals **165% Magic** damage to one enemy and applies Soulmarked for 1 Turn. If the target is Unravelled when hit, the ally with the lowest Health is healed for **25% Magic**.
+- **Ultimate — Daybreak Ascendant [Targeting: all-enemies] [Scaling: Magic]:** Deals **110% Magic** damage to all enemies. Soulmarked enemies take **30% more damage**, and all allies recover Health equal to **10% of damage dealt to Soulmarked enemies**.
 - **Noteworthy:** A durable S-rank support-damage hybrid whose Basic Attack and Ultimate both exploit Soulmarked.
 
 ---
