@@ -86,6 +86,20 @@ function gameReducer(state, action) {
       }
     }
 
+    case 'gacha/record-pulls': {
+      const { count, introAPlusObtained, introSObtained } = action.payload ?? {}
+      if (!Number.isInteger(count) || count < 1 || count > 10) return state
+      if (typeof introAPlusObtained !== 'boolean' || typeof introSObtained !== 'boolean') return state
+      return {
+        ...state,
+        gacha: {
+          totalSummons: state.gacha.totalSummons + count,
+          introAPlusObtained: state.gacha.introAPlusObtained || introAPlusObtained,
+          introSObtained: state.gacha.introSObtained || introSObtained,
+        },
+      }
+    }
+
     case 'quest/advance': {
       const { questId, goal, initialProgress = 0 } = action.payload ?? {}
       if (!isNonEmptyString(questId) || !Number.isFinite(goal) || goal <= 0) return state
