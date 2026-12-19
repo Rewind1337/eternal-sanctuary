@@ -835,6 +835,7 @@ function Harbour({ tab }) {
   const [tower, setTower] = useState('Verdant')
   const [eventId, setEventId] = useState(demoHarbourActivities.events[0].id)
   const [eventProgress, setEventProgress] = useState(Object.fromEntries(demoHarbourActivities.events.map(event => [event.id, event.progress])))
+  const ownedHeroes = demoHeroes.filter(hero => gameState.heroes.ownedHeroIds.includes(hero.id))
   const [depth, setDepth] = useState(1)
   const [bestDepth, setBestDepth] = useState(1)
   const [battleOpen, setBattleOpen] = useState(false)
@@ -924,7 +925,7 @@ function Harbour({ tab }) {
         ))}</div>
         <Paper tone="soft" className="expedition-assignment">
           <SectionHeading title="Assign expedition team" detail={assignedHeroes.length + ' / 5 selected'} />
-          <div className="expedition-hero-list">{demoHeroes.map(hero => (
+          <div className="expedition-hero-list">{ownedHeroes.map(hero => (
             <label key={hero.id} className="expedition-hero-option">
               <input type="checkbox" checked={assignedHeroes.includes(hero.id)} onChange={() => toggleAssignedHero(hero.id)} disabled={!assignedHeroes.includes(hero.id) && assignedHeroes.length >= 5} />
               <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}>{hero.name.slice(0, 1)}</span>
