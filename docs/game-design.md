@@ -253,7 +253,7 @@ These are initial test values and should be tuned through simulations.
 
 ### Skill target patterns and hit resolution
 
-- See [First-Pass Combat Damage Simulation](combat-balance-simulation.md) for a normalized coefficient and formation comparison across single-target, two-random, adjacent, bounce and all-enemy attacks. Its assumptions and unresolved frontline-targeting interaction are documented separately from the core rules.
+- See [First-Pass Combat Damage Simulation](combat-balance-simulation.md) for a normalized coefficient and formation comparison across single-target, random-two, adjacent, bounce and all-enemy attacks. Its assumptions and unresolved frontline-targeting interaction are documented separately from the core rules.
 
 - Every skill declares its enemy target pattern separately from its scaling attribute and coefficient. Any secondary effect on the player's team declares a separate ally target pattern.
 - The supported target-pattern catalogue is:
