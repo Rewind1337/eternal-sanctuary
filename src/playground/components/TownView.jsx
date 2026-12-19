@@ -13,9 +13,12 @@ function getInitialPanOffset(viewportWidth) {
 
 function TownView() {
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
+  const [panOffset, setPanOffset] = useState(() =>
+    getInitialPanOffset(window.innerWidth),
+  )
   const viewportRef = useRef(null)
   const worldRef = useRef(null)
-  const panOffsetRef = useRef(getInitialPanOffset(window.innerWidth))
+  const panOffsetRef = useRef(panOffset)
   const pointerXRef = useRef(null)
 
   const canPan = viewportWidth < TOWN_WIDTH
@@ -28,6 +31,7 @@ function TownView() {
 
       panOffsetRef.current = nextOffset
       setViewportWidth(nextWidth)
+      setPanOffset(nextOffset)
 
       if (worldRef.current) {
         worldRef.current.style.transform =
@@ -137,7 +141,7 @@ function TownView() {
 
   const worldStyle = {
     width: TOWN_WIDTH,
-    transform: 'translate3d(-' + panOffsetRef.current + 'px, 0, 0)',
+    transform: 'translate3d(-' + panOffset + 'px, 0, 0)',
   }
 
   return (
