@@ -160,6 +160,16 @@ export const roadmapSections = [
         "id": "building-workspaces",
         "label": "Tabbed first-pass content workspace for all ten buildings",
         "done": true
+      },
+      {
+        "id": "building-workforce",
+        "label": "One persistent Level 1 workspace per building, with exclusive hero assignments and upgrade-ready workspace records",
+        "done": true
+      },
+      {
+        "id": "sanctuary-overview-widget",
+        "label": "Sanctuary HUD widget beside Quests with tabbed building, worker and production-focus overview",
+        "done": true
       }
     ]
   },
