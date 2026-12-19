@@ -1014,7 +1014,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Hero specialization:** Fixed hero identity and kits; no separate branching build system at this stage. Future equipment may provide build variety.
 - **Currency:** Aethermarks is the working name replacing Gold.
 - **Hero XP items:** Experience Wisp (1 unit), Experience Tome (25 units), Experience Codex (625 units). Item use also costs Aethermarks; excess XP at a breakthrough cap is wasted.
-- **Rank Promotion:** Costs Aethermarks, rank materials and Hero Shards. Duplicate summons become Hero Shards, but duplicates are not mandatory. The Shrine converts surplus Hero Shards into Remembrance Sigils for targeted shard acquisition.
+- **Rank Promotion:** Costs Aethermarks, rank materials and Hero Shards. Duplicate summons become Hero Shards, but duplicates are not mandatory. At the Shrine, the player decides freely when and how many Hero Shards to convert into Remembrance Sigils, which can buy shards for a selected hero.
 - **Campaign:** Predefined Chapters, Stages and Waves; Chapter 1 is planned for 10 Stages, boss stages every 5 Stages.
 - **Campaign idle rewards:** The player chooses any fully beaten Chapter to determine campaign idle income; higher Chapters give greater rewards. No offline battle simulation or automatic Chapter clearing. Campaign idle rewards are separate from sanctuary production; 12-hour accumulation cap is a working proposal.
 - **Expeditions:** Timed Harbour activities using assigned heroes for focused rewards.
