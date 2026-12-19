@@ -573,7 +573,7 @@ The sanctuary has **eight buildings**. The buildings should offer different kind
 
 ### Shrine conversion and shard milestones
 
-- Hero Shards are the Hero Shards used for Rank Promotion and other hero investment. Duplicate summons remain one source, but are not mandatory for completion.
+- Hero Shards are hero-specific fragments used for Rank Promotion and other hero investment. Duplicate summons remain one source, but are not mandatory for completion.
 - The Shrine converts **surplus** Hero Shards into Remembrance Sigils. The intended exchange interface lets the player choose which hero's shards to purchase with those sigils.
 - The conversion screen should clearly show the required shards reserved for the next available Promotion step. Those needed shards are protected from conversion by default; only the surplus is offered for conversion unless the player deliberately changes the reserve rule.
 - The Shrine tracks the cumulative number of Hero Shards converted over the lifetime of the account. Every milestone threshold grants a reward, potentially including Remembrance Sigils, Aethermarks, summon-related resources or a small permanent sanctuary boon.
