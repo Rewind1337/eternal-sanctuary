@@ -37,7 +37,7 @@ The UI Playground is the visual development area for reusable React components a
 - Edge panning has been removed. Dragging is the only camera movement method.
 - Panning is bounded by the world edges. The left edge reveals the left side of the town; the right edge reveals the right side.
 - Ten buildings are fixed-position CSS-gradient orb placeholders with Lucide icons with labels beneath them. Locked buildings remain visible and show their broad unlock phase.
-- Clicking an unlocked building opens a shared modal shell with a dedicated tabbed workspace. Each building has local demo interactions for its core content; no game-save or authoritative gameplay systems are connected yet.
+- Clicking an unlocked building opens a shared modal shell with a dedicated tabbed workspace. All ten buildings have a first-pass content interface and local demo interactions; no game-save or authoritative gameplay systems are connected yet.
 - The Quest Board is a smaller orb marker near the central plaza. It is an interactable town marker, not a tenth building.
 
 ### Player HUD
@@ -60,7 +60,7 @@ The in-app roadmap is data-driven by `src/playground/data/roadmap.js`. Each entr
 - Summoning Hall: banner list, featured hero preview, summon rates and guarantees, single/multi summon controls, results, duplicates-to-shards and summon history.
 - Forge / Armory: equipment inventory, item details, four equipment slots, comparisons, crafting, enhancement, refinement and dismantling.
 - Conservatory: garden plots, plant selection, growth timers, harvest, stock and hourly market selling.
-- Harbour: Campaign combat, expeditions, missions / operations, Endless Descent and Aspect Towers. Lighthouse: separate future building beside the Harbour. expeditions, hero assignment, Campaign chapter map, stage previews, The Endless Descent and five Aspect Towers.
+- Harbour: Campaign combat, expeditions, missions / operations, Endless Descent, Aspect Towers and events. Lighthouse: separate future building beside the Harbour, with its purpose intentionally deferred.
 - Grand Archive: catalogue categories, hero/enemy/item/equipment/companion entries, Aspect/status/material references and future collection milestones.
 - Alchemical Laboratory: recipes, material conversion, selected passive output and production rate.
 - Spirit Sanctuary: companion collection, discovery, hatching, details, levelling and abilities.
