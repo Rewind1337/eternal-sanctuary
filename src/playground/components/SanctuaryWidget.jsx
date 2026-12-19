@@ -1,0 +1,149 @@
+import { useState } from 'react'
+import Button from '../../components/Button.jsx'
+import Paper from '../../components/Paper.jsx'
+import Modal from '../../components/Modal.jsx'
+import Tabs from '../../components/Tabs.jsx'
+import { Sprite } from '../../data/spriteDatabase.jsx'
+import { useGame } from '../../game/state/GameContext.js'
+import { buildingWorkspaceDefinitions } from '../../game/data/buildingWorkspaces.js'
+import { demoHeroes } from '../data/demoHeroes.js'
+import { buildings } from '../data/buildings.js'
+import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
+import './SanctuaryWidget.scss'
+
+function SanctuaryWidget() {
+  const [isOpen, setIsOpen] = useState(false)
+  const [activeTab, setActiveTab] = useState('overview')
+  const { state } = useGame()
+
+  const buildingSummaries = buildings.map(building => {
+    const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
+    const slots = (buildingState?.workspaces ?? []).map(workspace => {
+      const definition = buildingWorkspaceDefinitions.find(entry => entry.workspaceId === workspace.id)
+      const hero = demoHeroes.find(entry => entry.id === workspace.assignedHeroId)
+      return { workspace, definition, hero }
+    })
+    return { building, buildingState, slots }
+  })
+  const totalWorkspaces = buildingSummaries.reduce((total, entry) => total + entry.slots.length, 0)
+  const staffedWorkspaces = buildingSummaries.reduce((total, entry) => total + entry.slots.filter(slot => slot.hero).length, 0)
+  const activeTabBuilding = buildings.find(building => building.id === activeTab)
+
+  function openSanctuary() {
+    setActiveTab('overview')
+    setIsOpen(true)
+  }
+
+  return (
+    <>
+      <Button
+        className="sanctuary-widget"
+        variant="hud"
+        icon={<Sprite name="buildings:lighthouse" size={17} />}
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
+        onClick={openSanctuary}
+      >
+        Sanctuary
+      </Button>
+
+      <Modal
+        isOpen={isOpen}
+        onClose={() => setIsOpen(false)}
+        size="large"
+        eyebrow="WORKFORCE & PRODUCTION"
+        title="Sanctuary"
+        description="Review every building, assign its workers and see each workspace’s production focus."
+      >
+        <div className="sanctuary-modal">
+          <div className="sanctuary-modal__stats">
+            <Paper tone="soft" className="sanctuary-stat">
+              <strong>{staffedWorkspaces} / {totalWorkspaces}</strong>
+              <span>Workspaces staffed</span>
+            </Paper>
+            <Paper tone="soft" className="sanctuary-stat">
+              <strong>{totalWorkspaces - staffedWorkspaces}</strong>
+              <span>Vacant workspaces</span>
+            </Paper>
+            <Paper tone="soft" className="sanctuary-stat">
+              <strong>{buildings.length}</strong>
+              <span>Buildings available</span>
+            </Paper>
+          </div>
+
+          <div className="sanctuary-modal__tabs">
+            <Tabs
+              tabs={[
+                { id: 'overview', label: 'Overview' },
+                ...buildings.map(building => ({ id: building.id, label: building.name })),
+              ]}
+              value={activeTab}
+              onChange={setActiveTab}
+              ariaLabel="Sanctuary buildings"
+              variant="pills"
+              size="small"
+            />
+          </div>
+
+          {activeTab === 'overview' ? (
+            <section className="sanctuary-overview">
+              <div className="sanctuary-overview__heading">
+                <div>
+                  <span className="building-eyebrow">LEVEL 1 WORKSPACES</span>
+                  <h3>Building workforce</h3>
+                </div>
+                <span>{staffedWorkspaces} staffed · {totalWorkspaces - staffedWorkspaces} vacant</span>
+              </div>
+
+              <div className="sanctuary-overview__grid">
+                {buildingSummaries.map(({ building, buildingState, slots }) => (
+                  <button
+                    className="sanctuary-overview__building"
+                    type="button"
+                    key={building.id}
+                    onClick={() => setActiveTab(building.id)}
+                  >
+                    <div className="sanctuary-overview__building-header">
+                      <span className="sanctuary-overview__icon"><Sprite name={'buildings:' + building.id} size={19} /></span>
+                      <strong>{building.name}</strong>
+                      <span className="sanctuary-overview__level">Lv. {buildingState?.level ?? 1}</span>
+                    </div>
+                    {slots.map(({ workspace, definition, hero }) => (
+                      <div className="sanctuary-overview__slot" key={workspace.id}>
+                        <span className="sanctuary-overview__slot-title">{definition?.roleTitle ?? 'Workspace'}</span>
+                        <span className={hero ? 'sanctuary-overview__worker is-staffed' : 'sanctuary-overview__worker'}>
+                          {hero?.name ?? 'Vacant'}
+                        </span>
+                        <span className="sanctuary-overview__output">
+                          {hero ? definition?.productionLabel : 'No active production'}
+                        </span>
+                      </div>
+                    ))}
+                  </button>
+                ))}
+              </div>
+            </section>
+          ) : activeTabBuilding ? (
+            <section className="sanctuary-building-detail">
+              <div className="sanctuary-building-detail__heading">
+                <span className="sanctuary-overview__icon"><Sprite name={'buildings:' + activeTabBuilding.id} size={22} /></span>
+                <div>
+                  <span className="building-eyebrow">SANCTUARY BUILDING</span>
+                  <h3>{activeTabBuilding.name}</h3>
+                  <p>{activeTabBuilding.description}</p>
+                </div>
+              </div>
+              <WorkspaceAssignmentPanel building={activeTabBuilding} compact />
+            </section>
+          ) : null}
+
+          <p className="sanctuary-modal__note">
+            Hero assignments and building levels are saved locally. Production labels show each staffed workspace’s focus; timed resource generation and production rates are not connected yet. Each hero can work in one building at a time, and preferred workplaces are recommendations rather than restrictions.
+          </p>
+        </div>
+      </Modal>
+    </>
+  )
+}
+
+export default SanctuaryWidget
