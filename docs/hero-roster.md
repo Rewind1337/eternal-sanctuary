@@ -150,7 +150,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Base attributes:** Power 35 · Magic 72 · Focus 33 (**Total: 140**)
 - **Base combat stats:** Health 1,340 · Defence 67 · Speed 113
 - **Basic Attack — Verdant Pulse [Targeting: single] [Scaling: Magic]:** Deals **165% Magic** damage to one enemy and applies Rooted for 1 Turn. If the target is Soaked when hit, this attack deals **20% more damage**.
-- **Ultimate — Worldroot Awakening [Targeting: all-enemies] [Scaling: Magic]:** Deals **105% Magic** damage to all enemies. Rooted enemies take **35% more damage** from this attack.
+- **Ultimate — Worldroot Awakening [Targeting: all-enemies] [Scaling: Magic]:** Deals **100% Magic** damage to all enemies. Rooted enemies take **35% more damage** from this attack.
 - **Noteworthy:** Both skills interact directly with Rooted, making her Aspect identity and kit work together.
 
 ## Tidal
@@ -219,7 +219,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Base attributes:** Power 36 · Magic 70 · Focus 34 (**Total: 140**)
 - **Base combat stats:** Health 1,300 · Defence 64 · Speed 116
 - **Basic Attack — Deep Current [Targeting: two-random] [Scaling: Magic]:** Deals **105% Magic** damage to two randomly selected enemies and applies Soaked for 1 Turn. Enemies that are Rooted when hit take **15% more damage**.
-- **Ultimate — Leviathan's Wake [Targeting: all-enemies] [Scaling: Magic]:** Deals **110% Magic** damage to all enemies. Soaked enemies take **30% more damage** from this attack.
+- **Ultimate — Leviathan's Wake [Targeting: all-enemies] [Scaling: Magic]:** Deals **100% Magic** damage to all enemies. Soaked enemies take **30% more damage** from this attack.
 - **Noteworthy:** Both attacks interact with Soaked; her multi-target Basic Attack helps prepare the entire enemy group for her Ultimate.
 
 ## Machine
@@ -288,7 +288,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Base attributes:** Power 36 · Magic 40 · Focus 64 (**Total: 140**)
 - **Base combat stats:** Health 1,380 · Defence 72 · Speed 108
 - **Basic Attack — Clockwork Verdict [Targeting: single] [Scaling: Focus]:** Deals **170% Focus** damage to one enemy and applies Jammed for 1 Turn. If the target is Unravelled when hit, this attack deals **20% more damage**.
-- **Ultimate — Overclocked Judgment [Targeting: all-enemies] [Scaling: Focus]:** Deals **110% Focus** damage to all enemies. Jammed enemies take **30% more damage** from this attack.
+- **Ultimate — Overclocked Judgment [Targeting: all-enemies] [Scaling: Focus]:** Deals **100% Focus** damage to all enemies. Jammed enemies take **30% more damage** from this attack.
 - **Noteworthy:** A complete Jammed-based kit: the Basic Attack establishes disruption and the Ultimate exploits it across the enemy team.
 
 ## Hollow
@@ -357,7 +357,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Base attributes:** Power 32 · Magic 73 · Focus 35 (**Total: 140**)
 - **Base combat stats:** Health 1,260 · Defence 60 · Speed 120
 - **Basic Attack — Silence Thread [Targeting: single] [Scaling: Magic]:** Deals **175% Magic** damage to one enemy and applies Unravelled for 1 Turn. If the target is Soulmarked when hit, this attack deals **20% more damage**.
-- **Ultimate — Last Silence [Targeting: all-enemies] [Scaling: Magic]:** Deals **110% Magic** damage to all enemies. Unravelled enemies take **35% more damage**, and their Unravelled duration is extended by **1 Turn**.
+- **Ultimate — Last Silence [Targeting: all-enemies] [Scaling: Magic]:** Deals **100% Magic** damage to all enemies. Unravelled enemies take **35% more damage**, and their Unravelled duration is extended by **1 Turn**.
 - **Noteworthy:** A fast, fragile S-rank damage dealer whose entire kit revolves around maintaining and exploiting Unravelled.
 
 ## Radiant
@@ -426,7 +426,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Base attributes:** Power 34 · Magic 72 · Focus 34 (**Total: 140**)
 - **Base combat stats:** Health 1,400 · Defence 76 · Speed 110
 - **Basic Attack — First Radiance [Targeting: single] [Scaling: Magic]:** Deals **165% Magic** damage to one enemy and applies Soulmarked for 1 Turn. If the target is Unravelled when hit, the ally with the lowest Health is healed for **25% Magic**.
-- **Ultimate — Daybreak Ascendant [Targeting: all-enemies] [Scaling: Magic]:** Deals **110% Magic** damage to all enemies. Soulmarked enemies take **30% more damage**, and all allies recover Health equal to **10% of damage dealt to Soulmarked enemies**.
+- **Ultimate — Daybreak Ascendant [Targeting: all-enemies] [Scaling: Magic]:** Deals **100% Magic** damage to all enemies. Soulmarked enemies take **30% more damage**, and all allies recover Health equal to **10% of damage dealt to Soulmarked enemies**.
 - **Noteworthy:** A durable S-rank support-damage hybrid whose Basic Attack and Ultimate both exploit Soulmarked.
 
 ---
