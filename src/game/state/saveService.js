@@ -18,6 +18,7 @@ export function normalizeGameState(savedState) {
   const resources = isRecord(savedState.resources) ? savedState.resources : {}
   const heroes = isRecord(savedState.heroes) ? savedState.heroes : {}
   const teams = isRecord(savedState.teams) ? savedState.teams : {}
+  const gacha = isRecord(savedState.gacha) ? savedState.gacha : {}
   const campaign = isRecord(savedState.campaign) ? savedState.campaign : {}
   const mailbox = isRecord(savedState.mailbox) ? savedState.mailbox : {}
   const quests = isRecord(savedState.quests) ? savedState.quests : {}
@@ -45,6 +46,17 @@ export function normalizeGameState(savedState) {
   const activePresetId = Object.hasOwn(normalizedTeamPresets, teams.activePresetId)
     ? teams.activePresetId
     : initial.teams.activePresetId
+  const normalizedGacha = {
+    totalSummons: Number.isInteger(gacha.totalSummons) && gacha.totalSummons >= 0
+      ? gacha.totalSummons
+      : initial.gacha.totalSummons,
+    introAPlusObtained: typeof gacha.introAPlusObtained === 'boolean'
+      ? gacha.introAPlusObtained
+      : initial.gacha.introAPlusObtained,
+    introSObtained: typeof gacha.introSObtained === 'boolean'
+      ? gacha.introSObtained
+      : initial.gacha.introSObtained,
+  }
 
   const clearedStagesSource = Array.isArray(campaign.clearedStages)
     ? campaign.clearedStages
@@ -85,6 +97,7 @@ export function normalizeGameState(savedState) {
     resources: resourceState,
     heroes: { ownedHeroIds, levels },
     teams: { activePresetId, presets: normalizedTeamPresets },
+    gacha: normalizedGacha,
     campaign: {
       selectedChapter: Number.isInteger(campaign.selectedChapter) && campaign.selectedChapter >= 1
         ? campaign.selectedChapter
