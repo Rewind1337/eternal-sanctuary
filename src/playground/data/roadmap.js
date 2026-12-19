@@ -718,6 +718,11 @@ export const roadmapSections = [
         "done": true
       },
       {
+        "id": "battle-engine-core",
+        "label": "Pure continuous-action resolver, structured definitions for all 25 heroes and 21 status reactions with regression coverage",
+        "done": true
+      },
+      {
         "id": "battle-engine",
         "label": "Real continuous action-queue combat engine with damage, healing, statuses and reactions",
         "done": false
