@@ -34,6 +34,7 @@ import { demoPlants } from '../data/demoPlants.js'
 import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
 import { demoArchiveEntries } from '../data/demoArchiveEntries.js'
 import { demoAlchemyData } from '../data/demoAlchemyData.js'
+import { demoCompanions } from '../data/demoCompanions.js'
 import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
@@ -1193,12 +1194,93 @@ function Alchemy({ tab }) {
   )
 }
 
-function Spirits({tab}) {
- const [selected,setSelected]=useState('Mossling')
- const [feed,setFeed]=useState(340)
- const [level,setLevel]=useState(12)
- const companions=['Mossling','Tidekit','Clockwork Mote']
- return <div className="building-stack"><SectionHeading title={tab==='Hatching'?'Discover a companion':tab==='Development'?'Companion development':'Companion collection'} detail="Companions have their own progression and do not require hunger or maintenance."/><div className="companion-grid">{companions.map((name,index)=><button key={name} className={selected===name?'companion-card is-selected':'companion-card'} onClick={()=>setSelected(name)}><span className="companion-card__orb"><PawPrint/></span><strong>{name}</strong><small>{['Verdant','Tidal','Machine'][index]} · Lv. {index===0?level:1}</small></button>)}</div><Paper tone="soft"><span className="building-eyebrow">SELECTED COMPANION</span><h3>{selected}</h3><p>Bond level {level} · Companion ability slots unlock as it grows.</p><StatCard label="Companion Feed" value={feed} icon={<Heart/>}/><Button disabled={feed<25} onClick={()=>{setFeed(v=>v-25);setLevel(v=>v+1)}}>Use 25 Feed · Level up</Button><Button variant="quiet" onClick={()=>setLevel(v=>v+1)}>Demo: develop ability</Button></Paper></div>
+function Spirits({ tab }) {
+  const addToast = useToast()
+  const [ownedIds, setOwnedIds] = useState(['mossling', 'tidekit'])
+  const [selectedId, setSelectedId] = useState('mossling')
+  const [selectedAspect, setSelectedAspect] = useState('Verdant')
+  const [feed, setFeed] = useState(340)
+  const [levels, setLevels] = useState({ mossling: 12, tidekit: 4, 'clockwork-mote': 1 })
+  const selected = demoCompanions.find(companion => companion.id === selectedId) ?? demoCompanions[0]
+  const hatchPreview = demoCompanions.find(companion => companion.aspect === selectedAspect)
+  const owned = demoCompanions.filter(companion => ownedIds.includes(companion.id))
+
+  function hatchCompanion() {
+    if (!hatchPreview) return
+    if (ownedIds.includes(hatchPreview.id)) {
+      addToast({ title: 'Companion already discovered', description: 'Duplicate hatching and compensation rules have not been designed yet.' })
+      return
+    }
+    setOwnedIds(current => [...current, hatchPreview.id])
+    setSelectedId(hatchPreview.id)
+    addToast({ title: 'New companion discovered', description: hatchPreview.name + ' joined your collection.' })
+  }
+
+  function levelUp() {
+    if (feed < 25) return
+    setFeed(value => value - 25)
+    setLevels(current => ({ ...current, [selectedId]: (current[selectedId] ?? 1) + 1 }))
+    addToast({ title: selected.name + ' developed', description: 'Companion level increased by one in this preview.' })
+  }
+
+  if (tab === 'Hatching') {
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Discover a companion" detail="Choose an Aspect-aligned sample egg and preview the companion it contains. Hatch rates and duplicate rules remain undecided." />
+        <SegmentedControl value={selectedAspect} onChange={setSelectedAspect} options={['Verdant', 'Tidal', 'Machine']} />
+        {hatchPreview ? <Paper tone="raised" className="companion-hatch-preview">
+          <span className={'companion-card__orb aspect-' + hatchPreview.aspect.toLowerCase()}><PawPrint size={30} /></span>
+          <span className="building-eyebrow">{hatchPreview.aspect.toUpperCase()} COMPANION</span>
+          <h3 className="font-accent">{hatchPreview.name}</h3>
+          <p>{hatchPreview.description}</p>
+          <Badge>{ownedIds.includes(hatchPreview.id) ? 'Already discovered' : 'New discovery preview'}</Badge>
+          <Button disabled={ownedIds.includes(hatchPreview.id)} onClick={hatchCompanion}>{ownedIds.includes(hatchPreview.id) ? 'Already in collection' : 'Hatch sample companion'}</Button>
+        </Paper> : <EmptyState title="No sample egg defined" description="This Aspect's companion concepts have not been added to the prototype yet." />}
+        <p className="building-note">This is a deterministic preview, not a random summon. Egg items, hatch chances, resource costs and duplicate compensation are not yet designed.</p>
+      </div>
+    )
+  }
+
+  if (tab === 'Development') {
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Companion development" detail="Companions can be developed with Companion Feed. They do not have hunger or maintenance timers." />
+        <div className="companion-grid">{owned.map(companion => (
+          <button type="button" key={companion.id} className={selectedId === companion.id ? 'companion-card is-selected' : 'companion-card'} onClick={() => setSelectedId(companion.id)}>
+            <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><PawPrint /></span><strong>{companion.name}</strong><small>{companion.aspect} · Lv. {levels[companion.id] ?? 1}</small>
+          </button>
+        ))}</div>
+        <Paper tone="soft" className="companion-development-panel">
+          <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selected.aspect.toUpperCase()} · {selected.role.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3></div><Badge variant="gold">Lv. {levels[selected.id] ?? 1}</Badge></div>
+          <p>{selected.description}</p>
+          <StatCard label="Companion Feed" value={feed.toLocaleString()} icon={<Heart size={16} />} />
+          <Button disabled={feed < 25} onClick={levelUp}>Preview level up · 25 Feed</Button>
+          <div className="companion-abilities">
+            <SectionHeading title="Abilities" detail="Ability management structure; final companion abilities are not designed yet." />
+            {selected.abilities.map((ability,index) => <Paper tone="raised" key={ability.name} className="companion-ability-row"><span>{index+1}</span><div><strong>{ability.name}</strong><small>{ability.description}</small></div><Badge>Preview</Badge></Paper>)}
+          </div>
+        </Paper>
+        <p className="building-note">The Feed cost and level progression are illustrative. Companion attributes, level caps, ability unlocks and upgrade rules remain open.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="building-stack">
+      <SectionHeading title="Companion collection" detail={owned.length + ' discovered · select a companion to inspect its current profile.'} />
+      {owned.length ? <div className="companion-grid">{owned.map(companion => (
+        <button type="button" key={companion.id} className={selectedId === companion.id ? 'companion-card is-selected' : 'companion-card'} onClick={() => setSelectedId(companion.id)}>
+          <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><PawPrint /></span><strong>{companion.name}</strong><small>{companion.aspect} · Lv. {levels[companion.id] ?? 1}</small>
+        </button>
+      ))}</div> : <EmptyState icon={<PawPrint size={20} />} title="No companions discovered" description="Visit the Hatching section to discover your first companion." />}
+      <Paper tone="soft" className="companion-development-panel">
+        <span className="building-eyebrow">SELECTED COMPANION</span><div className="companion-profile-heading"><span className={'companion-card__orb aspect-' + selected.aspect.toLowerCase()}><PawPrint size={26} /></span><div><h3 className="font-accent">{selected.name}</h3><small>{selected.aspect} · {selected.role}</small></div></div>
+        <p>{selected.description}</p>
+        <StatCard label="Current level" value={levels[selected.id] ?? 1} icon={<Sparkles size={16} />} />
+        <p className="building-note">Companions are collection and development units. No hunger or upkeep mechanic is planned.</p>
+      </Paper>
+    </div>
+  )
 }
 
 function Shrine({ tab }) {

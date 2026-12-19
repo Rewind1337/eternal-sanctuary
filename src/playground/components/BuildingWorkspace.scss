@@ -343,3 +343,23 @@
 .alchemy-recipe-io small { color:#c6b58c; font-size:9px; letter-spacing:.1em; }
 .alchemy-recipe-io strong { color:#aabbb0; font-size:10px; line-height:1.4; }
 .alchemy-recipe-io > span { color:#e8c77d; font-size:18px; }
+
+
+.companion-card { min-width:0; border:1px solid rgba(235,230,205,.12); border-radius:9px; color:#eee5d2; background:rgba(255,255,255,.025); cursor:pointer; }
+.companion-card__orb { display:grid; width:54px; height:54px; place-items:center; border:2px solid rgba(255,255,255,.35); border-radius:50%; color:#fff; background:linear-gradient(145deg,#8b9b8a,#3a5550); }
+.companion-profile-heading { display:flex; align-items:center; gap:12px; }
+.companion-profile-heading .companion-card__orb { flex:0 0 54px; }
+.companion-profile-heading h3 { margin:0; font-family:var(--font-accent); font-size:18px; font-weight:400; }
+.companion-profile-heading small { color:#91a69a; font-size:10px; }
+.companion-development-panel { display:flex; flex-direction:column; gap:11px; }
+.companion-development-panel > p { margin:0; color:#aabbb0; font-size:11px; line-height:1.5; }
+.companion-hatch-preview { display:flex; flex-direction:column; align-items:center; gap:11px; padding:24px; text-align:center; }
+.companion-hatch-preview .companion-card__orb { width:82px; height:82px; font-size:25px; }
+.companion-hatch-preview h3 { margin:0; font-family:var(--font-accent); font-size:20px; font-weight:400; }
+.companion-hatch-preview p { max-width:440px; margin:0; color:#aabbb0; font-size:11px; line-height:1.5; }
+.companion-abilities { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.companion-ability-row { display:grid; grid-template-columns:26px minmax(0,1fr) auto; align-items:center; gap:9px; padding:10px; }
+.companion-ability-row > span { display:grid; width:24px; height:24px; place-items:center; border:1px solid rgba(232,199,125,.2); border-radius:50%; color:#d8c184; font-size:10px; }
+.companion-ability-row > div { display:flex; min-width:0; flex-direction:column; gap:3px; }
+.companion-ability-row strong { color:#eee5d2; font-size:11px; }
+.companion-ability-row small { color:#91a69a; font-size:9px; }

@@ -606,22 +606,27 @@ export const roadmapSections = [
       {
         "id": "companion-list",
         "label": "Companion collection and cards",
-        "done": false
+        "done": true
       },
       {
         "id": "companion-hatch",
         "label": "Discovery and hatching interface",
-        "done": false
+        "done": true
       },
       {
         "id": "companion-detail",
         "label": "Companion detail and attributes",
-        "done": false
+        "done": true
       },
       {
         "id": "companion-growth",
         "label": "Companion levelling and ability management",
-        "done": false
+        "done": true
+      },
+      {
+        "id": "companion-demo-data",
+        "label": "Data-driven sample companion collection with Aspect identities and ability placeholders",
+        "done": true
       }
     ]
   },
