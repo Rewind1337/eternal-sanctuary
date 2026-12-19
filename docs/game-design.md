@@ -171,13 +171,13 @@ Every hero has two required skills:
 - No other active skills. The player never has to choose, trigger or time a skill.
 - Passives may exist later, including passives gained through a hero's kit, Promotion or equipment. The first 25-hero batch has no passives.
 - Combat must always be fully idle-able.
-- During active play, the player may optionally override the target of a skill that supports direct target selection. This is a targeting convenience, not manual skill activation and is not required for autoplay.
+- During active play, the player may optionally override an eligible **enemy** target for a skill that supports direct enemy selection. The player can never manually select an ally target; ally effects are resolved automatically using `all-allies`, `random-ally` or `self`.
 
 ### Skill properties and scaling
 
 Each skill explicitly defines:
 - **Scaling source:** Power, Magic or Focus (normally the hero's Primary Attribute). Health and Speed are possible special sources for future skills, but are not used in the first roster.
-- **Targeting pattern:** One target, multiple selected targets, random targets, all enemies, one or more allies, all allies, and similar reusable patterns.
+- **Targeting patterns:** Enemy and ally effect-target patterns are declared separately. Enemy patterns include single, lowest-health, random groups, adjacency, bounce, multi-hit and all-enemy patterns. Ally support patterns are limited to `all-allies`, `random-ally` and `self`.
 - **Effect:** Damage, healing, shielding, buff, debuff, control or another supported effect.
 - **Status application:** Status type, base chance and duration, where relevant. Bleed is guaranteed when listed; it has no application chance.
 
@@ -255,17 +255,37 @@ These are initial test values and should be tuned through simulations.
 
 - See [First-Pass Combat Damage Simulation](combat-balance-simulation.md) for a normalized coefficient and formation comparison across single-target, two-random, adjacent, bounce and all-enemy attacks. Its assumptions and unresolved frontline-targeting interaction are documented separately from the core rules.
 
-- Every skill declares a target pattern separately from its scaling attribute and coefficient. The initial supported patterns are:
-  - **Single:** one eligible enemy chosen by autoplay priority.
-  - **Lowest Health:** the eligible enemy with the lowest current Health.
-  - **Random One:** one randomly selected eligible enemy.
-  - **Two Random:** two distinct randomly selected enemies, each receiving the skill's per-target hit sequence.
-  - **Bounce Three:** one selected primary enemy followed by up to two sequential bounces to distinct living enemies. Each bounce can have its own coefficient.
-  - **Adjacent:** one selected primary enemy and every living enemy adjacent to it.
-  - **All Enemies:** every living enemy.
-  - **All Allies:** every living ally.
-- A target pattern can be combined with any hit count. Multi-hit skills specify the number of hits and whether each hit is directed at one target, each selected target, or a retargeted target. A multi-hit skill may therefore be single-target, multi-target or AoE. A bounce skill is a sequential multi-target pattern, not simply a simultaneous random target list: each next target is selected after the previous hit and may use a different coefficient.
-- Random target sets are selected once at the beginning of the skill action. Targets are distinct unless the skill explicitly permits repeat selection. If fewer eligible targets exist than requested, the skill affects all eligible targets.
+- Every skill declares its enemy target pattern separately from its scaling attribute and coefficient. Any secondary effect on the player's team declares a separate ally target pattern.
+- The supported target-pattern catalogue is:
+
+| Pattern | Meaning | Target side |
+|---|---|---|
+| `single` | One eligible enemy chosen by autoplay priority. | Enemy |
+| `lowest-health` | The eligible enemy with the lowest current Health. | Enemy |
+| `random-one` | One randomly selected eligible enemy. | Enemy |
+| `random-two` | Two distinct randomly selected eligible enemies. | Enemy |
+| `random-three` | Three distinct randomly selected eligible enemies. | Enemy |
+| `random-four` | Four distinct randomly selected eligible enemies. | Enemy |
+| `adjacent` | One primary enemy and every living enemy adjacent to it. | Enemy |
+| `bounce-one` | One primary enemy, with no follow-up bounce. | Enemy |
+| `bounce-two` | One primary enemy followed by up to one sequential bounce to a distinct enemy. | Enemy |
+| `bounce-three` | One primary enemy followed by up to two sequential bounces to distinct enemies. | Enemy |
+| `two-hit-single` | Two sequential hits against one selected enemy. | Enemy |
+| `three-hit-single` | Three sequential hits against one selected enemy. | Enemy |
+| `two-hit-all-enemies` | Two sequential hits against every living enemy. | Enemy |
+| `three-hit-all-enemies` | Three sequential hits against every living enemy. | Enemy |
+| `all-enemies` | One hit against every living enemy. | Enemy |
+| `all-allies` | Applies the support effect to every living ally. | Ally |
+| `random-ally` | Applies the support effect to one randomly selected living ally, including the acting hero. | Ally |
+| `self` | Applies the support effect to the acting unit only. | Self |
+
+- **No manual ally targeting:** The player never directly selects a unit on their own team as a skill target. There is no ally-target cursor and no `single-ally` or `lowest-health-ally` pattern. Any effect on the player's team must use `all-allies`, `random-ally` or `self`; these are resolved automatically. A skill can combine an enemy target pattern with a separate ally effect pattern, such as a single-enemy attack that also heals a random ally.
+- Random enemy patterns select their full set of distinct targets once at the beginning of the skill action. If fewer eligible enemies exist than requested, the skill affects all eligible enemies; it does not repeat a target to fill the count.
+- Bounce counts describe the maximum number of distinct enemies hit in total, including the initial target. `bounce-one` has no additional bounce; `bounce-two` can hit one additional enemy; `bounce-three` can hit two additional enemies. Each next target is selected after the previous hit and may use a different coefficient.
+- `two-hit-single`, `three-hit-single`, `two-hit-all-enemies` and `three-hit-all-enemies` are explicit multi-hit presets. Each hit is a separate damage instance. Multi-hit patterns may also be represented as a target pattern plus a hit-count/per-hit-coefficient definition in the skill data.
+- The Front Row remains protected by default: ordinary enemy patterns select only from living Front Row enemies while at least one remains. A skill may explicitly set `bypassFrontline` to include Back Row enemies. This is a separate skill rule, not an automatic property of random or lowest-Health targeting.
+- For `adjacent`, the primary target must be eligible, but additional adjacent targets may be in either row. For bounce patterns, the first target must be eligible; later bounces can hit any other living enemy unless a skill explicitly restricts them.
+
 - Coefficients are **per hit, per target**. Total output depends on coefficient × hit count × number of affected targets. Single-target attacks should generally have higher per-target coefficients than two-target, adjacent or all-enemy attacks. Balance should compare per-target damage and total team damage separately.
 - A skill that applies a status normally attempts that status once per affected target per skill action, regardless of its hit count. A skill may explicitly say that each hit makes a separate status attempt, but that is an exception and must be clearly defined in its data.
 - The roster's five S-rank Ultimates intentionally remain All Enemies skills. Every hero can eventually reach S Rank and equivalent stat potential; starting Rank is not a permanent power ceiling. Long-term hero differentiation comes from skill kits and team interactions.
@@ -299,12 +319,12 @@ Use one consistent resolution sequence for all player and enemy skills:
 
 **Automatic targeting — decided direction:**
 - Each skill defines a targeting pattern, such as one selected enemy, a random enemy, multiple random enemies, all enemies, one or more random allies, or all allies.
-- When a skill allows target selection, autoplay uses simple, role-based priorities to select an eligible target. The behaviour should be deterministic and understandable rather than elaborate.
+- For enemy patterns that allow priority selection, autoplay uses simple, role-based priorities to select an eligible enemy. The behaviour should be deterministic and understandable rather than elaborate. Ally support patterns (`all-allies`, `random-ally`, `self`) resolve automatically and are never manually targeted by the player.
 - Aspect matchup advantage may be one targeting priority when relevant. Other possible priorities include lowest Health, highest threat, or an ally most in need of support; exact role priorities remain open.
 - Skills that explicitly target random units remain random by design; the AI must not silently replace their random pattern with a preferred target.
-- During active play, the player may optionally choose or override the target for a skill that supports direct target selection. This does not let the player activate or delay a skill; it only changes who the automatic action targets.
+- During active play, the player may optionally choose or override an eligible enemy target for a skill that supports direct enemy selection. This does not let the player activate or delay a skill. The player cannot select or override an ally target.
 
-**Open:** Exact Speed timing formula, role-to-target priority rules, tie-breaking, handling of defeated targets and the limits of manual target override.
+**Open:** Exact Speed timing formula, role-to-enemy priority rules, tie-breaking and handling of defeated targets. Manual target override, if implemented, applies only to enemies; ally targeting is always automatic.
 
 ## 1.5 Damage calculation and Aspect matchups
 
