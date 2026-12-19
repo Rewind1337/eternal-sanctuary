@@ -14,6 +14,9 @@ import {
   Heart,
   Sprout,
   ShoppingBag,
+  ScrollText,
+  Compass,
+  Crown,
 } from 'lucide-react'
 import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
@@ -27,6 +30,7 @@ import { Sprite } from '../../data/spriteDatabase.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { demoEquipment } from '../data/demoEquipment.js'
 import { demoPlants } from '../data/demoPlants.js'
+import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
 import './BuildingWorkspace.scss'
@@ -36,7 +40,7 @@ const tabDefinitions = {
   'summoning-hall': ['Banners', 'History', 'Rates'],
   forge: ['Inventory', 'Crafting', 'Enhancement', 'Refinement', 'Salvage'],
   conservatory: ['Garden', 'Market', 'Stock'],
-  harbour: ['Campaign', 'Expeditions', 'Endless Descent', 'Aspect Towers', 'Events'],
+  harbour: ['Campaign', 'Expeditions', 'Missions', 'Endless Descent', 'Aspect Towers', 'Events'],
   lighthouse: ['Beacon', 'Records'],
   'grand-archive': ['Catalogue', 'Discoveries', 'Reference'],
   'alchemical-laboratory': ['Conversion', 'Production'],
@@ -644,20 +648,26 @@ function Conservatory({ tab }) {
   const [plots, setPlots] = useState([
     { id: 1, plantId: null, readyAt: null },
     { id: 2, plantId: null, readyAt: null },
-    { id: 3, plantId: 'moonleaf', readyAt: Date.now() + 18000 },
-    { id: 4, plantId: 'glass-orchid', readyAt: Date.now() - 1000 },
+    { id: 3, plantId: null, readyAt: null },
+    { id: 4, plantId: null, readyAt: null },
   ])
   const [selections, setSelections] = useState({ 1: 'moonleaf', 2: 'glass-orchid', 3: 'sunroot', 4: 'tide-reed' })
   const [stock, setStock] = useState({})
   const [wallet, setWallet] = useState({ Aether: 0, 'Experience Wisp': 0, 'Experience Tome': 0, 'Tempering Dust': 0 })
   const [sellQuantities, setSellQuantities] = useState({})
   const [marketFactors, setMarketFactors] = useState(() => Object.fromEntries(demoPlants.map(plant => [plant.id, 1])))
-  const [marketUpdatedAt, setMarketUpdatedAt] = useState(Date.now())
-  const [now, setNow] = useState(Date.now())
+  const [marketUpdatedAt, setMarketUpdatedAt] = useState(0)
+  const [now, setNow] = useState(0)
   const [selectedPlantId, setSelectedPlantId] = useState('moonleaf')
   const selectedPlant = demoPlants.find(plant => plant.id === selectedPlantId) ?? demoPlants[0]
 
   useEffect(() => {
+    if (!marketUpdatedAt) {
+      const startedAt = Date.now()
+      setNow(startedAt)
+      setMarketUpdatedAt(startedAt)
+      return undefined
+    }
     const timer = window.setInterval(() => {
       const current = Date.now()
       setNow(current)
@@ -781,18 +791,215 @@ function Conservatory({ tab }) {
 }
 
 function Harbour({ tab }) {
-  const [chapter,setChapter]=useState(1)
-  const [stage,setStage]=useState(1)
-  const [expeditions,setExpeditions]=useState([])
-  const [depth,setDepth]=useState(1)
-  const [tower,setTower]=useState('Verdant')
-  const [event,setEvent]=useState('Seasonal Gathering')
-  if(tab==='Missions') return <div className="building-stack"><SectionHeading title="Harbour operations" detail="Choose a field operation for focused rewards and progression."/><div className="expedition-list">{['Survey the old road','Recover a lost supply cache','Investigate the mistbound shore'].map((name,index)=><Paper tone="soft" className="expedition-card" key={name}><div><strong>{name}</strong><small>{['Campaign scouting · Aether','Supply recovery · Training items','Coastal investigation · Materials'][index]}</small></div><Button size="small" onClick={()=>setExpeditions(current=>[...current,name])}>Accept operation</Button></Paper>)}</div><SectionHeading title="Accepted operations"/>{expeditions.map(name=><Paper tone="soft" key={name}>{name} · Active</Paper>)}</div>
-  if(tab==='Expeditions') return <div className="building-stack"><SectionHeading title="Expedition board" detail="Send a team away for timed rewards."/><div className="expedition-list">{['Herbalist’s Path','Ruined Observatory','Tidal Caves'].map((name,index)=><Paper tone="soft" className="expedition-card" key={name}><div><strong>{name}</strong><small>{['15 min · Garden materials','1 hour · Archive fragments','3 hours · Tidal essence'][index]}</small></div><Button size="small" onClick={()=>setExpeditions(current=>[...current,name])}>Dispatch team</Button></Paper>)}</div><SectionHeading title="Active expeditions"/>{expeditions.map(name=><Paper tone="soft" key={name}>{name} · In progress</Paper>)}</div>
-  if(tab==='Endless Descent') return <div className="building-stack"><SectionHeading title="The Endless Descent" detail="A permanent challenge that grows more difficult with every depth."/><StatCard label="Current depth" value={depth} icon={<ArrowUpRight/>}/><Button onClick={()=>setDepth(v=>v+1)}>Attempt next depth</Button><p className="building-note">This prototype advances one depth per click; combat and rewards are not connected.</p></div>
-  if(tab==='Aspect Towers') return <div className="building-stack"><SectionHeading title="Aspect Towers" detail="A different tower is featured each weekday; all are available on weekends."/><SegmentedControl value={tower} onChange={setTower} options={['Verdant','Tidal','Machine','Hollow','Radiant']}/><Paper tone="soft"><span className="building-eyebrow">{tower.toUpperCase()} TOWER</span><h3>Trial of {tower}</h3><p>Only heroes of the {tower} Aspect may enter this challenge.</p><Button>View tower floors</Button></Paper></div>
-  if(tab==='Events') return <div className="building-stack"><SectionHeading title="Sanctuary events" detail="Limited-time activities and event stories."/><SegmentedControl value={event} onChange={setEvent} options={['Seasonal Gathering','Lost Relics','Beacon Festival']}/><Paper tone="soft"><h3>{event}</h3><p>Event preview, milestones and reward track.</p><ProgressBar value={3} max={10}/><Button>View event details</Button></Paper></div>
-  return <div className="building-stack"><SectionHeading title="Campaign" detail="Choose a chapter and stage to continue your journey."/><SegmentedControl value={chapter} onChange={setChapter} options={[1,2,3,4].map(value=>({value,label:'Chapter '+value}))}/><div className="campaign-stages">{Array.from({length:10},(_,i)=>i+1).map(value=><Button key={value} size="small" variant={stage===value?'selected':'quiet'} onClick={()=>setStage(value)}>Stage {value}</Button>)}</div><Paper tone="soft" className="stage-preview"><span className="building-eyebrow">CHAPTER {chapter} · STAGE {stage}</span><h3>{stage%5===0?'Boss encounter':'Sanctuary outskirts'}</h3><p>Enemy formation preview · {stage%5===0?'Boss + 2 allies':'3 enemies'} · 1 wave</p><div className="stage-rewards"><span>Rewards</span><strong>120 Aether · Experience Wisps</strong></div><Button>Enter battle</Button></Paper></div>
+  const addToast = useToast()
+  const [now, setNow] = useState(0)
+  const [selectedStage, setSelectedStage] = useState(1)
+  const [maxUnlockedStage, setMaxUnlockedStage] = useState(1)
+  const [clearedStages, setClearedStages] = useState([])
+  const [selectedExpeditionId, setSelectedExpeditionId] = useState(demoHarbourActivities.expeditions[0].id)
+  const [assignedHeroes, setAssignedHeroes] = useState(['tessa', 'corin'])
+  const [activeExpeditions, setActiveExpeditions] = useState([])
+  const [activeOperations, setActiveOperations] = useState([])
+  const [tower, setTower] = useState('Verdant')
+  const [eventId, setEventId] = useState(demoHarbourActivities.events[0].id)
+  const [eventProgress, setEventProgress] = useState(Object.fromEntries(demoHarbourActivities.events.map(event => [event.id, event.progress])))
+  const [depth, setDepth] = useState(1)
+  const [bestDepth, setBestDepth] = useState(1)
+
+  useEffect(() => {
+    setNow(Date.now())
+    const timer = window.setInterval(() => setNow(Date.now()), 1000)
+    return () => window.clearInterval(timer)
+  }, [])
+
+  function formatRemaining(milliseconds) {
+    const seconds = Math.max(0, Math.ceil(milliseconds / 1000))
+    const minutes = Math.floor(seconds / 60)
+    return minutes ? minutes + 'm ' + String(seconds % 60).padStart(2, '0') + 's' : seconds + 's'
+  }
+
+  function toggleAssignedHero(heroId) {
+    setAssignedHeroes(current => current.includes(heroId)
+      ? current.filter(id => id !== heroId)
+      : current.length < 5 ? [...current, heroId] : current)
+  }
+
+  function dispatchExpedition() {
+    const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId)
+    if (!expedition || !assignedHeroes.length) return
+    const dispatched = {
+      id: Date.now(),
+      expeditionId: expedition.id,
+      name: expedition.name,
+      heroIds: [...assignedHeroes],
+      readyAt: Date.now() + expedition.durationSeconds * 1000,
+      rewardPreview: expedition.rewardPreview,
+    }
+    setActiveExpeditions(current => [...current, dispatched])
+    setAssignedHeroes([])
+    addToast({ title: 'Expedition dispatched', description: dispatched.name + ' departed with ' + dispatched.heroIds.length + ' hero(es).' })
+  }
+
+  function claimExpedition(expedition) {
+    if (now < expedition.readyAt) return
+    setActiveExpeditions(current => current.filter(item => item.id !== expedition.id))
+    addToast({ title: 'Expedition complete', description: expedition.name + ' returned. Rewards are preview-only until the resource system is connected.' })
+  }
+
+  function acceptOperation(operation) {
+    const accepted = { ...operation, instanceId: Date.now(), readyAt: Date.now() + operation.durationSeconds * 1000 }
+    setActiveOperations(current => [...current, accepted])
+    addToast({ title: 'Operation accepted', description: operation.name + ' has been added to your active operations.' })
+  }
+
+  function claimOperation(operation) {
+    if (now < operation.readyAt) return
+    setActiveOperations(current => current.filter(item => item.instanceId !== operation.instanceId))
+    addToast({ title: 'Operation completed', description: operation.name + ' is ready to claim. Reward values remain illustrative.' })
+  }
+
+  if (tab === 'Missions') {
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Harbour operations" detail="Accept short field operations and collect their example rewards." />
+        <div className="expedition-list">{demoHarbourActivities.operations.map(operation => (
+          <Paper tone="soft" className="expedition-card" key={operation.id}>
+            <div><strong>{operation.name}</strong><small>{operation.description}</small><span className="building-note">Example duration: {operation.durationSeconds}s · {operation.rewardPreview}</span></div>
+            <Button size="small" onClick={() => acceptOperation(operation)}>Accept</Button>
+          </Paper>
+        ))}</div>
+        <SectionHeading title="Active operations" detail="Local timers continue while the Harbour interface remains open." />
+        {activeOperations.length ? activeOperations.map(operation => {
+          const ready = now >= operation.readyAt
+          return <Paper tone="soft" className="active-activity-row" key={operation.instanceId}>
+            <div><strong>{operation.name}</strong><small>{ready ? 'Ready to claim' : 'In progress · ' + formatRemaining(operation.readyAt - now)}</small></div>
+            <Button size="small" disabled={!ready} onClick={() => claimOperation(operation)}>Claim</Button>
+          </Paper>
+        }) : <EmptyState icon={<ScrollText size={20} />} title="No active operations" description="Accept an operation above to begin." size="compact" />}
+      </div>
+    )
+  }
+
+  if (tab === 'Expeditions') {
+    const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId) ?? demoHarbourActivities.expeditions[0]
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Expedition board" detail="Choose a destination and assign up to five heroes. Durations and rewards are sample values." />
+        <div className="expedition-list">{demoHarbourActivities.expeditions.map(item => (
+          <button type="button" className={selectedExpeditionId === item.id ? 'expedition-choice is-selected' : 'expedition-choice'} key={item.id} onClick={() => setSelectedExpeditionId(item.id)}>
+            <span className="building-eyebrow">{item.durationSeconds}s SAMPLE</span><strong>{item.name}</strong><small>{item.description}</small><span>{item.rewardPreview}</span>
+          </button>
+        ))}</div>
+        <Paper tone="soft" className="expedition-assignment">
+          <SectionHeading title="Assign expedition team" detail={assignedHeroes.length + ' / 5 selected'} />
+          <div className="expedition-hero-list">{demoHeroes.map(hero => (
+            <label key={hero.id} className="expedition-hero-option">
+              <input type="checkbox" checked={assignedHeroes.includes(hero.id)} onChange={() => toggleAssignedHero(hero.id)} disabled={!assignedHeroes.includes(hero.id) && assignedHeroes.length >= 5} />
+              <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}>{hero.name.slice(0, 1)}</span>
+              <span><strong>{hero.name}</strong><small>{hero.aspect} · {hero.rank} Rank</small></span>
+            </label>
+          ))}</div>
+          <div className="expedition-selected-summary"><span><strong>{expedition.name}</strong><small>{expedition.durationSeconds}s example duration · {expedition.rewardPreview}</small></span><Button disabled={!assignedHeroes.length} onClick={dispatchExpedition}>Dispatch {assignedHeroes.length} hero(es)</Button></div>
+        </Paper>
+        <SectionHeading title="Active expeditions" detail="Claim each return when its local countdown finishes." />
+        {activeExpeditions.length ? activeExpeditions.map(item => {
+          const ready = now >= item.readyAt
+          return <Paper tone="soft" className="active-activity-row" key={item.id}>
+            <div><strong>{item.name}</strong><small>{item.heroIds.map(id => demoHeroes.find(hero => hero.id === id)?.name).join(', ')}</small><small>{ready ? 'Ready to claim' : 'Returning in ' + formatRemaining(item.readyAt - now)}</small></div>
+            <Button size="small" disabled={!ready} onClick={() => claimExpedition(item)}>Claim</Button>
+          </Paper>
+        }) : <EmptyState icon={<Compass size={20} />} title="No active expeditions" description="Choose a destination and dispatch a team to get started." size="compact" />}
+      </div>
+    )
+  }
+
+  if (tab === 'Endless Descent') {
+    return (
+      <div className="building-stack">
+        <SectionHeading title="The Endless Descent" detail="A permanent, repeatable depth challenge. Each depth is intended to be more difficult than the last." />
+        <div className="building-stat-grid"><StatCard label="Current depth" value={depth} icon={<ArrowUpRight size={16} />} /><StatCard label="Best depth" value={bestDepth} icon={<Crown size={16} />} /></div>
+        <Paper tone="raised" className="descent-preview">
+          <span className="building-eyebrow">CURRENT CHALLENGE</span><h3 className="font-accent">Depth {depth}</h3>
+          <p>Prepare your current five-hero team for the next encounter. Enemy scaling and reward checkpoints remain to be designed.</p>
+          <Button onClick={() => { setDepth(value => value + 1); setBestDepth(value => Math.max(value, depth + 1)); addToast({ title: 'Depth preview advanced', description: 'You reached Depth ' + (depth + 1) + ' in the local preview.' }) }}>Preview next depth</Button>
+        </Paper>
+        <p className="building-note">This only advances the depth counter. Combat, defeat rules, retry behaviour and reward checkpoints are not connected.</p>
+      </div>
+    )
+  }
+
+  if (tab === 'Aspect Towers') {
+    const towerHeroes = demoHeroes.filter(hero => hero.aspect === tower)
+    const schedule = demoHarbourActivities.towers.find(item => item.aspect === tower)
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Aspect Towers" detail="Only heroes matching the tower's Aspect may enter. One tower is featured per weekday; all five open on weekends." />
+        <SegmentedControl value={tower} onChange={setTower} options={demoHarbourActivities.towers.map(item => item.aspect)} />
+        <Paper tone="soft" className="tower-preview">
+          <span className="building-eyebrow">{tower.toUpperCase()} TOWER</span><h3 className="font-accent">Trial of {tower}</h3>
+          <p>{schedule.day} rotation · Weekend availability: all towers</p>
+          <div className="tower-hero-grid">{towerHeroes.map(hero => <span key={hero.id} className="tower-hero-chip"><span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}>{hero.name.slice(0, 1)}</span><strong>{hero.name}</strong><small>{hero.rank} Rank</small></span>)}</div>
+          <Button onClick={() => addToast({ title: tower + ' Tower selected', description: 'Only these five ' + tower + ' heroes are eligible for this tower preview.' })}>Preview eligible team</Button>
+        </Paper>
+        <div className="tower-week-schedule">{demoHarbourActivities.towers.map(item => <div key={item.aspect}><span>{item.day.slice(0, 3)}</span><strong>{item.aspect}</strong></div>)}<div><span>Sat / Sun</span><strong>All towers</strong></div></div>
+        <p className="building-note">Floor structure, weekly reset behaviour, attempt limits and rewards remain open design decisions.</p>
+      </div>
+    )
+  }
+
+  if (tab === 'Events') {
+    const event = demoHarbourActivities.events.find(item => item.id === eventId) ?? demoHarbourActivities.events[0]
+    const progress = eventProgress[event.id] ?? 0
+    return (
+      <div className="building-stack">
+        <SectionHeading title="Sanctuary events" detail="Limited-time activities and event stories. These are sample event cards, not live scheduled events." />
+        <SegmentedControl value={eventId} onChange={setEventId} options={demoHarbourActivities.events.map(item => ({ value: item.id, label: item.name }))} />
+        <Paper tone="soft" className="event-preview">
+          <span className="building-eyebrow">EVENT PREVIEW</span><h3 className="font-accent">{event.name}</h3><p>{event.description}</p>
+          <div className="event-progress-heading"><span>Milestone progress</span><strong>{progress} / {event.milestones}</strong></div>
+          <ProgressBar value={progress} max={event.milestones} />
+          <p className="building-note">Reward preview: {event.rewardPreview}</p>
+          <Button size="small" disabled={progress >= event.milestones} onClick={() => { setEventProgress(current => ({ ...current, [event.id]: Math.min(event.milestones, progress + 1) })); addToast({ title: 'Event progress advanced', description: 'One illustrative milestone was added.' }) }}>Advance demo progress</Button>
+        </Paper>
+      </div>
+    )
+  }
+
+  const stageInfo = demoHarbourActivities.campaignStages.find(item => item.stage === selectedStage)
+  const isBossStage = stageInfo.boss
+  const canPreviewFormation = stageInfo.formationKnown
+  return (
+    <div className="building-stack">
+      <SectionHeading title="Campaign" detail="Chapter 1 · Ten authored stages · Wave counts shown where specified." />
+      <div className="campaign-header">
+        <div><span className="building-eyebrow">CURRENT CHAPTER</span><h3 className="font-accent">Chapter 1 — The Quiet Outskirts</h3></div>
+        <Badge>{clearedStages.length} / 10 cleared</Badge>
+      </div>
+      <div className="campaign-stages">{demoHarbourActivities.campaignStages.map(item => (
+        <Button key={item.stage} size="small" variant={selectedStage === item.stage ? 'selected' : clearedStages.includes(item.stage) ? 'primary' : 'quiet'}
+          disabled={item.stage > maxUnlockedStage} onClick={() => setSelectedStage(item.stage)}>
+          {item.stage}{item.boss ? ' ★' : ''}
+        </Button>
+      ))}</div>
+      <Paper tone="soft" className="stage-preview">
+        <span className="building-eyebrow">CHAPTER 1 · STAGE {selectedStage}{isBossStage ? ' · BOSS STAGE' : ''}</span>
+        <h3 className="font-accent">{isBossStage ? 'A Guardian at the Threshold' : 'Sanctuary Outskirts'}</h3>
+        <p>{stageInfo.waves ? stageInfo.waves + ' waves · ' : 'Wave count not yet specified · '}{canPreviewFormation ? stageInfo.enemiesPerWave + ' enemies per wave' : 'Enemy formation not yet specified'}</p>
+        <div className="stage-wave-preview">{stageInfo.waves ? Array.from({ length: stageInfo.waves }, (_, waveIndex) => (
+          <div className="stage-wave" key={waveIndex}><span>WAVE {waveIndex + 1}</span>
+            {canPreviewFormation ? <div className="stage-enemy-row">{Array.from({ length: stageInfo.enemiesPerWave }, (_, enemyIndex) => <span className={isBossStage && waveIndex === stageInfo.waves - 1 && enemyIndex === 0 ? 'stage-enemy is-boss' : 'stage-enemy'} key={enemyIndex}>{isBossStage && waveIndex === stageInfo.waves - 1 && enemyIndex === 0 ? 'Boss' : 'Enemy'}</span>)}</div> : <small>Formation to be authored</small>}
+          </div>
+        )) : <EmptyState icon={<CircleHelp size={18} />} title="Wave structure to be authored" description="The enemy count and number of waves for Stages 9–10 are still undecided." size="compact" />}</div>
+        <div className="stage-rewards"><span>Reward preview</span><strong>Aether · Experience items · chapter materials</strong></div>
+        <Button disabled={clearedStages.includes(selectedStage)} onClick={() => {
+          setClearedStages(current => current.includes(selectedStage) ? current : [...current, selectedStage])
+          setMaxUnlockedStage(current => Math.max(current, Math.min(10, selectedStage + 1)))
+          addToast({ title: 'Stage preview cleared', description: 'Stage ' + selectedStage + ' was marked complete. No battle was simulated.' })
+        }}>{clearedStages.includes(selectedStage) ? 'Stage cleared' : 'Preview stage clear'}</Button>
+      </Paper>
+      <p className="building-note">Stages 1–8 follow the documented enemy ramp. Stages 9–10 have no finalized enemy counts; Stage 10 remains a Boss Stage. Rewards are examples, not final values. This screen does not start combat.</p>
+    </div>
+  )
 }
 
 function Lighthouse({ tab }) {

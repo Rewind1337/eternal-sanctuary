@@ -485,36 +485,46 @@ export const roadmapSections = [
       {
         "id": "expedition-board",
         "label": "Expedition board, details and reward previews",
-        "done": false
+        "done": true
       },
       {
         "id": "expedition-assign",
         "label": "Hero assignment and expedition progress",
-        "done": false
+        "done": true
       },
       {
         "id": "campaign-map",
         "label": "Campaign chapter map",
-        "done": false
+        "done": true
       },
       {
         "id": "campaign-stage",
         "label": "Stage selection and enemy formation preview",
-        "done": false
+        "done": true
       },
       {
         "id": "endless-descent",
         "label": "The Endless Descent interface",
-        "done": false
+        "done": true
       },
       {
         "id": "aspect-towers",
         "label": "Five Aspect Tower interfaces",
-        "done": false
+        "done": true
       },
       {
         "id": "harbour-missions",
         "label": "Harbour missions / operations interface",
+        "done": true
+      },
+      {
+        "id": "harbour-events",
+        "label": "Event preview interface with selectable events and progress",
+        "done": true
+      },
+      {
+        "id": "campaign-stage-progression",
+        "label": "Chapter 1 stage unlocks and local clear-preview progression",
         "done": true
       }
     ]
