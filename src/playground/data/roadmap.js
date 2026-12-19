@@ -210,8 +210,8 @@ export const roadmapSections = [
       },
       {
         "id": "profile-backend",
-        "label": "Persist profile name, avatar and account stats",
-        "done": false
+        "label": "Persist profile identity and account statistics in the versioned local save",
+        "done": true
       },
       {
         "id": "resource-bindings",
@@ -403,7 +403,7 @@ export const roadmapSections = [
       },
       {
         "id": "summon-rates",
-        "label": "Rates, guarantees and pity information",
+        "label": "45 / 35 / 19 / 1 rarity rates and fixed 25-pull A / A / S introduction guarantees",
         "done": true
       },
       {
@@ -438,7 +438,7 @@ export const roadmapSections = [
       },
       {
         "id": "summon-progress-persistence",
-        "label": "Persist introductory pull count and A-rank / S-rank guarantee progress",
+        "label": "Persist the 25-pull Introduction Banner progress and its fixed A-rank / S-rank guarantees",
         "done": true
       },
       {
@@ -600,11 +600,6 @@ export const roadmapSections = [
         "done": true
       },
       {
-        "id": "archive-milestones",
-        "label": "Collection milestones and permanent boons",
-        "done": false
-      },
-      {
         "id": "archive-reference-data",
         "label": "Data-driven catalogue reference for 25 heroes, equipment, Aspects, statuses and resources",
         "done": true
@@ -699,11 +694,6 @@ export const roadmapSections = [
         "id": "shard-shop",
         "label": "Selected-hero shard shop",
         "done": true
-      },
-      {
-        "id": "shard-milestones",
-        "label": "Lifetime conversion reward track",
-        "done": false
       }
     ]
   },
@@ -777,7 +767,7 @@ export const roadmapSections = [
       {
         "id": "offline-rewards",
         "label": "Offline campaign reward collection",
-        "done": false
+        "done": true
       },
       {
         "id": "settings-screen",
@@ -846,6 +836,33 @@ export const roadmapSections = [
       {
         "id": "lighthouse-purpose",
         "label": "Define future Lighthouse gameplay system",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "playground-tools",
+    "title": "Playground testing tools",
+    "description": "Temporary controls that make it easier to inspect and exercise every prototype screen.",
+    "items": [
+      {
+        "id": "quick-building-access",
+        "label": "Quick-open directory for all building workspaces",
+        "done": false
+      },
+      {
+        "id": "resource-controls",
+        "label": "Adjust demo resources, account level and profile statistics",
+        "done": false
+      },
+      {
+        "id": "idle-time-controls",
+        "label": "Advance or reset the campaign idle-reward timer for testing",
+        "done": false
+      },
+      {
+        "id": "save-scenarios",
+        "label": "Reset or load named local playground save scenarios",
         "done": false
       }
     ]
