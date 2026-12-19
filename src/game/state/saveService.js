@@ -24,6 +24,9 @@ export function normalizeGameState(savedState) {
   const quests = isRecord(savedState.quests) ? savedState.quests : {}
 
   const ownedHeroIds = cleanStringIds(heroes.ownedHeroIds, initial.heroes.ownedHeroIds)
+  const showcaseHeroId = typeof profile.showcaseHeroId === 'string' && ownedHeroIds.includes(profile.showcaseHeroId)
+    ? profile.showcaseHeroId
+    : ownedHeroIds[0] ?? initial.profile.showcaseHeroId
   const savedLevels = isRecord(heroes.levels) ? heroes.levels : {}
   const levels = Object.fromEntries(ownedHeroIds.map(heroId => {
     const candidate = savedLevels[heroId] ?? initial.heroes.levels[heroId] ?? 1
@@ -84,9 +87,7 @@ export function normalizeGameState(savedState) {
       avatar: typeof profile.avatar === 'string' && profile.avatar.trim()
         ? profile.avatar
         : initial.profile.avatar,
-      showcaseHeroId: typeof profile.showcaseHeroId === 'string' && profile.showcaseHeroId.trim()
-        ? profile.showcaseHeroId
-        : initial.profile.showcaseHeroId,
+      showcaseHeroId,
     },
     account: {
       level: Number.isInteger(account.level) && account.level >= 1 ? account.level : initial.account.level,
