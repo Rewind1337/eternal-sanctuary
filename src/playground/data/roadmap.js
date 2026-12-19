@@ -440,6 +440,11 @@ export const roadmapSections = [
         "id": "summon-progress-persistence",
         "label": "Persist introductory pull count and A-rank / S-rank guarantee progress",
         "done": true
+      },
+      {
+        "id": "summon-history-persistence",
+        "label": "Persist per-hero duplicate totals and the latest 50 summon results",
+        "done": true
       }
     ]
   },
