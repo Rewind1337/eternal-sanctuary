@@ -1,4 +1,5 @@
 import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from './initialGameState.js'
+import { buildingWorkspaceDefinitions } from '../data/buildingWorkspaces.js'
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -24,6 +25,7 @@ export function normalizeGameState(savedState) {
   const idleCampaign = isRecord(campaign.idle) ? campaign.idle : {}
   const mailbox = isRecord(savedState.mailbox) ? savedState.mailbox : {}
   const quests = isRecord(savedState.quests) ? savedState.quests : {}
+  const sanctuary = isRecord(savedState.sanctuary) ? savedState.sanctuary : {}
 
   const ownedHeroIds = cleanStringIds(heroes.ownedHeroIds, initial.heroes.ownedHeroIds)
   const showcaseHeroId = typeof profile.showcaseHeroId === 'string' && ownedHeroIds.includes(profile.showcaseHeroId)
@@ -35,6 +37,31 @@ export function normalizeGameState(savedState) {
     const level = Number.isInteger(candidate) ? Math.max(1, Math.min(100, candidate)) : 1
     return [heroId, level]
   }))
+
+  const storedSanctuaryBuildings = Array.isArray(sanctuary.buildings) ? sanctuary.buildings : []
+  const assignedWorkplaceHeroIds = new Set()
+  const sanctuaryBuildingIds = [...new Set(buildingWorkspaceDefinitions.map(definition => definition.buildingId))]
+  const normalizedSanctuaryBuildings = sanctuaryBuildingIds.map(buildingId => {
+    const storedBuilding = storedSanctuaryBuildings.find(entry => isRecord(entry) && entry.buildingId === buildingId)
+    const level = Number.isInteger(storedBuilding?.level) && storedBuilding.level >= 1
+      ? Math.min(100, storedBuilding.level)
+      : 1
+    const storedWorkspaces = Array.isArray(storedBuilding?.workspaces) ? storedBuilding.workspaces : []
+    const workspaces = buildingWorkspaceDefinitions
+      .filter(definition => definition.buildingId === buildingId)
+      .map(definition => {
+        const storedWorkspace = storedWorkspaces.find(entry => isRecord(entry) && entry.id === definition.workspaceId)
+        const candidateHeroId = storedWorkspace?.assignedHeroId
+        const assignedHeroId = typeof candidateHeroId === 'string'
+          && ownedHeroIds.includes(candidateHeroId)
+          && !assignedWorkplaceHeroIds.has(candidateHeroId)
+          ? candidateHeroId
+          : null
+        if (assignedHeroId) assignedWorkplaceHeroIds.add(assignedHeroId)
+        return { id: definition.workspaceId, assignedHeroId }
+      })
+    return { buildingId, level, workspaces }
+  })
 
   const storedTeamPresets = isRecord(teams.presets) ? teams.presets : {}
   const normalizedTeamPresets = Object.fromEntries(Object.entries(initial.teams.presets).map(([presetId, fallback]) => {
@@ -160,6 +187,7 @@ export function normalizeGameState(savedState) {
           : initial.campaign.idle.lastCollectedAt,
       },
     },
+    sanctuary: { buildings: normalizedSanctuaryBuildings },
     mailbox: {
       readMessageIds: cleanStringIds(mailbox.readMessageIds, initial.mailbox.readMessageIds),
       claimedMessageIds: cleanStringIds(mailbox.claimedMessageIds, initial.mailbox.claimedMessageIds),
