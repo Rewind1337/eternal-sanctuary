@@ -91,6 +91,35 @@
   gap: 14px;
 }
 
+.profile-modal__showcase {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border: 1px solid rgba(232, 199, 125, 0.16);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.profile-modal__showcase-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.profile-modal__showcase-copy strong {
+  color: #eee5cf;
+  font-family: var(--font-accent);
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.profile-modal__showcase-copy span {
+  color: #a4b39f;
+  font-size: 10px;
+}
+
 .profile-modal__avatar-choice {
   display: flex;
   flex-direction: column;
