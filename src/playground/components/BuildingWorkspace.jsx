@@ -350,6 +350,8 @@ function SummoningHall({ tab }) {
   const addToast = useToast()
   const { state: gameState, dispatch } = useGame()
   const summons = gameState.gacha.totalSummons
+  const hasAPlus = gameState.gacha.introAPlusObtained
+  const hasS = gameState.gacha.introSObtained
   const ownedIds = gameState.heroes.ownedHeroIds
   const duplicateCounts = gameState.gacha.duplicateCounts
   const history = gameState.gacha.history
