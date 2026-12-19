@@ -39,6 +39,11 @@ export function createInitialGameState() {
         Expeditions: [null, null, null, null, null],
       },
     },
+    gacha: {
+      totalSummons: 0,
+      introAPlusObtained: false,
+      introSObtained: false,
+    },
     campaign: {
       selectedChapter: 1,
       clearedStages: [1],
