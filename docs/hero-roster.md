@@ -206,7 +206,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Base attributes:** Power 31 · Magic 34 · Focus 55 (**Total: 120**)
 - **Base combat stats:** Health 1,100 · Defence 52 · Speed 116
 - **Basic Attack — Saltcut [Targeting: lowest-health] [Scaling: Focus]:** Deals **150% Focus** damage to the enemy with the lowest current Health and has a **50% chance** to apply Soaked for 1 Turn.
-- **Ultimate — Saltwind Execution [Targeting: single] [Scaling: Focus]:** Deals **245% Focus** damage to one enemy. Deals **25% more damage** if the target is Soaked.
+- **Ultimate — Saltwind Execution [Targeting: bounce-three] [Scaling: Focus]:** Strikes one selected enemy for **160% Focus** damage, then the attack bounces to up to two other living enemies, dealing **110% Focus** damage on the second hit and **75% Focus** damage on the third hit. Each bounce selects a different enemy; if no other enemy remains, the chain ends. Each hit deals **25% more damage** if its target is Soaked.
 - **Noteworthy:** A fast single-target specialist with a simple status-based damage bonus.
 
 ### Maren — Crown of the Deep
