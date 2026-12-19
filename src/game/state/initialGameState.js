@@ -11,6 +11,10 @@ export function createInitialGameState() {
     account: {
       level: 1,
       experience: 0,
+      stats: {
+        totalPower: 84260,
+        sanctuaryDays: 12,
+      },
     },
     resources: {
       aether: 12450,
@@ -50,6 +54,11 @@ export function createInitialGameState() {
       selectedChapter: 1,
       clearedStages: [1],
       maxUnlockedStage: 2,
+      idle: {
+        chapter: 1,
+        aetherPerMinute: 12,
+        lastCollectedAt: Date.now(),
+      },
     },
     mailbox: {
       readMessageIds: ['notice'],
