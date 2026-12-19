@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
+import { useGame } from '../../game/state/GameProvider.jsx'
 import Modal from '../../components/Modal.jsx'
 import AvatarOrb from './AvatarOrb.jsx'
 import ProfileModal from './ProfileModal.jsx'
@@ -6,32 +7,8 @@ import './ProfileWidget.scss'
 
 function ProfileWidget() {
   const [isOpen, setIsOpen] = useState(false)
-  const [displayName, setDisplayName] = useState('Sanctuary Keeper')
-  const [avatar, setAvatar] = useState('moon')
-  const [profileLoaded, setProfileLoaded] = useState(false)
-
-  useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem('eternal-sanctuary-profile')
-      if (saved) {
-        const profile = JSON.parse(saved)
-        if (typeof profile.displayName === 'string' && profile.displayName.trim()) setDisplayName(profile.displayName)
-        if (typeof profile.avatar === 'string') setAvatar(profile.avatar)
-      }
-    } catch {
-      // Ignore unavailable or malformed profile data.
-    }
-    setProfileLoaded(true)
-  }, [])
-
-  useEffect(() => {
-    if (!profileLoaded) return
-    try {
-      window.localStorage.setItem('eternal-sanctuary-profile', JSON.stringify({ displayName, avatar }))
-    } catch {
-      // Keep profile editing available for this session if storage is unavailable.
-    }
-  }, [displayName, avatar, profileLoaded])
+  const { state, dispatch } = useGame()
+  const { displayName, avatar } = state.profile
 
   return (
     <>
@@ -45,14 +22,10 @@ function ProfileWidget() {
         <AvatarOrb variant={avatar} size="medium" label={displayName} />
         <span className="profile-widget__copy">
           <span className="profile-widget__name">{displayName}</span>
-          <span className="profile-widget__level">Account Level 1</span>
-          <span className="profile-widget__progress">
-            <span />
-          </span>
+          <span className="profile-widget__level">Account Level {state.account.level}</span>
+          <span className="profile-widget__progress"><span /></span>
         </span>
-        <span className="profile-widget__chevron" aria-hidden="true">
-          ›
-        </span>
+        <span className="profile-widget__chevron" aria-hidden="true">›</span>
       </button>
 
       <Modal
@@ -66,8 +39,11 @@ function ProfileWidget() {
         <ProfileModal
           displayName={displayName}
           avatar={avatar}
-          onNameChange={setDisplayName}
-          onAvatarChange={setAvatar}
+          accountLevel={state.account.level}
+          stagesCleared={state.campaign.clearedStages.length}
+          heroesCollected={state.heroes.ownedHeroIds.length}
+          onNameChange={value => dispatch({ type: 'profile/update', payload: { displayName: value } })}
+          onAvatarChange={value => dispatch({ type: 'profile/update', payload: { avatar: value } })}
         />
       </Modal>
     </>

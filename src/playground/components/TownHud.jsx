@@ -5,15 +5,17 @@ import MailboxWidget from './MailboxWidget.jsx'
 import ProfileWidget from './ProfileWidget.jsx'
 import QuestsWidget from './QuestsWidget.jsx'
 import { Sprite } from '../../data/spriteDatabase.jsx'
+import SettingsWidget from './SettingsWidget.jsx'
+import { useGame } from '../../game/state/GameProvider.jsx'
 import './TownHud.scss'
 
-const currencies = [
-  { id: 'aether', label: 'Aether', value: '12,450', icon: 'aether' },
-  { id: 'wisps', label: 'Experience Wisps', value: '24', icon: 'experience-wisp' },
-  { id: 'energy', label: 'Expedition Energy', value: '8 / 10', icon: 'expedition-energy' },
-]
-
 function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenEvents }) {
+  const { state } = useGame()
+  const currencies = [
+    { id: 'aether', label: 'Aether', value: state.resources.aether.toLocaleString(), icon: 'aether' },
+    { id: 'wisps', label: 'Experience Wisps', value: state.resources.experienceWisp.toLocaleString(), icon: 'experience-wisp' },
+    { id: 'energy', label: 'Expedition Energy', value: state.resources.expeditionEnergy + ' / ' + state.resources.expeditionEnergyCap, icon: 'expedition-energy' },
+  ]
   return (
     <div className="town-hud" data-town-ui aria-label="Town interface preview">
       <ProfileWidget />
@@ -48,15 +50,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenEvents }) {
         onClose={onCloseQuests}
       />
 
-      <Button
-        className="town-hud__settings"
-        variant="hud"
-        icon={<Sprite name="actions:settings" size={17} />}
-        disabled
-        title="Settings are not implemented yet"
-      >
-        Settings
-      </Button>
+      <SettingsWidget />
     </div>
   )
 }

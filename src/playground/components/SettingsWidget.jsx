@@ -4,6 +4,8 @@ import Button from '../../components/Button.jsx'
 import Modal from '../../components/Modal.jsx'
 import Paper from '../../components/Paper.jsx'
 import Tabs from '../../components/Tabs.jsx'
+import Badge from '../../components/Badge.jsx'
+import { useGame } from '../../game/state/GameProvider.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
 import './SettingsWidget.scss'
 
@@ -25,6 +27,7 @@ function SettingsWidget() {
   const [loaded, setLoaded] = useState(false)
   const [lastSaved, setLastSaved] = useState('')
   const addToast = useToast()
+  const { saveStatus, lastSavedAt } = useGame()
 
   useEffect(() => {
     try {
@@ -87,8 +90,8 @@ function SettingsWidget() {
             <p className="settings-note">These are local preferences. The real combat engine and unlock rules for additional speeds are not implemented yet.</p>
           </div>}
           {activeTab === 'Data' && <div className="settings-section">
-            <Paper tone="soft" className="settings-data-card"><Database size={22}/><div><strong>Browser preferences</strong><p>Settings are saved locally in this browser. Game progress, account data and cloud synchronisation are not connected yet.</p>{lastSaved && <small>Last saved: {lastSaved}</small>}</div></Paper>
-            <Paper tone="soft" className="settings-data-card"><ShieldCheck size={22}/><div><strong>Save data status</strong><p>No permanent game save has been created by this Playground preview.</p><Button size="small" variant="quiet" onClick={() => window.dispatchEvent(new Event("eternal-sanctuary:replay-tutorial"))}>Replay introduction</Button></div></Paper>
+            <Paper tone="soft" className="settings-data-card"><Database size={22}/><div><strong>Browser preferences</strong><p>Preferences are saved separately. Player profile, resources, heroes and campaign progress are saved locally in this browser; cloud synchronisation is not connected.</p><Badge variant={saveStatus === "error" ? "gold" : "neutral"}>Game save: {saveStatus}</Badge>{lastSavedAt && <small>Last game save: {new Date(lastSavedAt).toLocaleTimeString()}</small>}{lastSaved && <small>Preferences saved: {lastSaved}</small>}</div></Paper>
+            <Paper tone="soft" className="settings-data-card"><ShieldCheck size={22}/><div><strong>Save data status</strong><p>This version stores a versioned game save in this browser. Cloud synchronisation and cross-device saves are not connected.</p><Button size="small" variant="quiet" onClick={() => window.dispatchEvent(new Event("eternal-sanctuary:replay-tutorial"))}>Replay introduction</Button></div></Paper>
           </div>}
           <div className="settings-modal__footer"><Button variant="quiet" onClick={resetSettings}>Reset defaults</Button><Button onClick={saveSettings}>Save preferences</Button></div>
         </div>

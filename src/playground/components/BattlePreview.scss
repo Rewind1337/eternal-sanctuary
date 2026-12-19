@@ -46,3 +46,5 @@
 .battle-unit { animation: battle-unit-enter .24s ease-out both; }
 .battle-preview[data-speed="2×"] .battle-unit { animation-duration:.12s; }
 @keyframes battle-unit-enter { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
+
+.battle-preview[data-reduced-motion="true"] .battle-unit { animation:none; }

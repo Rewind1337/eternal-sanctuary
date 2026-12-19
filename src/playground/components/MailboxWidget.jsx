@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useGame } from '../../game/state/GameProvider.jsx'
+import { useToast } from '../../components/ToastProvider.jsx'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import SideDrawer from '../../components/SideDrawer.jsx'
@@ -13,6 +14,7 @@ const initialMessages = [
     body: 'A little place by the water is waiting to become your home. We are glad you are here.',
     age: 'Just now',
     reward: '250 Aether',
+    rewardPayload: { resource: 'aether', amount: 250 },
     claimed: false,
     unread: true,
   },
@@ -23,6 +25,7 @@ const initialMessages = [
     body: 'A few supplies for your first expeditions. Keep an eye on the lighthouse as you venture out.',
     age: '2 hours ago',
     reward: '3 Experience Wisps',
+    rewardPayload: { resource: 'experienceWisp', amount: 3 },
     claimed: false,
     unread: true,
   },
@@ -40,24 +43,25 @@ const initialMessages = [
 
 function MailboxWidget() {
   const [isOpen, setIsOpen] = useState(false)
-  const [messages, setMessages] = useState(initialMessages)
+  const { state, dispatch } = useGame()
+  const messages = initialMessages.map(message => ({
+    ...message,
+    unread: !state.mailbox.readMessageIds.includes(message.id),
+    claimed: state.mailbox.claimedMessageIds.includes(message.id),
+  }))
+  const addToast = useToast()
 
   const unreadCount = messages.filter((message) => message.unread).length
 
   function markAllRead() {
-    setMessages((current) =>
-      current.map((message) => ({ ...message, unread: false })),
-    )
+    dispatch({ type: 'mailbox/mark-all-read', payload: messages.map(message => message.id) })
   }
 
   function claimMessage(messageId) {
-    setMessages((current) =>
-      current.map((message) =>
-        message.id === messageId
-          ? { ...message, claimed: true, unread: false }
-          : message,
-      ),
-    )
+    const message = messages.find(item => item.id === messageId)
+    if (!message || message.claimed) return
+    dispatch({ type: 'mailbox/claim', payload: { messageId, reward: message.rewardPayload } })
+    if (message.reward) addToast({ title: 'Mailbox reward claimed', description: message.reward + ' added to your resources.' })
   }
 
   return (

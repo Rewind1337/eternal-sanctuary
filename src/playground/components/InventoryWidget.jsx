@@ -8,21 +8,22 @@ import SegmentedControl from '../../components/SegmentedControl.jsx'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastProvider.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
+import { useGame } from '../../game/state/GameProvider.jsx'
 import './InventoryWidget.scss'
 
 const initialItems = [
-  { id: 'aether', name: 'Aether', amount: 12450, category: 'currency', sprite: 'resources:aether', description: 'The sanctuary’s main general-purpose currency.' },
-  { id: 'experience-wisp', name: 'Experience Wisps', amount: 24, category: 'growth', sprite: 'resources:experience-wisp', description: 'Small hero experience items.', xp: 1 },
-  { id: 'experience-tome', name: 'Experience Tomes', amount: 6, category: 'growth', sprite: 'resources:experience-tome', description: 'Medium hero experience items.', xp: 25 },
-  { id: 'experience-codex', name: 'Experience Codices', amount: 2, category: 'growth', sprite: 'resources:experience-codex', description: 'Large hero experience items.', xp: 625 },
-  { id: 'tempering-dust', name: 'Tempering Dust', amount: 2400, category: 'equipment', sprite: 'resources:tempering-dust', description: 'A material used for equipment improvement.' },
-  { id: 'remembrance-sigil', name: 'Remembrance Sigils', amount: 18, category: 'currency', sprite: 'resources:remembrance-sigil', description: 'Currency obtained by converting Hero Shards at the Shrine.' },
-  { id: 'hero-shard', name: 'Hero Shards', amount: 48, category: 'growth', sprite: 'resources:hero-shard', description: 'Hero-specific fragments used for Rank Promotion and investment.' },
-  { id: 'companion-feed', name: 'Companion Feed', amount: 340, category: 'growth', sprite: 'resources:companion-feed', description: 'A resource used to develop companions.' },
-  { id: 'expedition-energy', name: 'Expedition Energy', amount: 8, category: 'activity', sprite: 'resources:expedition-energy', description: 'Energy used to launch expeditions from the Harbour.' },
-  { id: 'summon-token', name: 'Summon Tokens', amount: 3, category: 'summoning', sprite: 'resources:summon-token', description: 'A sample summoning access item; final banner costs are not decided.' },
-  { id: 'verdant-essence', name: 'Verdant Essence', amount: 8, category: 'aspects', sprite: 'aspects:Verdant', description: 'A sample material associated with the Verdant Aspect.' },
-  { id: 'tidal-essence', name: 'Tidal Essence', amount: 5, category: 'aspects', sprite: 'aspects:Tidal', description: 'A sample material associated with the Tidal Aspect.' },
+  { id: 'aether', resourceKey: 'aether', name: 'Aether', amount: 12450, category: 'currency', sprite: 'resources:aether', description: 'The sanctuary’s main general-purpose currency.' },
+  { id: 'experience-wisp', resourceKey: 'experienceWisp', name: 'Experience Wisps', amount: 24, category: 'growth', sprite: 'resources:experience-wisp', description: 'Small hero experience items.', xp: 1 },
+  { id: 'experience-tome', resourceKey: 'experienceTome', name: 'Experience Tomes', amount: 6, category: 'growth', sprite: 'resources:experience-tome', description: 'Medium hero experience items.', xp: 25 },
+  { id: 'experience-codex', resourceKey: 'experienceCodex', name: 'Experience Codices', amount: 2, category: 'growth', sprite: 'resources:experience-codex', description: 'Large hero experience items.', xp: 625 },
+  { id: 'tempering-dust', resourceKey: 'temperingDust', name: 'Tempering Dust', amount: 2400, category: 'equipment', sprite: 'resources:tempering-dust', description: 'A material used for equipment improvement.' },
+  { id: 'remembrance-sigil', resourceKey: 'remembranceSigil', name: 'Remembrance Sigils', amount: 18, category: 'currency', sprite: 'resources:remembrance-sigil', description: 'Currency obtained by converting Hero Shards at the Shrine.' },
+  { id: 'hero-shard', resourceKey: 'heroShard', name: 'Hero Shards', amount: 48, category: 'growth', sprite: 'resources:hero-shard', description: 'Hero-specific fragments used for Rank Promotion and investment.' },
+  { id: 'companion-feed', resourceKey: 'companionFeed', name: 'Companion Feed', amount: 340, category: 'growth', sprite: 'resources:companion-feed', description: 'A resource used to develop companions.' },
+  { id: 'expedition-energy', resourceKey: 'expeditionEnergy', name: 'Expedition Energy', amount: 8, category: 'activity', sprite: 'resources:expedition-energy', description: 'Energy used to launch expeditions from the Harbour.' },
+  { id: 'summon-token', resourceKey: 'summonToken', name: 'Summon Tokens', amount: 3, category: 'summoning', sprite: 'resources:summon-token', description: 'A sample summoning access item; final banner costs are not decided.' },
+  { id: 'verdant-essence', resourceKey: 'verdantEssence', name: 'Verdant Essence', amount: 8, category: 'aspects', sprite: 'aspects:Verdant', description: 'A sample material associated with the Verdant Aspect.' },
+  { id: 'tidal-essence', resourceKey: 'tidalEssence', name: 'Tidal Essence', amount: 5, category: 'aspects', sprite: 'aspects:Tidal', description: 'A sample material associated with the Tidal Aspect.' },
 ]
 
 const filters = [
@@ -37,7 +38,8 @@ const filters = [
 
 function InventoryWidget() {
   const [isOpen, setIsOpen] = useState(false)
-  const [items, setItems] = useState(initialItems)
+  const { state, dispatch } = useGame()
+  const items = useMemo(() => initialItems.map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })), [state.resources])
   const [activeFilter, setActiveFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('Name')
@@ -55,7 +57,7 @@ function InventoryWidget() {
   function useExperienceItem() {
     if (!selectedItem?.xp || selectedItem.amount < 1) return
     const hero = demoHeroes.find(item => item.id === targetHeroId)
-    setItems(current => current.map(item => item.id === selectedItem.id ? { ...item, amount: item.amount - 1 } : item))
+    dispatch({ type: 'resource/consume', payload: { resource: selectedItem.resourceKey, amount: 1 } })
     setXpUsed(value => value + selectedItem.xp)
     addToast({ title: selectedItem.name + ' used', description: selectedItem.xp.toLocaleString() + ' example XP assigned to ' + hero.name + '. Hero progression is not connected to this inventory preview.' })
   }

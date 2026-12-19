@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useToast } from '../../components/ToastProvider.jsx'
+import { useGame } from '../../game/state/GameProvider.jsx'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
@@ -81,24 +82,23 @@ const tabs = [
 
 function QuestsWidget({ isOpen, onOpen, onClose }) {
   const [activeTab, setActiveTab] = useState('daily')
-  const [quests, setQuests] = useState(() => Object.fromEntries(
-    Object.entries(questGroups).map(([group, entries]) => [group, entries.map(quest => ({ ...quest }))]),
-  ))
-  const [claimedQuests, setClaimedQuests] = useState([])
+  const { state, dispatch } = useGame()
+  const quests = Object.fromEntries(Object.entries(questGroups).map(([group, entries]) => [
+    group,
+    entries.map(quest => ({ ...quest, progress: state.quests.progress[quest.id] ?? quest.progress })),
+  ]))
+  const claimedQuests = state.quests.claimedIds
   const addToast = useToast()
 
   function advanceQuest(questId) {
-    setQuests(current => ({
-      ...current,
-      [activeTab]: current[activeTab].map(quest => quest.id === questId
-        ? { ...quest, progress: Math.min(quest.goal, quest.progress + 1) }
-        : quest),
-    }))
+    const quest = quests[activeTab].find(item => item.id === questId)
+    if (!quest) return
+    dispatch({ type: 'quest/advance', payload: { questId, goal: quest.goal, initialProgress: quest.progress } })
   }
 
   function claimQuest(questId) {
-    setClaimedQuests(current => [...current, questId])
-    addToast({ title: 'Quest reward claimed', description: 'This example reward is recorded locally; it has not been added to player resources.' })
+    dispatch({ type: 'quest/claim', payload: questId })
+    addToast({ title: 'Quest reward claimed', description: 'The example claim state is saved locally. Reward delivery and Account Level scaling remain undecided.' })
   }
 
   return (

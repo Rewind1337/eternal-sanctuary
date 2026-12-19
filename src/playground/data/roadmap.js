@@ -211,7 +211,7 @@ export const roadmapSections = [
       {
         "id": "resource-bindings",
         "label": "Connect HUD values to player resource data",
-        "done": false
+        "done": true
       },
       {
         "id": "profile-local-persistence",
@@ -285,7 +285,7 @@ export const roadmapSections = [
       {
         "id": "inventory-data",
         "label": "Real item stacks, sorting, details and use actions",
-        "done": false
+        "done": true
       },
       {
         "id": "mail-widget",
@@ -747,7 +747,12 @@ export const roadmapSections = [
       {
         "id": "save-feedback",
         "label": "Save / load feedback and state persistence",
-        "done": false
+        "done": true
+      },
+      {
+        "id": "versioned-local-game-save",
+        "label": "Versioned local save provider with safe loading and persistence feedback",
+        "done": true
       }
     ]
   },

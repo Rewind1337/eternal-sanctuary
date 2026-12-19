@@ -11,13 +11,6 @@ const avatarOptions = [
   { id: 'tide', label: 'Tide' },
 ]
 
-const profileStats = [
-  { label: 'Stages cleared', value: '42' },
-  { label: 'Heroes collected', value: '18 / 25' },
-  { label: 'Total power', value: '84,260' },
-  { label: 'Sanctuary days', value: '12' },
-]
-
 const mostUsedHeroes = [
   { name: 'Tessa', aspect: 'Verdant', variant: 'verdant' },
   { name: 'Maelis', aspect: 'Tidal', variant: 'tidal' },
@@ -28,9 +21,19 @@ const mostUsedHeroes = [
 function ProfileModal({
   displayName,
   avatar,
+  accountLevel = 1,
+  stagesCleared = 0,
+  heroesCollected = 0,
   onNameChange,
   onAvatarChange,
 }) {
+  const profileStats = [
+    { label: 'Stages cleared', value: String(stagesCleared) },
+    { label: 'Heroes collected', value: heroesCollected + ' / 25' },
+    { label: 'Total power', value: '84,260' },
+    { label: 'Sanctuary days', value: '12' },
+  ]
+
   const [isEditingName, setIsEditingName] = useState(false)
   const [nameDraft, setNameDraft] = useState(displayName)
   const [showAvatarOptions, setShowAvatarOptions] = useState(false)
@@ -94,7 +97,7 @@ function ProfileModal({
               </Button>
             </div>
           )}
-          <span className="profile-modal__account-id">Sanctuary Keeper · Level 1</span>
+          <span className="profile-modal__account-id">{displayName} · Level {accountLevel}</span>
         </div>
       </div>
 

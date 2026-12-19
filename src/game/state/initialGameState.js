@@ -1,0 +1,48 @@
+export const SAVE_VERSION = 1
+export const SAVE_KEY = 'eternal-sanctuary-save'
+
+export function createInitialGameState() {
+  return {
+    profile: {
+      displayName: 'Sanctuary Keeper',
+      avatar: 'moon',
+      showcaseHeroId: 'solenne',
+    },
+    account: {
+      level: 1,
+      experience: 0,
+    },
+    resources: {
+      aether: 12450,
+      experienceWisp: 24,
+      experienceTome: 6,
+      experienceCodex: 2,
+      expeditionEnergy: 8,
+      expeditionEnergyCap: 10,
+      temperingDust: 2400,
+      remembranceSigil: 18,
+      heroShard: 48,
+      companionFeed: 340,
+      summonToken: 3,
+      verdantEssence: 8,
+      tidalEssence: 5,
+    },
+    heroes: {
+      ownedHeroIds: ['tessa', 'corin', 'dorian', 'serin', 'solenne'],
+      levels: { tessa: 1, corin: 1, dorian: 1, serin: 1, solenne: 1 },
+    },
+    campaign: {
+      selectedChapter: 1,
+      clearedStages: [1],
+      maxUnlockedStage: 2,
+    },
+    mailbox: {
+      readMessageIds: ['notice'],
+      claimedMessageIds: [],
+    },
+    quests: {
+      progress: {},
+      claimedIds: [],
+    },
+  }
+}

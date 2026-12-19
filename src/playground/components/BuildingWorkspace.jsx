@@ -35,6 +35,7 @@ import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
 import { demoArchiveEntries } from '../data/demoArchiveEntries.js'
 import { demoAlchemyData } from '../data/demoAlchemyData.js'
 import { demoCompanions } from '../data/demoCompanions.js'
+import { useGame } from '../../game/state/GameProvider.jsx'
 import BattlePreview from './BattlePreview.jsx'
 import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
@@ -800,8 +801,9 @@ function Harbour({ tab }) {
   const addToast = useToast()
   const [now, setNow] = useState(0)
   const [selectedStage, setSelectedStage] = useState(1)
-  const [maxUnlockedStage, setMaxUnlockedStage] = useState(1)
-  const [clearedStages, setClearedStages] = useState([])
+  const { state: gameState, dispatch } = useGame()
+  const maxUnlockedStage = gameState.campaign.maxUnlockedStage
+  const clearedStages = gameState.campaign.clearedStages
   const [selectedExpeditionId, setSelectedExpeditionId] = useState(demoHarbourActivities.expeditions[0].id)
   const [assignedHeroes, setAssignedHeroes] = useState(['tessa', 'corin'])
   const [activeExpeditions, setActiveExpeditions] = useState([])
@@ -977,8 +979,7 @@ function Harbour({ tab }) {
   const canPreviewFormation = stageInfo.formationKnown
   if (battleOpen) {
     return <BattlePreview stage={stageInfo} onExit={() => setBattleOpen(false)} onClear={() => {
-      setClearedStages(current => current.includes(selectedStage) ? current : [...current, selectedStage])
-      setMaxUnlockedStage(current => Math.max(current, Math.min(10, selectedStage + 1)))
+      dispatch({ type: 'campaign/clear-stage', payload: selectedStage })
       setBattleOpen(false)
       addToast({ title: 'Stage preview cleared', description: 'Stage ' + selectedStage + ' was marked complete. No battle was simulated.' })
     }} />
