@@ -179,11 +179,31 @@ export function loadGame() {
   return normalizeGameState(initial)
 }
 
-export function saveGame(state) {
-  const payload = {
+export function serializeGameSave(state) {
+  return JSON.stringify({
     version: SAVE_VERSION,
     savedAt: new Date().toISOString(),
     state: normalizeGameState(state),
+  }, null, 2)
+}
+
+export function parseGameSave(serialized) {
+  let payload
+  try {
+    payload = JSON.parse(serialized)
+  } catch {
+    throw new Error('The selected file is not valid JSON.')
   }
-  window.localStorage.setItem(SAVE_KEY, JSON.stringify(payload))
+
+  if (!isRecord(payload)) throw new Error('The selected file does not contain a save object.')
+  if (payload.version !== SAVE_VERSION) {
+    throw new Error('This save file version is not supported by this game version.')
+  }
+  if (!isRecord(payload.state)) throw new Error('The selected file does not contain valid game data.')
+
+  return normalizeGameState(payload.state)
+}
+
+export function saveGame(state) {
+  window.localStorage.setItem(SAVE_KEY, serializeGameSave(state))
 }
