@@ -71,7 +71,7 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Scaling source:** Every skill explicitly names its scaling source and all coefficients use that stat directly. The hero's Primary Attribute is the default; a skill may deliberately choose another of Power, Magic or Focus. Health and Speed are possible special scaling sources for future skills, but are not used in this first batch.
 - **Base calculation:** A skill dealing 200% Focus damage uses the hero's Focus × 2.00 as its starting value. There is no Attack conversion stat.
 - **Coefficient caveat:** Percentages are explicit first-pass balance values. They should be tested against the attribute totals, upgrade effects and target Defence formula before final tuning.
-- **Rank / kit direction:** C-rank heroes have simple, lower-coefficient kits; B-rank heroes have little conditional synergy; A-rank heroes introduce situational synergies; S-rank heroes have synergies throughout their kits. The current rank coefficient bands are guidelines, not hard limits for every skill.
+- **Rank / kit direction:** Starting Rank describes a hero's initial progression state, not a permanent ceiling. Every hero can be promoted to S and should be capable of reaching equivalent final stat potential. Starting-rank skill kits may differ in complexity and coefficients, but no hero should remain permanently weaker solely because they started at C or B. Long-term differences are defined by skill patterns, effects, synergies and coefficients.
 
 ### Ultimate gauge — universal starting baseline
 
