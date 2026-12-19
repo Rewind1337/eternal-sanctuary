@@ -17,23 +17,15 @@ function getPreferredRole(hero, buildingName) {
 
 function findOtherAssignment(sanctuary, heroId, currentWorkspaceId) {
   for (const buildingState of sanctuary?.buildings ?? []) {
-    const workspace = buildingState.workspaces.find(entry => entry.assignedHeroId === heroId && entry.id !== currentWorkspaceId)
+    const workspace = (buildingState.workspaces ?? []).find(entry => entry.assignedHeroId === heroId && entry.id !== currentWorkspaceId)
     if (workspace) return buildings.find(building => building.id === buildingState.buildingId)?.name ?? buildingState.buildingId
   }
   return null
 }
 
-function WorkspaceAssignmentPanel({ building, compact = false }) {
-  const { state, dispatch } = useGame()
-  const definition = buildingWorkspaceDefinitions.find(entry => entry.buildingId === building.id)
-  const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
-  const workspace = buildingState?.workspaces?.[0]
-  const assignedHero = demoHeroes.find(hero => hero.id === workspace?.assignedHeroId)
+function WorkspaceSlotCard({ building, buildingState, workspace, definition, workspaceIndex, state, dispatch }) {
+  const assignedHero = demoHeroes.find(hero => hero.id === workspace.assignedHeroId)
   const ownedHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))
-
-  if (!definition || !buildingState || !workspace) {
-    return <p className="building-note">This building has no configured workspace yet.</p>
-  }
 
   function assignHero(heroId) {
     dispatch({
@@ -47,6 +39,75 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
   }
 
   return (
+    <Paper tone="soft" className="workspace-assignment__card" key={workspace.id}>
+      <div className="workspace-assignment__header">
+        <div>
+          <span className="workspace-assignment__eyebrow">WORKSPACE {workspaceIndex + 1} · BUILDING LEVEL {buildingState.level}</span>
+          <h3>{definition.roleTitle}</h3>
+          <p>{definition.description}</p>
+        </div>
+        <span className={assignedHero ? 'workspace-assignment__status is-staffed' : 'workspace-assignment__status'}>
+          {assignedHero ? 'Staffed' : 'Vacant'}
+        </span>
+      </div>
+
+      <div className="workspace-assignment__meta">
+        <span>{buildingState.workspaces.length} workspace{buildingState.workspaces.length === 1 ? '' : 's'} unlocked</span>
+        <span>Level {buildingState.level}</span>
+      </div>
+
+      <label className="workspace-assignment__field">
+        <span>Assign hero</span>
+        <select value={workspace.assignedHeroId ?? ''} onChange={event => assignHero(event.target.value)}>
+          <option value="">Unassigned</option>
+          {ownedHeroes.map(hero => {
+            const preferredRole = getPreferredRole(hero, building.name)
+            const assignedElsewhere = findOtherAssignment(state.sanctuary, hero.id, workspace.id)
+            const suffix = assignedElsewhere
+              ? ' · move from ' + assignedElsewhere
+              : preferredRole
+                ? ' · preferred: ' + preferredRole
+                : ' · general assignment'
+            return <option key={hero.id} value={hero.id}>{hero.name}{suffix}</option>
+          })}
+        </select>
+      </label>
+
+      {assignedHero && (
+        <div className="workspace-assignment__worker">
+          <span className="workspace-assignment__worker-avatar">{assignedHero.name.slice(0, 1)}</span>
+          <div>
+            <strong>{assignedHero.name}</strong>
+            <span>{assignedHero.title} · {assignedHero.rank}-Rank · Level {state.heroes.levels[assignedHero.id] ?? 1}</span>
+            <small>{getPreferredRole(assignedHero, building.name) ? 'Preferred role: ' + getPreferredRole(assignedHero, building.name) : 'Assigned as a general worker'}</small>
+          </div>
+          <Button size="small" variant="quiet" onClick={() => assignHero('')}>Remove</Button>
+        </div>
+      )}
+
+      <div className="workspace-assignment__production">
+        <span className="workspace-assignment__eyebrow">PRODUCTION FOCUS</span>
+        <strong>{assignedHero ? definition.productionLabel : 'No active production'}</strong>
+        <p>{assignedHero ? definition.productionDescription : 'Assign a hero to activate this workplace’s production focus.'}</p>
+      </div>
+    </Paper>
+  )
+}
+
+function WorkspaceAssignmentPanel({ building, compact = false }) {
+  const { state, dispatch } = useGame()
+  const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
+  const definitions = buildingWorkspaceDefinitions.filter(entry => entry.buildingId === building.id)
+  const workspaceCards = (buildingState?.workspaces ?? []).map(workspace => ({
+    workspace,
+    definition: definitions.find(entry => entry.workspaceId === workspace.id),
+  })).filter(entry => entry.definition)
+
+  if (!buildingState || !workspaceCards.length) {
+    return <p className="building-note">This building has no configured workspace yet.</p>
+  }
+
+  return (
     <section className={compact ? 'workspace-assignment workspace-assignment--compact' : 'workspace-assignment'}>
       {!compact && (
         <div className="workspace-assignment__intro">
@@ -56,58 +117,20 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
         </div>
       )}
 
-      <Paper tone="soft" className="workspace-assignment__card">
-        <div className="workspace-assignment__header">
-          <div>
-            <span className="workspace-assignment__eyebrow">WORKSPACE 1 · BUILDING LEVEL {buildingState.level}</span>
-            <h3>{definition.roleTitle}</h3>
-            <p>{definition.description}</p>
-          </div>
-          <span className={assignedHero ? 'workspace-assignment__status is-staffed' : 'workspace-assignment__status'}>
-            {assignedHero ? 'Staffed' : 'Vacant'}
-          </span>
-        </div>
-
-        <div className="workspace-assignment__meta">
-          <span>{buildingState.workspaces.length} workspace unlocked</span>
-          <span>Level {buildingState.level}</span>
-        </div>
-
-        <label className="workspace-assignment__field">
-          <span>Assign hero</span>
-          <select value={workspace.assignedHeroId ?? ''} onChange={event => assignHero(event.target.value)}>
-            <option value="">Unassigned</option>
-            {ownedHeroes.map(hero => {
-              const preferredRole = getPreferredRole(hero, building.name)
-              const assignedElsewhere = findOtherAssignment(state.sanctuary, hero.id, workspace.id)
-              const suffix = assignedElsewhere
-                ? ' · move from ' + assignedElsewhere
-                : preferredRole
-                  ? ' · preferred: ' + preferredRole
-                  : ' · general assignment'
-              return <option key={hero.id} value={hero.id}>{hero.name}{suffix}</option>
-            })}
-          </select>
-        </label>
-
-        {assignedHero && (
-          <div className="workspace-assignment__worker">
-            <span className="workspace-assignment__worker-avatar">{assignedHero.name.slice(0, 1)}</span>
-            <div>
-              <strong>{assignedHero.name}</strong>
-              <span>{assignedHero.title} · {assignedHero.rank}-Rank · Level {state.heroes.levels[assignedHero.id] ?? 1}</span>
-              <small>{getPreferredRole(assignedHero, building.name) ? 'Preferred role: ' + getPreferredRole(assignedHero, building.name) : 'Assigned as a general worker'}</small>
-            </div>
-            <Button size="small" variant="quiet" onClick={() => assignHero('')}>Remove</Button>
-          </div>
-        )}
-
-        <div className="workspace-assignment__production">
-          <span className="workspace-assignment__eyebrow">PRODUCTION FOCUS</span>
-          <strong>{assignedHero ? definition.productionLabel : 'No active production'}</strong>
-          <p>{assignedHero ? definition.productionDescription : 'Assign a hero to activate this workplace’s production focus.'}</p>
-        </div>
-      </Paper>
+      <div className="workspace-assignment__slots">
+        {workspaceCards.map(({ workspace, definition }, index) => (
+          <WorkspaceSlotCard
+            key={workspace.id}
+            building={building}
+            buildingState={buildingState}
+            workspace={workspace}
+            definition={definition}
+            workspaceIndex={index}
+            state={state}
+            dispatch={dispatch}
+          />
+        ))}
+      </div>
 
       {!compact && (
         <p className="workspace-assignment__note">
