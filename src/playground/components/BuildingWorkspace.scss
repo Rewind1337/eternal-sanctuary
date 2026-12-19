@@ -278,6 +278,17 @@
 .event-preview p { margin:0; color:#aabbb0; font-size:11px; line-height:1.5; }
 .event-progress-heading { display:flex; align-items:center; justify-content:space-between; color:#aabbb0; font-size:10px; }
 .event-progress-heading strong { color:#e8d8b5; }
+.campaign-idle-section { display:flex; flex-direction:column; gap:9px; }
+.campaign-idle-card { display:flex; flex-direction:column; gap:15px; padding:15px; }
+.campaign-idle-card__overview { display:flex; flex-direction:column; gap:6px; }
+.campaign-idle-card__overview h3 { margin:0; color:#eee5cf; font-size:16px; }
+.campaign-idle-card__overview p { margin:0; color:#aab8ac; font-size:12px; line-height:1.55; }
+.campaign-idle-card__overview p strong { color:#e8c77d; font-weight:600; }
+.campaign-idle-card__footer { display:flex; align-items:center; justify-content:space-between; gap:14px; padding-top:12px; border-top:1px solid rgba(232,225,203,.1); }
+.campaign-idle-card__amount { display:flex; flex-direction:column; gap:3px; }
+.campaign-idle-card__amount span { color:#91a69a; font-size:10px; }
+.campaign-idle-card__amount strong { color:#e8c77d; font-family:var(--font-accent); font-size:22px; font-weight:400; }
+.campaign-idle-card__amount small,.campaign-idle-card__timer { color:#8fa296; font-size:10px; }
 .campaign-header { display:flex; align-items:center; justify-content:space-between; gap:10px; }
 .campaign-header h3 { margin:5px 0 0; font-family:var(--font-accent); font-size:17px; font-weight:400; }
 .stage-wave-preview { display:grid; gap:8px; margin:14px 0; }
