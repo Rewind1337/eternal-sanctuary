@@ -29,6 +29,7 @@ The UI Playground is the visual development area for reusable React components a
 - At or above 2,500px viewport width, the whole world is visible, centered and cannot pan.
 - Below 2,500px, the world is horizontally scrollable and initially opens centered.
 - Click-and-drag uses `react-use-draggable-scroll-safe` on the real scroll viewport, with a safe displacement threshold so ordinary clicks still activate markers and widgets.
+- Locked building markers use `aria-disabled` rather than native `disabled`, so they cannot be opened but can still be used as drag starting points.
 - Edge panning remains available within 100px of either side. It accelerates towards the edge and is capped at 520px per second.
 - Panning is bounded by the world edges. The left edge reveals the left side of the town; the right edge reveals the right side.
 - The nine buildings are fixed-position CSS-gradient orb placeholders with labels beneath them. Locked buildings remain visible and show their broad unlock phase.

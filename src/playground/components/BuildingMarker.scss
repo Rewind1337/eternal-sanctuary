@@ -20,7 +20,7 @@
   border-radius: 12px;
 }
 
-.building-marker:disabled {
+.building-marker[aria-disabled='true'] {
   cursor: default;
 }
 
@@ -64,7 +64,7 @@
     filter 160ms ease;
 }
 
-.building-marker:not(:disabled):hover .building-marker__orb {
+.building-marker:not([aria-disabled='true']):hover .building-marker__orb {
   transform: translateY(-4px) scale(1.035);
   box-shadow:
     0 0 0 8px rgba(248, 242, 220, 0.2),
