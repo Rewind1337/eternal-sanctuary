@@ -61,6 +61,31 @@ function gameReducer(state, action) {
       }
     }
 
+    case 'team/set-active-preset': {
+      const presetId = action.payload
+      if (!Object.hasOwn(state.teams.presets, presetId) || state.teams.activePresetId === presetId) return state
+      return { ...state, teams: { ...state.teams, activePresetId: presetId } }
+    }
+
+    case 'team/set-slot': {
+      const { presetId, slotIndex, heroId } = action.payload ?? {}
+      const current = state.teams.presets[presetId]
+      if (!Array.isArray(current) || !Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= 5) return state
+      if (heroId !== null && (!isNonEmptyString(heroId) || !state.heroes.ownedHeroIds.includes(heroId))) return state
+
+      const next = [...current]
+      const existingIndex = heroId === null ? -1 : next.indexOf(heroId)
+      if (existingIndex >= 0 && existingIndex !== slotIndex) next[existingIndex] = next[slotIndex] ?? null
+      next[slotIndex] = heroId
+      return {
+        ...state,
+        teams: {
+          ...state.teams,
+          presets: { ...state.teams.presets, [presetId]: next },
+        },
+      }
+    }
+
     case 'quest/advance': {
       const { questId, goal, initialProgress = 0 } = action.payload ?? {}
       if (!isNonEmptyString(questId) || !Number.isFinite(goal) || goal <= 0) return state
