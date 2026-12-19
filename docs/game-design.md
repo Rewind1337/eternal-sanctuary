@@ -253,6 +253,8 @@ These are initial test values and should be tuned through simulations.
 
 ### Skill target patterns and hit resolution
 
+- See [First-Pass Combat Damage Simulation](combat-balance-simulation.md) for a normalized coefficient and formation comparison across single-target, two-random, adjacent, bounce and all-enemy attacks. Its assumptions and unresolved frontline-targeting interaction are documented separately from the core rules.
+
 - Every skill declares a target pattern separately from its scaling attribute and coefficient. The initial supported patterns are:
   - **Single:** one eligible enemy chosen by autoplay priority.
   - **Lowest Health:** the eligible enemy with the lowest current Health.
