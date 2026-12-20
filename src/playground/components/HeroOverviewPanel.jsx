@@ -105,11 +105,7 @@ function HeroOverviewPanel({
                 <span>{label}</span>
                 <h5>{skill.name}</h5>
                 <p><SkillDescription text={skill.description}/></p>
-                <div className="hero-overview-skill__meta">
-                  <Badge>{skill.scaling} scaling</Badge>
-                  <Badge>Enemy: {skill.targeting}</Badge>
-                  {skill.allyTargeting && <Badge variant="gold">Ally: {skill.allyTargeting}</Badge>}
-                </div>
+                
               </div>
             </Paper>
           ))}
