@@ -101,3 +101,7 @@
   filter: blur(4px);
   transform: rotate(-32deg);
 }
+
+.avatar-orb__portrait { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 2; }
+.avatar-orb__emblem { width: 62%; height: 62%; object-fit: contain; z-index: 2; }
+.avatar-orb[data-variant='radiant'] { background: radial-gradient(circle at 30% 25%, #f8e6a3, #a87b30 85%); }
