@@ -15,8 +15,8 @@ function RoadmapDrawer({ isOpen, onClose }) {
       isOpen={isOpen}
       onClose={onClose}
       side="right"
-      eyebrow="PLAYGROUND INDEX"
-      title="Component roadmap"
+      eyebrow="DEVELOPMENT OVERVIEW"
+      title="Project roadmap"
       description="A living checklist of prototype surfaces, connected systems and deferred work for Eternal Sanctuary."
       width="min(480px, 100vw)"
     >
