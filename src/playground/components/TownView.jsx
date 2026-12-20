@@ -112,7 +112,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
         eyebrow="SANCTUARY BUILDING"
         title={selectedBuilding?.name ?? ''}
         description={selectedBuilding?.description}
-        size="large"
+        size="screen"
       >
         {selectedBuilding && <BuildingWorkspace building={selectedBuilding} initialTab={selectedBuildingTab} />}
       </Modal>
