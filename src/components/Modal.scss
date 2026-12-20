@@ -151,3 +151,19 @@
     padding: 13px;
   }
 }
+
+
+/* Shared modal palette */
+.ui-modal {
+  border-color: rgba(183, 203, 224, 0.18);
+  color: #edf2f7;
+  background:
+    radial-gradient(ellipse at 86% 0, rgba(89, 123, 159, 0.1), transparent 56%),
+    linear-gradient(155deg, rgba(24, 36, 54, 0.99), rgba(11, 19, 32, 0.99));
+}
+.ui-modal__header { border-bottom-color: rgba(183, 203, 224, 0.12); }
+.ui-modal__eyebrow { color: #9eb8d4; }
+.ui-modal__title { color: #f0f4f8; font-family: var(--font-body); font-weight: 700; }
+.ui-modal__description { color: #9aacc0; }
+.ui-modal__close { border-color: rgba(183, 203, 224, 0.2); color: #dce8f4; background: rgba(116, 150, 189, 0.1); }
+.ui-modal__close:hover { border-color: rgba(183, 203, 224, 0.42); background: rgba(116, 150, 189, 0.18); }
