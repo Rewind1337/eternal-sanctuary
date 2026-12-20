@@ -28,6 +28,7 @@ The UI Playground is the visual development area for reusable React components a
 - `ToastProvider` / `useToast`: shared, dismissible success / info / warning notifications with timed dismissal.
 - `EmptyState`: reusable empty, no-results and not-yet-populated presentation with optional action.
 - Roboto is the default interface font. Trade Winds is reserved for hero names, Aspects, status effects, primary attributes, special-effect terms and prominent fantasy headings.
+- The slate / blue-grey gradient theme also extends through profile, inventory, quests, mailbox, settings, shared modals, drawers, tooltips and popovers. Gold remains a restrained rarity / action highlight; each Aspect keeps its own accent identity.
 - The current presentation uses a cool dark-slate foundation, layered blue-grey gradients, crisp borders and controlled Aspect colours. Warm gold is a secondary highlight for rarity and important actions. Hero overview screens use a large placeholder illustration area and grouped information panels.
 
 ### Sanctuary Town View
@@ -55,7 +56,7 @@ The UI Playground is the visual development area for reusable React components a
 - Quests shortcut opens a centered modal containing Daily, Weekly and Achievement sections with example tasks, progress bars, locally persisted preview-progress controls and claim state. Reset cadence, real reward delivery and Account Level scaling remain undecided.
 - The Quest Board orb and the Quests HUD shortcut lead to the same Quests modal.
 
-### Component roadmap
+### Project roadmap
 
 The in-app roadmap is data-driven by `src/playground/data/roadmap.js`. Each entry has an explicit completion state. The drawer calculates a total completion percentage and counts completed versus remaining entries from this data. Roadmap labels distinguish screens that exist as local previews from systems that still need persistent state or final rules; do not infer that a preview is a finished gameplay system.
 
