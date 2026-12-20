@@ -1401,7 +1401,74 @@ export const roadmapSections = [
       "id": "visual-qa",
       "label": "Responsive visual QA and asset coverage audit",
       "done": false
-    }
+    },
+
+  {
+    "id": "hero-layout",
+    "label": "Bound full hero artwork and improve overview contrast and skill cards",
+    "done": false
+  },
+  {
+    "id": "asset-audit",
+    "label": "Verify all skill, stat, status and resource mappings against asset filenames",
+    "done": false
+  },
+  {
+    "id": "hero-selector",
+    "label": "Tall illustrated roster cards and persistent hero selector",
+    "done": false
+  },
+  {
+    "id": "upgrade-gates",
+    "label": "Four paired skill upgrade groups with level gates",
+    "done": false
+  },
+  {
+    "id": "battle-regions",
+    "label": "Region-selected battlefield backgrounds and floating combat HUD",
+    "done": false
+  },
+  {
+    "id": "reaction-visuals",
+    "label": "Timed status icons and floating reaction animations",
+    "done": false
+  },
+  {
+    "id": "inventory-views",
+    "label": "Illustrated grid/list inventory with rarity and Aspect accents",
+    "done": false
+  },
+  {
+    "id": "summon-reveal",
+    "label": "Skippable animated reveals and multi-summon summary",
+    "done": false
+  },
+  {
+    "id": "building-layouts",
+    "label": "Compact headers and content-sized building modals",
+    "done": false
+  },
+  {
+    "id": "building-accents",
+    "label": "Shared ornate frames and building-specific accents",
+    "done": false
+  },
+  {
+    "id": "town-camera",
+    "label": "Manual zoom and smooth building focus",
+    "done": false
+  },
+  {
+    "id": "asset-catalogue",
+    "label": "Developer asset catalogue",
+    "done": false
+  },
+  {
+    "id": "responsive-qa",
+    "label": "Normal zoom, ultrawide, keyboard and reduced-motion testing",
+    "done": false
+  }
+
   ]
 }
 ]
