@@ -1,7 +1,7 @@
 # Eternal Sanctuary — Game Design Document
 
 > Working design document. Confirmed decisions and current proposals are labelled separately so that ideas are not mistaken for locked mechanics.
-> The companion [First Hero Roster](hero-roster.md) is the **current working roster**: 25 active hero definitions with initial level-1 stats and skills. The roster is still being refined and its character artwork is being generated and integrated gradually; missing finished portraits do not mean a hero is absent from the current roster.
+> The [canonical Hero Roster](hero-roster.md) is the source of truth for all 25 heroes, including names, titles, identities, stats and skills. Its character specifications are locked to the existing artwork. This document defines shared systems; individual hero details belong in the roster.
 
 ## Status labels
 
@@ -247,7 +247,7 @@ These are initial test values and should be tuned through simulations.
   - B1 is adjacent to B2 and F1.
   - B2 is adjacent to B1, B3, F1 and F2.
   - B3 is adjacent to B2 and F2.
-- An adjacent-target skill selects its primary target first, then hits every living enemy connected to that target by the adjacency graph. Empty positions do not count as targets. Adjacent skills may define a reduced coefficient for secondary adjacent targets; Dax's Furnace Slam currently uses 100% on the primary target and 60% on each adjacent target.
+- An adjacent-target skill selects its primary target first, then hits every living enemy connected to that target by the adjacency graph. Empty positions do not count as targets. Adjacent skills may define a reduced coefficient for secondary adjacent targets. Individual coefficients are defined in the canonical roster.
 - **Recommended default targeting protection:** ordinary enemy-targeting skills select from the Front Row while at least one living Front Row unit remains. Back Row units become eligible once the Front Row is empty. A skill may explicitly bypass this protection; this should be a separate target-rule flag rather than an implicit property of random or lowest-Health targeting. Random and lowest-Health patterns select only from the currently eligible set unless their skill explicitly bypasses the frontline.
 - Adjacency only determines which additional units an adjacent skill hits. It does not itself impose damage sharing, interception or protection; those require explicit skill effects.
 
@@ -954,14 +954,17 @@ This art direction should be reused across heroes and, where appropriate, monste
 
 ## 2.7 User interface art direction
 
-- The UI should be **minimalistic and modern**, using clean layouts and familiar interface conventions rather than ornate fantasy frames or excessive decoration. The visual reference is a contemporary character-collection RPG interface: strong information hierarchy, generous spacing, structured stat groups and clearly separated upgrade sections.
-- The atmosphere should remain warm and slightly mysterious, with subtle magical details rather than heavy visual effects.
-- Use dedicated design tokens for the five Aspects so that Aspect identity is consistent across hero cards, statuses, resource icons, filters and relevant interface accents. Aspect colours should be prominent but controlled: they can tint portrait placeholders, selected tabs, stat highlights, skill markers and small panel gradients without overpowering the information.
-- Use a cool, dark slate / graphite foundation with restrained blue-grey gradients, crisp borders and layered panels. Keep warm gold as a secondary highlight for rarity, progression and important actions rather than the dominant colour of every screen.
-- The Hero Overview uses a large character illustration or silhouette placeholder as its visual anchor, with the stats, skill cards and improvement tracks arranged in adjacent, clearly titled sections. Avoid burying key stats in dense paragraphs or decorative frames.
-- Keep the interface readable and restrained. Character illustrations should remain consistent with the existing simplified cel-shaded / comic-book art direction. When an asset is not ready, show a consistent placeholder that is visibly marked as artwork in progress; do not generate or imply finished character art.
-- **Typography:** Roboto is the default font for general interface text. Trade Winds is reserved for hero names, status-effect names, Aspect names and primary attributes within skill descriptions, special-effect terms, and prominent hero / Aspect headers.
-- No interface or town animations are planned for the first design pass. The camera focus change when opening a building can be immediate; animation can be reconsidered later.
+- Use an illustrated fantasy RPG presentation that complements the bold cel-shaded sprite library: dark slate foundations, warm metallic frames, strong silhouettes, layered panels and restrained magical accents.
+- Keep information hierarchy, contrast, keyboard access and responsive layouts central. Decorative elements must not obscure controls or stats.
+- Use Aspect-specific accents and backgrounds consistently: Verdant evokes growth and resilience; Tidal flow and adaptation; Machine invention and structure; Hollow memory and mystery; Radiant hope and renewal. These are affinities, not factions.
+- Use the four canonical hero variants for full illustrations, roster portraits, compact circular avatars and side-view combat sprites respectively. Use the existing skill, status, rank, attribute, stat, resource and slot artwork wherever applicable.
+- Use the illustrated town panorama and individual building sprites while preserving clickable locations and drag navigation. Refine alignment after visual testing.
+- Roboto remains the readable body font; Trade Winds is reserved for prominent fantasy headings and hero identity.
+- Use subtle hover, selection and reveal transitions with reduced-motion support. Avoid distracting continuous animation.
+- Render shared modals above the application shell through a portal; keep dialog contents scrollable within the viewport.
+- Keep asset paths centralized, preserve fallbacks for missing artwork, and audit asset coverage and responsive rendering before marking integration complete.
+- The playground roadmap tracks artwork integration separately from gameplay completion.
+
 
 ---
 
