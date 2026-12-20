@@ -1,0 +1,115 @@
+.skill-upgrade-track {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+}
+
+.skill-upgrade-track__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.skill-upgrade-track__header h4 {
+  margin: 4px 0;
+  color: #edf2f7;
+  font-size: 13px;
+}
+
+.skill-upgrade-track__header p {
+  margin: 0;
+  color: #91a4ba;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.skill-upgrade-track__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.skill-upgrade-node {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid rgba(181, 198, 219, 0.11);
+  border-radius: 8px;
+  background: linear-gradient(145deg, rgba(33, 48, 68, 0.74), rgba(19, 30, 45, 0.84));
+}
+
+.skill-upgrade-node.is-available {
+  border-color: rgba(215, 187, 120, 0.36);
+  background: linear-gradient(145deg, rgba(134, 111, 63, 0.15), rgba(23, 35, 51, 0.88));
+}
+
+.skill-upgrade-node.is-previewed {
+  border-color: rgba(132, 189, 154, 0.32);
+  background: linear-gradient(145deg, rgba(66, 122, 93, 0.16), rgba(19, 34, 43, 0.9));
+}
+
+.skill-upgrade-node__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #8196ad;
+  font-size: 9px;
+}
+
+.skill-upgrade-node.is-available .skill-upgrade-node__top,
+.skill-upgrade-node.is-available > small {
+  color: #e4c987;
+}
+
+.skill-upgrade-node.is-previewed .skill-upgrade-node__top,
+.skill-upgrade-node.is-previewed > small {
+  color: #9dc9ac;
+}
+
+.skill-upgrade-node > strong {
+  color: #e6edf4;
+  font-size: 10px;
+}
+
+.skill-upgrade-node > p {
+  flex: 1;
+  min-height: 58px;
+  margin: 0;
+  color: #96a7ba;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.skill-upgrade-node > small {
+  color: #778ba2;
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.skill-upgrade-track__note {
+  margin: 0;
+  color: #8296ab;
+  font-size: 9px;
+  line-height: 1.5;
+}
+
+@media (max-width: 920px) {
+  .skill-upgrade-track__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .skill-upgrade-track__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .skill-upgrade-node > p {
+    min-height: 0;
+  }
+}
