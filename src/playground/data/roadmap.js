@@ -239,6 +239,68 @@ export const roadmapSections = [
     ]
   },
   {
+    "id": "sanctuary-progression",
+    "title": "Sanctuary production and building progression",
+    "description": "Persistent workplace staffing, building upgrades and resource output.",
+    "items": [
+      {
+        "id": "building-level-state",
+        "label": "Persist building levels and validate upgrade bounds",
+        "done": true
+      },
+      {
+        "id": "workspace-slot-state",
+        "label": "Persist one initial workspace per building and preserve future additional workspace records",
+        "done": true
+      },
+      {
+        "id": "workspace-assignment-ui",
+        "label": "Assign owned heroes in each building and move them exclusively between workplaces",
+        "done": true
+      },
+      {
+        "id": "workplace-overview",
+        "label": "Show all building levels, workers, workspace counts and output / service focus in Sanctuary",
+        "done": true
+      },
+      {
+        "id": "building-upgrade-ui",
+        "label": "Add building-level upgrade preview, cost summary and next-level benefits",
+        "done": false
+      },
+      {
+        "id": "workspace-unlocks",
+        "label": "Define how building levels unlock additional workforce slots",
+        "done": false
+      },
+      {
+        "id": "workplace-preference-bonus",
+        "label": "Apply ideal-workplace productivity modifier from each hero's current working-roster data",
+        "done": false
+      },
+      {
+        "id": "workplace-production-rates",
+        "label": "Implement actual output rates for resource-producing buildings",
+        "done": false
+      },
+      {
+        "id": "workplace-offline-time",
+        "label": "Persist elapsed production time, accumulation caps and output storage",
+        "done": false
+      },
+      {
+        "id": "worker-combat-rule",
+        "label": "Decide whether a hero working in the sanctuary remains available for combat",
+        "done": false
+      },
+      {
+        "id": "sanctuary-output-collection",
+        "label": "Connect collected building output to the shared inventory and resource state",
+        "done": false
+      }
+    ]
+  },
+  {
     "id": "hud-profile",
     "title": "Player profile and town HUD",
     "description": "Always-visible player, resource and shortcut widgets.",
@@ -542,6 +604,48 @@ export const roadmapSections = [
       {
         "id": "hero-art-integration",
         "label": "Display generated portrait, bust and full-body hero assets when each is ready",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "assets",
+    "title": "Visual asset integration",
+    "description": "Current content roster and gradual user-generated artwork integration.",
+    "items": [
+      {
+        "id": "working-roster-25",
+        "label": "Maintain 25 current hero definitions and matching structured skill-effect records",
+        "done": true
+      },
+      {
+        "id": "hero-placeholder-ui",
+        "label": "Use explicit, consistent Aspect-based placeholders for heroes without final art",
+        "done": true
+      },
+      {
+        "id": "hero-portrait-assets",
+        "label": "Integrate generated portraits as they are produced for the 25 working-roster heroes",
+        "done": false
+      },
+      {
+        "id": "hero-full-body-assets",
+        "label": "Integrate full-body hero sprites for the roster and battle screens",
+        "done": false
+      },
+      {
+        "id": "hero-art-consistency",
+        "label": "Verify portrait, bust and full-body crops match the same character design",
+        "done": false
+      },
+      {
+        "id": "building-art-assets",
+        "label": "Integrate custom building sprites when building art is available",
+        "done": false
+      },
+      {
+        "id": "town-panorama-art",
+        "label": "Integrate the final town panorama when the background asset is ready",
         "done": false
       }
     ]
@@ -1167,55 +1271,6 @@ export const roadmapSections = [
     ]
   },
   {
-    "id": "online",
-    "title": "Future online and social",
-    "description": "Deferred until the offline game is established.",
-    "items": [
-      {
-        "id": "public-profile",
-        "label": "Online player profile and public showcase",
-        "done": false
-      },
-      {
-        "id": "friends",
-        "label": "Friends list and friend discovery",
-        "done": false
-      },
-      {
-        "id": "gifts",
-        "label": "Daily energy gifts and claims",
-        "done": false
-      },
-      {
-        "id": "arena",
-        "label": "Asynchronous Arena and defensive team setup",
-        "done": false
-      },
-      {
-        "id": "leaderboards",
-        "label": "Global, seasonal and friends-only leaderboards",
-        "done": false
-      }
-    ]
-  },
-  {
-    "id": "lighthouse",
-    "title": "Lighthouse",
-    "description": "A separate coastal building reserved for future design.",
-    "items": [
-      {
-        "id": "lighthouse-marker",
-        "label": "Separate Lighthouse marker beside Harbour",
-        "done": true
-      },
-      {
-        "id": "lighthouse-purpose",
-        "label": "Define future Lighthouse gameplay system",
-        "done": false
-      }
-    ]
-  },
-  {
     "id": "playground-tools",
     "title": "Playground testing tools",
     "description": "Temporary controls that make it easier to inspect and exercise every prototype screen.",
@@ -1243,105 +1298,50 @@ export const roadmapSections = [
     ]
   },
   {
-    "id": "assets",
-    "title": "Visual asset integration",
-    "description": "Current content roster and gradual user-generated artwork integration.",
+    "id": "lighthouse",
+    "title": "Lighthouse",
+    "description": "A separate coastal building reserved for future design.",
     "items": [
       {
-        "id": "working-roster-25",
-        "label": "Maintain 25 current hero definitions and matching structured skill-effect records",
+        "id": "lighthouse-marker",
+        "label": "Separate Lighthouse marker beside Harbour",
         "done": true
       },
       {
-        "id": "hero-placeholder-ui",
-        "label": "Use explicit, consistent Aspect-based placeholders for heroes without final art",
-        "done": true
-      },
-      {
-        "id": "hero-portrait-assets",
-        "label": "Integrate generated portraits as they are produced for the 25 working-roster heroes",
-        "done": false
-      },
-      {
-        "id": "hero-full-body-assets",
-        "label": "Integrate full-body hero sprites for the roster and battle screens",
-        "done": false
-      },
-      {
-        "id": "hero-art-consistency",
-        "label": "Verify portrait, bust and full-body crops match the same character design",
-        "done": false
-      },
-      {
-        "id": "building-art-assets",
-        "label": "Integrate custom building sprites when building art is available",
-        "done": false
-      },
-      {
-        "id": "town-panorama-art",
-        "label": "Integrate the final town panorama when the background asset is ready",
+        "id": "lighthouse-purpose",
+        "label": "Define future Lighthouse gameplay system",
         "done": false
       }
     ]
   },
   {
-    "id": "sanctuary-progression",
-    "title": "Sanctuary production and building progression",
-    "description": "Persistent workplace staffing, building upgrades and resource output.",
+    "id": "online",
+    "title": "Future online and social",
+    "description": "Deferred until the offline game is established.",
     "items": [
       {
-        "id": "building-level-state",
-        "label": "Persist building levels and validate upgrade bounds",
-        "done": true
-      },
-      {
-        "id": "workspace-slot-state",
-        "label": "Persist one initial workspace per building and preserve future additional workspace records",
-        "done": true
-      },
-      {
-        "id": "workspace-assignment-ui",
-        "label": "Assign owned heroes in each building and move them exclusively between workplaces",
-        "done": true
-      },
-      {
-        "id": "workplace-overview",
-        "label": "Show all building levels, workers, workspace counts and output / service focus in Sanctuary",
-        "done": true
-      },
-      {
-        "id": "building-upgrade-ui",
-        "label": "Add building-level upgrade preview, cost summary and next-level benefits",
+        "id": "public-profile",
+        "label": "Online player profile and public showcase",
         "done": false
       },
       {
-        "id": "workspace-unlocks",
-        "label": "Define how building levels unlock additional workforce slots",
+        "id": "friends",
+        "label": "Friends list and friend discovery",
         "done": false
       },
       {
-        "id": "workplace-preference-bonus",
-        "label": "Apply ideal-workplace productivity modifier from each hero's current working-roster data",
+        "id": "gifts",
+        "label": "Daily energy gifts and claims",
         "done": false
       },
       {
-        "id": "workplace-production-rates",
-        "label": "Implement actual output rates for resource-producing buildings",
+        "id": "arena",
+        "label": "Asynchronous Arena and defensive team setup",
         "done": false
       },
       {
-        "id": "workplace-offline-time",
-        "label": "Persist elapsed production time, accumulation caps and output storage",
-        "done": false
-      },
-      {
-        "id": "worker-combat-rule",
-        "label": "Decide whether a hero working in the sanctuary remains available for combat",
-        "done": false
-      },
-      {
-        "id": "sanctuary-output-collection",
-        "label": "Connect collected building output to the shared inventory and resource state",
+        "id": "leaderboards",
+        "label": "Global, seasonal and friends-only leaderboards",
         "done": false
       }
     ]
