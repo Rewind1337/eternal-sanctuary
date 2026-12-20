@@ -89,3 +89,20 @@
     font-size: 9px;
   }
 }
+
+
+/* Profile shortcut */
+.profile-widget {
+  border-color: rgba(183, 203, 224, 0.18);
+  color: #eef3f8;
+  background: linear-gradient(145deg, rgba(32, 49, 72, 0.92), rgba(14, 25, 41, 0.94));
+}
+.profile-widget:hover {
+  border-color: rgba(183, 203, 224, 0.42);
+  background: linear-gradient(145deg, rgba(48, 71, 100, 0.94), rgba(17, 31, 51, 0.96));
+}
+.profile-widget__name { color: #f0f4f8; }
+.profile-widget__level { color: #a7b8cb; }
+.profile-widget__progress { background: rgba(183, 203, 224, 0.13); }
+.profile-widget__progress span { background: linear-gradient(90deg, #7397bf, #b2c9e2); }
+.profile-widget__chevron { color: #b6cce2; }
