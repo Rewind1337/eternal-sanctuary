@@ -808,6 +808,16 @@ Keep the widgets compact and visually separated where their screen areas meet. T
 
 The player can choose **one owned hero to showcase on their profile**. This showcase hero is separate from the profile avatar. The showcase selection is intended to support public player profiles and sharing in a future online/social feature set.
 
+### Player profile and HUD panels
+
+- The Player Profile widget opens a profile panel showing the display name, profile avatar, Account Level / experience, journey statistics and the selected owned-hero showcase. The showcase hero and profile avatar are independent choices.
+- The player can edit their local display name and choose from the available profile-avatar styles. The showcase selector only includes owned heroes.
+- Resource widgets show the current amounts of the main currencies and activity resources. Detailed stacks, equipment and consumable items belong in Inventory rather than expanding the town HUD into a large permanent inventory bar.
+- The Inventory shortcut opens a centered modal. The inventory is browsable by category and search, can be sorted, and shows each selected item’s quantity, description and available actions. Consumable actions should identify their target and show their effect before confirmation. Using items must update the shared resource / hero state and validate all costs; the exact item families and final layout can expand with the economy.
+- The Mailbox shortcut opens a side drawer. Messages show read / unread state, sender or source, message details and any attached rewards. The player can claim each attachment once. Expiry and delivery cadence remain open.
+- The Events shortcut opens the Harbour’s Events section; Events are not a separate town building.
+- Settings opens a modal with **General**, **Audio**, **Gameplay** and **Data** sections. It includes local presentation preferences, battle speed / accessibility preferences, save status and local save backup export / import. Preferences are stored separately from the core game save where appropriate.
+
 ### Quest Board and activities
 
 - The **Quest Board** is a distinct, interactable town marker near the central plaza. It is not a tenth building. In the panorama it is represented by a smaller orb marker using the same visual language as the building markers, rather than a large physical noticeboard illustration.
@@ -830,7 +840,7 @@ The player can choose **one owned hero to showcase on their profile**. This show
 - The Hero Hall contains the hero roster, hero details and team-management interface.
 - The roster is displayed as a grid of hero cards showing portrait, Rank, Aspect and level, with sorting and filters.
 - The core hero detail interface uses four tabs: **Overview**, **Skills**, **Training** and **Equipment**. Training replaces the earlier working label "Progression". The current Playground expands this with separate **Roster**, **Teams**, **Showcase** and **Workspaces** surfaces so each prototype interaction can be inspected without combining unrelated controls.
-- The Overview should prioritize a large character-art area (or an explicit placeholder while artwork is pending), Rank / Aspect / level identity, grouped primary and secondary stats, concise Basic Attack and Ultimate cards, preferred / current workplace information and a clear summary of the hero's improvement tracks.
+- The Overview should prioritize a large character-art area (or an explicit placeholder while artwork is pending), Rank / Aspect / level identity, grouped primary and secondary stats, concise Basic Attack and Ultimate cards, preferred / current workplace information and a clear summary of the hero's improvement tracks. Equipment should show all four slots, item rarity, main / secondary stats and the resulting stat comparison; unequipped or unavailable assets must have clear placeholders.
 - Training separates experience and levels, 10-level stat breakthroughs, the shared eight-node hero enhancement path and Rank Promotion. Skills presents independent eight-node tracks for Basic Attack and Ultimate. Equipment presents the four planned slots: Weapon, Armour, Accessory and Relic.
 - Team formation uses the five existing positions (F1, F2, B1, B2, B3) with drag-and-drop editing.
 - The player has three saved team presets initially. Additional presets may be considered later.
