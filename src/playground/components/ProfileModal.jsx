@@ -4,12 +4,7 @@ import Paper from '../../components/Paper.jsx'
 import AvatarOrb from './AvatarOrb.jsx'
 import './ProfileModal.scss'
 
-const avatarOptions = [
-  { id: 'moon', label: 'Moonlight' },
-  { id: 'moss', label: 'Moss' },
-  { id: 'ember', label: 'Ember' },
-  { id: 'tide', label: 'Tide' },
-]
+const avatarOptions = ['Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant'].map(label => ({ id: label.toLowerCase(), label }))
 
 const mostUsedHeroes = [
   { name: 'Tessa', aspect: 'Verdant', variant: 'verdant' },
@@ -40,6 +35,7 @@ function ProfileModal({
   const [isEditingName, setIsEditingName] = useState(false)
   const [nameDraft, setNameDraft] = useState(displayName)
   const [showAvatarOptions, setShowAvatarOptions] = useState(false)
+  const [showBorders, setShowBorders] = useState(false)
 
   function saveName() {
     const nextName = nameDraft.trim()
@@ -64,6 +60,7 @@ function ProfileModal({
           >
             Change avatar
           </Button>
+          <Button variant="secondary" size="small" onClick={() => setShowBorders(show => !show)}>Avatar border</Button>
         </div>
 
         <div className="profile-modal__name-block">
@@ -104,6 +101,7 @@ function ProfileModal({
         </div>
       </div>
 
+      {showBorders && <Paper tone="soft"><strong>Avatar border</strong><p>None equipped · No borders available yet.</p></Paper>}
       {showAvatarOptions && (
         <Paper className="profile-modal__avatar-options" tone="soft">
           <span className="profile-modal__section-label">CHOOSE AN AVATAR</span>
@@ -133,7 +131,7 @@ function ProfileModal({
             <span>Selected in the Hero Hall</span>
           </div>
           <div className="profile-modal__showcase">
-            <AvatarOrb variant={showcaseHero.aspect.toLowerCase()} size="large" label={showcaseHero.name} />
+            <AvatarOrb variant={showcaseHero.aspect.toLowerCase()} size="large" label={showcaseHero.name} heroId={showcaseHero.id} />
             <div className="profile-modal__showcase-copy">
               <strong>{showcaseHero.name} — {showcaseHero.title}</strong>
               <span>{showcaseHero.aspect} · {showcaseHero.rank} Rank</span>
@@ -169,6 +167,7 @@ function ProfileModal({
                 variant={hero.variant}
                 size="medium"
                 label={hero.name}
+                heroId={hero.name.toLowerCase()}
               />
               <span className="profile-hero__name hero-name">{hero.name}</span>
               <span className="profile-hero__aspect aspect-name">
