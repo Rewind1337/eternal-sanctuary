@@ -44,6 +44,7 @@ import { getTimestamp } from '../../utility/time.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import HeroOverviewPanel from './HeroOverviewPanel.jsx'
 import SkillUpgradeTrack from './SkillUpgradeTrack.jsx'
+import { CompactHero, BreakthroughStars, SkillDescription, SkillArtwork } from './HeroPresentation.jsx'
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
@@ -176,9 +177,9 @@ function HeroHall({ tab }) {
                 onClick={() => setSelectedId(hero.id)} draggable
                 onDragStart={() => setDraggedHero(hero.id)} onDragEnd={() => setDraggedHero(null)}
                 aria-pressed={selectedId === hero.id}>
-                <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + hero.id + '/' + hero.id + '_portrait'} size="100%" /></span>
+                <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + hero.id + '/' + hero.id + '_circle'} size="100%" /></span>
                 <strong>{hero.name}</strong><small className="hero-card__title">{hero.title}</small>
-                <span className="hero-card__aspect"><Sprite name={'aspects:' + hero.aspect} size={12} /> {hero.aspect} · <Sprite name={'ranks:' + hero.rank} size={20} /></span>
+                <span className="hero-card__corner hero-card__corner--aspect" title={hero.aspect}><Sprite name={'aspects:' + hero.aspect} size={30}/></span><span className="hero-card__corner hero-card__corner--rank" title={hero.rank+' Rank'}><Sprite name={'ranks:' + hero.rank} size={30}/></span><BreakthroughStars count={hero.breakthroughs}/>
                 <small>Lv. {hero.level} · {hero.primary}</small>
               </button>
             ))}
@@ -216,6 +217,7 @@ function HeroHall({ tab }) {
     const ultimateTrackKey = 'ultimateSkillUpgrades'
     return (
       <div className="building-stack hero-skills-screen">
+        <CompactHero hero={selectedHero}/>
         <SectionHeading title="Skill loadout" detail={selectedHero.name + ' · two skills used automatically during combat'} />
         <div className="hero-skills-screen__cards">
           {[
@@ -224,8 +226,8 @@ function HeroHall({ tab }) {
           ].map(([label, skill, detail]) => (
             <Paper tone="soft" className="skill-preview" key={label}>
               <span className="building-eyebrow">{label}</span>
-              <div className="skill-preview__header"><h3 className="font-accent">{skill.name}</h3><Badge>{skill.scaling} scaling</Badge></div>
-              <p>{skill.description}</p>
+              <div className="skill-preview__header"><SkillArtwork hero={selectedHero} skill={skill}/><h3 className="font-accent">{skill.name}</h3><Badge>{skill.scaling} scaling</Badge></div>
+              <p><SkillDescription text={skill.description}/></p>
               <div className="skill-preview__metadata"><Badge>Target: {skill.targeting}</Badge>{skill.allyTargeting && <Badge variant="gold">Ally effect: {skill.allyTargeting}</Badge>}</div>
               <small>{detail}</small>
             </Paper>
@@ -271,10 +273,10 @@ function HeroHall({ tab }) {
     ]
     return (
       <div className="building-stack hero-training-screen">
-        <SectionHeading title="Training and progression" detail="Level cap 100 · breakthroughs every ten levels · all heroes can reach S Rank." />
+        <SectionHeading title="Training and progression" detail="Current preview ceiling 100 · breakthroughs every ten levels · all heroes can reach S Rank." />
         <Paper tone="soft" className="building-detail-card">
-          <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selectedHero.rank}-RANK HERO</span><h3 className="font-accent">{selectedHero.name}</h3></div><Badge variant="gold">Level {selectedHero.level} / 100</Badge></div>
-          <div className="building-stat-grid"><StatCard label="Experience stored" value={selectedHero.experience.toLocaleString()} icon={<Sparkles size={16} />} /><StatCard label="Breakthroughs" value={selectedHero.breakthroughs + ' / 10'} icon={<ArrowUpRight size={16} />} /></div>
+          <CompactHero hero={selectedHero}/>
+          <div className="building-stat-grid"><StatCard label="Experience stored" value={selectedHero.experience.toLocaleString()} icon={<Sparkles size={16} />} /><StatCard label="Breakthroughs" value={selectedHero.breakthroughs + ' / 18'} icon={<ArrowUpRight size={16} />} /></div>
           <div className="training-controls">
             <label className="building-field">Experience item<select value={trainingItem} onChange={event => setTrainingItem(event.target.value)}>{experienceItems.map(entry => <option key={entry.name}>{entry.name}</option>)}</select></label>
             <div className="training-item-preview"><strong>+{item.value.toLocaleString()} XP</strong><small>Example item stock: {item.stock}</small></div>
@@ -289,7 +291,7 @@ function HeroHall({ tab }) {
             }}>Preview +1 level</Button>
           </div>
           <div className="breakthrough-track"><SectionHeading title="Breakthrough milestones" detail="A 10% base-stat increase at each milestone, as currently specified." />
-            <div className="breakthrough-track__steps">{Array.from({ length: 10 }, (_, index) => (index + 1) * 10).map(level => <span key={level} className={selectedHero.breakthroughs >= level / 10 ? 'is-complete' : selectedHero.level >= level ? 'is-ready' : ''}>{level}</span>)}</div>
+            <BreakthroughStars count={selectedHero.breakthroughs}/>
             <Button size="small" disabled={!canBreakthrough} onClick={() => { updateSelected(hero => ({ breakthroughs: hero.breakthroughs + 1 })); addToast({ title: 'Breakthrough preview applied', description: 'The next 10% base-stat milestone was recorded locally.' }) }}>Apply breakthrough preview</Button>
           </div>
           <div className="hero-enhancement-track">
@@ -353,6 +355,7 @@ function HeroHall({ tab }) {
     ]
     return (
       <div className="building-stack hero-equipment-screen">
+        <CompactHero hero={selectedHero}/>
         <SectionHeading title="Equipment loadout" detail={selectedHero.name + ' · four slots · Weapon, Armour, Accessory and Relic'} />
         <div className="hero-equipment-screen__slots">
           {equipmentSlots.map(slot => {
