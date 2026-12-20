@@ -124,12 +124,7 @@ function HeroHall({ tab }) {
     { name: 'Experience Tome', value: 25, stock: 20 },
     { name: 'Experience Codex', value: 625, stock: 5 },
   ]
-  const equipmentChoices = {
-    Weapon: ['Dawnthread Blade', 'Tideglass Spear', 'Copperbound Tool', 'Unassigned'],
-    Armour: ['Warden Mantle', 'Harbourguard Coat', 'Gloamweave Cloak', 'Unassigned'],
-    Accessory: ['Glasswing Charm', 'Tidepool Pendant', 'Brass Compass', 'Unassigned'],
-    Relic: ['Quiet Ember', 'Old Root Token', 'Lantern of Names', 'Unassigned'],
-  }
+  const equipmentSlots = ['Weapon', 'Armour', 'Accessory', 'Relic']
 
   const filteredHeroes = useMemo(() => {
     const filtered = heroStates.filter(hero =>
@@ -325,15 +320,82 @@ function HeroHall({ tab }) {
   }
 
   if (tab === 'Equipment') {
+    const equippedItems = equipmentSlots.map(slot => ({
+      slot,
+      item: demoEquipment.find(item => item.slot === slot && item.name === selectedHero.equipment[slot]) ?? null,
+    }))
+    const equipmentBonuses = equippedItems.reduce((totals, entry) => {
+      if (!entry.item) return totals
+      totals[entry.item.mainStat] = (totals[entry.item.mainStat] ?? 0) + entry.item.mainValue
+      for (const secondary of entry.item.secondary) {
+        totals[secondary.stat] = (totals[secondary.stat] ?? 0) + secondary.value
+      }
+      return totals
+    }, {})
+    const equipmentStats = [
+      { key: 'Power', icon: <Shield size={16} /> },
+      { key: 'Magic', icon: <Sparkles size={16} /> },
+      { key: 'Focus', icon: <Gem size={16} /> },
+      { key: 'Health', icon: <Heart size={16} /> },
+      { key: 'Defence', icon: <Shield size={16} /> },
+      { key: 'Speed', icon: <ArrowUpRight size={16} /> },
+      { key: 'Effect Accuracy', icon: <Target size={16} /> },
+      { key: 'Effect Resistance', icon: <Shield size={16} /> },
+    ]
     return (
-      <div className="building-stack">
-        <SectionHeading title="Equipment loadout" detail={selectedHero.name + ' · four equipment slots'} />
-        <div className="equipment-slots">{Object.entries(equipmentChoices).map(([slot, choices]) => (
-          <Paper key={slot} tone="soft" className="equipment-slot-card"><span className="building-eyebrow">{slot.toUpperCase()}</span><strong>{selectedHero.equipment[slot]}</strong>
-            <label className="building-field">Choose item<select value={selectedHero.equipment[slot]} onChange={event => updateSelected(hero => ({ equipment: { ...hero.equipment, [slot]: event.target.value } }))}>{choices.map(choice => <option key={choice}>{choice}</option>)}</select></label>
-          </Paper>
-        ))}</div>
-        <Paper tone="soft" className="equipment-comparison"><SectionHeading title="Loadout summary" detail="Equipment bonuses will be calculated by the equipment system." /><div className="building-stat-grid"><StatCard label="Power" value={selectedHero.power} icon={<Shield size={16} />} /><StatCard label="Magic" value={selectedHero.magic} icon={<Sparkles size={16} />} /><StatCard label="Focus" value={selectedHero.focus} icon={<Gem size={16} />} /></div></Paper>
+      <div className="building-stack hero-equipment-screen">
+        <SectionHeading title="Equipment loadout" detail={selectedHero.name + ' · four slots · Weapon, Armour, Accessory and Relic'} />
+        <div className="hero-equipment-screen__slots">
+          {equipmentSlots.map(slot => {
+            const item = equippedItems.find(entry => entry.slot === slot)?.item
+            const choices = demoEquipment.filter(entry => entry.slot === slot)
+            return (
+              <Paper key={slot} tone="soft" className="equipment-slot-card">
+                <div className="equipment-slot-card__header">
+                  <span className="building-eyebrow">{slot.toUpperCase()}</span>
+                  <Badge variant={item?.rarity === 'Epic' ? 'gold' : 'neutral'}>{item?.rarity ?? 'EMPTY SLOT'}</Badge>
+                </div>
+                <div className="equipment-slot-card__preview">
+                  <span className="equipment-slot-card__placeholder">{slot === 'Weapon' ? '⚔' : slot === 'Armour' ? '◈' : slot === 'Accessory' ? '✧' : '◇'}</span>
+                  <div>
+                    <strong>{item?.name ?? 'Unassigned'}</strong>
+                    <small>{item ? 'Equipment Lv. ' + item.level : 'Choose an item for this slot'}</small>
+                  </div>
+                </div>
+                {item ? (
+                  <div className="equipment-slot-card__stats">
+                    <span><strong>+{item.mainValue}</strong> {item.mainStat}</span>
+                    {item.secondary.map(stat => <span key={stat.stat}><strong>+{stat.value}</strong> {stat.stat}</span>)}
+                  </div>
+                ) : <p className="equipment-slot-card__empty">No item currently equipped.</p>}
+                <label className="building-field">Choose equipment
+                  <select value={selectedHero.equipment[slot]} onChange={event => updateSelected(hero => ({ equipment: { ...hero.equipment, [slot]: event.target.value } }))}>
+                    <option value="Unassigned">Unassigned</option>
+                    {choices.map(choice => <option key={choice.id} value={choice.name}>{choice.name} · {choice.rarity}</option>)}
+                  </select>
+                </label>
+              </Paper>
+            )
+          })}
+        </div>
+
+        <Paper tone="soft" className="equipment-comparison">
+          <SectionHeading title="Projected stat bonuses" detail="The equipped items' main and secondary stats, shown separately from the hero's base values." />
+          <div className="hero-equipment-screen__stat-grid">
+            {equipmentStats.map(stat => {
+              const bonus = equipmentBonuses[stat.key] ?? 0
+              const base = selectedHero[stat.key.toLowerCase().replaceAll(' ', '')] ?? selectedHero[stat.key.toLowerCase()] ?? 0
+              return (
+                <div className="hero-equipment-stat" key={stat.key}>
+                  <span>{stat.icon}</span>
+                  <small>{stat.key}</small>
+                  <strong>{Number(base).toLocaleString()} <em>+{bonus.toLocaleString()}</em></strong>
+                </div>
+              )
+            })}
+          </div>
+          <p className="building-note">This is an equipment preview. Items are not stored in the shared game save and these bonuses are not applied to combat or profile power yet.</p>
+        </Paper>
         {renderRoster()}
       </div>
     )
