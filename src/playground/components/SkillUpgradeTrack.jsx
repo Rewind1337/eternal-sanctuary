@@ -30,7 +30,7 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
   const isBasic = trackType === 'basicSkillUpgrades'
 
   return (
-    <Paper tone="soft" className="skill-upgrade-track">
+    <Paper tone="soft" className={"skill-upgrade-track skill-upgrade-track--" + hero.aspect.toLowerCase()}>
       <div className="skill-upgrade-track__header">
         <div>
           <span className="building-eyebrow">{isBasic ? 'BASIC ATTACK' : 'ULTIMATE'} · DEVELOPMENT TRACK</span>
