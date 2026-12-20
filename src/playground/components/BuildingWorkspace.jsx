@@ -176,9 +176,9 @@ function HeroHall({ tab }) {
                 onClick={() => setSelectedId(hero.id)} draggable
                 onDragStart={() => setDraggedHero(hero.id)} onDragEnd={() => setDraggedHero(null)}
                 aria-pressed={selectedId === hero.id}>
-                <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}>{hero.name.slice(0, 1)}</span>
+                <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + hero.id + '/' + hero.id + '_portrait'} size="100%" /></span>
                 <strong>{hero.name}</strong><small className="hero-card__title">{hero.title}</small>
-                <span className="hero-card__aspect"><Sprite name={'aspects:' + hero.aspect} size={12} /> {hero.aspect} · {hero.rank}</span>
+                <span className="hero-card__aspect"><Sprite name={'aspects:' + hero.aspect} size={12} /> {hero.aspect} · <Sprite name={'ranks:' + hero.rank} size={20} /></span>
                 <small>Lv. {hero.level} · {hero.primary}</small>
               </button>
             ))}
