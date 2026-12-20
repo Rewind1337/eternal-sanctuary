@@ -17,13 +17,13 @@ function RoadmapDrawer({ isOpen, onClose }) {
       side="right"
       eyebrow="PLAYGROUND INDEX"
       title="Component roadmap"
-      description="A living checklist of the interface work planned for Eternal Sanctuary."
+      description="A living checklist of prototype surfaces, connected systems and deferred work for Eternal Sanctuary."
       width="min(480px, 100vw)"
     >
       <div className="roadmap-content">
         <section className="roadmap-progress">
           <div className="roadmap-progress__heading">
-            <span>Overall implementation</span>
+            <span>Roadmap items implemented</span>
             <strong>{completedItems} done · {remainingItems} remaining</strong>
           </div>
           <ProgressBar
@@ -32,18 +32,18 @@ function RoadmapDrawer({ isOpen, onClose }) {
             label="Overall component roadmap progress"
           />
           <span className="roadmap-progress__footnote">
-            {completion}% of all listed components and tasks completed
+            {completion}% of listed tasks completed. A finished prototype screen does not imply its economy, persistence or final gameplay rules are connected.
           </span>
         </section>
 
         <div className="roadmap-legend">
           <span>
             <i className="roadmap-legend__dot roadmap-legend__dot--done" />
-            Done
+            Done within the listed scope
           </span>
           <span>
             <i className="roadmap-legend__dot roadmap-legend__dot--planned" />
-            Planned
+            Planned / not implemented
           </span>
         </div>
 
