@@ -96,3 +96,13 @@
 }
 
 .quest-card__actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; }
+
+
+/* Quest surfaces */
+.quests-modal__summary { border-bottom-color: rgba(183, 203, 224, 0.12); color: #9aacc0; }
+.quests-modal__summary strong { color: #e1ca91; }
+.quest-card__top h3 { color: #edf2f7; }
+.quest-card__top p { color: #9aacc0; }
+.quest-card__reward { color: #e1ca91; }
+.quest-card__progress > span { color: #98abc0; }
+.quests-modal__note { color: #879bb2; }
