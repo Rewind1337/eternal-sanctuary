@@ -3,13 +3,14 @@ import { Search, Package } from 'lucide-react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import Modal from '../../components/Modal.jsx'
-import { Sprite } from '../../data/spriteDatabase.jsx'
+import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastContext.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { useGame } from '../../game/state/GameContext.js'
 import './InventoryWidget.scss'
+
 
 const initialItems = [
   { id: 'aether', resourceKey: 'aether', name: 'Aether', amount: 12450, category: 'currency', sprite: 'resources:aether', description: 'The sanctuary’s main general-purpose currency.' },
@@ -21,12 +22,21 @@ const initialItems = [
   { id: 'hero-shard', resourceKey: 'heroShard', name: 'Hero Shards', amount: 48, category: 'growth', sprite: 'resources:hero-shard', description: 'Hero-specific fragments used for Rank Promotion and investment.' },
   { id: 'companion-feed', resourceKey: 'companionFeed', name: 'Companion Feed', amount: 340, category: 'growth', sprite: 'resources:companion-feed', description: 'A resource used to develop companions.' },
   { id: 'expedition-energy', resourceKey: 'expeditionEnergy', name: 'Expedition Energy', amount: 8, category: 'activity', sprite: 'resources:expedition-energy', description: 'Energy used to launch expeditions from the Harbour.' },
-  { id: 'summon-token', resourceKey: 'summonToken', name: 'Summon Tokens', amount: 3, category: 'summoning', sprite: 'resources:summon-token', description: 'A sample summoning access item; final banner costs are not decided.' },
+  { id: 'summon-token', resourceKey: 'summonToken', name: 'Summoning Scrolls', amount: 3, category: 'summoning', sprite: 'resources:summon-token', description: 'Used for regular summoning banners.' },
   { id: 'verdant-essence', resourceKey: 'verdantEssence', name: 'Verdant Essence', amount: 8, category: 'aspects', sprite: 'aspects:Verdant', description: 'A sample material associated with the Verdant Aspect.' },
   { id: 'tidal-essence', resourceKey: 'tidalEssence', name: 'Tidal Essence', amount: 5, category: 'aspects', sprite: 'aspects:Tidal', description: 'A sample material associated with the Tidal Aspect.' },
 ]
 
+const extraItems = [
+  ...['verdant','tidal','machine','hollow','radiant'].flatMap(aspect =>
+    ['faint-'+aspect+'-shard','greater-'+aspect+'-shard',aspect+'-orb','greater-'+aspect+'-orb',aspect+'-heart'].map((id,i)=>({id,category:'aspects',tier:i+1,description:'Aspect-attuned breakthrough material.'}))),
+  ...['power','magic','focus'].flatMap(attribute=>Array.from({length:4},(_,i)=>({id:attribute+'-skill-manual-vol-'+(i+1),category:'manuals',tier:i+1,description:'Skill upgrade manual.'}))),
+  ...[2,3,4].map(tier=>({id:'tempering-dust-'+tier,category:'equipment',tier,description:'Equipment improvement material.'})),
+  {id:'special-summoning-scroll',category:'summoning',tier:4,description:'Used for special summoning banners.'},
+].filter(item=>getSpriteUrl('resources',item.id)).map(item=>({...item,name:item.id.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),sprite:'resources:'+item.id,resourceKey:item.id.replace(/-([a-z0-9])/g,(_,c)=>c.toUpperCase())}))
+
 const filters = [
+  { value: 'manuals', label: 'Manuals' },
   { value: 'all', label: 'All' },
   { value: 'currency', label: 'Currency' },
   { value: 'growth', label: 'Growth' },
@@ -36,11 +46,21 @@ const filters = [
   { value: 'aspects', label: 'Aspects' },
 ]
 
+export function ItemSlot({item,selected=false,onClick,view='grid'}) {
+  const tier = item.tier ?? ({'experience-tome':2,'experience-codex':3,'summon-token':3,'remembrance-sigil':3}[item.id] ?? 1)
+  return <button type="button" className={'item-slot item-slot--'+view+' item-slot--tier-'+tier+(selected?' is-selected':'')} aria-pressed={selected} title={item.name+' · '+item.amount.toLocaleString()+' owned\n'+item.description} onClick={onClick}>
+    <span className="item-slot__art"><Sprite name={item.sprite} size={56}/></span>
+    <span className="item-slot__name">{item.name}</span>
+    <strong className="item-slot__quantity">{item.amount.toLocaleString()}</strong>
+  </button>
+}
+
 function InventoryWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
   const availableHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))
-  const items = useMemo(() => initialItems.map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })), [state.resources])
+  const items = useMemo(() => [...initialItems, ...extraItems].map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })), [state.resources])
+  const [view, setView] = useState('grid')
   const [activeFilter, setActiveFilter] = useState('all')
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('Name')
@@ -54,7 +74,7 @@ function InventoryWidget() {
     .filter(item => (activeFilter === 'all' || item.category === activeFilter) && item.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => sortBy === 'Quantity' ? b.amount - a.amount : a.name.localeCompare(b.name)),
   [items, activeFilter, search, sortBy])
-  const selectedItem = items.find(item => item.id === selectedId) ?? visibleItems[0]
+  const selectedItem = visibleItems.find(item => item.id === selectedId) ?? visibleItems[0]
 
   function useExperienceItem() {
     if (!selectedItem?.xp || selectedItem.amount < 1 || !targetHero) return
@@ -68,26 +88,23 @@ function InventoryWidget() {
       <Button variant="hud" size="medium" icon={<Sprite name="actions:inventory" size={17} />} onClick={() => setIsOpen(true)} aria-haspopup="dialog">
         Inventory
       </Button>
-      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} eyebrow="YOUR BELONGINGS" title="Inventory" description="Browse your resources, inspect stacks and preview usable items." size="large">
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} eyebrow="YOUR BELONGINGS" title="Inventory" description="Browse your resources, inspect stacks and preview usable items." size="wide">
         <div className="inventory-modal">
           <div className="inventory-modal__toolbar">
             <label className="building-search"><Search size={16}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search inventory"/></label>
             <label className="building-field">Sort<select value={sortBy} onChange={event => setSortBy(event.target.value)}><option>Name</option><option>Quantity</option></select></label>
           </div>
           <SegmentedControl value={activeFilter} onChange={setActiveFilter} options={filters} size="small" ariaLabel="Inventory categories"/>
+          <SegmentedControl value={view} onChange={setView} options={[{value:"grid",label:"Grid"},{value:"list",label:"List"}]} size="small" ariaLabel="Inventory layout"/>
           <div className="inventory-layout">
-            <div className="inventory-modal__items">
+            <div className={"inventory-modal__items inventory-modal__items--"+view}>
               {visibleItems.length ? visibleItems.map(item => (
-                <button type="button" className={selectedItem?.id === item.id ? 'inventory-item is-selected' : 'inventory-item'} key={item.id} onClick={() => setSelectedId(item.id)}>
-                  <span className="inventory-item__icon"><Sprite name={item.sprite} size={19}/></span>
-                  <span className="inventory-item__name">{item.name}</span>
-                  <strong>{item.amount.toLocaleString()}</strong>
-                </button>
+                <ItemSlot key={item.id} item={item} selected={selectedItem?.id === item.id} onClick={()=>setSelectedId(item.id)} view={view}/>
               )) : <EmptyState icon={<Search size={18}/>} title="No items found" description="Try another search or category." size="compact"/>}
             </div>
             {selectedItem && <Paper tone="soft" className="inventory-detail">
               <span className="building-eyebrow">{selectedItem.category.toUpperCase()}</span>
-              <span className="inventory-detail__icon"><Sprite name={selectedItem.sprite} size={26}/></span>
+              <span className="inventory-detail__icon"><Sprite name={selectedItem.sprite} size={76}/></span>
               <h3 className="font-accent">{selectedItem.name}</h3>
               <strong>{selectedItem.amount.toLocaleString()} in inventory</strong>
               <p>{selectedItem.description}</p>
