@@ -309,6 +309,7 @@ test('preserves additional unlocked workspace slots in saves', () => {
         workspaces: [
           { id: 'conservatory-workspace-1', assignedHeroId: 'tessa' },
           { id: 'conservatory-workspace-2', assignedHeroId: 'corin' },
+          { id: 'conservatory-workspace-3', assignedHeroId: 'tessa' },
           { id: 'invalid-workspace', assignedHeroId: 'tessa' },
         ],
       }],
@@ -320,6 +321,7 @@ test('preserves additional unlocked workspace slots in saves', () => {
   assert.deepEqual(conservatory.workspaces, [
     { id: 'conservatory-workspace-1', assignedHeroId: 'tessa' },
     { id: 'conservatory-workspace-2', assignedHeroId: 'corin' },
+    { id: 'conservatory-workspace-3', assignedHeroId: null },
   ])
 
   const restored = parseGameSave(serializeGameSave(state))
