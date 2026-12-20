@@ -365,7 +365,7 @@ function HeroHall({ tab }) {
                   <Badge variant={item?.rarity === 'Epic' ? 'gold' : 'neutral'}>{item?.rarity ?? 'EMPTY SLOT'}</Badge>
                 </div>
                 <div className="equipment-slot-card__preview">
-                  <span className="equipment-slot-card__placeholder">{slot === 'Weapon' ? '⚔' : slot === 'Armour' ? '◈' : slot === 'Accessory' ? '✧' : '◇'}</span>
+                  <span className="equipment-slot-card__placeholder"><Sprite name={'slots:slot-' + slot.toLowerCase()} size={64} /></span>
                   <div>
                     <strong>{item?.name ?? 'Unassigned'}</strong>
                     <small>{item ? 'Equipment Lv. ' + item.level : 'Choose an item for this slot'}</small>
@@ -434,7 +434,7 @@ function HeroHall({ tab }) {
     const showcase = ownedHeroStates.find(hero => hero.id === showcaseId) ?? ownedHeroStates[0] ?? heroStates[0]
     return <div className="building-stack"><SectionHeading title="Sanctuary showcase" detail="Choose the hero displayed on your player profile." />
       <label className="building-field">Showcase hero<select value={showcaseId} onChange={event => setShowcaseId(event.target.value)}>{ownedHeroStates.map(hero => <option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
-      <Paper tone="raised" className="showcase-preview"><span className={'hero-card__portrait aspect-' + showcase.aspect.toLowerCase()}>{showcase.name.slice(0, 1)}</span><span className="building-eyebrow">{showcase.aspect.toUpperCase()} · {showcase.rank} RANK</span><h3 className="font-accent">{showcase.name} — {showcase.title}</h3><p>{showcase.role}</p>
+      <Paper tone="raised" className="showcase-preview"><span className={'hero-card__portrait aspect-' + showcase.aspect.toLowerCase()}><Sprite name={'heroes:' + (showcase.heroId ?? showcase.id ?? showcase.name.toLowerCase()) + '/' + (showcase.heroId ?? showcase.id ?? showcase.name.toLowerCase()) + '_portrait'} size="100%" /></span><span className="building-eyebrow">{showcase.aspect.toUpperCase()} · {showcase.rank} RANK</span><h3 className="font-accent">{showcase.name} — {showcase.title}</h3><p>{showcase.role}</p>
         <Button onClick={() => {
           dispatch({ type: 'profile/update', payload: { showcaseHeroId: showcase.id } })
           addToast({ title: 'Showcase updated', description: showcase.name + ' is now saved as your profile showcase hero.' })
@@ -522,7 +522,7 @@ function SummoningHall({ tab }) {
         <SectionHeading title="Summon history" detail="The most recent 50 local preview results." />
         {history.length ? [...history].reverse().map(item => (
           <Paper tone="soft" key={item.id} className="history-row">
-            <span className={'hero-card__portrait aspect-' + item.aspect.toLowerCase()}>{item.name.slice(0, 1)}</span>
+            <span className={'hero-card__portrait aspect-' + item.aspect.toLowerCase()}><Sprite name={'heroes:' + (item.heroId ?? item.id ?? item.name.toLowerCase()) + '/' + (item.heroId ?? item.id ?? item.name.toLowerCase()) + '_portrait'} size="100%" /></span>
             <span><strong>{item.name} — {item.title}</strong><small>{item.banner} · Pull {item.pullNumber} · {item.isNew ? 'New hero' : 'Duplicate'}</small></span>
             <Badge variant={item.rank === 'S' ? 'gold' : 'neutral'}>{item.rank}</Badge>
           </Paper>
@@ -599,13 +599,13 @@ function SummoningHall({ tab }) {
           <div className="summon-pool-grid">
             {filteredPool.map(hero => (
               <button key={hero.id} type="button" className={previewHeroId === hero.id ? 'summon-pool-card is-selected' : 'summon-pool-card'} onClick={() => setPreviewHeroId(hero.id)}>
-                <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}>{hero.name.slice(0, 1)}</span>
+                <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '/' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '_portrait'} size="100%" /></span>
                 <strong>{hero.name}</strong><small>{hero.title}</small><Badge variant={hero.rank === 'S' ? 'gold' : 'neutral'}>{hero.rank}</Badge>
               </button>
             ))}
           </div>
           <Paper tone="soft" className="summon-hero-preview">
-            <span className={'hero-card__portrait aspect-' + previewHero.aspect.toLowerCase()}>{previewHero.name.slice(0, 1)}</span>
+            <span className={'hero-card__portrait aspect-' + previewHero.aspect.toLowerCase()}><Sprite name={'heroes:' + (previewHero.heroId ?? previewHero.id ?? previewHero.name.toLowerCase()) + '/' + (previewHero.heroId ?? previewHero.id ?? previewHero.name.toLowerCase()) + '_portrait'} size="100%" /></span>
             <span className="building-eyebrow">{previewHero.aspect.toUpperCase()} · {previewHero.rank} RANK</span>
             <h3 className="font-accent">{previewHero.name} — {previewHero.title}</h3>
             <p>{previewHero.role}</p>
@@ -620,7 +620,7 @@ function SummoningHall({ tab }) {
           <div className="summon-results__grid">
             {results.map(result => (
               <Paper tone="soft" key={result.id} className="summon-result-card">
-                <span className={'hero-card__portrait aspect-' + result.aspect.toLowerCase()}>{result.name.slice(0, 1)}</span>
+                <span className={'hero-card__portrait aspect-' + result.aspect.toLowerCase()}><Sprite name={'heroes:' + (result.heroId ?? result.id ?? result.name.toLowerCase()) + '/' + (result.heroId ?? result.id ?? result.name.toLowerCase()) + '_portrait'} size="100%" /></span>
                 <Badge variant={result.rank === 'S' ? 'gold' : 'neutral'}>{result.rank} Rank</Badge>
                 <strong>{result.name}</strong><small>{result.title}</small>
                 <span className="summon-result-card__status">{result.isNew ? 'Hero acquired' : 'Duplicate · Hero Shards'}</span>
@@ -1033,7 +1033,7 @@ function Harbour({ tab }) {
           <div className="expedition-hero-list">{ownedHeroes.map(hero => (
             <label key={hero.id} className="expedition-hero-option">
               <input type="checkbox" checked={assignedHeroes.includes(hero.id)} onChange={() => toggleAssignedHero(hero.id)} disabled={!assignedHeroes.includes(hero.id) && assignedHeroes.length >= 5} />
-              <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}>{hero.name.slice(0, 1)}</span>
+              <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '/' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '_portrait'} size="100%" /></span>
               <span><strong>{hero.name}</strong><small>{hero.aspect} · {hero.rank} Rank</small></span>
             </label>
           ))}</div>
@@ -1076,7 +1076,7 @@ function Harbour({ tab }) {
         <Paper tone="soft" className="tower-preview">
           <span className="building-eyebrow">{tower.toUpperCase()} TOWER</span><h3 className="font-accent">Trial of {tower}</h3>
           <p>{schedule.day} rotation · Weekend availability: all towers</p>
-          <div className="tower-hero-grid">{towerHeroes.map(hero => <span key={hero.id} className="tower-hero-chip"><span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}>{hero.name.slice(0, 1)}</span><strong>{hero.name}</strong><small>{hero.rank} Rank</small></span>)}</div>
+          <div className="tower-hero-grid">{towerHeroes.map(hero => <span key={hero.id} className="tower-hero-chip"><span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '/' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '_portrait'} size="100%" /></span><strong>{hero.name}</strong><small>{hero.rank} Rank</small></span>)}</div>
           <Button onClick={() => addToast({ title: tower + ' Tower selected', description: 'Only these five ' + tower + ' heroes are eligible for this tower preview.' })}>Preview eligible team</Button>
         </Paper>
         <div className="tower-week-schedule">{demoHarbourActivities.towers.map(item => <div key={item.aspect}><span>{item.day.slice(0, 3)}</span><strong>{item.aspect}</strong></div>)}<div><span>Sat / Sun</span><strong>All towers</strong></div></div>
@@ -1472,7 +1472,7 @@ function Shrine({ tab }) {
         <SectionHeading title="Selected-hero shard shop" detail="Choose a hero and exchange Remembrance Sigils for their Hero Shards." />
         <label className="building-field">Choose hero<select value={heroId} onChange={event => setHeroId(event.target.value)}>{demoHeroes.map(hero => <option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
         <Paper tone="soft" className="shrine-hero-preview">
-          <span className={'hero-card__portrait aspect-' + selectedHero.aspect.toLowerCase()}>{selectedHero.name.slice(0, 1)}</span>
+          <span className={'hero-card__portrait aspect-' + selectedHero.aspect.toLowerCase()}><Sprite name={'heroes:' + (selectedHero.heroId ?? selectedHero.id ?? selectedHero.name.toLowerCase()) + '/' + (selectedHero.heroId ?? selectedHero.id ?? selectedHero.name.toLowerCase()) + '_portrait'} size="100%" /></span>
           <div><strong>{selectedHero.name} — {selectedHero.title}</strong><small>{selectedHero.aspect} · {selectedHero.rank} Rank</small></div>
           <Badge>{shardBalances[heroId] ?? 0} owned</Badge>
         </Paper>
