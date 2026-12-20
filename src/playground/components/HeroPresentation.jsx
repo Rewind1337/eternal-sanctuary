@@ -4,7 +4,7 @@ import './HeroPresentation.scss'
 const effects = {
   Bleed:'physical', Hemorrhage:'physical', Rooted:'verdant', Soaked:'tidal', Jammed:'machine', Unravelled:'hollow', Soulmarked:'hollow-radiant',
   'Verdant Renewal':'verdant', 'Rising Tide':'tidal', 'Reinforced Circuit':'machine', 'Veil Alignment':'hollow', "Dawn’s Favor":'radiant',
-  Mirebloom:'verdant-tidal', Rootbreaker:'verdant-machine', Nightbloom:'verdant-hollow', Soulbloom:'verdant-radiant', Corrosion:'tidal-machine', 'Black Tide':'tidal-hollow', Soultide:'tidal-radiant', Nullstrike:'machine-hollow', Soulforge:'machine-radiant', Eclipse:'hollow-radiant',
+  Mirebloom:'verdant-tidal', Rootbreaker:'verdant-machine', Nightbloom:'verdant-hollow', Soulbloom:'verdant-radiant', Corrosion:'tidal-machine', 'Black Tide':'tidal-hollow', Soultide:'tidal-radiant', Nullstrike:'machine-hollow', Soulforge:'machine-radiant', Eclipse:'hollow-radiant', 'Breaker Wave':'tidal', 'Last Rite':'hollow', Overdrive:'machine', Shatterpoint:'machine', Splinterburst:'verdant',
 }
 const attributes = ['Power','Magic','Focus']
 const pattern = new RegExp('(' + [...attributes, ...Object.keys(effects)].sort((a,b)=>b.length-a.length).join('|') + ')','gi')
@@ -12,7 +12,7 @@ export function SkillDescription({ text = '' }) {
   return <>{text.split(pattern).map((part,i)=>{
     const attr=attributes.find(a=>a.toLowerCase()===part.toLowerCase())
     const effect=Object.keys(effects).find(a=>a.toLowerCase()===part.toLowerCase())
-    return attr ? <span key={i} className={'rich-attribute rich-'+attr.toLowerCase()}><Sprite name={'attributes:'+attr} size={16}/>{part}</span> : effect ? <span key={i} className={'rich-effect rich-'+effects[effect]}>{part}</span> : part
+    return attr ? <span key={i} className={'rich-attribute rich-'+attr.toLowerCase()}><Sprite name={'attributes:'+attr} size={22}/>{part}</span> : effect ? <span key={i} className={'rich-effect rich-'+effects[effect]}><Sprite name={'status-icons:'+effect} size={22}/>{part}</span> : part
   })}</>
 }
 export function SkillArtwork({hero,skill,size=64}) {
@@ -21,10 +21,14 @@ export function SkillArtwork({hero,skill,size=64}) {
 export function BreakthroughStars({count=0}) {
   return <div className="breakthrough-stars" aria-label={count+' completed breakthroughs'}>{Array.from({length:6},(_,i)=>{
     const tier=Math.max(0,Math.min(3,Math.ceil((count-i)/6)))
-    const url=tier && ['breakthroughs','stars','ranks'].map(group=>getSpriteUrl(group,'star-'+tier)).find(Boolean)
+    const url=tier && getSpriteUrl('breakthrough_stars','breakthrough_star_'+tier)
     return <span key={i} className={'breakthrough-star tier-'+tier} title={tier?'Tier '+tier:'Empty slot'}>{url?<img src={url} alt="" draggable={false}/>: '★'}</span>
   })}</div>
 }
 export function CompactHero({hero}) {
-  return <div className="compact-hero"><span className={'hero-card__portrait aspect-'+hero.aspect.toLowerCase()}><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size="100%"/></span><div><strong>{hero.name}</strong><small>{hero.title} · Lv. {hero.level}</small><BreakthroughStars count={hero.breakthroughs}/></div><Sprite name={'aspects:'+hero.aspect} size={30}/><Sprite name={'ranks:'+hero.rank} size={30}/></div>
+  return <div className={'compact-hero aspect-'+hero.aspect.toLowerCase()} style={{'--preview-art':`url(${getSpriteUrl('background','hero-preview/'+hero.aspect.toLowerCase())})`}}><span className={'hero-card__portrait aspect-'+hero.aspect.toLowerCase()}><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size="100%"/></span><div><strong>{hero.name}</strong><small>{hero.title} · Lv. {hero.level}</small><BreakthroughStars count={hero.breakthroughs}/></div><Sprite name={'aspects:'+hero.aspect} size={30}/><Sprite name={'ranks:'+hero.rank} size={30}/></div>
+}
+
+export function HeroOrb({group,value,position}) {
+ return <span className={'hero-orb hero-orb--'+position+' orb-'+value.toLowerCase()} title={group==='ranks'?value+' Rank':value}><Sprite name={group+':'+value} size={26}/></span>
 }
