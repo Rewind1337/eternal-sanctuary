@@ -650,3 +650,151 @@
     grid-column: auto;
   }
 }
+
+
+/* Equipment loadout screen */
+.hero-equipment-screen__slots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.equipment-slot-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 11px;
+  padding: 14px;
+  border-color: rgba(183, 203, 224, 0.13);
+  background: linear-gradient(145deg, rgba(38, 56, 78, 0.78), rgba(17, 29, 46, 0.92));
+}
+
+.equipment-slot-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 9px;
+}
+
+.equipment-slot-card__preview {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.equipment-slot-card__placeholder {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex: 0 0 52px;
+  place-items: center;
+  border: 1px solid rgba(183, 203, 224, 0.18);
+  border-radius: 9px;
+  color: #b6cce2;
+  background:
+    radial-gradient(circle at 50% 30%, rgba(114, 151, 191, 0.22), transparent 70%),
+    rgba(8, 17, 29, 0.42);
+  font-size: 23px;
+}
+
+.equipment-slot-card__preview > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.equipment-slot-card__preview strong {
+  color: #edf2f7;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.equipment-slot-card__preview small {
+  color: #91a5bd;
+  font-size: 9px;
+}
+
+.equipment-slot-card__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.equipment-slot-card__stats span {
+  padding: 5px 7px;
+  border: 1px solid rgba(143, 191, 159, 0.18);
+  border-radius: 5px;
+  color: #a7cbb2;
+  background: rgba(97, 150, 117, 0.08);
+  font-size: 9px;
+}
+
+.equipment-slot-card__stats strong {
+  color: #c6e5cf;
+  font-size: 10px;
+}
+
+.equipment-slot-card__empty {
+  margin: 0;
+  color: #8195ab;
+  font-size: 10px;
+}
+
+.equipment-comparison {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  padding: 15px;
+  border-color: rgba(183, 203, 224, 0.12);
+  background: linear-gradient(145deg, rgba(30, 47, 68, 0.82), rgba(15, 27, 44, 0.94));
+}
+
+.hero-equipment-screen__stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.hero-equipment-stat {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding: 9px;
+  border: 1px solid rgba(183, 203, 224, 0.09);
+  border-radius: 7px;
+  background: rgba(8, 17, 29, 0.32);
+}
+
+.hero-equipment-stat > span {
+  color: #9eb8d4;
+}
+
+.hero-equipment-stat small {
+  color: #8fa3ba;
+  font-size: 9px;
+}
+
+.hero-equipment-stat strong {
+  color: #eef3f8;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-equipment-stat em {
+  color: #a7cbb2;
+  font-size: 9px;
+  font-style: normal;
+}
+
+@media (max-width: 760px) {
+  .hero-equipment-screen__slots {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-equipment-screen__stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
