@@ -93,7 +93,7 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 ### Hero levels and experience
 
 **Working baseline:**
-- Heroes begin at level 1. The initial maximum level is **100**.
+- Heroes begin at level 1. The released level ceiling is configurable; there is no permanent maximum level. The current three-tier star artwork supports 18 breakthroughs through level 180, without committing to releasing all 180 levels immediately.
 - Normal level-ups increase Power, Magic, Focus, Health, Defence and Speed using fixed per-level growth values. Exact base gains are still to be designed.
 - Heroes earn experience through combat while participating in the player's fighting team and through the designated idle team. They can also be levelled manually with experience items.
 - Experience items have three proposed tiers:
@@ -106,12 +106,14 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 
 ### 10-level stat breakthroughs
 
+- Display six permanent star slots. Breakthroughs 1–6 fill Tier I, 7–12 replace those stars from left to right with Tier II, and 13–18 replace them with Tier III. For example, eight completed breakthroughs display two Tier II and four Tier I stars; thirteen display one Tier III and five Tier II stars. Render from completed breakthroughs, not hero level. Unfilled slots use an empty CSS treatment. The star artwork capacity is separate from the configurable released level ceiling.
+
 **Decided direction; exact balance values remain a working proposal:**
-- A separate breakthrough is available at every 10-level milestone: levels **10, 20, 30, 40, 50, 60, 70, 80, 90 and 100**.
+- A separate breakthrough is available at every 10-level milestone: every multiple of 10 within the released progression range.
 - Each breakthrough costs resources and grants a **10% multiplicative increase to the hero's current base stats**.
 - After each breakthrough, the per-level linear stat gains used for all subsequent level-ups are also increased by **10%**. The increase compounds multiplicatively at each later breakthrough, creating the intended exponential growth curve.
 - These breakthroughs do not change the hero's Rank and are separate from Rank Promotion and Aspect-attuned 20-level materials.
-- The precise scope of "base stats", rounding, costs and whether the level-100 breakthrough has any additional capstone purpose remain open.
+- The precise scope of "base stats", rounding, costs and whether any release-ceiling breakthrough has an additional capstone purpose remain open.
 
 ### 20-level Aspect material progression
 
@@ -999,7 +1001,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 ## 3.2 Hero progression and resource questions
 
 8. **Linear hero stat gains:** What are the exact Power, Magic, Focus, Health, Defence and Speed gains per level for each starting Rank?
-9. **10-level breakthrough formula:** Does each 10-level breakthrough multiply every current base combat stat by 1.10 and multiply future per-level gains by another 1.10, exactly as currently described? Which stats are excluded, how are values rounded, and how should the level-100 breakthrough work?
+9. **10-level breakthrough formula:** Does each 10-level breakthrough multiply every current base combat stat by 1.10 and multiply future per-level gains by another 1.10, exactly as currently described? Which stats are excluded, how are values rounded, and how should release-ceiling breakthroughs work?
 10. **Rank Promotion effects:** What exact stat-potential increase and unlocks does each C→B, B→A and A→S promotion grant? What are the Hero Shard, rank-material and Aether quantities?
 11. **Aspect level-material costs:** At which exact points are the five Aspect material tiers consumed, how many are needed, and is the fifth tier a level-100 capstone?
 12. **Hero enhancement template tuning:** Are the shared node effects and their values balanced (Primary Attribute, Effect Accuracy, Health, status duration, Effect Resistance, Defence and Ultimate gauge gain)? What are the costs and materials?
@@ -1077,8 +1079,8 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Team size:** Five regular heroes; a companion may eventually occupy a sixth slot.
 - **Ranks:** C, B, A, S, with S as the highest rank. Every hero can eventually reach S; all hero titles are visible from Rank C.
 - **Rank stat budgets:** Current starting baseline: C 90, B 105, A 120, S 140 total Power + Magic + Focus.
-- **Level cap:** Initially 100. Normal level growth is linear, with separate 10-level breakthroughs.
-- **10-level breakthroughs:** At levels 10–100, a breakthrough applies a 10% multiplicative increase to current base stats and increases future per-level growth by 10% again, compounding over time.
+- **Level ceiling:** Configurable; current star artwork supports progression through 180. Normal level growth is linear, with separate 10-level breakthroughs.
+- **10-level breakthroughs:** At every released ten-level milestone, a breakthrough applies a 10% multiplicative increase to current base stats and increases future per-level growth by 10% again, compounding over time.
 - **Aspect level materials:** Five tiers for each of five Aspects (25 variants), with a new tier every 20 levels.
 - **Hero enhancement:** One shared eight-node path used by every hero: +10% Primary Attribute, +10 percentage points Effect Accuracy, +10% Health, +1 Turn to statuses applied, +10% Primary Attribute, +10 percentage points Effect Resistance, +10% Defence and increased Ultimate gauge gain. Values/edge cases remain subject to tuning.
 - **Skill progression:** Basic Attack and Ultimate each have their own eight sequential nodes, using shared templates. Nodes 1/5 improve coefficients; 3/7 improve status chance or a numerical fallback; 2/4/6/8 adjust Ultimate gauge gained or required. Attribute-specific skill manuals have four volumes, each covering two nodes.
