@@ -561,3 +561,6 @@
 @media (max-width: 1050px) { .hero-overview-skills { grid-template-columns: 1fr; } }
 
 .hero-overview-screen{background:repeating-linear-gradient(135deg,transparent 0 48px,#ffffff08 48px 49px),linear-gradient(90deg,#101b2944,#101b29ee 65%),var(--hero-background) center/cover no-repeat}.hero-overview-portrait{background:radial-gradient(ellipse at 50% 70%,transparent 20%,#101b2955 85%),var(--hero-background) center/cover no-repeat}.hero-overview-portrait::before,.hero-overview-portrait::after{border-color:color-mix(in srgb,var(--hero-aspect) 65%,transparent)}.hero-overview-data{background:linear-gradient(145deg,#172635e8,#101b29f5)}.hero-overview-skill{background:linear-gradient(135deg,var(--hero-aspect-soft),#142031 65%)}
+
+/* Keep the full overview canvas dark and textured; reserve brighter art for the portrait. */
+.hero-overview-screen { background-color: #101b29; background-image: repeating-linear-gradient(135deg, transparent 0 42px, #ffffff09 42px 43px), radial-gradient(ellipse at 12% 18%, var(--hero-aspect-soft), transparent 60%), linear-gradient(120deg, #101b29b8, #101b29f5 72%), var(--hero-background, none); background-size: auto, cover, cover, cover; background-position: center; background-repeat: repeat, no-repeat, no-repeat, no-repeat; border: 1px solid color-mix(in srgb, var(--hero-aspect) 40%, transparent); }
