@@ -41,6 +41,7 @@ import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastContext.js'
 import { getTimestamp } from '../../utility/time.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
+import HeroOverviewPanel from './HeroOverviewPanel.jsx'
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
@@ -95,7 +96,7 @@ function HeroHall({ tab }) {
   const { state: gameState, dispatch } = useGame()
   const ownedHeroIds = gameState.heroes.ownedHeroIds
   const [heroStates, setHeroStates] = useState(() => demoHeroes.map(hero => ({
-    ...hero, level: 1, experience: 0, breakthroughs: 0, enhancements: [],
+    ...hero, level: 1, experience: 0, breakthroughs: 0, enhancements: [], basicSkillUpgrades: [], ultimateSkillUpgrades: [],
     equipment: { Weapon: 'Unassigned', Armour: 'Unassigned', Accessory: 'Unassigned', Relic: 'Unassigned' },
   })))
   const [selectedId, setSelectedId] = useState(() => ownedHeroIds[0] ?? 'tessa')
@@ -192,25 +193,22 @@ function HeroHall({ tab }) {
   }
 
   if (tab === 'Overview') {
+    const currentAssignment = gameState.sanctuary?.buildings?.find(building =>
+      building.workspaces?.some(workspace => workspace.assignedHeroId === selectedHero.id)
+    )
+    const assignedBuildingName = currentAssignment
+      ? buildings.find(building => building.id === currentAssignment.buildingId)?.name
+      : null
+
     return (
       <div className="building-stack">
-        <SectionHeading title={selectedHero.name + ' — ' + selectedHero.title} detail="Hero overview and combat attributes." />
-        <Paper tone="soft" className="hero-selected-panel">
-          <div className="hero-selected-panel__header">
-            <div className="hero-profile-heading"><span className={'hero-card__portrait aspect-' + selectedHero.aspect.toLowerCase()}>{selectedHero.name.slice(0, 1)}</span>
-              <div><span className="building-eyebrow">{selectedHero.rank}-RANK · {selectedHero.aspect.toUpperCase()} ASPECT</span><h3 className="font-accent">{selectedHero.name} — {selectedHero.title}</h3><p>{selectedHero.role}</p></div>
-            </div><Badge variant="gold">Lv. {selectedHero.level}</Badge>
-          </div>
-          <div className="building-stat-grid">
-            <StatCard label="Power" value={selectedHero.power} icon={<Shield size={16} />} />
-            <StatCard label="Magic" value={selectedHero.magic} icon={<Sparkles size={16} />} />
-            <StatCard label="Focus" value={selectedHero.focus} icon={<Gem size={16} />} />
-            <StatCard label="Health" value={selectedHero.health.toLocaleString()} icon={<Heart size={16} />} />
-            <StatCard label="Defence" value={selectedHero.defence} icon={<Shield size={16} />} />
-            <StatCard label="Speed" value={selectedHero.speed} icon={<ArrowUpRight size={16} />} />
-          </div>
-          <div className="hero-overview-meta"><p><strong>Primary Attribute:</strong> {selectedHero.primary}</p><p><strong>Ideal workplace:</strong> {selectedHero.workplace}</p><p><strong>Level:</strong> {selectedHero.level} / 100 · <strong>Breakthroughs:</strong> {selectedHero.breakthroughs}</p></div>
-        </Paper>
+        <HeroOverviewPanel
+          hero={selectedHero}
+          ownedCount={ownedHeroStates.length}
+          totalCount={demoHeroes.length}
+          assignedBuildingName={assignedBuildingName}
+          enhancementCount={selectedHero.enhancements.length}
+        />
         {renderRoster()}
       </div>
     )
