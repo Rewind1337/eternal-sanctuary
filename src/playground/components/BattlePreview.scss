@@ -48,3 +48,7 @@
 @keyframes battle-unit-enter { from { opacity:0; transform:translateY(4px); } to { opacity:1; transform:translateY(0); } }
 
 .battle-preview[data-reduced-motion="true"] .battle-unit { animation:none; }
+
+.battlefield { background: linear-gradient(#101b2944, #101b29aa), url('../../assets/battlefields/verdant.webp') center / cover no-repeat; }
+.battle-unit__art { display: flex; justify-content: center; filter: drop-shadow(0 5px 5px #0007); }
+.battle-unit__statuses img { vertical-align: middle; }
