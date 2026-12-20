@@ -34,24 +34,43 @@ more smaller views of the exact same subject, separated by whitespace so they
 can be cropped into separate files later.
 
 CHARACTER SHEET LAYOUT — append to each of the 25 hero prompts:
-"Create one landscape 3:2 multi-use character asset sheet. Use a genuinely
-transparent background if the generation workflow supports alpha. On the LEFT,
-place one large full-body three-quarter-view depiction of the character,
-occupying about 60% of the canvas. Show the complete silhouette, head, hands,
-held equipment and feet; do not crop the main figure. On the RIGHT, place a
-separate head-and-shoulders portrait in the upper area and a larger face
-close-up in the lower area. Both smaller views must depict the exact same
-character with identical facial features, hair, outfit, accessories and
-colours as the full-body figure. Keep all views separated by generous blank
-space, with no borders, captions, labels or divider lines. The main figure
-must be suitable for cropping as full art or a battle sprite; the upper bust
-is suitable for a hero portrait; the lower close-up is suitable for a face
-avatar or dialogue portrait. All three views must be fully visible and
-consistent."
+"Create ONE landscape 3:2 PNG character asset sheet with a real RGBA alpha
+channel. All space outside the three isolated character drawings must be
+fully transparent (alpha=0), including the gaps and all four corners. Enable
+the generator's transparent-background/alpha output option explicitly.
+Do not depict transparency as checkerboard tiles or a flat coloured backdrop.
 
-BUILDING SHEET LAYOUT — append to each of the eight building prompts:
+LEFT (approximately 55–60% of canvas width, full height): one large complete
+full-body hero illustration, in a natural heroic three-quarter pose, facing
+slightly toward the viewer. Keep the entire silhouette, equipment, head,
+hands and feet inside this region, with a transparent safety margin.
+
+UPPER RIGHT (remaining 40–45% width, top half): one smaller complete
+FULL-BODY SIDE-PROFILE combat sprite of the same hero facing RIGHT, exactly
+90 degrees lateral to the camera. Show the side of the head, nose, torso,
+hips and feet in profile, not a front view, three-quarter angle, bust or
+headshot. Use a compact neutral battle-ready idle stance, legs/feet visible,
+held equipment included and no attack effects. Preserve readable proportions
+and the character's silhouette; do not make a chibi version. This is the
+actual side-on combat unit, which may be mirrored in-game for enemies.
+
+LOWER RIGHT (remaining width, bottom half): one enlarged head-and-shoulders
+avatar/face close-up, facing the viewer or slightly three-quarter. Keep the
+head, hair, crown or other defining face details wholly inside the crop.
+
+Exactly three views of the SAME individual, with identical anatomy, face,
+hair, outfit, accessories, weapon design and colours. Match bold clean dark
+outlines, flat colour fills, one or two hard-edged cel shadows, simplified
+shapes, and the same slightly stylized fantasy comic-book proportions across
+all three views. Each drawing is independently crop-ready: no overlap, no
+connecting lines, no grid, no panels, no cast shadows or scenery. Reject
+outputs with opaque background pixels or with anything except full-body
+side profile in the upper-right. Export PNG with true transparency; if alpha
+is unsupported, use a workflow that supports it rather than faking it."
+
+BUILDING SHEET LAYOUT — append to each of the ten building prompts:
 "Create one landscape 4:3 multi-use building asset sheet on a transparent
-background if possible. Place the complete isolated building in a three-
+background with actual alpha transparency. Place the complete isolated building in a three-
 quarter view on the LEFT, occupying about 70% of the canvas. Keep the roof,
 foundation and architectural silhouette fully inside the frame. On the RIGHT,
 include one separate close-up of the entrance/sign area and one separate
@@ -63,18 +82,26 @@ ITEM SHEET LAYOUT — append to each item/material prompt:
 "Create one landscape 3:2 isolated item asset sheet. Place one large, complete
 view of the item on the LEFT and a separate enlarged detail view of that exact
 same item on the RIGHT. The object must have a simple, strong silhouette and
-be fully visible with safe margins. Transparent background if supported;
-otherwise use one perfectly flat, uniform background colour that is easy to
-remove. No hands, characters, display stands, inventory slots, labels, text,
+be fully visible with safe margins. Use actual transparent PNG alpha; do not substitute a flat colour or checkerboard. No hands, characters, display stands, inventory slots, labels, text,
 letters, numbers, UI or watermark."
 
 GLOBAL NEGATIVE PROMPT
 ----------------------
-No words, letters, numbers, logos, watermark, UI elements, frames, borders,
-card layouts, background scenery on isolated sprites, photorealism, 3D render,
-painterly brushwork, excessive gradients, excessive texture, micro-details,
-blurred silhouettes, cropped limbs, duplicate limbs, extra fingers, or
-inconsistent appearances between the views on one sheet.
+No words, letters, numbers, logos, watermarks, signatures, labels, UI,
+frames, borders, panels, divider lines, card layouts or decorative graphics.
+For isolated sprites: no opaque background of any colour, simulated
+transparency grid/checkerboard, white or gray matte, backdrop, scenery,
+floor, pedestal, contact shadow, halo behind the silhouette, floating debris
+or effects extending into another crop. Do not paint the preview grid into
+the image: empty canvas pixels must be genuinely transparent (alpha=0).
+Hero sheets: no bust, headshot, frontal or three-quarter pose in the upper
+right combat region; no cropped feet, cropped weapons, overlapping views,
+different costume, hairstyle, facial structure, colour palette or character
+between views, extra views, duplicate limbs, extra fingers, deformed anatomy.
+Avoid photorealism, 3D rendering, painterly brushwork, excessive gradients,
+texture, micro-details, noisy effects, blurry edges and low silhouette
+contrast. For explicitly opaque environment/background assets only, the
+sprite-only alpha, scenery and crop restrictions do not apply.
 
 ===================================================================
 1. HERO SPRITES — FIRST BATCH (25)
@@ -83,231 +110,135 @@ inconsistent appearances between the views on one sheet.
 Generate one image for each hero. Append the Character Sheet Layout and
 Global Negative Prompt to the concept prompt. Keep camera angle, sheet layout,
 line weight, shadow style and visual complexity consistent across all heroes.
+Set the actual generation background option to transparent, not just prompt
+text. Inspect the exported RGBA PNG: corner/gap alpha must be 0, and the
+upper-right view must be a complete right-facing combat profile. Retain the
+original sheet as a source asset and crop the three regions separately.
 
 01. Tessa — Seedkeeper
 Aspect: Verdant | Rank: C | Primary Attribute: Magic
 Prompt:
-"A gentle young conservatory apprentice and seed cultivator. Practical
-gardener's clothing with a short leafy mantle, a small seed satchel, gardening
-gloves and one carefully tended glowing seedling held in her hands. Her design
-should feel kind, approachable and inexperienced but quietly magical. Fresh
-fern green, warm cream and natural brown accents. Keep the silhouette simple
-and readable; the seedling is her identifying visual motif, not a large weapon."
+"A gentle young adult conservatory apprentice who coaxes stubborn seeds into life. Kind oval face, chestnut bob with one small leaf hairclip; practical cream gardener's tunic, short fern-green leafy mantle, brown seed satchel, gardening gloves and sturdy ankle boots. Hold one small luminous seedling cupped in both hands as her only magical focus. Approachable beginner botanical mage; fresh fern green, cream and warm earth brown. Compact silhouette; keep the seedling and satchel recognizable in the right-facing profile."
 
 02. Garrick — Thornrunner
 Aspect: Verdant | Rank: B | Primary Attribute: Power
 Prompt:
-"A woodland trail-guardian and skilled archer wearing durable travel leathers,
-a practical hood or shoulder mantle made from layered leaves, a recurved bow
-and a compact trail-forager pack. Add subtle thorn and bramble details without
-making the outfit bulky. Calm outdoor competence. Forest green, muted leather
-brown and restrained natural accents."
+"A weathered woodland trail-guardian and skilled adult archer. Rugged face with short brown beard, dark swept hair beneath a practical leaf-lined hood, forest-green shoulder mantle, durable brown travel leathers, boots, compact trail-forager pack and quiver. Carry a distinct recurved wooden bow, with a subtle thorn-like curve, fully visible in every full-body depiction. Calm outdoor competence; muted forest green, leather brown and cream. Side profile holds the bow low in a compact ready stance, not drawn."
 
 03. Elowen — The Briar Matron
 Aspect: Verdant | Rank: A | Primary Attribute: Magic
 Prompt:
-"A refined thornweaver and botanical guardian whose clothing blends elegant
-robes with living hedge motifs. Controlled thorned vines coil around a
-decorative staff or one forearm, shaped into precise protective patterns
-rather than wild overgrowth. Composed, mature and authoritative. Deep green,
-pale botanical highlights and restrained rose-thorn accents."
+"A composed, mature thornweaver and botanical guardian. Angular face, swept dark hair streaked silver, a small thorn-shaped hair ornament, elegant deep-green layered robes with pale botanical trim and rose-thorn accents. Carry a slender staff shaped from a single curved briar, with a controlled loop of living thorned vine around its tip; clear, precise and protective rather than wild growth. Keep robe hem, staff and feet readily distinguishable in side view. Refined, authoritative silhouette."
 
 04. Moss — Keeper of the Old Root
 Aspect: Verdant | Rank: A | Primary Attribute: Power
 Prompt:
-"A patient ancient guardian formed from thick bark, moss, old roots and sturdy
-wooden plates. Broad, durable silhouette with root-like arms, a calm face
-suggested by natural wood shapes and small patches of soft greenery. His body
-should feel like a living protector, not a human wearing wooden armour. Moss
-green, bark brown and muted stone tones."
+"A patient ancient living tree guardian formed entirely of thick bark, sturdy wooden plates, moss and old roots, never a human in armour. Broad torso, massive root-like fists, short sturdy root feet, small gentle amber eyes set into a calm bark face, moss on shoulders and crest. Asymmetrical natural bark shapes, moss green and warm bark brown with muted stone accents. Compact durable bruiser silhouette, no weapon or detached branches. In profile show the distinct bark nose, thick chest, fists and both root feet."
 
 05. Vaela — Heart of the First Grove
 Aspect: Verdant | Rank: S | Primary Attribute: Magic
 Prompt:
-"An ancient spirit embodying the first living grove. Regal but natural, with a
-graceful humanoid spirit silhouette, flowing leaf-like garments, luminous
-branches and controlled living vines framing her form. Suggest enormous age
-and power without making the design crowded. Rich forest green, soft verdant
-light and a few warm golden natural details. The origin of a sacred grove,
-not a generic forest fairy."
+"An ancient female-presenting spirit embodying the first living grove. Regal graceful humanoid with a serene mature face, emerald leaf-like long hair, a clearly defined crown of two short luminous branching antlers, flowing layered leaf garments and a slender living-wood scepter tipped with a golden seed. Rich forest green, pale verdant highlights and restrained natural gold. Immense age and sacred presence, not a generic fairy; no wings. Keep vines attached to the costume and the full figure grounded, including feet, so the profile remains crop-ready."
 
 06. Neri — Little Wave
 Aspect: Tidal | Rank: C | Primary Attribute: Magic
 Prompt:
-"A cheerful dockside runner and tidepool gatherer. Lightweight harbour clothes
-suited to running along wet docks, rolled sleeves, a small messenger pouch,
-simple waterproof boots and a tiny shell or tidepool collection container.
-Add a subtle curling-water motif around one hand. Bright teal-blue, sea foam,
-weathered rope and warm neutral accents. Lively and uncomplicated."
+"A cheerful adult dockside runner who knows every tide pool. Short sea-dark hair, light teal harbour tunic with rolled sleeves, sea-foam neck scarf, messenger pouch, simple waterproof boots and a tiny shell charm. One small curling-water motif cupped close to the hand, as a simple contained magical focus. Bright teal-blue, weathered rope tan and warm neutrals. Lively, uncomplicated silhouette with clearly visible feet and pouch in the combat profile."
 
 07. Corin — Harbour Breaker
 Aspect: Tidal | Rank: B | Primary Attribute: Power
 Prompt:
-"A practical harbour escort and protective spear-user. Sturdy coastal work
-clothing reinforced with functional leather and light armour, a long spear and
-a weighted fishing net carried as practical equipment. Watchful defensive
-stance, like someone protecting a crew in rough water. Deep teal, weathered
-navy, rope tan and steel details."
+"A practical harbour escort and protective spear-user. Weathered adult face, short dark hair, sturdy teal/navy coastal work clothing reinforced with functional leather and light steel shoulder armour, rope-tan belts and boots. Hold a long plain spear and carry a neatly bundled weighted fishing net secured at the hip. Watchful, defensive stance; no ornate knight armour. Keep the spear within its crop, held nearly upright, and net recognizable in profile."
 
 08. Maelis — Voice of the Undertow
 Aspect: Tidal | Rank: A | Primary Attribute: Magic
 Prompt:
-"An elegant current-dancer who commands water through fluid movement. Flowing
-layered garments and ribbon-like water streams spiral around her without
-obscuring her body or face. Controlled, graceful stance, capable of affecting
-an entire enemy formation. Teal-blue, sea-glass highlights and darker ocean
-accents. Humanoid current dancer, not mermaid anatomy."
+"An elegant current-dancer who commands water with fluid movement. Serene face, long dark teal hair tied into a flowing low tail, layered sea-glass and teal-blue garments, dark ocean accents, simple wave-shaped jewellery. A small attached ribbon of water curves close to one forearm, never a background effect. Graceful humanoid with two legs and feet; no mermaid anatomy. Keep hair, ribbons and costume consistent in all views, compact profile ready pose."
 
 09. Rook — The Saltwind Duelist
 Aspect: Tidal | Rank: A | Primary Attribute: Focus
 Prompt:
-"A fast coastal salvager and precision duelist. Weatherproof light clothing,
-asymmetric salvager straps, a hooked blade, a few recovered metal trinkets
-and a wind-worn scarf or coat-tail. Dynamic but compact stance, ready to dart
-in and strike one opponent. Salt-washed teal, dark leather, steel and pale
-sand accents."
+"A fast adult coastal salvager and precision duelist, with a sharp alert face, wind-tousled dark hair, weatherproof light salt-washed teal clothing, asymmetric straps, a short scarf, dark leather boots and pale sand accents. One distinctive hooked steel blade and a few practical recovered metal trinkets. Compact athletic silhouette; profile clearly shows blade held low, ready to strike, without motion trails."
 
 10. Maren — Crown of the Deep
 Aspect: Tidal | Rank: S | Primary Attribute: Magic
 Prompt:
-"A deep-sea oracle carrying the presence of a leviathan. Regal oceanic
-garments with layered fin-like and wave-like forms, a controlled mantle
-suggesting a massive sea creature behind her, and a subtle crown or crest
-shaped by deep currents. Imposing and ancient, not a mermaid or pirate. Deep
-ocean blue, teal, dark sea green and small bioluminescent highlights."
+"A regal ancient deep-sea oracle carrying the presence of a leviathan. Cool composed face, dark sea-green hair, a restrained fin-shaped crown, layered ocean-blue garments with compact fin-like shoulder forms, and a short sea-glass oracle staff. Deep ocean blue, teal, dark sea green, tiny bioluminescent highlights intrinsic to costume. Imposing and strange without mermaid anatomy, pirate styling, separate sea creature or giant backdrop mantle. Full humanoid silhouette with feet visible in profile."
 
 11. Pip — Sparkspark
 Aspect: Machine | Rank: C | Primary Attribute: Focus
 Prompt:
-"An enthusiastic scrap tinkerer with practical workshop clothes, oversized
-tool pockets, goggles pushed up on the head, mismatched gloves and a small
-hand-built spring-loaded gadget. A few safe sparks and copper coils show
-inventiveness. Slightly chaotic but charming silhouette. Steel grey, copper,
-warm brass and small electric-blue accents; avoid modern sci-fi armour."
+"An enthusiastic adult scrap tinkerer, short tousled hair, bright expressive face, goggles pushed up on the head, practical workshop clothes with oversized tool pockets, mismatched gloves and sturdy boots. Carry one small hand-built spring-loaded gadget with a simple copper coil; any tiny spark is contained within the gadget silhouette. Warm stone-grey, copper, brass and muted electric blue accents. Charming ingenious silhouette, not modern science fiction."
 
 12. Dax — Ironhand
 Aspect: Machine | Rank: B | Primary Attribute: Power
 Prompt:
-"A broad-shouldered foundry worker turned frontline bruiser. Heavy practical
-smithing apron, reinforced work boots, protective forearm guards and a large
-industrial hammer adapted for combat. A real craftsperson who is physically
-strong, not a polished knight. Gunmetal, forged iron, dark leather and copper."
+"A broad-shouldered foundry worker turned bruiser. Rugged adult face, cropped hair, a heavy dark smithing apron over a rolled-sleeve work shirt, reinforced boots, protective forearm guards and one large industrial hammer adapted for combat. Warm charcoal-grey forged iron, worn brown leather and muted copper. Strong practical craftsperson, not polished knight. Profile shows hammer held low or close to the body, with complete head and feet."
 
 13. Vexa — The Copper Hound
 Aspect: Machine | Rank: A | Primary Attribute: Focus
 Prompt:
-"A sharp-eyed field engineer and technical disruptor. A compact precision
-targeting rig with lenses, articulated measuring arms or a small mechanical
-hound-like device, worn over practical engineer clothing. Copper fasteners,
-tool belt and a precise analytical pose. Copper, gunmetal, muted cream and
-small signal-blue details. Technical but not overloaded with machinery."
+"A sharp-eyed adult field engineer and technical disruptor. Sleek cropped hair, one precision lens over an eye, fitted practical engineer coat, compact copper targeting rig worn on a forearm, tool belt and dark sturdy boots. Precise analytical pose; warm stone-grey, muted copper, cream and small signal-blue details. Keep the rig attached and clearly readable in the side profile, no detached helper or extra machinery."
 
 14. Orla — The Brass Bastion
 Aspect: Machine | Rank: A | Primary Attribute: Power
 Prompt:
-"A protective brass automaton built to guard a workshop. Clearly constructed
-non-human silhouette with sturdy brass plates, visible joints, a broad
-protective torso and a calm guardian-like face or mask. Slow, dependable,
-defensive proportions rather than agile ones. Restrained copper and dark
-steel details. No guns or modern robotics."
+"A protective brass workshop automaton. Nonhuman broad torso, sturdy rounded brass plates, visible simple mechanical joints, thick legs and feet, calm guardian mask with two small luminous eyes. One broad integrated forearm shield, not a separate prop. Weathered brass, warm stone-brown, muted copper and dark steel. Slow, dependable, defensive silhouette; the side view must show face depth, torso and integrated guard. No guns or modern robotics."
 
 15. Axiom — The Everturning
 Aspect: Machine | Rank: S | Primary Attribute: Focus
 Prompt:
-"An ancient self-maintaining engine in a mobile humanoid or construct form.
-Precise interlocking rings, rotating mechanical segments, carefully aligned
-plates and a central core that suggests calculations continuing across ages.
-Timeless, powerful and unnervingly efficient silhouette. Aged gunmetal,
-copper, antique brass and a controlled cool luminous core. No modern screens,
-computers, text or sci-fi circuitry."
+"An ancient self-maintaining humanoid engine. Precision interlocking rings built into a compact central chest core, aligned aged metal plates, articulated limbs, sturdy mechanical feet and a simple angular sensor-mask. Antique brass, warm stone-grey, muted copper and a contained cool luminous core. Timeless and unnervingly efficient. All rings remain attached to the body; no floating machinery, modern screens, text, circuitry or sci-fi setting."
 
 16. Nox — Gloamling
 Aspect: Hollow | Rank: C | Primary Attribute: Magic
 Prompt:
-"A quiet lantern keeper who tends paths disappearing into mist. A modest
-travel cloak, a hood or scarf, a small old lantern containing a faint violet
-glow and practical boots. Fragile, understated and slightly mysterious rather
-than frightening. Smoky violet, charcoal, muted plum and a small pale glow."
+"A quiet adult lantern keeper tending mist-bound paths. Fragile understated face, dark hair partly covered by a modest smoky-violet hooded travel cloak, plum scarf, charcoal clothing and practical boots. Carry one small antique lantern containing a faint purple glow. Mysterious, not frightening; simple recognizable shape. Keep lantern contained and visible beside the body in the right-facing profile, with no trailing mist."
 
 17. Sable — The Quiet Step
 Aspect: Hollow | Rank: B | Primary Attribute: Focus
 Prompt:
-"A masked courier who moves through forgotten passages unnoticed. Lightweight
-travel clothing, a distinctive simple mask, quiet soft-soled boots, a compact
-message case and a short practical blade kept secondary to the courier role.
-Charcoal, muted violet and faded grey with one restrained luminous accent.
-Stealth and precision, not an aggressive assassin."
+"A masked adult courier who moves through forgotten passages. Distinct simple half-mask, dark cropped hair, lightweight charcoal travel clothing with muted violet accents, soft boots, a compact message case and a short practical sheathed blade. Stealth and precision rather than an aggressive assassin. Clean readable silhouette; preserve exact mask, case and blade placement in the right-facing stance."
 
 18. Ilyra — The Unwritten
 Aspect: Hollow | Rank: A | Primary Attribute: Magic
 Prompt:
-"An occult archivist who weakens the resistance of hidden things. Layered
-scholar robes, suspended paper fragments, an open tome and thin violet
-ink-like ribbons that erase or dissolve into the air. Composed, observant
-expression; combine scholarship with unsettling void magic. Deep violet,
-ink black, parchment and soft lilac highlights."
+"An occult archivist with a composed observant face, dark hair in a tidy high knot, layered ink-black and deep-violet scholar robes, parchment trim and soft lilac highlights. Carry a compact open tome, with a thin contained ink-like curl near its pages; no detached papers or legible writing. Scholarly unsettling void mage; keep the tome, robe outline and feet visible in lateral combat stance."
 
 19. Dorian — Keeper of the Empty Name
 Aspect: Hollow | Rank: A | Primary Attribute: Focus
 Prompt:
-"A wandering spirit medium carrying abandoned names. Travel-worn robes or a
-long coat decorated with small blank name-tags, sealed keepsakes and spectral
-charms. A few translucent wisps gather near one hand. Empathetic and
-contemplative, not sinister. Muted indigo, charcoal, weathered parchment and
-violet spectral light."
+"A wandering empathetic spirit medium with a contemplative adult face, weathered dark hair, a muted indigo-charcoal long travel coat, small blank keepsake tags and a compact charm bundle. One sealed spectral talisman held close in the hand, a tiny violet glow within it. Weathered parchment accents; solemn rather than sinister. Keep every accessory attached and the feet visible, no floating ghosts or trailing fog."
 
 20. Veyra — The Last Silence
 Aspect: Hollow | Rank: S | Primary Attribute: Magic
 Prompt:
-"A mysterious sovereign of the Hollow, associated with the silence remaining
-after the world forgets something ever existed. Regal elongated silhouette
-with layered void-dark garments, elegant negative-space motifs and a few
-precise luminous violet accents. Immense and quiet rather than monstrous.
-Avoid generic skull motifs and excessive spikes."
+"A quiet mysterious sovereign of the Hollow. Regal elongated humanoid silhouette, serene enigmatic face with pale violet eyes, dark flowing hair, angular void-dark garments and restrained precise luminous violet seams. A small elegant crescent-shaped crown and one slender dark ceremonial focus. Immense and quiet, not monstrous. No skulls, excess spikes, trailing smoke, wings or floating backdrop ornaments. Compact lateral full-body silhouette, feet included."
 
 21. Lumi — Little Dawn
 Aspect: Radiant | Rank: C | Primary Attribute: Magic
 Prompt:
-"A young shrine attendant who tends lanterns and helps visitors find their
-way at night. Simple shrine clothing, a small lantern, a warm scarf and a
-gentle welcoming expression. A tiny glow of golden light illuminates her
-hands. Warm cream, soft gold, pale amber and restrained white. Simple,
-approachable and suitable for a low-rank support hero."
+"A gentle young adult shrine attendant tending lanterns and guiding visitors. Friendly round face, short honey-brown hair with a simple pale ribbon, warm cream shrine clothing, soft-gold scarf, pale amber trim and practical shoes. Carry one small lantern with its warm light contained inside. Simple approachable support hero; keep lantern and feet distinguishable in right-facing full-body stance."
 
 22. Aric — Dawnbound
 Aspect: Radiant | Rank: B | Primary Attribute: Power
 Prompt:
-"A watchful gate guardian whose sun-marked shield projects a protective ward.
-Practical guard armour, a large shield with a clean solar emblem and a simple
-sword or defensive weapon. Strong grounded stance, visibly protective rather
-than aggressive. Warm gold, ivory, muted bronze and weathered steel."
+"A watchful adult gate guardian. Strong grounded build, cropped light-brown hair, practical ivory-and-bronze guard armour, weathered steel boots, a large shield with a clean abstract solar emblem and one simple sword. Warm gold, ivory and muted bronze. Protective rather than aggressive; use a compact profile stance with shield and sword held close, without obscuring the entire silhouette."
 
 23. Eira — The Golden Verse
 Aspect: Radiant | Rank: A | Primary Attribute: Focus
 Prompt:
-"A scribe of radiant scripture who records old prayers and turns their meaning
-into focused beams of light. Scholar garments, a compact scroll case, a
-scripture tablet or floating pages, and thin golden lines of light forming
-precise geometric verses around her hands. Ivory, parchment, warm gold and
-restrained amber. No readable writing or letters."
+"A radiant scripture scribe who turns old prayers into precise beams of light. Thoughtful adult face, neat auburn hair, ivory scholar garments with warm-gold and amber geometric trim, a compact scroll case and one small scripture tablet decorated only with abstract geometric marks. No readable writing or separate floating pages. Keep tablet and feet visible in a compact right-facing stance."
 
 24. Serin — Hands of Morning
 Aspect: Radiant | Rank: A | Primary Attribute: Magic
 Prompt:
-"A travelling healer who visits remote settlements with practical medicine
-and restorative magic. Comfortable travel robes, a medical satchel, herb
-pouches, bandages and a warm, competent expression. A gentle golden healing
-glow surrounds one hand. Cream, soft gold, muted green and natural leather.
-A healer and field medic, not a ceremonial priestess."
+"A travelling healer with a warm competent adult face, tied-back brown hair, comfortable cream travel robes, muted green trim, golden clasp, practical leather shoes, medical satchel, herb pouches and neat fabric bandages. Hold a small golden restorative focus with contained glow. A field medic, never a heavily ceremonial priestess. Keep the satchel and hands clearly readable in side profile."
 
 25. Solenne — The First Light
 Aspect: Radiant | Rank: S | Primary Attribute: Magic
 Prompt:
-"A herald of the first sunrise who marks priority targets and sustains allies.
-An elegant, commanding figure with layered sunrise-inspired garments, a
-radiant crest or halo-like ornament, flowing golden light and delicate solar
-patterns. Majestic and hopeful, not excessively ornate. Rich gold, warm ivory,
-pale amber and a few bright dawn highlights."
+"A commanding herald of the first sunrise. Serene mature face, golden hair, compact radiant crest attached to the head, elegant layered sunrise-inspired garments, simple solar embroidery and a graceful ceremonial staff with an amber sun-shaped tip. Rich gold, warm ivory, pale amber and restrained dawn highlights. Majestic and hopeful, not excessively ornate; no separate halo, wings, floating solar disk or environment glow. Profile shows complete figure, staff and feet."
 
 ===================================================================
 2. BUILDING SPRITES — TEN SANCTUARY BUILDINGS
@@ -533,6 +464,37 @@ window and a softly lit study desk. Keep details toward the edges and leave
 space for research panels. Stylized 2D cel-shaded fantasy background, no
 readable book text, no characters, no UI."
 
+22–26. Hero Preview — Five Aspect Backdrops (separate opaque images)
+
+Shared prompt (append exactly one variant below):
+"Create one opaque, full-bleed portrait 3:4 hero-preview background for
+Eternal Sanctuary, a stylized 2D cel-shaded fantasy game. This is a quiet
+backdrop for a separately layered full-body hero, NOT a landscape illustration
+or UI card. Flat broad tonal shapes, a restrained monochromatic aspect
+palette, subtle lighter central field and darker outer edges. Keep the
+entire central 65% calm and nearly empty, including the bottom; place only
+a few simplified low-contrast aspect motifs at the outer edges/corners.
+No characters, animals, buildings, objects, floor, horizon, focal object,
+text, symbols, labels, borders, frames, UI, heavy textures, complex scenery
+or intense light effects. Use the same composition and visual density for
+all five aspects. Fully opaque background; soft restrained colour variation
+is intentional for these backgrounds."
+
+Verdant:
+"Deep forest and fern green (#39794D), soft sage middle field, two or three broad low-contrast leaf silhouettes and gentle root curves at the outer corners. Quiet living-grove ambience."
+
+Tidal:
+"Deep ocean teal and muted blue (#287F9D), soft sea-glass middle field, two or three broad low-contrast flowing wave arcs and subtle current curves at the outer corners. Calm water ambience."
+
+Machine:
+"Warm weathered stone brown-grey (#655547), muted copper (#B58B68) and sand-stone (#B9A58A) middle field, a few broad low-contrast geometric panel seams and partial cog-like arcs at the outer corners. Quiet crafted-mechanism ambience."
+
+Hollow:
+"Deep void purple (#302043) and muted violet (#B48BEF), soft smoky violet middle field, a few broad low-contrast wisps and gently broken abstract arcs at the outer corners. Quiet mysterious void ambience."
+
+Radiant:
+"Warm ochre and golden yellow (#EBC44A), soft amber-ivory middle field, a few broad low-contrast rays and partial arcs of sunrise light at the outer corners. Quiet luminous dawn ambience."
+
 ===================================================================
 4. RESOURCE AND ITEM SPRITES
 ===================================================================
@@ -726,7 +688,7 @@ Enemy sprite template:
 "Create one multi-use asset sheet for [ENEMY NAME], a [ENEMY TYPE] aligned
 with [ASPECT OR THEME]. Main view: full creature or construct, complete
 silhouette, readable battle stance, isolated on transparent background.
-Upper-right: consistent head-and-shoulders view. Lower-right: close-up of
+Upper-right: complete right-facing side-profile combat sprite. Lower-right: close-up of
 the face, mask or defining core. Stylized 2D fantasy RPG comic-book /
 cel-shaded art, strong dark outer contour, simplified anatomy, one or two
 shadow tones, minimal texture. Keep every view consistent and crop-ready.
@@ -735,7 +697,7 @@ Use the Character Sheet Layout. No scenery, text, UI, labels or watermark."
 Boss sprite template:
 "Create one multi-use boss asset sheet for [BOSS NAME]. Main left view is a
 full-body, imposing but readable boss creature or construct with clear
-silhouette and scale cues. Upper-right bust view and lower-right face/core
+silhouette and scale cues. Upper-right full-body right-facing combat profile and lower-right face/core
 close-up depict the exact same design. Stylized 2D cel-shaded fantasy game
 art, bold silhouette contour, simplified large shapes, controlled detail,
 transparent background, crop-ready views, no scenery, text, UI, labels or
@@ -745,7 +707,7 @@ Companion sprite template:
 "Create one multi-use companion asset sheet for [COMPANION NAME], a small
 magical companion associated with [ASPECT / THEME]. Main left view shows
 the entire creature, including tail, wings, ears or other appendages.
-Upper-right shows a consistent bust portrait; lower-right shows its face
+Upper-right shows a full-body right-facing combat profile; lower-right shows its face
 close-up. Cute, distinctive and readable at small size without becoming
 overly detailed. Stylized 2D fantasy comic-book / cel-shaded art, bold dark
 contour, flat colours, one or two shadows, transparent background, crop-ready
@@ -763,8 +725,7 @@ Future equipment prompt template:
 "One fantasy RPG [EQUIPMENT SLOT] item: [ITEM NAME / CONCEPT]. The object
 must have a clean, recognizable silhouette and be fully visible. Stylized 2D
 comic-book / cel-shaded fantasy game art, bold dark outline, simplified
-materials, one or two hard-edged shadow tones, restrained detail. Transparent
-background if supported. One large item view on the left and a separated
+materials, one or two hard-edged shadow tones, restrained detail. True transparent PNG alpha. One large item view on the left and a separated
 close-up of its defining detail on the right, same exact item, no character,
 no display stand, no text, no UI, no watermark."
 
@@ -774,15 +735,16 @@ no display stand, no text, no UI, no watermark."
 
 1. First-batch heroes: 25 multi-use character sheets. These are immediately
    reusable for roster, hero detail, portraits and battle sprites.
-2. Ten sanctuary buildings: one multi-use sheet per building.
-3. Main Sanctuary panorama and Sanctuary Plaza background.
-4. Five Aspect battle arena backgrounds.
-5. The three Experience items, Aether and 25 Aspect material items.
-6. Three skill manual families (12 individual volumes) and 25 hero fragments.
-7. Campaign map, Harbour/Expedition background, Endless Descent background,
+2. Five Aspect hero-preview backdrops.
+3. Ten sanctuary buildings: one multi-use sheet per building.
+4. Main Sanctuary panorama and Sanctuary Plaza background.
+5. Five Aspect battle arena backgrounds.
+6. The three Experience items, Aether and 25 Aspect material items.
+7. Three skill manual families (12 individual volumes) and 25 hero fragments.
+8. Campaign map, Harbour/Expedition background, Endless Descent background,
    Summoning Hall and five Aspect Tower environments.
-8. Enemies and companions after their actual roster concepts exist.
-9. Equipment and additional sanctuary production resources after their
+9. Enemies and companions after their actual roster concepts exist.
+10. Equipment and additional sanctuary production resources after their
    underlying systems and item catalogues are designed.
 
 IMPLEMENTATION NOTE
@@ -796,6 +758,7 @@ Keep generated artwork separate from game data. Use stable asset IDs such as:
 - item.aspect.verdant.faint_shard
 - item.skill_manual.magic.vol_1
 - item.fragment.tessa
+- background.hero_preview.verdant
 - background.battle.verdant
 - background.tower.radiant
 
