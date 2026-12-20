@@ -113,3 +113,44 @@
     min-height: 0;
   }
 }
+
+.skill-upgrade-track {
+  --track-accent: #9eb8d4;
+  --track-accent-soft: rgba(158, 184, 212, 0.1);
+}
+
+.skill-upgrade-track--verdant { --track-accent: #a4c985; --track-accent-soft: rgba(139, 191, 111, 0.12); }
+.skill-upgrade-track--tidal { --track-accent: #83c6da; --track-accent-soft: rgba(93, 177, 205, 0.12); }
+.skill-upgrade-track--machine { --track-accent: #c3a17f; --track-accent-soft: rgba(168, 130, 95, 0.14); }
+.skill-upgrade-track--hollow { --track-accent: #b19bd8; --track-accent-soft: rgba(153, 126, 202, 0.13); }
+.skill-upgrade-track--radiant { --track-accent: #e7cd84; --track-accent-soft: rgba(216, 184, 99, 0.13); }
+
+.skill-upgrade-track .skill-upgrade-node.is-available {
+  border-color: color-mix(in srgb, var(--track-accent) 48%, transparent);
+  background: linear-gradient(145deg, var(--track-accent-soft), rgba(23, 35, 51, 0.88));
+}
+
+.skill-upgrade-track .skill-upgrade-node.is-available .skill-upgrade-node__top,
+.skill-upgrade-track .skill-upgrade-node.is-available > small {
+  color: var(--track-accent);
+}
+
+.skill-upgrade-track .skill-upgrade-node.is-previewed {
+  border-color: color-mix(in srgb, var(--track-accent) 42%, transparent);
+  background: linear-gradient(145deg, var(--track-accent-soft), rgba(19, 34, 43, 0.9));
+}
+
+.skill-upgrade-track .skill-upgrade-node.is-previewed .skill-upgrade-node__top,
+.skill-upgrade-track .skill-upgrade-node.is-previewed > small {
+  color: var(--track-accent);
+}
+
+.skill-upgrade-track__header .ui-badge {
+  border-color: color-mix(in srgb, var(--track-accent) 35%, transparent);
+  color: var(--track-accent);
+  background: var(--track-accent-soft);
+}
+
+.skill-upgrade-node__top span {
+  color: var(--track-accent);
+}
