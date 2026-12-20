@@ -35,7 +35,7 @@ function BuildingMarker({ building, onClick }) {
       <span className="building-marker__orb" aria-hidden="true">
         <span className="building-marker__shine" />
         <span className="building-marker__icon">
-          <Sprite name={'buildings:' + building.id} size={building.compact ? 20 : 32} />
+          <Sprite name={'buildings:' + building.id} size={building.compact ? 56 : building.size} />
         </span>
         {building.landmark && (
           <span className="building-marker__beacon">✦</span>
