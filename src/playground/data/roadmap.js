@@ -118,6 +118,11 @@ export const roadmapSections = [
         "id": "visual-responsive-audit",
         "label": "Verify responsive layouts, keyboard focus, modal focus return and narrow-screen tabs",
         "done": false
+      },
+      {
+        "id": "menu-theme-refresh",
+        "label": "Slate-gradient styling across profile, inventory, quests, mailbox, settings, modals and drawers",
+        "done": true
       }
     ]
   },
