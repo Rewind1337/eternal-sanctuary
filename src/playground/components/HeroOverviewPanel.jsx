@@ -35,9 +35,9 @@ function HeroOverviewPanel({
   ]
 
   return (
-    <div className={'hero-overview-screen aspect-' + hero.aspect.toLowerCase()}>
+    <div className={'hero-overview-screen aspect-' + hero.aspect.toLowerCase()} style={{ '--hero-background': `url(${getSpriteUrl('background', 'hero-preview/' + hero.aspect.toLowerCase())})` }}>
       <section className="hero-overview-identity">
-        <div className="hero-overview-portrait" style={{ backgroundImage: `url(${getSpriteUrl('background', 'hero-preview/' + hero.aspect.toLowerCase())})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
+        <div className="hero-overview-portrait">
           <div className="hero-overview-portrait__rings" aria-hidden="true" />
           <div className="hero-overview-portrait__figure">
             <Sprite name={'heroes:' + hero.id + '/' + hero.id + '_full'} size="100%" />
@@ -84,7 +84,7 @@ function HeroOverviewPanel({
         <div className="hero-overview-secondary-stats">
           {combatStats.map(stat => (
             <Paper tone="soft" className="hero-overview-stat" key={stat.label}>
-              <span>{stat.icon}</span><small>{stat.label}</small><strong>{stat.value}</strong>
+              <span><Sprite name={'stats:' + stat.label.toLowerCase().replaceAll(' ', '-')} size={24} /></span><small>{stat.label}</small><strong>{stat.value}</strong>
             </Paper>
           ))}
         </div>
@@ -99,7 +99,7 @@ function HeroOverviewPanel({
             { label: 'ULTIMATE', skill: hero.ultimateSkill, number: '02' },
           ].map(({ label, skill }) => (
             <Paper tone="soft" className="hero-overview-skill" key={label}>
-              <span className="hero-overview-skill__number"><Sprite name={'skills:' + hero.aspect.toLowerCase() + '/' + hero.id + '-' + skill.name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')} size={48} /></span>
+              <span className="hero-overview-skill__number"><Sprite name={'skills:' + hero.aspect.toLowerCase() + '/' + hero.id + '-' + skill.name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')} size={64} /></span>
               <div className="hero-overview-skill__body">
                 <span>{label}</span>
                 <h5>{skill.name}</h5>
