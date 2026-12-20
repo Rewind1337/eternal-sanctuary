@@ -1,3 +1,4 @@
+import { SkillDescription, BreakthroughStars } from './HeroPresentation.jsx'
 import Paper from '../../components/Paper.jsx'
 import Badge from '../../components/Badge.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
@@ -103,7 +104,7 @@ function HeroOverviewPanel({
               <div className="hero-overview-skill__body">
                 <span>{label}</span>
                 <h5>{skill.name}</h5>
-                <p>{skill.description}</p>
+                <p><SkillDescription text={skill.description}/></p>
                 <div className="hero-overview-skill__meta">
                   <Badge>{skill.scaling} scaling</Badge>
                   <Badge>Enemy: {skill.targeting}</Badge>
@@ -120,7 +121,7 @@ function HeroOverviewPanel({
         </div>
         <div className="hero-overview-tracks">
           <Paper tone="soft" className="hero-overview-track">
-            <span>01</span><div><strong>Level & breakthroughs</strong><small>Level {hero.level} / 100 · {Math.floor(hero.level / 10)} milestone gates reached</small></div>
+            <span>01</span><div><BreakthroughStars count={hero.breakthroughs}/><strong>Level & breakthroughs</strong><small>Level {hero.level} · {hero.breakthroughs ?? 0} completed breakthroughs</small></div>
           </Paper>
           <Paper tone="soft" className="hero-overview-track">
             <span>02</span><div><strong>Hero enhancement</strong><small>{enhancementCount} / 8 shared nodes previewed</small></div>
