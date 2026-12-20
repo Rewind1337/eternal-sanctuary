@@ -174,3 +174,8 @@
     transition: none;
   }
 }
+
+.building-marker .building-marker__orb { border: 0; border-radius: 0; background: none; box-shadow: none; }
+.building-marker:not([aria-disabled='true']):hover .building-marker__orb { box-shadow: none; filter: drop-shadow(0 0 12px #f4d28c88); }
+.building-marker__shine { display: none; }
+.building-marker__name { background: linear-gradient(#263342, #111b26); border-color: #b89a62; color: #ffe8b7; }
