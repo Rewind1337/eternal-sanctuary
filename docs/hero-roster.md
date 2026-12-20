@@ -1,8 +1,15 @@
 # First Hero Roster
 
-> **Version 0.1 — Working roster, 25 heroes**  
-> This is the first implementation batch: one C, one B, two A and one S hero for each Aspect. Numbers and skills are first-pass balance values, not final tuning.
+> **Version 0.1 — Current working roster: 25 heroes**  
+> This is the active content baseline for the prototype: one C, one B, two A and one S hero for each of the five Aspects. The roster is still a work in progress, and stats / skills remain subject to balance revisions, but these 25 definitions are the current roster to use across the Hero Hall, Summoning Hall, Archive and combat data. Character artwork is being generated and integrated gradually; until each portrait or full-body asset is ready, the UI should use clearly marked placeholders rather than treating the hero as missing.
 > See [`game-design.md`](game-design.md) for the full combat rules, status effects, 15 mixed-status reactions, five same-Aspect reactions and Bleed + Bleed, progression systems and thematic direction. See [`prompting.txt`](prompting.txt) for the sprite inventory and image-generation prompts.
+
+## Current roster status
+
+- **25 / 25 current working hero definitions are represented in the React roster data.**
+- The combat effect definitions use the same 25 hero IDs, so the roster, skill data and working prototype remain aligned.
+- The roster is not declared final. New revisions to identity, stats, skills, workplace specialties and art are expected as the project develops.
+- Artwork is a separate ongoing production task. A hero remains part of the working roster even while their portrait, bust or full-body illustration is still a placeholder.
 
 ## 1. Roster rules
 
