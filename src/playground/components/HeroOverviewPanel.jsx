@@ -1,8 +1,7 @@
-import { UserRound, Shield, Heart, Zap, Sparkles, Gem, Target, Gauge } from 'lucide-react'
 import Paper from '../../components/Paper.jsx'
 import Badge from '../../components/Badge.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
-import { Sprite } from '../../data/spriteDatabase.jsx'
+import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
 import './HeroOverviewPanel.scss'
 
 const aspectLabels = {
@@ -21,38 +20,33 @@ function HeroOverviewPanel({
   enhancementCount = 0,
 }) {
   const primaryStats = [
-    { label: 'Power', value: hero.power, icon: <Shield size={15} /> },
-    { label: 'Magic', value: hero.magic, icon: <Sparkles size={15} /> },
-    { label: 'Focus', value: hero.focus, icon: <Gem size={15} /> },
+    { label: 'Power', value: hero.power, icon: null },
+    { label: 'Magic', value: hero.magic, icon: null },
+    { label: 'Focus', value: hero.focus, icon: null },
   ]
   const combatStats = [
-    { label: 'Health', value: hero.health.toLocaleString(), icon: <Heart size={14} /> },
-    { label: 'Defence', value: hero.defence, icon: <Shield size={14} /> },
-    { label: 'Speed', value: hero.speed, icon: <Zap size={14} /> },
-    { label: 'Critical Rate', value: (hero.criticalRate ?? 10) + '%', icon: <Target size={14} /> },
-    { label: 'Critical Damage', value: (hero.criticalDamage ?? 150) + '%', icon: <Gauge size={14} /> },
-    { label: 'Effect Accuracy', value: (hero.effectAccuracy ?? 0) + '%', icon: <Sparkles size={14} /> },
-    { label: 'Effect Resistance', value: (hero.effectResistance ?? 0) + '%', icon: <Shield size={14} /> },
+    { label: 'Health', value: hero.health.toLocaleString(), icon: null },
+    { label: 'Defence', value: hero.defence, icon: null },
+    { label: 'Speed', value: hero.speed, icon: null },
+    { label: 'Critical Rate', value: (hero.criticalRate ?? 10) + '%', icon: null },
+    { label: 'Critical Damage', value: (hero.criticalDamage ?? 150) + '%', icon: null },
+    { label: 'Effect Accuracy', value: (hero.effectAccuracy ?? 0) + '%', icon: null },
+    { label: 'Effect Resistance', value: (hero.effectResistance ?? 0) + '%', icon: null },
   ]
 
   return (
     <div className={'hero-overview-screen aspect-' + hero.aspect.toLowerCase()}>
       <section className="hero-overview-identity">
-        <div className="hero-overview-portrait">
+        <div className="hero-overview-portrait" style={{ backgroundImage: `url(${getSpriteUrl('background', 'hero-preview/' + hero.aspect.toLowerCase())})`, backgroundSize: 'cover', backgroundPosition: 'center' }}>
           <div className="hero-overview-portrait__rings" aria-hidden="true" />
           <div className="hero-overview-portrait__figure">
-            <UserRound size={82} strokeWidth={1.15} />
-            <span>{hero.name.slice(0, 1)}</span>
-          </div>
-          <div className="hero-overview-portrait__label">
-            <span>CHARACTER ART</span>
-            <strong>IN PROGRESS</strong>
+            <Sprite name={'heroes:' + hero.id + '/' + hero.id + '_full'} size="100%" />
           </div>
         </div>
 
         <div className="hero-overview-identity__copy">
           <div className="hero-overview-tags">
-            <Badge variant="gold">{hero.rank} RANK</Badge>
+            <Badge variant="gold"><Sprite name={'ranks:' + hero.rank} size={24} /> {hero.rank} RANK</Badge>
             <span className="hero-overview-aspect"><Sprite name={'aspects:' + hero.aspect} size={15} /> {hero.aspect}</span>
             <span className="hero-overview-roster-count">{ownedCount} / {totalCount} owned</span>
           </div>
@@ -82,7 +76,7 @@ function HeroOverviewPanel({
         <div className="hero-overview-primary-stats">
           {primaryStats.map(stat => (
             <Paper tone="soft" className={'hero-overview-stat hero-overview-stat--primary hero-overview-stat--' + stat.label.toLowerCase()} key={stat.label}>
-              <span>{stat.icon}</span><small>{stat.label.toUpperCase()}</small><strong>{stat.value}</strong>
+              <span><Sprite name={'attributes:' + stat.label.toLowerCase()} size={24} /></span><small>{stat.label.toUpperCase()}</small><strong>{stat.value}</strong>
               {stat.label === hero.primary && <em>PRIMARY</em>}
             </Paper>
           ))}
@@ -103,9 +97,9 @@ function HeroOverviewPanel({
           {[
             { label: 'BASIC ATTACK', skill: hero.basicSkill, number: '01' },
             { label: 'ULTIMATE', skill: hero.ultimateSkill, number: '02' },
-          ].map(({ label, skill, number }) => (
+          ].map(({ label, skill }) => (
             <Paper tone="soft" className="hero-overview-skill" key={label}>
-              <span className="hero-overview-skill__number">{number}</span>
+              <span className="hero-overview-skill__number"><Sprite name={'skills:' + hero.aspect.toLowerCase() + '/' + hero.id + '-' + skill.name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')} size={48} /></span>
               <div className="hero-overview-skill__body">
                 <span>{label}</span>
                 <h5>{skill.name}</h5>
@@ -140,7 +134,7 @@ function HeroOverviewPanel({
         </div>
       </section>
       <p className="hero-overview-disclaimer">
-        The 25-hero working roster is the current content baseline. Portrait placeholders will be replaced as character artwork is generated. Base values and progression previews are not yet recalculated from level, rank, equipment or upgrades.
+        The 25-hero working roster is the current content baseline. Character artwork follows the canonical hero roster. Base values and progression previews are not yet recalculated from level, rank, equipment or upgrades.
       </p>
     </div>
   )
