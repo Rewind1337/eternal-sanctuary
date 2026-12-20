@@ -1,7 +1,7 @@
 # Eternal Sanctuary — Game Design Document
 
 > Working design document. Confirmed decisions and current proposals are labelled separately so that ideas are not mistaken for locked mechanics.
-> The companion [First Hero Roster](hero-roster.md) contains the first 25 character concepts and their initial level-1 stats and skills.
+> The companion [First Hero Roster](hero-roster.md) is the **current working roster**: 25 active hero definitions with initial level-1 stats and skills. The roster is still being refined and its character artwork is being generated and integrated gradually; missing finished portraits do not mean a hero is absent from the current roster.
 
 ## Status labels
 
@@ -537,7 +537,10 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 - Building plots and structures are represented in the town panorama. Locked buildings remain visibly locked and cannot be opened until their unlock condition is met.
 - Production workplaces require an assigned hero. An empty workplace produces **nothing**. Any assigned hero provides its normal output; assigning a hero to one of their ideal workplaces makes them work somewhat more efficiently.
 - The ideal-workplace bonus is a simple productivity modifier, not a relationship system. There are no planned complex bonds, affinity conversations or relationship-management mechanics.
-- A hero's ideal workplaces are defined in the hero roster: each C/B hero has one; each A/S hero has two. The exact numerical productivity bonus remains open; the earlier +50% value is not confirmed.
+- A hero's ideal workplaces are defined in the current working hero roster: each C/B hero has one; each A/S hero has two. The exact numerical productivity bonus remains open; the earlier +50% value is not confirmed.
+- **Decided prototype baseline:** every building starts at Level 1 with one unlocked workspace. Building upgrades may unlock additional workspace slots; the exact upgrade levels and later slot counts remain open.
+- A hero can occupy only one sanctuary workspace at a time. Reassigning that hero moves them from the previous workspace. Preferred workplaces are recommendations, not assignment restrictions.
+- In the current prototype, a hero assigned to a workplace can still be placed in a combat team. Whether the final game should reserve assigned heroes from combat remains open.
 - Assigned heroes are shown clearly in the relevant building interface. They do **not** appear as wandering character sprites in the town panorama.
 - Building production is separate from the campaign's selected-Chapter idle rewards; improving one does not automatically advance or replace the other.
 
@@ -577,7 +580,7 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 - A workplace with any assigned hero generates its normal baseline output.
 - An assigned hero at an ideal workplace improves that workplace's output by a modest bonus. The exact percentage and whether it applies to quantity, speed or both remain open.
 - Workplace assignment is functional and does not create relationship progression. Heroes do not need to be friends with, bond with or build affinity toward a building.
-- Exact workplace slot counts, whether every building has assignments, and whether an assigned hero remains eligible for combat use are still open.
+- The initial one-workspace-per-building baseline is selected. Exact additional slot counts and building levels that unlock them remain open, as does whether an assigned hero remains eligible for combat use.
 
 ### Greenhouse market
 
@@ -785,7 +788,7 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 ### Building screens
 
 - Selecting an unlocked building changes the camera framing to focus on that building and opens a large modal interface over the town view.
-- The building modal covers most of the town while leaving the town context behind it.
+- The building modal covers approximately **95% of the viewport width and height**, leaving a narrow margin and a little of the town context visible behind it. The content area scrolls independently when a screen is taller than the available space.
 - The modal has a clear back/close control. Clicking outside the modal also closes it.
 - The camera focus change and modal transition can be immediate in the first version. Animated transitions are not planned at this stage; motion and animation can be reconsidered later.
 
@@ -796,6 +799,7 @@ The town view uses a small set of floating interface widgets rather than a conve
 - **Top-left:** Player profile card and profile avatar.
 - **Top-centre / upper-right:** Currency and resource displays.
 - **Top-right:** Inventory, Mailbox and current events.
+- **Bottom-left:** Sanctuary management shortcut immediately to the left of the Quests shortcut. Sanctuary opens a tabbed overview of all buildings, their workspaces, assigned heroes and current production / service focus.
 - **Bottom-left:** Quests shortcut, separate from the Quest Board orb.
 - **Bottom-right:** Settings.
 - Other small status or notification indicators may be added later, but their behaviour is not yet designed.
@@ -825,7 +829,9 @@ The player can choose **one owned hero to showcase on their profile**. This show
 
 - The Hero Hall contains the hero roster, hero details and team-management interface.
 - The roster is displayed as a grid of hero cards showing portrait, Rank, Aspect and level, with sorting and filters.
-- The hero detail interface uses four tabs: **Overview**, **Skills**, **Training** and **Equipment**. Training replaces the earlier working label "Progression".
+- The core hero detail interface uses four tabs: **Overview**, **Skills**, **Training** and **Equipment**. Training replaces the earlier working label "Progression". The current Playground expands this with separate **Roster**, **Teams**, **Showcase** and **Workspaces** surfaces so each prototype interaction can be inspected without combining unrelated controls.
+- The Overview should prioritize a large character-art area (or an explicit placeholder while artwork is pending), Rank / Aspect / level identity, grouped primary and secondary stats, concise Basic Attack and Ultimate cards, preferred / current workplace information and a clear summary of the hero's improvement tracks.
+- Training separates experience and levels, 10-level stat breakthroughs, the shared eight-node hero enhancement path and Rank Promotion. Skills presents independent eight-node tracks for Basic Attack and Ultimate. Equipment presents the four planned slots: Weapon, Armour, Accessory and Relic.
 - Team formation uses the five existing positions (F1, F2, B1, B2, B3) with drag-and-drop editing.
 - The player has three saved team presets initially. Additional presets may be considered later.
 - The player can compare heroes before investing in them or changing teams; exact comparison UI can be decided during interface design.
@@ -938,10 +944,12 @@ This art direction should be reused across heroes and, where appropriate, monste
 
 ## 2.7 User interface art direction
 
-- The UI should be **minimalistic and modern**, using clean layouts and familiar interface conventions rather than ornate fantasy frames or excessive decoration.
+- The UI should be **minimalistic and modern**, using clean layouts and familiar interface conventions rather than ornate fantasy frames or excessive decoration. The visual reference is a contemporary character-collection RPG interface: strong information hierarchy, generous spacing, structured stat groups and clearly separated upgrade sections.
 - The atmosphere should remain warm and slightly mysterious, with subtle magical details rather than heavy visual effects.
-- Use dedicated design tokens for the five Aspects so that Aspect identity is consistent across hero cards, statuses, resource icons, filters and relevant interface accents.
-- Keep the interface readable and restrained. Character illustrations should remain consistent with the existing simplified cel-shaded / comic-book art direction.
+- Use dedicated design tokens for the five Aspects so that Aspect identity is consistent across hero cards, statuses, resource icons, filters and relevant interface accents. Aspect colours should be prominent but controlled: they can tint portrait placeholders, selected tabs, stat highlights, skill markers and small panel gradients without overpowering the information.
+- Use a cool, dark slate / graphite foundation with restrained blue-grey gradients, crisp borders and layered panels. Keep warm gold as a secondary highlight for rarity, progression and important actions rather than the dominant colour of every screen.
+- The Hero Overview uses a large character illustration or silhouette placeholder as its visual anchor, with the stats, skill cards and improvement tracks arranged in adjacent, clearly titled sections. Avoid burying key stats in dense paragraphs or decorative frames.
+- Keep the interface readable and restrained. Character illustrations should remain consistent with the existing simplified cel-shaded / comic-book art direction. When an asset is not ready, show a consistent placeholder that is visibly marked as artwork in progress; do not generate or imply finished character art.
 - **Typography:** Roboto is the default font for general interface text. Trade Winds is reserved for hero names, status-effect names, Aspect names and primary attributes within skill descriptions, special-effect terms, and prominent hero / Aspect headers.
 - No interface or town animations are planned for the first design pass. The camera focus change when opening a building can be immediate; animation can be reconsidered later.
 
@@ -988,7 +996,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 ## 3.4 Town, interface and account progression questions
 
 29. **Town unlock triggers and tutorial pacing:** The broad building phases are selected (four during opening onboarding, one early, two midgame and two later). What exact campaign/story or account milestones trigger each unlock, and in what order should the four start-phase buildings be introduced during the tutorial?
-30. **Workplace system:** How many assignment workplaces does each building have, what is the exact ideal-workplace productivity bonus, and can assigned heroes still be used in combat?
+30. **Workplace system:** Which building levels unlock additional workspaces beyond the initial Level 1 slot, what is the exact ideal-workplace productivity bonus, and should assigned heroes remain eligible for combat teams?
 31. **Summoning Hall:** What is its final name, does it have a passive resource output, and which summon resources or tickets are used there?
 32. **Quest Board and Account Level:** What actions grant Account XP, how does Account Level progress, and what are the daily/weekly task reset rules and reward-scaling curves?
 33. **Greenhouse and Laboratory:** What are the initial crop types, growth times, reward types, market price update details, Laboratory unlock order and material-specific production rates?
@@ -1013,15 +1021,15 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Hub:** One expandable, wide sanctuary panorama is the primary navigation interface. Its buildings are arranged organically and radially around a central plaza, with predefined camera zones and an adaptive overview.
 - **Town layout:** Hero Hall faces the central plaza; Summoning Hall stands just behind it. The left garden district contains the Conservatory and Spirit Sanctuary; the upper-left quiet district contains the Grand Archive; the right workshop district contains the Forge and Alchemical Laboratory; the upper-right secluded area contains the Shrine; and the Harbour and Lighthouse sit beside one another along the lower waterfront. The Lighthouse is a separate building, not part of the Harbour.
 - **Building unlocks:** Hero Hall, Summoning Hall, Harbour and Forge unlock during opening onboarding; Grand Archive in early progression; Conservatory and Spirit Sanctuary in midgame; Alchemical Laboratory, Shrine and Lighthouse later. Unlocks use mixed campaign/story and account/meta progression; exact triggers and tutorial reveal order remain open. Locked plots remain visible.
-- **Town navigation:** No conventional side/bottom navigation. Camera movement is zone-based; selecting a building focuses its area and opens a large modal interface over the town. Floating widgets use a corner layout: profile/avatar top-left, currencies/resources top-centre/right, mailbox/events top-right and settings bottom-right.
-- **Quest Board:** A small orb marker near the central plaza, not a tenth building or a literal noticeboard illustration. A separate bottom-left **Quests** HUD widget opens the Quests modal; the orb and widget lead to the same interface.
+- **Town navigation:** No conventional side/bottom navigation. Camera movement is intended to be zone-based; selecting a building focuses its area and opens a large modal interface over the town. Building modals target approximately 95% of viewport width and height. Floating widgets use a corner layout: profile/avatar top-left, currencies/resources top-centre/right, mailbox/events top-right, Sanctuary immediately left of Quests at bottom-left, and settings bottom-right.
+- **Quest Board:** A small orb marker near the central plaza, not a tenth building or a literal noticeboard illustration. A separate bottom-left **Quests** HUD widget opens the Quests modal; the orb and widget lead to the same interface. The adjacent **Sanctuary** widget opens the workforce overview and individual building assignment tabs.
 - **Summoning:** Dedicated ninth building (working name Summoning Hall), unlocked very early and required in the first playable version. First summon of a hero grants the full hero; later copies grant that hero's Hero Shards.
 - **Quests:** The Quests interface provides daily quests, weekly quests and achievements. Tasks are optional but important long-term rewards; Aether and hero XP scale with Account Level.
 - **Tutorial:** Required first-time guided sequence using the permanent account. Tutorial summons and campaign clears remain part of the player's normal progress.
 - **Hero profile display:** The player can select one owned hero as a showcase hero, separately from their profile avatar.
-- **Hero management UI:** Roster grid with sorting/filters; hero detail tabs Overview, Skills, Training and Equipment; drag-and-drop five-slot team formation and three saved team presets.
+- **Hero management UI:** A working 25-hero roster with in-progress portraits; roster grid with sorting / filters; a structured Overview with a large portrait area, grouped stats, skill cards and improvement-track summary; Skills, Training and Equipment detail tabs; drag-and-drop five-slot team formation and three saved team presets. The prototype also exposes Showcase and Workspaces tabs.
 - **Combat controls:** 1× and 2× speed initially; 3× may unlock later. Campaign progression battles cannot be skipped; other modes may be skippable after a first clear.
-- **UI direction:** Minimal, modern, warm and slightly mysterious; Aspect-specific colour tokens, subtle magical details, and no UI/town animations in the first version.
+- **UI direction:** Minimal, modern and slightly mysterious, with a cool dark-slate foundation, restrained gradients, crisp organized panels and prominent but controlled Aspect-specific colours. Hero screens prioritize portrait area, stats, skills and separate improvement sections. Use explicit placeholders until character artwork is ready; no UI/town animations in the first version.
 - **Online/social (deferred):** Possible accounts, friends, daily energy gifts, asynchronous Arena, leaderboards and public showcase profiles. Requires a trusted backend and server-side validation.
 - **Primary attributes:** Power, Magic and Focus. Every skill explicitly selects its scaling source; the hero's Primary Attribute is the intended default.
 - **Damage model:** One common damage value; no Physical/Elemental damage types. Base damage is scaling stat × coefficient ÷ 100.
