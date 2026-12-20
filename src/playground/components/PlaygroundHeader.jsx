@@ -30,7 +30,7 @@ function PlaygroundHeader({ isRoadmapOpen, onToggleRoadmap }) {
         aria-controls="playground-roadmap"
         onClick={onToggleRoadmap}
       >
-        Component roadmap
+        Project roadmap
       </Button>
     </header>
   )
