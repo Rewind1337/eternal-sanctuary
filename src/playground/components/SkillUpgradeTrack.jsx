@@ -25,7 +25,7 @@ function getNodeDescription(index, trackType) {
   return descriptions[index]
 }
 
-function SkillUpgradeTrack({ hero, skill, trackType, title, onPreviewNode }) {
+function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
   const unlockedNodes = useMemo(() => hero[trackType] ?? [], [hero, trackType])
   const isBasic = trackType === 'basicSkillUpgrades'
 
