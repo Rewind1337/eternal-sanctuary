@@ -1,4 +1,5 @@
 import { useEffect, useId } from 'react'
+import { createPortal } from 'react-dom'
 import { cx } from '../utility/cx.js'
 import './Modal.scss'
 
@@ -26,7 +27,7 @@ function Modal({
 
   if (!isOpen) return null
 
-  return (
+  return createPortal(
     <div className="ui-modal-layer" data-town-ui>
       <button
         className="ui-modal-backdrop"
@@ -64,7 +65,8 @@ function Modal({
 
         <div className="ui-modal__content">{children}</div>
       </section>
-    </div>
+    </div>,
+    document.body,
   )
 }
 
