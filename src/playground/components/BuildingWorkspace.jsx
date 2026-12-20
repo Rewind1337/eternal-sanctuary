@@ -17,6 +17,7 @@ import {
   ScrollText,
   Compass,
   Crown,
+  Target,
 } from 'lucide-react'
 import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
@@ -332,6 +333,16 @@ function HeroHall({ tab }) {
       }
       return totals
     }, {})
+    const baseStats = {
+      Power: selectedHero.power,
+      Magic: selectedHero.magic,
+      Focus: selectedHero.focus,
+      Health: selectedHero.health,
+      Defence: selectedHero.defence,
+      Speed: selectedHero.speed,
+      'Effect Accuracy': selectedHero.effectAccuracy ?? 0,
+      'Effect Resistance': selectedHero.effectResistance ?? 0,
+    }
     const equipmentStats = [
       { key: 'Power', icon: <Shield size={16} /> },
       { key: 'Magic', icon: <Sparkles size={16} /> },
@@ -384,7 +395,7 @@ function HeroHall({ tab }) {
           <div className="hero-equipment-screen__stat-grid">
             {equipmentStats.map(stat => {
               const bonus = equipmentBonuses[stat.key] ?? 0
-              const base = selectedHero[stat.key.toLowerCase().replaceAll(' ', '')] ?? selectedHero[stat.key.toLowerCase()] ?? 0
+              const base = baseStats[stat.key] ?? 0
               return (
                 <div className="hero-equipment-stat" key={stat.key}>
                   <span>{stat.icon}</span>
