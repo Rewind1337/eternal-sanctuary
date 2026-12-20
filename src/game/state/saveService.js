@@ -47,19 +47,30 @@ export function normalizeGameState(savedState) {
       ? Math.min(100, storedBuilding.level)
       : 1
     const storedWorkspaces = Array.isArray(storedBuilding?.workspaces) ? storedBuilding.workspaces : []
-    const workspaces = buildingWorkspaceDefinitions
-      .filter(definition => definition.buildingId === buildingId)
-      .map(definition => {
-        const storedWorkspace = storedWorkspaces.find(entry => isRecord(entry) && entry.id === definition.workspaceId)
-        const candidateHeroId = storedWorkspace?.assignedHeroId
-        const assignedHeroId = typeof candidateHeroId === 'string'
-          && ownedHeroIds.includes(candidateHeroId)
-          && !assignedWorkplaceHeroIds.has(candidateHeroId)
-          ? candidateHeroId
-          : null
-        if (assignedHeroId) assignedWorkplaceHeroIds.add(assignedHeroId)
-        return { id: definition.workspaceId, assignedHeroId }
-      })
+    const definitions = buildingWorkspaceDefinitions.filter(definition => definition.buildingId === buildingId)
+    const definedWorkspaceIds = new Set(definitions.map(definition => definition.workspaceId))
+    const extraWorkspaceIds = [...new Set(storedWorkspaces
+      .filter(entry => isRecord(entry) && typeof entry.id === 'string')
+      .map(entry => entry.id)
+      .filter(workspaceId => {
+        const prefix = buildingId + '-workspace-'
+        if (!workspaceId.startsWith(prefix) || definedWorkspaceIds.has(workspaceId)) return false
+        const suffix = workspaceId.slice(prefix.length)
+        return /^\\d+$/.test(suffix) && Number(suffix) >= 2 && String(Number(suffix)) === suffix
+      }))]
+      .sort((left, right) => Number(left.slice((buildingId + '-workspace-').length)) - Number(right.slice((buildingId + '-workspace-').length)))
+    const workspaceIds = [...definitions.map(definition => definition.workspaceId), ...extraWorkspaceIds]
+    const workspaces = workspaceIds.map(workspaceId => {
+      const storedWorkspace = storedWorkspaces.find(entry => isRecord(entry) && entry.id === workspaceId)
+      const candidateHeroId = storedWorkspace?.assignedHeroId
+      const assignedHeroId = typeof candidateHeroId === 'string'
+        && ownedHeroIds.includes(candidateHeroId)
+        && !assignedWorkplaceHeroIds.has(candidateHeroId)
+        ? candidateHeroId
+        : null
+      if (assignedHeroId) assignedWorkplaceHeroIds.add(assignedHeroId)
+      return { id: workspaceId, assignedHeroId }
+    })
     return { buildingId, level, workspaces }
   })
 
