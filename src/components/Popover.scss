@@ -48,3 +48,11 @@
   font-size: 13px;
   font-weight: 400;
 }
+
+
+.ui-popover__panel {
+  border-color: rgba(183, 203, 224, 0.2);
+  color: #e7eef6;
+  background: linear-gradient(155deg, #1b2b43, #111e31);
+}
+.ui-popover__panel h3 { color: #dce8f4; font-family: var(--font-body); font-weight: 700; }
