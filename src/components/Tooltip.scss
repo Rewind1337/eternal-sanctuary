@@ -43,3 +43,10 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-tooltip__content { transition: none; }
 }
+
+
+.ui-tooltip__content {
+  border-color: rgba(183, 203, 224, 0.2);
+  color: #e7eef6;
+  background: #17263b;
+}
