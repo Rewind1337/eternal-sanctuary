@@ -1,0 +1,149 @@
+import { UserRound, Shield, Heart, Zap, Sparkles, Gem, Target, Gauge } from 'lucide-react'
+import Paper from '../../components/Paper.jsx'
+import Badge from '../../components/Badge.jsx'
+import ProgressBar from '../../components/ProgressBar.jsx'
+import { Sprite } from '../../data/spriteDatabase.jsx'
+import './HeroOverviewPanel.scss'
+
+const aspectLabels = {
+  Verdant: 'Growth · resilience · living craft',
+  Tidal: 'Adaptation · flow · precision',
+  Machine: 'Ingenuity · structure · invention',
+  Hollow: 'Memory · mystery · the unseen',
+  Radiant: 'Hope · renewal · guidance',
+}
+
+function HeroOverviewPanel({
+  hero,
+  ownedCount,
+  totalCount,
+  assignedBuildingName,
+  enhancementCount = 0,
+}) {
+  const primaryStats = [
+    { label: 'Power', value: hero.power, icon: <Shield size={15} /> },
+    { label: 'Magic', value: hero.magic, icon: <Sparkles size={15} /> },
+    { label: 'Focus', value: hero.focus, icon: <Gem size={15} /> },
+  ]
+  const combatStats = [
+    { label: 'Health', value: hero.health.toLocaleString(), icon: <Heart size={14} /> },
+    { label: 'Defence', value: hero.defence, icon: <Shield size={14} /> },
+    { label: 'Speed', value: hero.speed, icon: <Zap size={14} /> },
+    { label: 'Critical Rate', value: (hero.criticalRate ?? 10) + '%', icon: <Target size={14} /> },
+    { label: 'Critical Damage', value: (hero.criticalDamage ?? 150) + '%', icon: <Gauge size={14} /> },
+    { label: 'Effect Accuracy', value: (hero.effectAccuracy ?? 0) + '%', icon: <Sparkles size={14} /> },
+    { label: 'Effect Resistance', value: (hero.effectResistance ?? 0) + '%', icon: <Shield size={14} /> },
+  ]
+
+  return (
+    <div className={'hero-overview-screen aspect-' + hero.aspect.toLowerCase()}>
+      <section className="hero-overview-identity">
+        <div className="hero-overview-portrait">
+          <div className="hero-overview-portrait__rings" aria-hidden="true" />
+          <div className="hero-overview-portrait__figure">
+            <UserRound size={82} strokeWidth={1.15} />
+            <span>{hero.name.slice(0, 1)}</span>
+          </div>
+          <div className="hero-overview-portrait__label">
+            <span>CHARACTER ART</span>
+            <strong>IN PROGRESS</strong>
+          </div>
+        </div>
+
+        <div className="hero-overview-identity__copy">
+          <div className="hero-overview-tags">
+            <Badge variant="gold">{hero.rank} RANK</Badge>
+            <span className="hero-overview-aspect"><Sprite name={'aspects:' + hero.aspect} size={15} /> {hero.aspect}</span>
+            <span className="hero-overview-roster-count">{ownedCount} / {totalCount} owned</span>
+          </div>
+          <h3 className="font-accent">{hero.name}</h3>
+          <h4>{hero.title}</h4>
+          <p>{hero.role}</p>
+          <div className="hero-overview-level">
+            <div><span>LEVEL</span><strong>{hero.level} <small>/ 100</small></strong></div>
+            <ProgressBar value={hero.level} max={100} label={'Hero level ' + hero.level + ' of 100'} />
+          </div>
+          <div className="hero-overview-affinity">
+            <span className="hero-overview-affinity__symbol"><Sprite name={'aspects:' + hero.aspect} size={18} /></span>
+            <div><span>ASPECT AFFINITY</span><strong>{hero.aspect}</strong><small>{aspectLabels[hero.aspect]}</small></div>
+          </div>
+          <div className="hero-overview-workplace">
+            <div><span>PREFERRED WORKPLACE</span><strong>{hero.workplace || 'No preferred workplace recorded'}</strong></div>
+            <div><span>CURRENT ASSIGNMENT</span><strong>{assignedBuildingName ?? 'Not assigned'}</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section className="hero-overview-data">
+        <div className="hero-overview-section-heading">
+          <div><span>COMBAT PROFILE</span><h4>Base attributes</h4></div>
+          <small>Level 1 roster values</small>
+        </div>
+        <div className="hero-overview-primary-stats">
+          {primaryStats.map(stat => (
+            <Paper tone="soft" className={'hero-overview-stat hero-overview-stat--primary hero-overview-stat--' + stat.label.toLowerCase()} key={stat.label}>
+              <span>{stat.icon}</span><small>{stat.label.toUpperCase()}</small><strong>{stat.value}</strong>
+              {stat.label === hero.primary && <em>PRIMARY</em>}
+            </Paper>
+          ))}
+        </div>
+        <div className="hero-overview-secondary-stats">
+          {combatStats.map(stat => (
+            <Paper tone="soft" className="hero-overview-stat" key={stat.label}>
+              <span>{stat.icon}</span><small>{stat.label}</small><strong>{stat.value}</strong>
+            </Paper>
+          ))}
+        </div>
+
+        <div className="hero-overview-section-heading hero-overview-section-heading--skills">
+          <div><span>AUTOMATED COMBAT KIT</span><h4>Skills</h4></div>
+          <small>Used automatically in battle</small>
+        </div>
+        <div className="hero-overview-skills">
+          {[
+            { label: 'BASIC ATTACK', skill: hero.basicSkill, number: '01' },
+            { label: 'ULTIMATE', skill: hero.ultimateSkill, number: '02' },
+          ].map(({ label, skill, number }) => (
+            <Paper tone="soft" className="hero-overview-skill" key={label}>
+              <span className="hero-overview-skill__number">{number}</span>
+              <div className="hero-overview-skill__body">
+                <span>{label}</span>
+                <h5>{skill.name}</h5>
+                <p>{skill.description}</p>
+                <div className="hero-overview-skill__meta">
+                  <Badge>{skill.scaling} scaling</Badge>
+                  <Badge>Enemy: {skill.targeting}</Badge>
+                  {skill.allyTargeting && <Badge variant="gold">Ally: {skill.allyTargeting}</Badge>}
+                </div>
+              </div>
+            </Paper>
+          ))}
+        </div>
+
+        <div className="hero-overview-section-heading hero-overview-section-heading--progress">
+          <div><span>DEVELOPMENT</span><h4>Improvement tracks</h4></div>
+          <small>Prototype overview</small>
+        </div>
+        <div className="hero-overview-tracks">
+          <Paper tone="soft" className="hero-overview-track">
+            <span>01</span><div><strong>Level & breakthroughs</strong><small>Level {hero.level} / 100 · {Math.floor(hero.level / 10)} milestone gates reached</small></div>
+          </Paper>
+          <Paper tone="soft" className="hero-overview-track">
+            <span>02</span><div><strong>Hero enhancement</strong><small>{enhancementCount} / 8 shared nodes previewed</small></div>
+          </Paper>
+          <Paper tone="soft" className="hero-overview-track">
+            <span>03</span><div><strong>Skill upgrades</strong><small>Independent Basic Attack and Ultimate tracks · implementation pending</small></div>
+          </Paper>
+          <Paper tone="soft" className="hero-overview-track">
+            <span>04</span><div><strong>Equipment</strong><small>Weapon · Armour · Accessory · Relic</small></div>
+          </Paper>
+        </div>
+      </section>
+      <p className="hero-overview-disclaimer">
+        The 25-hero working roster is the current content baseline. Portrait placeholders will be replaced as character artwork is generated. Base values and progression previews are not yet recalculated from level, rank, equipment or upgrades.
+      </p>
+    </div>
+  )
+}
+
+export default HeroOverviewPanel
