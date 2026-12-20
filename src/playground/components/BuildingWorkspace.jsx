@@ -236,7 +236,6 @@ function HeroHall({ tab }) {
             hero={selectedHero}
             skill={selectedHero.basicSkill}
             trackType={basicTrackKey}
-            title="Basic Attack upgrade track"
             onPreviewNode={index => {
               updateSelected(hero => ({ basicSkillUpgrades: [...(hero.basicSkillUpgrades ?? []), index] }))
               addToast({ title: 'Basic Attack node previewed', description: 'This is a local UI preview only; no materials are consumed and the battle engine is unchanged.' })
@@ -246,7 +245,6 @@ function HeroHall({ tab }) {
             hero={selectedHero}
             skill={selectedHero.ultimateSkill}
             trackType={ultimateTrackKey}
-            title="Ultimate upgrade track"
             onPreviewNode={index => {
               updateSelected(hero => ({ ultimateSkillUpgrades: [...(hero.ultimateSkillUpgrades ?? []), index] }))
               addToast({ title: 'Ultimate node previewed', description: 'This is a local UI preview only; no materials are consumed and the battle engine is unchanged.' })
