@@ -1544,7 +1544,7 @@ function BuildingWorkspace({ building, initialTab }) {
     </div>
     <Tabs tabs={tabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
     <div className="building-workspace__content" role="tabpanel">{content}</div>
-    <div className="building-workspace__footer"><Tooltip content="Hero workplace assignments are saved locally. Production focus is shown for reference; timed resource generation is not connected yet."><span className="building-note"><CircleHelp size={14}/> Prototype data</span></Tooltip><Popover trigger={<Button size="small" variant="quiet">Details</Button>} title={title+' notes'}><p>{descriptions[building.id]}</p><small>All quantities and rewards are illustrative until the game systems are connected.</small></Popover></div>
+    
   </div>
 }
 
