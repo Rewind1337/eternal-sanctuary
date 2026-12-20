@@ -374,3 +374,279 @@
 .companion-ability-row > div { display:flex; min-width:0; flex-direction:column; gap:3px; }
 .companion-ability-row strong { color:#eee5d2; font-size:11px; }
 .companion-ability-row small { color:#91a69a; font-size:9px; }
+
+
+/* Shared game-style surface refresh */
+.building-workspace {
+  gap: 18px;
+  min-height: 100%;
+}
+
+.building-workspace__intro {
+  border-color: rgba(183, 203, 224, 0.13);
+  background: linear-gradient(110deg, rgba(42, 63, 88, 0.48), rgba(19, 31, 48, 0.5));
+}
+
+.building-workspace__icon {
+  border-color: rgba(183, 203, 224, 0.24);
+  color: #dce8f4;
+  background: linear-gradient(145deg, rgba(97, 132, 175, 0.22), rgba(43, 67, 94, 0.16));
+}
+
+.building-eyebrow {
+  color: #9eb8d4;
+}
+
+.building-workspace__content {
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.building-workspace__footer {
+  border-top-color: rgba(183, 203, 224, 0.12);
+}
+
+.building-section-heading h3,
+.building-detail-card h3 {
+  color: #edf2f7;
+  font-family: var(--font-body);
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.building-section-heading p,
+.building-detail-card p {
+  color: #9aacc0;
+}
+
+.building-note {
+  color: #8ea1b7;
+}
+
+.building-stat {
+  border-color: rgba(183, 203, 224, 0.1);
+  background: linear-gradient(145deg, rgba(38, 57, 79, 0.65), rgba(19, 31, 49, 0.8));
+}
+
+.building-stat__icon {
+  color: #b7cde3;
+}
+
+.building-stat__label {
+  color: #95a9c0;
+}
+
+.building-stat strong {
+  color: #f0f4f8;
+}
+
+.building-search {
+  border-color: rgba(183, 203, 224, 0.17);
+  color: #b7c9dc;
+  background: rgba(9, 17, 29, 0.55);
+}
+
+.building-search input,
+.building-field input,
+.building-field select {
+  color: #edf2f7;
+}
+
+.building-search input::placeholder {
+  color: #73869e;
+}
+
+.building-field {
+  color: #becbd9;
+}
+
+.building-field input,
+.building-field select,
+.building-search,
+.building-field select {
+  border-color: rgba(183, 203, 224, 0.15);
+  background-color: rgba(12, 23, 38, 0.55);
+}
+
+.hero-card {
+  border-color: rgba(183, 203, 224, 0.13);
+  color: #edf2f7;
+  background: linear-gradient(145deg, rgba(38, 56, 78, 0.78), rgba(17, 29, 46, 0.88));
+}
+
+.hero-card.is-selected {
+  border-color: rgba(204, 220, 237, 0.48);
+  background: linear-gradient(145deg, rgba(70, 99, 132, 0.3), rgba(24, 41, 61, 0.92));
+}
+
+.aspect-radiant { background: linear-gradient(145deg, #f1dda0, #9a7e4c); }
+.aspect-verdant { background: linear-gradient(145deg, #b2d68c, #47704d); }
+.aspect-tidal { background: linear-gradient(145deg, #a4dbe7, #477f99); }
+.aspect-machine { background: linear-gradient(145deg, #d1b08a, #715c4c); }
+.aspect-hollow { background: linear-gradient(145deg, #bea7df, #594a75); }
+
+.hero-card strong {
+  color: #f1f5f8;
+}
+
+.hero-card span:not(.hero-card__portrait),
+.hero-card small {
+  color: #a7b8cb;
+}
+
+.hero-selected-panel {
+  border-color: rgba(183, 203, 224, 0.12);
+  background: linear-gradient(145deg, rgba(29, 45, 66, 0.9), rgba(15, 27, 44, 0.94));
+}
+
+.hero-selected-panel__header h3 {
+  color: #f1f4f8;
+}
+
+.hero-profile-heading p,
+.hero-overview-meta p {
+  color: #9eafc3;
+}
+
+.skill-preview {
+  border-color: rgba(183, 203, 224, 0.12);
+  background: linear-gradient(145deg, rgba(39, 57, 78, 0.78), rgba(20, 32, 49, 0.92));
+}
+
+.skill-preview__header h3 {
+  color: #f0f4f8;
+}
+
+.skill-preview p {
+  color: #a8b8c9;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.hero-skills-screen__cards,
+.hero-skills-screen__tracks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.hero-skills-screen__cards > .skill-preview,
+.hero-skills-screen__tracks > * {
+  min-width: 0;
+}
+
+.hero-skills-screen__cards small {
+  color: #8498af;
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.hero-training-screen .building-detail-card {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  padding: 18px;
+  border-color: rgba(183, 203, 224, 0.12);
+  background: linear-gradient(145deg, rgba(29, 45, 66, 0.94), rgba(14, 26, 43, 0.96));
+}
+
+.hero-training-screen .hero-selected-panel__header,
+.hero-training-screen .building-stat-grid,
+.hero-training-screen .breakthrough-track,
+.hero-training-screen .hero-enhancement-track,
+.hero-training-screen .promotion-preview {
+  grid-column: 1 / -1;
+}
+
+.hero-training-screen .training-controls {
+  min-height: 104px;
+  align-items: center;
+  margin: 0;
+  padding: 12px;
+  border: 1px solid rgba(183, 203, 224, 0.11);
+  border-radius: 9px;
+  background: rgba(9, 18, 30, 0.38);
+}
+
+.hero-training-screen .training-controls > div:first-child {
+  min-width: 0;
+}
+
+.hero-training-screen .training-controls p {
+  margin: 5px 0 0;
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.hero-training-screen .breakthrough-track {
+  padding-top: 16px;
+  border-top: 1px solid rgba(183, 203, 224, 0.12);
+}
+
+.hero-training-screen .breakthrough-track__steps span {
+  border-color: rgba(183, 203, 224, 0.16);
+  color: #95a7bb;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.hero-training-screen .breakthrough-track__steps span.is-ready {
+  border-color: rgba(223, 194, 126, 0.55);
+  color: #ebd69f;
+  background: rgba(223, 194, 126, 0.1);
+}
+
+.hero-training-screen .breakthrough-track__steps span.is-complete {
+  border-color: rgba(143, 197, 160, 0.42);
+  color: #abd8b7;
+  background: rgba(111, 171, 130, 0.12);
+}
+
+.hero-enhancement-node {
+  border-color: rgba(183, 203, 224, 0.12);
+  background: rgba(27, 42, 61, 0.7);
+}
+
+.hero-enhancement-node.is-unlocked {
+  border-color: rgba(143, 197, 160, 0.38);
+}
+
+.hero-enhancement-node__number {
+  border-color: rgba(183, 203, 224, 0.25);
+  color: #c4d5e6;
+  background: rgba(94, 129, 165, 0.08);
+}
+
+.promotion-preview {
+  border-top-color: rgba(183, 203, 224, 0.12);
+}
+
+.equipment-slot-card {
+  border-color: rgba(183, 203, 224, 0.12);
+  background: linear-gradient(145deg, rgba(36, 54, 75, 0.75), rgba(18, 30, 47, 0.9));
+}
+
+.equipment-slot-card strong {
+  color: #edf2f7;
+}
+
+@media (max-width: 920px) {
+  .hero-skills-screen__cards,
+  .hero-skills-screen__tracks {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .hero-training-screen .building-detail-card {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-training-screen .hero-selected-panel__header,
+  .hero-training-screen .building-stat-grid,
+  .hero-training-screen .breakthrough-track,
+  .hero-training-screen .hero-enhancement-track,
+  .hero-training-screen .promotion-preview {
+    grid-column: auto;
+  }
+}
