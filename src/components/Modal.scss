@@ -175,3 +175,9 @@
 .ui-modal .ui-modal__title { font-family: var(--font-accent); color: #f4dfad; font-weight: 400; }
 .ui-modal__eyebrow { color: #c8a86a; }
 @media (max-width: 700px) { .ui-modal, .ui-modal--screen { max-height: calc(100dvh - 16px); } }
+
+.ui-modal--wide {width:min(1200px,100%);}
+.ui-modal--compact {width:min(540px,100%);}
+.ui-modal__header {position:relative;}
+.ui-modal__header::after {content:"";position:absolute;bottom:-1px;left:24px;width:100px;height:1px;background:linear-gradient(90deg,#e7c77f,transparent);pointer-events:none;}
+.ui-modal__content {overscroll-behavior:contain;}
