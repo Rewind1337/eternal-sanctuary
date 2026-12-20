@@ -13,7 +13,8 @@ const aliases = {
 }
 
 export function getSpriteUrl(group, key) {
-  const filename = aliases[group + ':' + key] ?? key.toLowerCase()
+  const normalized = key.toLowerCase().replace(/['’]/g, '').replace(/\s+/g, '-')
+  const filename = aliases[group + ':' + normalized] ?? normalized
   return images['../assets/' + group + '/' + filename + '.webp']
 }
 
@@ -23,7 +24,7 @@ export function Sprite({ name, size = 24, ...props }) {
     : ['actions', name]
   const url = getSpriteUrl(group, key)
   if (url) {
-    return <img src={url} alt="" aria-hidden="true" width={size} height={size} draggable={false} {...props} style={{ objectFit: 'contain', ...props.style }} />
+    return <img src={url} alt="" aria-hidden="true" width={typeof size === 'number' ? size : undefined} height={typeof size === 'number' ? size : undefined} draggable={false} {...props} style={{ width: size, height: size, objectFit: 'contain', ...props.style }} />
   }
   const Icon = sprites[group]?.[key]
   return Icon ? <Icon aria-hidden="true" size={size} {...props} /> : null
