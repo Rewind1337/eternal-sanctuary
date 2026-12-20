@@ -86,9 +86,15 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
       )}
 
       <div className="workspace-assignment__production">
-        <span className="workspace-assignment__eyebrow">PRODUCTION FOCUS</span>
-        <strong>{assignedHero ? definition.productionLabel : 'No active production'}</strong>
-        <p>{assignedHero ? definition.productionDescription : 'Assign a hero to activate this workplace’s production focus.'}</p>
+        <span className="workspace-assignment__eyebrow">{
+          definition.outputType === 'service' ? 'SERVICE FOCUS'
+            : definition.outputType === 'harvest' ? 'HARVEST FOCUS'
+              : definition.outputType === 'manual-exchange' ? 'MANUAL EXCHANGE'
+                : definition.outputType === 'undecided' ? 'FUTURE ROLE'
+                  : 'PRODUCTION FOCUS'
+        }</span>
+        <strong>{assignedHero ? definition.productionLabel : 'No active contribution'}</strong>
+        <p>{assignedHero ? definition.productionDescription : 'Assign a hero to activate this workplace’s contribution.'}</p>
       </div>
     </Paper>
   )
@@ -100,8 +106,15 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
   const definitions = buildingWorkspaceDefinitions.filter(entry => entry.buildingId === building.id)
   const workspaceCards = (buildingState?.workspaces ?? []).map(workspace => ({
     workspace,
-    definition: definitions.find(entry => entry.workspaceId === workspace.id),
-  })).filter(entry => entry.definition)
+    definition: definitions.find(entry => entry.workspaceId === workspace.id) ?? {
+      workspaceId: workspace.id,
+      roleTitle: 'Additional Workspace',
+      description: 'A new workplace unlocked through a future building upgrade.',
+      productionLabel: 'Additional workplace contribution',
+      productionDescription: 'This additional workplace is ready for its building-specific role and output to be defined.',
+      outputType: 'undecided',
+    },
+  }))
 
   if (!buildingState || !workspaceCards.length) {
     return <p className="building-note">This building has no configured workspace yet.</p>
@@ -134,7 +147,7 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
 
       {!compact && (
         <p className="workspace-assignment__note">
-          A hero can occupy only one sanctuary workspace at a time. Selecting a hero who is working elsewhere automatically moves them to this workspace. Preferred workplaces are recommendations, not restrictions.
+          A hero can occupy only one sanctuary workspace at a time. Selecting a hero who is working elsewhere automatically moves them to this workspace. Preferred workplaces are recommendations, not restrictions. In this prototype, an assigned hero can still appear in a combat team; that final rule remains undecided.
         </p>
       )}
     </section>
