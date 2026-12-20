@@ -167,3 +167,11 @@
 .ui-modal__description { color: #9aacc0; }
 .ui-modal__close { border-color: rgba(183, 203, 224, 0.2); color: #dce8f4; background: rgba(116, 150, 189, 0.1); }
 .ui-modal__close:hover { border-color: rgba(183, 203, 224, 0.42); background: rgba(116, 150, 189, 0.18); }
+
+/* Sanctuary frame */
+.ui-modal-layer { box-sizing: border-box; }
+.ui-modal, .ui-modal--screen { max-height: calc(100dvh - 48px); border: 1px solid #a68a55; background: radial-gradient(ellipse at top, #293d4d, transparent 65%), #101b29; box-shadow: 0 0 0 3px #15212d, 0 0 0 4px #65543c, 0 24px 80px #0009; }
+.ui-modal__header { background: linear-gradient(110deg, #a68a551c, transparent 65%); border-bottom: 1px solid #a68a5555; }
+.ui-modal .ui-modal__title { font-family: var(--font-accent); color: #f4dfad; font-weight: 400; }
+.ui-modal__eyebrow { color: #c8a86a; }
+@media (max-width: 700px) { .ui-modal, .ui-modal--screen { max-height: calc(100dvh - 16px); } }
