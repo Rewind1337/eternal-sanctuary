@@ -27,7 +27,7 @@ import SegmentedControl from '../../components/SegmentedControl.jsx'
 import Tooltip from '../../components/Tooltip.jsx'
 import Badge from '../../components/Badge.jsx'
 import Popover from '../../components/Popover.jsx'
-import { Sprite } from '../../data/spriteDatabase.jsx'
+import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { demoEquipment } from '../data/demoEquipment.js'
 import { demoPlants } from '../data/demoPlants.js'
@@ -44,7 +44,7 @@ import { getTimestamp } from '../../utility/time.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import HeroOverviewPanel from './HeroOverviewPanel.jsx'
 import SkillUpgradeTrack from './SkillUpgradeTrack.jsx'
-import { CompactHero, BreakthroughStars, SkillDescription, SkillArtwork } from './HeroPresentation.jsx'
+import { CompactHero, BreakthroughStars, SkillDescription, SkillArtwork, HeroOrb } from './HeroPresentation.jsx'
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
@@ -177,10 +177,10 @@ function HeroHall({ tab }) {
                 onClick={() => setSelectedId(hero.id)} draggable
                 onDragStart={() => setDraggedHero(hero.id)} onDragEnd={() => setDraggedHero(null)}
                 aria-pressed={selectedId === hero.id}>
-                <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + hero.id + '/' + hero.id + '_circle'} size="100%" /></span>
+                <span className="hero-card__art" style={{'--preview-art': `url(${getSpriteUrl('background','hero-preview/'+hero.aspect.toLowerCase())})`}}><span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + hero.id + '/' + hero.id + '_circle'} size="100%" /></span><HeroOrb group="aspects" value={hero.aspect} position="aspect"/><HeroOrb group="attributes" value={hero.primary} position="primary"/><HeroOrb group="ranks" value={hero.rank} position="rank"/></span>
                 <strong>{hero.name}</strong><small className="hero-card__title">{hero.title}</small>
-                <span className="hero-card__corner hero-card__corner--aspect" title={hero.aspect}><Sprite name={'aspects:' + hero.aspect} size={30}/></span><span className="hero-card__corner hero-card__corner--rank" title={hero.rank+' Rank'}><Sprite name={'ranks:' + hero.rank} size={30}/></span><BreakthroughStars count={hero.breakthroughs}/>
-                <small>Lv. {hero.level} · {hero.primary}</small>
+                <BreakthroughStars count={hero.breakthroughs}/>
+                <small>Lv. {hero.level}</small>
               </button>
             ))}
           </div>
@@ -226,9 +226,9 @@ function HeroHall({ tab }) {
           ].map(([label, skill, detail]) => (
             <Paper tone="soft" className="skill-preview" key={label}>
               <span className="building-eyebrow">{label}</span>
-              <div className="skill-preview__header"><SkillArtwork hero={selectedHero} skill={skill}/><h3 className="font-accent">{skill.name}</h3><Badge>{skill.scaling} scaling</Badge></div>
+              <div className="skill-preview__header"><SkillArtwork hero={selectedHero} skill={skill}/><h3 className="font-accent">{skill.name}</h3></div>
               <p><SkillDescription text={skill.description}/></p>
-              <div className="skill-preview__metadata"><Badge>Target: {skill.targeting}</Badge>{skill.allyTargeting && <Badge variant="gold">Ally effect: {skill.allyTargeting}</Badge>}</div>
+              
               <small>{detail}</small>
             </Paper>
           ))}
