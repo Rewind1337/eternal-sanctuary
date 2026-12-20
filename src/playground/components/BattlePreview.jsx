@@ -5,6 +5,7 @@ import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
+import { Sprite } from '../../data/spriteDatabase.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
 import './BattlePreview.scss'
 
@@ -28,11 +29,12 @@ function BattleUnit({ unit, side }) {
     <Paper tone="soft" className={'battle-unit battle-unit--' + side}>
       <div className="battle-unit__heading">
         <span className={isHero ? 'battle-unit__portrait aspect-' + unit.aspect.toLowerCase() : 'battle-unit__portrait battle-unit__portrait--enemy'}>
-          {isHero ? unit.name.slice(0, 1) : <Swords size={17} />}
+          {isHero ? <Sprite name={'heroes:' + unit.id + '/' + unit.id + '_circle'} size={40} /> : <Swords size={17} />}
         </span>
         <div><strong>{unit.name}</strong><small>{isHero ? unit.aspect + ' · ' + unit.rank + ' Rank' : unit.isBoss ? 'Boss placeholder' : 'Enemy placeholder'}</small></div>
         {unit.isBoss && <Badge variant="gold">Boss</Badge>}
       </div>
+      {isHero && <div className="battle-unit__art"><Sprite name={'heroes:' + unit.id + '/' + unit.id + '_side'} size={110} /></div>}
       <div className="battle-unit__health">
         <div><Heart size={12}/><span>Health</span><strong>{unit.health.toLocaleString()} / {unit.maxHealth.toLocaleString()}</strong></div>
         <ProgressBar value={unit.health} max={unit.maxHealth}/>
@@ -41,7 +43,7 @@ function BattleUnit({ unit, side }) {
         <div><Zap size={12}/><span>Ultimate gauge</span><strong>{unit.gauge} / 100</strong></div>
         <ProgressBar value={unit.gauge} max={100}/>
       </div>}
-      {unit.statuses?.length > 0 && <div className="battle-unit__statuses">{unit.statuses.map(status => <Badge key={status}>{status} · 1T</Badge>)}</div>}
+      {unit.statuses?.length > 0 && <div className="battle-unit__statuses">{unit.statuses.map(status => <Badge key={status}><Sprite name={'status-icons:' + status.toLowerCase().replaceAll(' ', '-')} size={18} /> {status} · 1T</Badge>)}</div>}
       {isHero && <small className="battle-unit__position">{unit.position} · Speed {unit.speed}</small>}
     </Paper>
   )
