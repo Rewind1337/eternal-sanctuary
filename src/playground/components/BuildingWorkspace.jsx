@@ -276,7 +276,7 @@ function HeroHall({ tab }) {
       { name: 'Ultimate Flow', effect: 'Improved Ultimate gauge generation', level: 100 },
     ]
     return (
-      <div className="building-stack">
+      <div className="building-stack hero-training-screen">
         <SectionHeading title="Training and progression" detail="Level cap 100 · breakthroughs every ten levels · all heroes can reach S Rank." />
         <Paper tone="soft" className="building-detail-card">
           <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selectedHero.rank}-RANK HERO</span><h3 className="font-accent">{selectedHero.name}</h3></div><Badge variant="gold">Level {selectedHero.level} / 100</Badge></div>
