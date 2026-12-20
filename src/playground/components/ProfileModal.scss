@@ -236,3 +236,24 @@
     gap: 4px;
   }
 }
+
+
+/* Profile modal */
+.profile-modal__field-label,
+.profile-modal__section-label { color: #9eb8d4; }
+.profile-modal__name-view strong { color: #f0f4f8; font-family: var(--font-body); font-weight: 700; }
+.profile-modal__account-id { color: #91a5bd; }
+.profile-modal__name-editor input { border-color: rgba(183, 203, 224, 0.2); color: #edf2f7; background: rgba(8, 17, 29, 0.55); }
+.profile-modal__name-editor input:focus { border-color: rgba(183, 203, 224, 0.55); }
+.profile-modal__showcase { border-color: rgba(183, 203, 224, 0.15); background: linear-gradient(145deg, rgba(39, 57, 78, 0.45), rgba(17, 29, 46, 0.55)); }
+.profile-modal__showcase-copy strong { color: #edf2f7; font-family: var(--font-body); font-weight: 650; }
+.profile-modal__showcase-copy span { color: #9aacc0; }
+.profile-modal__avatar-choice { color: #a9bad0; }
+.profile-modal__avatar-choice:hover { background: rgba(116, 150, 189, 0.1); }
+.profile-modal__section-heading h3 { color: #edf2f7; }
+.profile-modal__section-heading > span { color: #8298b0; }
+.profile-stat > span { color: #91a6be; }
+.profile-stat strong { color: #d9e5f1; font-family: var(--font-body); font-weight: 650; }
+.profile-hero { border-color: rgba(183, 203, 224, 0.12); background: rgba(25, 40, 61, 0.55); }
+.profile-hero__name { color: #e7eef6; }
+.profile-hero__aspect { color: #a6bad0; }
