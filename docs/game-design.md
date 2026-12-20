@@ -631,7 +631,7 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 
 The Hero Hall handles **which gear a hero wears**; the Forge handles **the gear itself**. The Forge may carry Machine-inspired visual language, but it is not restricted to Machine heroes.
 
-**Open:** Exact campaign/story/account triggers and tutorial reveal order for the selected building-unlock phases; workplace slots and productivity bonus; whether assigned heroes remain usable in combat; all production rates and storage caps; Greenhouse crop lists and growth times; Harbour Energy capacity, regeneration and expedition slots; Archive content coverage and later milestones; Laboratory unlocks and recipes; Shrine passive output and conversion economy; Summoning Hall name and resource role.
+**Open:** Exact campaign/story/account triggers and tutorial reveal order for the selected building-unlock phases; additional workspace-slot unlock levels and productivity bonus; whether assigned heroes remain usable in combat; all production rates and storage caps; Greenhouse crop lists and growth times; Harbour Energy capacity, regeneration and expedition slots; Archive content coverage and later milestones; Laboratory unlocks and recipes; Shrine passive output and conversion economy; Summoning Hall name and resource role.
 ## 1.10 Campaign and challenge progression
 
 ### Campaign structure
