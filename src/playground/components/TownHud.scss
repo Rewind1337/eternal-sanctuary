@@ -108,14 +108,22 @@
   }
 
   .town-hud__bottom-widgets {
-    flex-wrap: wrap;
-    max-width: calc(100vw - 120px);
+    flex-wrap: nowrap;
+    max-width: none;
     gap: 6px;
   }
 
   .sanctuary-widget,
   .quests-widget {
-    min-width: 0;
-    padding-inline: 9px;
+    display: inline-flex;
+    width: 42px;
+    min-width: 42px;
+    padding: 0;
+  }
+
+  .sanctuary-widget .ui-button__label,
+  .quests-widget .ui-button__label,
+  .quests-widget .ui-button__trailing {
+    display: none;
   }
 }
