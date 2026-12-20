@@ -279,3 +279,7 @@
   font-size: 11px;
 }
 
+
+/* Illustrated sanctuary panorama replaces the procedural placeholder. */
+.town-background { background: url('../../assets/background/town.webp') center / 100% 100% no-repeat; }
+.town-background > *, .town-atmosphere { display: none; }
