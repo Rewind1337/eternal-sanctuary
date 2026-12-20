@@ -58,3 +58,21 @@
 .side-drawer__content { flex:1; min-height:0; overflow:auto; padding:18px 22px 24px; }
 .side-drawer__footer { padding:14px 22px; border-top:1px solid rgba(235,230,205,.1); }
 @media(prefers-reduced-motion:reduce){.side-drawer{transition:none;}}
+
+
+/* Shared drawer palette */
+.side-drawer {
+  border-color: rgba(183, 203, 224, 0.15);
+  color: #edf2f7;
+  background:
+    radial-gradient(ellipse at 85% 0, rgba(89, 123, 159, 0.12), transparent 55%),
+    linear-gradient(155deg, rgba(24, 36, 54, 0.99), rgba(11, 19, 32, 0.99));
+}
+.side-drawer--left { border-right-color: rgba(183, 203, 224, 0.16); }
+.side-drawer--right { border-left-color: rgba(183, 203, 224, 0.16); }
+.side-drawer__header { border-bottom-color: rgba(183, 203, 224, 0.12); }
+.side-drawer__eyebrow { color: #9eb8d4; }
+.side-drawer__title { color: #f0f4f8; font-family: var(--font-body); font-weight: 700; }
+.side-drawer__description { color: #9aacc0; }
+.side-drawer__close { border-color: rgba(183, 203, 224, 0.2); color: #dce8f4; background: rgba(116, 150, 189, 0.1); }
+.side-drawer__footer { border-top-color: rgba(183, 203, 224, 0.12); }
