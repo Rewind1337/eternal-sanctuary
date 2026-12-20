@@ -42,6 +42,7 @@ import { useToast } from '../../components/ToastContext.js'
 import { getTimestamp } from '../../utility/time.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import HeroOverviewPanel from './HeroOverviewPanel.jsx'
+import SkillUpgradeTrack from './SkillUpgradeTrack.jsx'
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
@@ -215,18 +216,48 @@ function HeroHall({ tab }) {
   }
 
   if (tab === 'Skills') {
+    const basicTrackKey = 'basicSkillUpgrades'
+    const ultimateTrackKey = 'ultimateSkillUpgrades'
     return (
-      <div className="building-stack">
-        <SectionHeading title="Skill loadout" detail={selectedHero.name + ' · two automatically used skills'} />
-        {[['BASIC ATTACK', selectedHero.basicSkill], ['ULTIMATE', selectedHero.ultimateSkill]].map(([label, skill]) => (
-          <Paper tone="soft" className="skill-preview" key={label}>
-            <span className="building-eyebrow">{label}</span>
-            <div className="skill-preview__header"><h3 className="font-accent">{skill.name}</h3><Badge>{skill.scaling} scaling</Badge></div>
-            <p>{skill.description}</p>
-            <div className="skill-preview__metadata"><Badge>Target: {skill.targeting}</Badge>{skill.allyTargeting && <Badge variant="gold">Ally effect: {skill.allyTargeting}</Badge>}</div>
-          </Paper>
-        ))}
-        <p className="building-note">Skill names, targeting, scaling and descriptions come from the documented 25-hero roster. Skill-upgrade tracks remain a later step.</p>
+      <div className="building-stack hero-skills-screen">
+        <SectionHeading title="Skill loadout" detail={selectedHero.name + ' · two skills used automatically during combat'} />
+        <div className="hero-skills-screen__cards">
+          {[
+            ['BASIC ATTACK', selectedHero.basicSkill, 'Used when the Ultimate gauge is below its activation threshold.'],
+            ['ULTIMATE', selectedHero.ultimateSkill, 'Automatically replaces the next Basic Attack when the gauge is ready.'],
+          ].map(([label, skill, detail]) => (
+            <Paper tone="soft" className="skill-preview" key={label}>
+              <span className="building-eyebrow">{label}</span>
+              <div className="skill-preview__header"><h3 className="font-accent">{skill.name}</h3><Badge>{skill.scaling} scaling</Badge></div>
+              <p>{skill.description}</p>
+              <div className="skill-preview__metadata"><Badge>Target: {skill.targeting}</Badge>{skill.allyTargeting && <Badge variant="gold">Ally effect: {skill.allyTargeting}</Badge>}</div>
+              <small>{detail}</small>
+            </Paper>
+          ))}
+        </div>
+        <div className="hero-skills-screen__tracks">
+          <SkillUpgradeTrack
+            hero={selectedHero}
+            skill={selectedHero.basicSkill}
+            trackType={basicTrackKey}
+            title="Basic Attack upgrade track"
+            onPreviewNode={index => {
+              updateSelected(hero => ({ basicSkillUpgrades: [...(hero.basicSkillUpgrades ?? []), index] }))
+              addToast({ title: 'Basic Attack node previewed', description: 'This is a local UI preview only; no materials are consumed and the battle engine is unchanged.' })
+            }}
+          />
+          <SkillUpgradeTrack
+            hero={selectedHero}
+            skill={selectedHero.ultimateSkill}
+            trackType={ultimateTrackKey}
+            title="Ultimate upgrade track"
+            onPreviewNode={index => {
+              updateSelected(hero => ({ ultimateSkillUpgrades: [...(hero.ultimateSkillUpgrades ?? []), index] }))
+              addToast({ title: 'Ultimate node previewed', description: 'This is a local UI preview only; no materials are consumed and the battle engine is unchanged.' })
+            }}
+          />
+        </div>
+        <p className="building-note">Both skills have independent eight-node tracks. The displayed node structure follows the current game design; resource costs and exact tuning values remain unfinished.</p>
       </div>
     )
   }
