@@ -17,3 +17,18 @@
 .settings-data-card small { color:#d8c184; font-size:9px; }
 .settings-data-actions { display:flex; flex-wrap:wrap; align-items:center; gap:7px; }
 .settings-modal__footer { display:flex; justify-content:flex-end; gap:8px; padding-top:12px; border-top:1px solid rgba(235,230,205,.1); }
+
+
+/* Settings */
+.settings-option strong,
+.settings-volume strong,
+.settings-data-card strong { color: #e7eef6; }
+.settings-option small,
+.settings-note,
+.settings-data-card p { color: #98abc0; }
+.settings-option input[type="checkbox"],
+.settings-volume input { accent-color: #9bb9d8; }
+.settings-volume > div { color: #b7cde3; }
+.settings-data-card > svg { color: #b7cde3; }
+.settings-data-card small { color: #dfc27e; }
+.settings-modal__footer { border-top-color: rgba(183, 203, 224, 0.13); }
