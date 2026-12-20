@@ -299,6 +299,34 @@ test('sanctuary workplace assignments are exclusive and persist in saves', () =>
   assert.equal(cleared.sanctuary.buildings.find(building => building.buildingId === 'harbour').workspaces[0].assignedHeroId, null)
 })
 
+test('preserves additional unlocked workspace slots in saves', () => {
+  const state = normalizeGameState({
+    heroes: { ownedHeroIds: ['tessa', 'corin'] },
+    sanctuary: {
+      buildings: [{
+        buildingId: 'conservatory',
+        level: 2,
+        workspaces: [
+          { id: 'conservatory-workspace-1', assignedHeroId: 'tessa' },
+          { id: 'conservatory-workspace-2', assignedHeroId: 'corin' },
+          { id: 'invalid-workspace', assignedHeroId: 'tessa' },
+        ],
+      }],
+    },
+  })
+
+  const conservatory = state.sanctuary.buildings.find(building => building.buildingId === 'conservatory')
+  assert.equal(conservatory.level, 2)
+  assert.deepEqual(conservatory.workspaces, [
+    { id: 'conservatory-workspace-1', assignedHeroId: 'tessa' },
+    { id: 'conservatory-workspace-2', assignedHeroId: 'corin' },
+  ])
+
+  const restored = parseGameSave(serializeGameSave(state))
+  const restoredConservatory = restored.sanctuary.buildings.find(building => building.buildingId === 'conservatory')
+  assert.deepEqual(restoredConservatory.workspaces, conservatory.workspaces)
+})
+
 test('normalizes and persists introductory summon progress', () => {
   const historyEntry = {
     id: '17-tessa',
