@@ -26,7 +26,7 @@ export const roadmapSections = [
       },
       {
         "id": "modal",
-        "label": "Reusable centered Modal component",
+        "label": "Reusable centered Modal component with standard and near-fullscreen sizes",
         "done": true
       },
       {
@@ -93,6 +93,31 @@ export const roadmapSections = [
         "id": "game-state-tests",
         "label": "Node-native regression tests for save normalization and reducer transitions",
         "done": true
+      },
+      {
+        "id": "screen-modal",
+        "label": "95%-viewport building modal with independently scrollable content",
+        "done": true
+      },
+      {
+        "id": "aspect-theme",
+        "label": "Cool slate base theme with shared five-Aspect colour tokens",
+        "done": true
+      },
+      {
+        "id": "hero-overview-layout",
+        "label": "Reusable hero overview layout with grouped stat, skill and progression sections",
+        "done": true
+      },
+      {
+        "id": "hero-art-placeholder",
+        "label": "Reusable Aspect-tinted hero artwork placeholder with explicit in-progress state",
+        "done": true
+      },
+      {
+        "id": "visual-responsive-audit",
+        "label": "Verify responsive layouts, keyboard focus, modal focus return and narrow-screen tabs",
+        "done": false
       }
     ]
   },
@@ -133,7 +158,7 @@ export const roadmapSections = [
       },
       {
         "id": "building-modal",
-        "label": "Reusable building entry modal shell",
+        "label": "Large shared building modal shell, approximately 95% of viewport width and height",
         "done": true
       },
       {
@@ -158,17 +183,57 @@ export const roadmapSections = [
       },
       {
         "id": "building-workspaces",
-        "label": "Tabbed first-pass content workspace for all ten buildings",
+        "label": "Tabbed first-pass content workspace for all ten buildings, with a Workspaces tab on each building",
         "done": true
       },
       {
         "id": "building-workforce",
-        "label": "One persistent Level 1 workspace per building, with exclusive hero assignments and upgrade-ready workspace records",
+        "label": "One saved Level 1 workspace per building, exclusive hero assignments and upgrade-ready extra workspace slots",
         "done": true
       },
       {
         "id": "sanctuary-overview-widget",
         "label": "Sanctuary HUD widget beside Quests with tabbed building, worker and production-focus overview",
+        "done": true
+      },
+      {
+        "id": "building-modal-95",
+        "label": "Use the near-fullscreen modal for every building workspace",
+        "done": true
+      },
+      {
+        "id": "workplace-save-expansion",
+        "label": "Preserve future additional numbered workspace slots during save normalization",
+        "done": true
+      },
+      {
+        "id": "building-workspace-responsive",
+        "label": "Responsive full-screen building layouts and tab navigation on narrow screens",
+        "done": false
+      },
+      {
+        "id": "camera-zone-navigation",
+        "label": "Replace free-drag panning with predefined town camera zones and building focus",
+        "done": false
+      },
+      {
+        "id": "camera-focus-transitions",
+        "label": "Camera-zone transitions and return-to-overview behaviour",
+        "done": false
+      },
+      {
+        "id": "town-mobile-ux",
+        "label": "Ensure HUD widgets do not obscure important town locations on small screens",
+        "done": false
+      },
+      {
+        "id": "sanctuary-widget-placement",
+        "label": "Sanctuary shortcut positioned immediately left of Quests in the bottom-left widget group",
+        "done": true
+      },
+      {
+        "id": "workplace-production-taxonomy",
+        "label": "Use documented output categories and distinguish resources, harvests, services and undecided outputs",
         "done": true
       }
     ]
@@ -232,6 +297,16 @@ export const roadmapSections = [
         "id": "profile-local-persistence",
         "label": "Persist profile display name and CSS avatar in browser local storage",
         "done": true
+      },
+      {
+        "id": "sanctuary-widget-responsive",
+        "label": "Verify Sanctuary and Quests widget grouping across desktop, tablet and narrow screens",
+        "done": false
+      },
+      {
+        "id": "hud-notification-states",
+        "label": "Add meaningful unread / ready indicators for Mailbox, Quests and completed activities",
+        "done": false
       }
     ]
   },
@@ -326,6 +401,21 @@ export const roadmapSections = [
         "id": "inventory-preview",
         "label": "Searchable sample inventory with sorting, item details and XP-use preview",
         "done": true
+      },
+      {
+        "id": "inventory-full-items",
+        "label": "Replace sample stacks with the canonical inventory model for equipment and all resource families",
+        "done": false
+      },
+      {
+        "id": "inventory-use-rules",
+        "label": "Connect experience-item use, Aether costs and hero XP application",
+        "done": false
+      },
+      {
+        "id": "mail-persistent-delivery",
+        "label": "Connect real mail delivery, attachment validation, expiry and claim rewards",
+        "done": false
       }
     ]
   },
@@ -346,27 +436,27 @@ export const roadmapSections = [
       },
       {
         "id": "hero-overview",
-        "label": "Hero Overview tab and combat statistics",
+        "label": "Aspect-themed hero overview with placeholder artwork, grouped stats, skills and workplace status",
         "done": true
       },
       {
         "id": "hero-skills",
-        "label": "Skills tab and styled skill descriptions",
+        "label": "Basic Attack and Ultimate cards plus independent eight-node skill-upgrade previews",
         "done": true
       },
       {
         "id": "hero-training",
-        "label": "Training tab and shared enhancement track",
+        "label": "Experience / level, stat-breakthrough, shared enhancement and Rank Promotion preview sections",
         "done": true
       },
       {
         "id": "hero-equipment",
-        "label": "Equipment tab and equipment slots",
+        "label": "Four equipment slots with sample item stats and projected stat-bonus summary",
         "done": true
       },
       {
         "id": "hero-progression",
-        "label": "Levelling, breakthroughs and rank promotion UI",
+        "label": "Local prototype controls for levels, breakthroughs, Rank Promotion and enhancement nodes",
         "done": true
       },
       {
@@ -396,8 +486,63 @@ export const roadmapSections = [
       },
       {
         "id": "hero-roster-data",
-        "label": "All 25 documented heroes represented in data-driven demo roster",
+        "label": "Current working roster: all 25 hero definitions represented in the data-driven prototype",
         "done": true
+      },
+      {
+        "id": "hero-exp-persistence",
+        "label": "Persist hero experience, item use and level-up overflow / breakthrough blocking rules",
+        "done": false
+      },
+      {
+        "id": "hero-stat-recalculation",
+        "label": "Derive final hero stats from level, Rank, breakthroughs, enhancement nodes and equipment",
+        "done": false
+      },
+      {
+        "id": "hero-breakthrough-state",
+        "label": "Persist ten-level breakthroughs and connect costs / stat growth",
+        "done": false
+      },
+      {
+        "id": "hero-enhancement-state",
+        "label": "Persist shared eight-node hero enhancement path and required materials",
+        "done": false
+      },
+      {
+        "id": "hero-promotion-state",
+        "label": "Connect Rank Promotion, hero-specific shards, rank materials and stat potential",
+        "done": false
+      },
+      {
+        "id": "skill-track-state",
+        "label": "Persist Basic Attack and Ultimate node purchases and validate ordered level gates",
+        "done": false
+      },
+      {
+        "id": "skill-track-engine",
+        "label": "Apply purchased skill-node effects to structured combat skill data",
+        "done": false
+      },
+      {
+        "id": "equipment-state",
+        "label": "Persist equipped item IDs per hero and validate one item per equipment slot",
+        "done": false
+      },
+      {
+        "id": "equipment-derived-stats",
+        "label": "Apply equipment main / secondary stats to hero totals and battle units",
+        "done": false
+      },
+      {
+        "id": "hero-comparison",
+        "label": "Compare two heroes using the same derived-stat and skill presentation",
+        "done": false
+      },
+      {
+        "id": "hero-art-integration",
+        "label": "Display generated portrait, bust and full-body hero assets when each is ready",
+        "done": false
       }
     ]
   },
@@ -428,7 +573,7 @@ export const roadmapSections = [
       },
       {
         "id": "summon-duplicates",
-        "label": "First-copy hero and duplicate-shard results",
+        "label": "Record duplicate summon copies and per-hero duplicate totals",
         "done": true
       },
       {
@@ -455,6 +600,26 @@ export const roadmapSections = [
         "id": "summon-history-persistence",
         "label": "Persist per-hero duplicate totals and the latest 50 summon results",
         "done": true
+      },
+      {
+        "id": "summon-hero-shards",
+        "label": "Grant the correct hero-specific Hero Shards for duplicate summons",
+        "done": false
+      },
+      {
+        "id": "summon-costs",
+        "label": "Spend the defined summon resource / ticket cost atomically with each summon",
+        "done": false
+      },
+      {
+        "id": "summon-reward-inventory",
+        "label": "Deliver first-copy and duplicate rewards through the shared inventory / resource model",
+        "done": false
+      },
+      {
+        "id": "summon-featured-pity",
+        "label": "Design and implement permanent-banner featured selection and pity rules",
+        "done": false
       }
     ]
   },
@@ -465,33 +630,53 @@ export const roadmapSections = [
     "items": [
       {
         "id": "equipment-inventory",
-        "label": "Equipment inventory and item detail panel",
+        "label": "Sample equipment inventory with item details and slot-aware comparisons",
         "done": true
       },
       {
         "id": "equipment-slots",
-        "label": "Four equipment slots and comparison view",
+        "label": "Four-slot equipment loadout preview with main and secondary stats",
         "done": true
       },
       {
         "id": "equipment-crafting",
-        "label": "Crafting interface",
+        "label": "Sample crafting interface with illustrative recipes and costs",
         "done": true
       },
       {
         "id": "equipment-enhance",
-        "label": "Equipment enhancement and refinement",
+        "label": "Equipment enhancement preview; final rules and costs remain open",
         "done": true
       },
       {
         "id": "equipment-salvage",
-        "label": "Equipment dismantling and material rewards",
+        "label": "Equipment dismantling preview with illustrative Dust returns",
         "done": true
       },
       {
         "id": "equipment-refinement",
         "label": "Equipment refinement placeholder with unresolved rules clearly deferred",
         "done": true
+      },
+      {
+        "id": "forge-shared-inventory",
+        "label": "Connect Forge equipment inventory, player inventory and equipped hero items",
+        "done": false
+      },
+      {
+        "id": "forge-persistent-crafting",
+        "label": "Persist crafted, enhanced, refined and dismantled equipment transactions",
+        "done": false
+      },
+      {
+        "id": "forge-stat-rules",
+        "label": "Apply equipment rarity, main / secondary stat rules and enhancement scaling",
+        "done": false
+      },
+      {
+        "id": "forge-cost-validation",
+        "label": "Validate Aether and Tempering Dust costs before every Forge action",
+        "done": false
       }
     ]
   },
@@ -512,23 +697,43 @@ export const roadmapSections = [
       },
       {
         "id": "garden-growth",
-        "label": "Growth timers and harvest interaction",
+        "label": "Timed crop-growth preview with selection, countdown and harvest interaction",
         "done": true
       },
       {
         "id": "garden-stock",
-        "label": "Harvest stock and inventory display",
+        "label": "Local harvest-stock and inventory display preview",
         "done": true
       },
       {
         "id": "garden-market",
-        "label": "Hourly market prices and sell-quantity controls",
+        "label": "Hourly market-price preview and quantity-based selling controls",
         "done": true
       },
       {
         "id": "garden-plant-data",
         "label": "Data-driven sample crop catalogue with reward types and illustrative values",
         "done": true
+      },
+      {
+        "id": "garden-persistent-plots",
+        "label": "Persist planted crops, plot state and completion times across reloads",
+        "done": false
+      },
+      {
+        "id": "garden-harvest-payout",
+        "label": "Deliver harvested stock and sale rewards through shared inventory / resources",
+        "done": false
+      },
+      {
+        "id": "garden-market-clock",
+        "label": "Persist deterministic market refresh timing and price multipliers",
+        "done": false
+      },
+      {
+        "id": "garden-production-rules",
+        "label": "Finalize crop catalogue, growth times, plot limits, base values and reward types",
+        "done": false
       }
     ]
   },
@@ -544,7 +749,7 @@ export const roadmapSections = [
       },
       {
         "id": "expedition-assign",
-        "label": "Owned-hero expedition assignment and local progress timers",
+        "label": "Owned-hero expedition assignment and local progress / claim preview",
         "done": true
       },
       {
@@ -554,7 +759,7 @@ export const roadmapSections = [
       },
       {
         "id": "campaign-stage",
-        "label": "Stage selection and enemy formation preview",
+        "label": "Chapter 1 stage selection, formation preview and sample enemy layouts",
         "done": true
       },
       {
@@ -591,6 +796,41 @@ export const roadmapSections = [
         "id": "idle-accumulation-cap",
         "label": "Decide and enforce the maximum offline accumulation period and overflow behaviour",
         "done": false
+      },
+      {
+        "id": "expedition-state",
+        "label": "Persist expedition teams, dispatch times, completion state and rewards",
+        "done": false
+      },
+      {
+        "id": "mission-state",
+        "label": "Persist mission / operation objectives, timers, claims and reward delivery",
+        "done": false
+      },
+      {
+        "id": "campaign-enemy-data",
+        "label": "Author the remaining Chapter 1 enemy formations, bosses and wave data",
+        "done": false
+      },
+      {
+        "id": "campaign-battle-flow",
+        "label": "Launch Campaign battles with authored waves and the saved five-hero team",
+        "done": false
+      },
+      {
+        "id": "campaign-results",
+        "label": "Persist victories, stage rewards, hero experience and campaign progress from resolved combat",
+        "done": false
+      },
+      {
+        "id": "endless-descent-rules",
+        "label": "Define and connect depth scaling, checkpoints, repeat rewards and best-depth records",
+        "done": false
+      },
+      {
+        "id": "aspect-tower-rules",
+        "label": "Connect tower schedules, attempt limits, aspect restrictions and material rewards",
+        "done": false
       }
     ]
   },
@@ -606,7 +846,7 @@ export const roadmapSections = [
       },
       {
         "id": "archive-entries",
-        "label": "Hero, enemy, item, equipment and companion entries",
+        "label": "Reference entries for the 25-hero working roster, equipment, companions, resources and game concepts",
         "done": true
       },
       {
@@ -623,6 +863,21 @@ export const roadmapSections = [
         "id": "archive-reference-data",
         "label": "Data-driven catalogue reference for 25 heroes, equipment, Aspects, statuses and resources",
         "done": true
+      },
+      {
+        "id": "archive-roster-art",
+        "label": "Show working-roster heroes with art placeholders until their images are integrated",
+        "done": true
+      },
+      {
+        "id": "archive-discovery-state",
+        "label": "Persist discovered / undiscovered catalogue entries from actual gameplay",
+        "done": false
+      },
+      {
+        "id": "archive-completeness",
+        "label": "Validate Archive coverage against the live hero, equipment, companion and resource definitions",
+        "done": false
       }
     ]
   },
@@ -643,18 +898,38 @@ export const roadmapSections = [
       },
       {
         "id": "alchemy-selector",
-        "label": "Passive production output selector",
+        "label": "Single selected passive-output preview with material-specific options",
         "done": true
       },
       {
         "id": "alchemy-rate",
-        "label": "Production rate and accumulated output display",
+        "label": "Local production-rate and accumulated-output timer preview",
         "done": true
       },
       {
         "id": "alchemy-output-data",
         "label": "Data-driven passive-output options and transmutation recipe placeholders",
         "done": true
+      },
+      {
+        "id": "alchemy-production-persistence",
+        "label": "Persist selected output, elapsed production time and accumulated amount",
+        "done": false
+      },
+      {
+        "id": "alchemy-inventory-delivery",
+        "label": "Collect selected Laboratory output into shared resources with storage validation",
+        "done": false
+      },
+      {
+        "id": "alchemy-recipes-connected",
+        "label": "Define and connect transmutation recipe inputs, costs, outputs and validation",
+        "done": false
+      },
+      {
+        "id": "alchemy-unlocks",
+        "label": "Connect progressive output unlocks and output-switching rules",
+        "done": false
       }
     ]
   },
@@ -665,12 +940,12 @@ export const roadmapSections = [
     "items": [
       {
         "id": "companion-list",
-        "label": "Companion collection and cards",
+        "label": "Sample companion collection, Aspect identities and companion profile cards",
         "done": true
       },
       {
         "id": "companion-hatch",
-        "label": "Discovery and hatching interface",
+        "label": "Companion hatching and discovery interaction preview",
         "done": true
       },
       {
@@ -680,13 +955,28 @@ export const roadmapSections = [
       },
       {
         "id": "companion-growth",
-        "label": "Companion levelling and ability management",
+        "label": "Local Companion Feed level-up and ability-slot previews",
         "done": true
       },
       {
         "id": "companion-demo-data",
         "label": "Data-driven sample companion collection with Aspect identities and ability placeholders",
         "done": true
+      },
+      {
+        "id": "companion-persistence",
+        "label": "Persist owned companions, levels, selected companion and ability slots",
+        "done": false
+      },
+      {
+        "id": "companion-hatching-rules",
+        "label": "Connect hatching costs, odds, duplicate outcomes and companion acquisition",
+        "done": false
+      },
+      {
+        "id": "companion-feed-delivery",
+        "label": "Connect Companion Feed consumption and derived companion stats",
+        "done": false
       }
     ]
   },
@@ -702,7 +992,7 @@ export const roadmapSections = [
       },
       {
         "id": "shard-preview",
-        "label": "Conversion preview and confirmation",
+        "label": "Hero Shard-to-Sigil conversion preview and manual confirmation",
         "done": true
       },
       {
@@ -712,8 +1002,23 @@ export const roadmapSections = [
       },
       {
         "id": "shard-shop",
-        "label": "Selected-hero shard shop",
+        "label": "Selected-hero shard shop preview",
         "done": true
+      },
+      {
+        "id": "shrine-resource-connection",
+        "label": "Connect Hero Shard consumption and Remembrance Sigil rewards to shared resources",
+        "done": false
+      },
+      {
+        "id": "shrine-shop-transactions",
+        "label": "Connect selected-hero shard purchases, costs and inventory delivery",
+        "done": false
+      },
+      {
+        "id": "shrine-economy-rules",
+        "label": "Finalize conversion ratios, shop prices, purchase limits and passive-output decision",
+        "done": false
       }
     ]
   },
@@ -744,12 +1049,12 @@ export const roadmapSections = [
       },
       {
         "id": "battle-results",
-        "label": "Battle result screen and reward summary",
+        "label": "Battle result screen and reward summary presentation preview",
         "done": true
       },
       {
         "id": "battle-stats",
-        "label": "Combat statistics and damage / healing breakdown",
+        "label": "Example damage / healing breakdown layout",
         "done": true
       },
       {
@@ -766,6 +1071,26 @@ export const roadmapSections = [
         "id": "combat-balance-simulator",
         "label": "Repeatable damage comparison across real skill patterns, enemy formations and party sizes",
         "done": true
+      },
+      {
+        "id": "combat-real-rewards",
+        "label": "Replace example result stats and rewards with data from the actual combat resolver",
+        "done": false
+      },
+      {
+        "id": "combat-wave-progression",
+        "label": "Resolve multiple authored waves and preserve unit / status state correctly between waves",
+        "done": false
+      },
+      {
+        "id": "combat-autoplay-controls",
+        "label": "Connect battle speed, pause / resume and optional enemy target override to the combat flow",
+        "done": false
+      },
+      {
+        "id": "combat-team-validity",
+        "label": "Validate team availability and team changes before entering combat",
+        "done": false
       }
     ]
   },
@@ -776,7 +1101,7 @@ export const roadmapSections = [
     "items": [
       {
         "id": "tutorial",
-        "label": "First-launch guided tutorial",
+        "label": "First-launch tutorial guide and step presentation preview",
         "done": true
       },
       {
@@ -812,6 +1137,31 @@ export const roadmapSections = [
       {
         "id": "tutorial-scripted-pulls",
         "label": "Distribute 25 introductory pulls across tutorial steps, fixing A-rank at pulls 10 and 20 and Legendary S-rank at pull 25",
+        "done": false
+      },
+      {
+        "id": "tutorial-permanent-actions",
+        "label": "Make tutorial steps perform the permanent summon, assignment and campaign actions",
+        "done": false
+      },
+      {
+        "id": "account-xp-sources",
+        "label": "Define and grant Account XP from campaign, quests, summons and sanctuary progression",
+        "done": false
+      },
+      {
+        "id": "account-reward-scaling",
+        "label": "Scale Aether and hero-experience quest rewards by Account Level",
+        "done": false
+      },
+      {
+        "id": "save-migration-tests",
+        "label": "Add versioned-save migration tests as new persistent hero / building systems are added",
+        "done": false
+      },
+      {
+        "id": "time-accounting-tests",
+        "label": "Add deterministic timer tests for crop growth, expeditions, missions and offline production",
         "done": false
       }
     ]
@@ -888,6 +1238,110 @@ export const roadmapSections = [
       {
         "id": "save-scenarios",
         "label": "Reset or load named local playground save scenarios",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "assets",
+    "title": "Visual asset integration",
+    "description": "Current content roster and gradual user-generated artwork integration.",
+    "items": [
+      {
+        "id": "working-roster-25",
+        "label": "Maintain 25 current hero definitions and matching structured skill-effect records",
+        "done": true
+      },
+      {
+        "id": "hero-placeholder-ui",
+        "label": "Use explicit, consistent Aspect-based placeholders for heroes without final art",
+        "done": true
+      },
+      {
+        "id": "hero-portrait-assets",
+        "label": "Integrate generated portraits as they are produced for the 25 working-roster heroes",
+        "done": false
+      },
+      {
+        "id": "hero-full-body-assets",
+        "label": "Integrate full-body hero sprites for the roster and battle screens",
+        "done": false
+      },
+      {
+        "id": "hero-art-consistency",
+        "label": "Verify portrait, bust and full-body crops match the same character design",
+        "done": false
+      },
+      {
+        "id": "building-art-assets",
+        "label": "Integrate custom building sprites when building art is available",
+        "done": false
+      },
+      {
+        "id": "town-panorama-art",
+        "label": "Integrate the final town panorama when the background asset is ready",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "sanctuary-progression",
+    "title": "Sanctuary production and building progression",
+    "description": "Persistent workplace staffing, building upgrades and resource output.",
+    "items": [
+      {
+        "id": "building-level-state",
+        "label": "Persist building levels and validate upgrade bounds",
+        "done": true
+      },
+      {
+        "id": "workspace-slot-state",
+        "label": "Persist one initial workspace per building and preserve future additional workspace records",
+        "done": true
+      },
+      {
+        "id": "workspace-assignment-ui",
+        "label": "Assign owned heroes in each building and move them exclusively between workplaces",
+        "done": true
+      },
+      {
+        "id": "workplace-overview",
+        "label": "Show all building levels, workers, workspace counts and output / service focus in Sanctuary",
+        "done": true
+      },
+      {
+        "id": "building-upgrade-ui",
+        "label": "Add building-level upgrade preview, cost summary and next-level benefits",
+        "done": false
+      },
+      {
+        "id": "workspace-unlocks",
+        "label": "Define how building levels unlock additional workforce slots",
+        "done": false
+      },
+      {
+        "id": "workplace-preference-bonus",
+        "label": "Apply ideal-workplace productivity modifier from each hero's current working-roster data",
+        "done": false
+      },
+      {
+        "id": "workplace-production-rates",
+        "label": "Implement actual output rates for resource-producing buildings",
+        "done": false
+      },
+      {
+        "id": "workplace-offline-time",
+        "label": "Persist elapsed production time, accumulation caps and output storage",
+        "done": false
+      },
+      {
+        "id": "worker-combat-rule",
+        "label": "Decide whether a hero working in the sanctuary remains available for combat",
+        "done": false
+      },
+      {
+        "id": "sanctuary-output-collection",
+        "label": "Connect collected building output to the shared inventory and resource state",
         "done": false
       }
     ]
