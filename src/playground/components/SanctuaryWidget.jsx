@@ -19,7 +19,11 @@ function SanctuaryWidget() {
   const buildingSummaries = buildings.map(building => {
     const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
     const slots = (buildingState?.workspaces ?? []).map(workspace => {
-      const definition = buildingWorkspaceDefinitions.find(entry => entry.workspaceId === workspace.id)
+      const definition = buildingWorkspaceDefinitions.find(entry => entry.workspaceId === workspace.id) ?? {
+        workspaceId: workspace.id,
+        roleTitle: 'Additional Workspace',
+        productionLabel: 'Additional workplace contribution',
+      }
       const hero = demoHeroes.find(entry => entry.id === workspace.assignedHeroId)
       return { workspace, definition, hero }
     })
@@ -115,7 +119,7 @@ function SanctuaryWidget() {
                           {hero?.name ?? 'Vacant'}
                         </span>
                         <span className="sanctuary-overview__output">
-                          {hero ? definition?.productionLabel : 'No active production'}
+                          {hero ? definition.productionLabel : 'No active contribution'}
                         </span>
                       </div>
                     ))}
