@@ -91,3 +91,63 @@
   overflow: auto;
   padding: 22px 24px 24px;
 }
+
+
+.ui-modal--screen {
+  width: 95vw;
+  height: 95vh;
+  max-width: none;
+  max-height: 95vh;
+  border-color: rgba(167, 193, 221, 0.22);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 0, rgba(89, 123, 159, 0.16), transparent 48%),
+    linear-gradient(155deg, rgba(24, 36, 54, 0.99), rgba(11, 19, 32, 0.99));
+}
+
+.ui-modal--screen .ui-modal__header {
+  flex: 0 0 auto;
+  padding: 17px 24px 14px;
+  border-bottom-color: rgba(183, 203, 224, 0.12);
+}
+
+.ui-modal--screen .ui-modal__title {
+  margin-top: 4px;
+  font-family: var(--font-body);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 0.015em;
+}
+
+.ui-modal--screen .ui-modal__description {
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.ui-modal--screen .ui-modal__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 18px 22px 22px;
+}
+
+@media (max-width: 700px) {
+  .ui-modal-layer {
+    padding: 8px;
+  }
+
+  .ui-modal--screen {
+    width: 98vw;
+    height: 98vh;
+    max-height: 98vh;
+  }
+
+  .ui-modal--screen .ui-modal__header {
+    padding: 13px 15px 11px;
+  }
+
+  .ui-modal--screen .ui-modal__content {
+    padding: 13px;
+  }
+}
