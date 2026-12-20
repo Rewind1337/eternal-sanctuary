@@ -954,6 +954,21 @@ This art direction should be reused across heroes and, where appropriate, monste
 
 ## 2.7 User interface art direction
 
+### Approved interface specification
+
+- Skills use large individually framed illustrated cards; upgrade tracks contain four groups of two nodes separated by level gates.
+- Primary attributes use large cards; secondary combat stats use compact illustrated rows.
+- Campaign chapter or geographical region selects battlefield artwork. Combat uses opposing side-view formations with floating Health and Ultimate bars, status icons above the bars with remaining turns and tooltips, and brief floating reaction names and icons.
+- Inventory supports grid and list views, combining rarity borders with Aspect accents.
+- Hero roster cards are tall illustrated portraits with rank, level and Aspect overlays. Hero overview uses a full-screen Aspect backdrop with bounded character artwork and floating readable information panels.
+- Summoning uses animated reveals with skip and multi-summon summary.
+- Shared UI uses ornate fantasy frames, decorative corners, metallic accents and magical motifs; buildings retain shared components with individual accent colours. Moderate animations respect reduced-motion preferences.
+- Modal dimensions depend on content complexity. Town supports manual zoom and smooth building focus while retaining drag navigation and approved building positions.
+- Consolidate repetitive building headers, bound card widths, and test at normal zoom and varied viewport sizes. Keep developer controls separate from player-facing content.
+- These are approved design requirements, not a declaration of completed implementation. The canonical hero roster remains unchanged.
+
+### Shared presentation principles
+
 - Use an illustrated fantasy RPG presentation that complements the bold cel-shaded sprite library: dark slate foundations, warm metallic frames, strong silhouettes, layered panels and restrained magical accents.
 - Keep information hierarchy, contrast, keyboard access and responsive layouts central. Decorative elements must not obscure controls or stats.
 - Use Aspect-specific accents and backgrounds consistently: Verdant evokes growth and resilience; Tidal flow and adaptation; Machine invention and structure; Hollow memory and mystery; Radiant hope and renewal. These are affinities, not factions.
