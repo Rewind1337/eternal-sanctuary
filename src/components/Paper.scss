@@ -25,3 +25,6 @@
   background: transparent;
   box-shadow: none;
 }
+
+/* Opt-in ornate surface for feature panels and reward details. */
+.paper--ornate {border-color:#a68a5577;background:radial-gradient(ellipse at top left,#a68a5518,transparent 55%),linear-gradient(145deg,#223448,#101b29);box-shadow:inset 0 0 0 2px #101b29,0 8px 24px #0003;}
