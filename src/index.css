@@ -2,20 +2,33 @@
   --font-body: 'Roboto', sans-serif;
   --font-accent: 'Trade Winds', cursive;
 
-  --color-cream: #f5f2e9;
-  --color-muted: #b7c2b9;
-  --color-panel: rgba(20, 34, 38, 0.84);
-  --color-panel-border: rgba(235, 230, 205, 0.18);
-  --color-gold: #e8c77d;
-  --shadow-soft: 0 16px 42px rgba(8, 17, 20, 0.28);
+  --color-cream: #edf2f7;
+  --color-muted: #9eafc2;
+  --color-panel: rgba(17, 28, 44, 0.92);
+  --color-panel-border: rgba(183, 203, 224, 0.14);
+  --color-gold: #dfc27e;
+  --color-surface: #162338;
+  --color-surface-raised: #1d2e46;
+  --color-surface-muted: #101a2a;
+  --color-text: #edf2f7;
+  --color-text-muted: #96a8bd;
 
+  --aspect-verdant: #9cc77d;
+  --aspect-tidal: #7ec6da;
+  --aspect-machine: #c3a17f;
+  --aspect-hollow: #b19bd8;
+  --aspect-radiant: #e7cd84;
+
+  --shadow-soft: 0 16px 42px rgba(2, 8, 17, 0.34);
+
+  color-scheme: dark;
   font-family: var(--font-body);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   color: var(--color-cream);
-  background: #101b20;
+  background: #0c1421;
 }
 
 * {
@@ -34,6 +47,10 @@ body,
 
 body {
   overflow: hidden;
+  color: var(--color-text);
+  background:
+    radial-gradient(ellipse at 18% 0, rgba(73, 104, 139, 0.1), transparent 40%),
+    #0c1421;
   font-family: var(--font-body);
 }
 
@@ -49,7 +66,9 @@ button {
 }
 
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--color-gold);
   outline-offset: 3px;
 }
@@ -75,6 +94,6 @@ input:focus-visible {
 }
 
 ::selection {
-  color: #17252a;
-  background: #e8c77d;
+  color: #101a29;
+  background: #dfc27e;
 }
