@@ -43,7 +43,7 @@ function SanctuaryWidget() {
       <Button
         className="sanctuary-widget"
         variant="hud"
-        icon={<Sprite name="buildings:lighthouse" size={17} />}
+        icon={<Sprite name="actions:home" size={17} />}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         onClick={openSanctuary}
