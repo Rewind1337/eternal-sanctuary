@@ -1351,4 +1351,57 @@ export const roadmapSections = [
       }
     ]
   }
+,
+  {
+  "id": "sprite-integration",
+  "title": "Artwork and visual polish",
+  "description": "Integrate the canonical artwork library and replace prototype placeholders.",
+  "items": [
+    {
+      "id": "shared-sprites",
+      "label": "Shared sprite resolver and fallback icons",
+      "done": true
+    },
+    {
+      "id": "town-art",
+      "label": "Town panorama and building artwork",
+      "done": true
+    },
+    {
+      "id": "hero-art",
+      "label": "Hero roster and overview artwork",
+      "done": true
+    },
+    {
+      "id": "branding",
+      "label": "Application icon and favicon",
+      "done": true
+    },
+    {
+      "id": "modal-layer",
+      "label": "Portal-based modal layering and fantasy frame",
+      "done": true
+    },
+    {
+      "id": "summon-art",
+      "label": "Summoning banner and reveal artwork",
+      "done": false
+    },
+    {
+      "id": "combat-art",
+      "label": "Combat side sprites, battlefields and status icons",
+      "done": false
+    },
+    {
+      "id": "inventory-art",
+      "label": "All resource, equipment slot and inventory artwork",
+      "done": false
+    },
+    {
+      "id": "visual-qa",
+      "label": "Responsive visual QA and asset coverage audit",
+      "done": false
+    }
+  ]
+}
 ]
