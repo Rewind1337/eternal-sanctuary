@@ -82,3 +82,17 @@
   color: #d9c18c;
   font-size: 10px;
 }
+
+
+/* Mailbox messages */
+.mailbox-drawer__toolbar { color: #9aacc0; }
+.mail-message--unread {
+  border-color: rgba(183, 203, 224, 0.22);
+  background: linear-gradient(145deg, rgba(76, 108, 146, 0.13), rgba(19, 32, 50, 0.65));
+}
+.mail-message__sender { color: #a9c1db; }
+.mail-message__heading h3 { color: #edf2f7; }
+.mail-message__unread { color: #e1ca91; }
+.mail-message > p { color: #a6b6c8; }
+.mail-message__footer { color: #869ab0; }
+.mail-message__reward { color: #dfc27e; }
