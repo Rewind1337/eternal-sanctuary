@@ -447,7 +447,7 @@ These six statuses operate on different combat mechanics: Speed, Defence, Ultima
 - Reactions are not damage types; they are effect events caused by status combinations.
 - The five same-Aspect reactions apply their beneficial effect to the **hero/unit that successfully applied the second status**. They do not affect the whole team.
 - Skills used by heroes on the player's team apply primary status effects to enemies, not allies. Therefore, the player's own status-combination reactions currently trigger on enemies. A reaction's result may still grant a beneficial status or other effect to an ally, including the hero that triggered it.
-- Enemy skills and whether enemy-applied statuses can trigger reactions against the player's team are not yet designed.
+- Enemy-applied statuses can trigger the same reactions against the player's team, as confirmed in the later combat decisions. See [enemy-roster.md](enemy-roster.md) for proposed non-hero enemy skills; their tuning is not final.
 - Some mixed reactions may apply a new primary status as part of their effect. This is intentional and should be limited to specifically defined reactions. Whether a newly applied status can immediately trigger another reaction remains open; avoid accidental or infinite chains.
 
 ### Reaction damage
@@ -674,6 +674,19 @@ Every fifth Stage (5, 10, 15, and so on) is intended to be a **Boss Stage**:
 - The boss uses the normal enemy design plus a substantial stat increase.
 - Initial boss-stat concept: **+100% Health and primary attributes (Power, Magic and Focus)**, approximately **+25% Speed**, and a modest increase to Critical Rate.
 - These modifiers remain proposals for the first balance pass.
+- A campaign Boss Stage is an encounter designation rather than the Boss classification below. The recommended revision is to designate an enhanced Elite on the final Wave; the exact milestone encounter design is open. The five unique Boss-class creatures are intended primarily for separate challenge content, not regular campaign encounters.
+
+### Non-hero enemy roster
+
+**Confirmed structure:** Five Aspects, with two Regular enemies, two Elites and one Boss each (25 distinct enemies).
+- **Regular (10):** One Basic Attack; no Ultimate or passive.
+- **Elite (10):** One Basic Attack and one Ultimate; no passive.
+- **Boss (5):** One Basic Attack, one Ultimate and one passive.
+- Enemies are independent of hero rarity and ownership. No promotions or player-owned enhancement tracks apply to them.
+- [Enemy roster](enemy-roster.md) maps the 25 established visual concepts to initial stats and 45 proposed abilities; all individual kit details and values are still subject to review and balance testing.
+- Proposed baseline: reuse shared scaling, automatic targeting, statuses, reactions and Speed queue; only Elites and Bosses use the Ultimate gauge. Boss passives require explicit trigger/condition evaluation in the shared resolver.
+- The five named Bosses will likely be used in a dedicated challenge section; exact encounter format, access, difficulty, rewards, and campaign exceptions remain open.
+- [Enemy roster questionnaire](enemy-roster-questionnaire.md) records the remaining decisions. Sprite integration will follow delivery of the supplied art.
 
 ### Selected-Chapter campaign idle rewards
 
@@ -1133,7 +1146,7 @@ These decisions refine presentation without revising the mechanically unified da
 - Multi-hit attacks display separate impact effects, damage numbers and Health changes for each actual hit. Future multi-hit AoE attacks show the same hit index simultaneously across affected targets.
 - Health and shield values, damage numbers and hit-recoil poses update at the visual impact, not at action start. Turn-start damage precedes the cast. Playback consumes resolved events; no RNG, targeting, damage, actions, reward eligibility or final battle outcome may depend on animation timing.
 - The roster explicitly uses one common mechanical damage calculation. Physical / Aspect / support are **visual effect families**, selected per skill independently of scaling stat or the acting hero's Aspect, with individual overrides. The first-pass visual map for the 50 current skills is presentation data only.
-- Existing attack and casting poses are used now. Dedicated Ultimate poses for all 25 heroes are planned later; regular non-hero enemies do not have Ultimates. Dedicated reusable effects for all 21 named reactions are also planned later. Existing effects and reaction labels provide interim feedback.
+- Existing attack and casting poses are used now. Dedicated Ultimate poses for all 25 heroes are planned later; Regular enemies do not have Ultimates; Elites and Bosses do. For those 15 enemies, reusing attack poses for Ultimates is the initial proposal pending review. Dedicated reusable effects for all 21 named reactions are also planned later. Existing effects and reaction labels provide interim feedback.
 - Battle playback timings scale with selected battle speed; reduced-motion mode removes travelling effects and lunges, simplifies feedback and keeps actual impact values. Pause and phase-step controls support inspection.
 - Companion battlefield participation is explicitly deferred until companion combat roles and rules are designed. The five documented companion artwork identities are retained.
 - Hero fragments use the existing five Aspect backgrounds, five matching foreground borders and hero portraits; no individual fragment artwork is required.

@@ -1759,5 +1759,57 @@ export const roadmapSections = [
         "done": true
       }
     ]
+  },
+  {
+    "id": "enemy-roster",
+    "title": "Non-hero enemies and Boss encounters",
+    "description": "25 creature concepts across five Aspects; review and integrate the draft gameplay kits using the existing combat engine and shared artwork catalogue.",
+    "items": [
+      {
+        "id": "enemy-identities",
+        "label": "25 established creature identities and confirmed Regular / Elite / Boss skill counts",
+        "done": true
+      },
+      {
+        "id": "enemy-roster-draft",
+        "label": "Draft enemy-roster.md: stats, targeting, presentation and 45 abilities",
+        "done": true
+      },
+      {
+        "id": "enemy-roster-review",
+        "label": "Review enemy design questionnaire and balance proposed kits",
+        "done": false
+      },
+      {
+        "id": "enemy-asset-integration",
+        "label": "Import supplied enemy sprites into the shared Asset Catalogue and validate scale / pose alignment",
+        "done": false
+      },
+      {
+        "id": "enemy-structured-data",
+        "label": "Shared structured enemy definitions, Regular gauge omission and Boss passive triggers with regression tests",
+        "done": false
+      },
+      {
+        "id": "enemy-combat-lab",
+        "label": "Creature squad and standalone Boss tests in Combat Lab",
+        "done": false
+      },
+      {
+        "id": "enemy-campaign-waves",
+        "label": "Author campaign creature waves and every fifth-stage milestone encounters",
+        "done": false
+      },
+      {
+        "id": "enemy-boss-mode",
+        "label": "Dedicated Boss encounters, difficulty, unlocks and rewards",
+        "done": false
+      },
+      {
+        "id": "enemy-bestiary",
+        "label": "Enemy Bestiary / Archive integration and dedicated Boss HUD visual QA",
+        "done": false
+      }
+    ]
   }
 ]

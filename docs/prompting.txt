@@ -378,9 +378,10 @@ only), and one distinctive boss each. They are non-hero combat units
 intended to supplement the hero roster, not summonable characters.
 Their designs must be clearly non-humanoid creatures or constructs,
 visually separate from the existing 25 heroes and five companions.
-They do not have Ultimate abilities. This section defines visual concepts
-only: no stats, abilities, targeting, encounter placement, drops or other
-gameplay rules are specified. The names are working visual asset names.
+Regular enemies have a Basic Attack only; Elites additionally have an
+Ultimate, and Bosses additionally have one passive. This section defines
+visual concepts only. See enemy-roster.md for draft gameplay kits and
+enemy-roster-questionnaire.md for remaining decisions.
 
 ENEMY MASTER STYLESHEET — append to each individual enemy visual prompt
 ----------------------------------------------------------------------
@@ -532,8 +533,8 @@ Numbered checklist: 56 distinct asset design entries:
 - 9 starter equipment sprites (19–27): existing Playground item concepts.
 - 4 crop concepts (28–31): the existing Conservatory crops, now represented
   by the completed 16-sprite growth-stage atlas; do not generate again.
-- 25 non-hero enemy sheets (32–56): two regular enemies, two Elite visual
-  concepts, and one boss per Aspect; visual concepts only.
+- 25 non-hero enemy sheets (32–56): two Regular enemies, two Elites,
+  and one Boss per Aspect; see enemy-roster.md for draft gameplay kits.
 The 52 outstanding designs can be produced as 44 source images if the nine
 starter equipment sprites fit on one atlas (18 backgrounds + 1 equipment
 atlas + 25 enemy sheets). Future enemy action keyframes and other deferred
@@ -564,7 +565,9 @@ Additional resources to define before generating (not counted above):
 - Deferred distinct HERO Ultimate poses: 25 images (one per canonical hero;
   matching the existing attack and recoil style, with skill-specific casting
   silhouettes). Approved for later generation, not part of the current
-  implementation. Enemies do not use Ultimates.
+  implementation. The 15 Elite/Boss enemies also have Ultimates; reusing
+  their attack poses is proposed initially. Dedicated enemy Ultimate poses
+  are a later, optional art task pending visual review.
 - Deferred reusable reaction effects: 21 separate effect sprites, one for each
   reaction listed in game-design.md: Mirebloom, Rootbreaker, Nightbloom,
   Soulbloom, Corrosion, Black Tide, Soultide, Overdrive, Soulforge, Eclipse,
