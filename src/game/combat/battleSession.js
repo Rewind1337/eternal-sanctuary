@@ -22,12 +22,18 @@ export function advanceCombatSession(session) {
   if (session.status !== 'ongoing') return session
   const { battle, waves, waveIndex } = session
   if (battle.status === 'victory') {
-    // Prototype transition: HP and gauge carry; shields/statuses reset; fallen heroes stay down.
+    // Carry surviving units' combat state; rebase action and status timestamps for the new wave.
     const allies = battle.units.filter(unit => unit.side === 'ally' && unit.health > 0).map(unit => ({
-      ...unit, currentHealth: unit.health, shield: 0, statuses: [],
+      ...unit, currentHealth: unit.health, statuses: unit.statuses.map(status => ({ ...status, appliedAtAction: -1 })),
       skills: { basic: unit.basicSkill, ultimate: unit.ultimateSkill },
     }))
-    return { ...session, battle: createBattleState({ allies, enemies: waves[waveIndex + 1] }), waveIndex: waveIndex + 1,
+    const nextBattle = createBattleState({ allies, enemies: waves[waveIndex + 1], baseActionInterval: battle.config.baseActionInterval })
+    for (const unit of nextBattle.units.filter(unit => unit.side === 'ally')) {
+      const previous = battle.units.find(old => old.id === unit.id)
+      unit.nextActionAt = Math.max(0, previous.nextActionAt - battle.currentTime)
+      unit.passiveTriggered = previous.passiveTriggered
+    }
+    return { ...session, battle: nextBattle, waveIndex: waveIndex + 1,
       completedLogs: [...session.completedLogs, battle.log], latestEvents: [] }
   }
   const next = advanceBattle(battle, { rng: actionRng(session.seed, waveIndex, battle.actionCount) })
