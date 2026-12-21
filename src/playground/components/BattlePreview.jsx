@@ -24,8 +24,8 @@ function readBattlePreferences() {
 }
 
 const formation = {
-  hero: [[33,61],[33,85],[19,51],[19,73],[19,95]],
-  enemy: [[67,61],[67,85],[81,51],[81,73],[81,95]],
+  hero: [[34.5,57.5],[33.7,73.7],[17.2,49.5],[16.4,64.4],[15.2,80]],
+  enemy: [[65.7,57.5],[66.3,73.7],[82.8,49.5],[83.6,64.4],[84.8,80]],
 }
 function BattleUnit({ unit, side, index }) {
   const isHero = side === 'hero'
@@ -45,7 +45,7 @@ function BattlePreview({ stage, teamIds = [], onExit, onClear }) {
   const [wave, setWave] = useState(1)
   const [initialPreferences] = useState(readBattlePreferences)
   const [speed, setSpeed] = useState(initialPreferences.speed)
-  const [reducedMotion] = useState(initialPreferences.reducedMotion)
+  const reducedMotion = initialPreferences.reducedMotion
   const [showResults, setShowResults] = useState(false)
   const team = teamIds.flatMap((id, index) => {
     const hero = demoHeroes.find(item => item.id === id)
@@ -98,7 +98,7 @@ function BattlePreview({ stage, teamIds = [], onExit, onClear }) {
   }
 
   return (
-    <div className="battle-preview">
+    <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
       <div className="battle-preview__topbar">
         <Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Back to Campaign</Button>
         <div><Badge>Battle UI preview</Badge><Badge>{speed} display speed</Badge></div>
