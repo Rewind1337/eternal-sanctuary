@@ -1,3 +1,22 @@
+import { heroUpgradeRequirements, heroBreakthroughRequirements, campaignBaseReward, grantAccountXp, rewardBonus, aspectMaterialId, passiveHeroXpPerMinute } from '../data/prototypeEconomy.js'
+function spendRequirements(balances, requirements) {
+  if(!requirements)return null
+  const next={...balances}
+  for(const {id,amount} of requirements){
+    const key=resources.find(item=>item.id===id)?.resourceKey
+    if(!key || (next[key]??0)<amount)return null
+    next[key]-=amount
+  }
+  return next
+}
+function grantHeroXp(state,ids,amount) {
+  const levels={...state.heroes.levels}, experience={...state.heroes.experience}
+  for(const id of new Set(ids.filter(id=>state.heroes.ownedHeroIds.includes(id)))){
+    const result=applyExperience(levels[id]??1,experience[id]??0,amount,state.heroes.upgradePreviews?.[id]?.breakthroughs??0)
+    levels[id]=result.level;experience[id]=result.experience
+  }
+  return {...state.heroes,levels,experience}
+}
 import { enemyRoster } from '../data/enemyRoster.js'
 import { applyExperience, progression, upgradeLevels } from '../data/progression.js'
 import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
@@ -93,6 +112,7 @@ function reduceGameState(state, action) {
       }
     }
 
+    case 'hero/purchase-upgrade':
     case 'hero/preview-upgrade': {
       const { heroId, track, index } = action.payload ?? {}
       const allowed = ['enhancements','basicSkillUpgrades','ultimateSkillUpgrades']
@@ -100,9 +120,12 @@ function reduceGameState(state, action) {
       const previous = state.heroes.upgradePreviews?.[heroId] ?? {}
       const nodes = previous[track] ?? []
       if (nodes.length !== index || state.heroes.levels[heroId] < upgradeLevels[index]) return state
-      return { ...state, heroes: { ...state.heroes, upgradePreviews: { ...state.heroes.upgradePreviews, [heroId]: { ...previous, [track]: [...nodes,index] } } } }
+      const balances=action.type==='hero/purchase-upgrade'?spendRequirements(state.resources,heroUpgradeRequirements(demoHeroes.find(h=>h.id===heroId),track,index)):state.resources
+      if(!balances)return state
+      return { ...state, resources:balances, heroes: { ...state.heroes, upgradePreviews: { ...state.heroes.upgradePreviews, [heroId]: { ...previous, [track]: [...nodes,index] } } } }
     }
 
+    case 'hero/purchase-breakthrough':
     case 'hero/preview-breakthrough': {
       const heroId = action.payload
       const level = state.heroes.levels[heroId]
@@ -110,7 +133,9 @@ function reduceGameState(state, action) {
       const previous = state.heroes.upgradePreviews?.[heroId] ?? {}
       const count = previous.breakthroughs ?? 0
       if (count >= level / 10) return state
-      return { ...state, heroes: { ...state.heroes, upgradePreviews: { ...state.heroes.upgradePreviews, [heroId]: { ...previous, breakthroughs: count+1 } } } }
+      const balances=action.type==='hero/purchase-breakthrough'?spendRequirements(state.resources,heroBreakthroughRequirements(demoHeroes.find(h=>h.id===heroId),(count+1)*10)):state.resources
+      if(!balances)return state
+      return { ...state, resources:balances, heroes: { ...state.heroes, upgradePreviews: { ...state.heroes.upgradePreviews, [heroId]: { ...previous, breakthroughs: count+1 } } } }
     }
 
     case 'hero/set-level': {
@@ -341,12 +366,14 @@ function reduceGameState(state, action) {
       const elapsedMinutes = Math.floor((now - idle.lastCollectedAt) / 60000)
       if (elapsedMinutes < 15) return state
 
-      const reward = elapsedMinutes * idle.aetherPerMinute
+      const minutes=Math.min(720,elapsedMinutes)
+      const reward = Math.round(minutes * 10 * 2**(idle.chapter-1) * rewardBonus(state.account.level))
       if (!Number.isSafeInteger(reward) || reward <= 0) return state
 
       return {
         ...state,
         resources: { ...state.resources, aether: state.resources.aether + reward },
+        heroes:grantHeroXp(state,state.teams.presets.Campaign??[],Math.round(minutes*passiveHeroXpPerMinute(idle.chapter)*rewardBonus(state.account.level))),
         campaign: {
           ...state.campaign,
           idle: { ...idle, lastCollectedAt: idle.lastCollectedAt + elapsedMinutes * 60000 },
@@ -386,14 +413,18 @@ function reduceGameState(state, action) {
     case 'campaign/clear-stage': {
       const stage = typeof action.payload === "object" ? action.payload?.stage : action.payload
       if (!Number.isInteger(stage) || stage < 1 || stage > 10 || stage > state.campaign.maxUnlockedStage) return state
-      if (state.campaign.clearedStages.includes(stage)) return state
-      const clearedStages = [...state.campaign.clearedStages, stage]
+      const first=!state.campaign.clearedStages.includes(stage)
+      const clearedStages = first?[...state.campaign.clearedStages, stage]:state.campaign.clearedStages
       const usage = { ...state.campaign.heroUsage }
       const team = Array.isArray(action.payload?.teamIds) ? action.payload.teamIds : []
-      for (const id of new Set(team.filter(id => state.heroes.ownedHeroIds.includes(id)))) usage[id] = (usage[id] ?? 0) + 1
+      if(first) for (const id of new Set(team.filter(id => state.heroes.ownedHeroIds.includes(id)))) usage[id] = (usage[id] ?? 0) + 1
+      const reward=campaignBaseReward(1,stage), multiplier=first?1:0.25, bonus=rewardBonus(state.account.level)
+      const materialKey=resources.find(item=>item.id===aspectMaterialId(demoHarbourActivities.chapter.aspect,1)).resourceKey
       return {
         ...state,
-        resources: { ...state.resources, summonToken: (state.resources.summonToken ?? 0) + 1 },
+        account:first?grantAccountXp(state.account,10):state.account,
+        heroes:grantHeroXp(state,team,Math.round(reward.heroXp*multiplier*bonus)),
+        resources: { ...state.resources, aether:state.resources.aether+Math.round(reward.aether*multiplier*bonus), [materialKey]:(state.resources[materialKey]??0)+Math.floor(reward.aspectMaterials*multiplier), experienceWisp:state.resources.experienceWisp+Math.floor(reward.wisps*multiplier), summonToken: (state.resources.summonToken ?? 0) + Number(first) },
         campaign: {
           ...state.campaign,
           clearedStages,
