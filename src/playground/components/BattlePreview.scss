@@ -62,8 +62,10 @@
 .battle-unit__statuses small {bottom:-2px;right:-3px;background:#101b29;border-radius:3px;padding:0 2px;color:white;font-weight:800;font-size:clamp(8px,0.8cqw,12px);}
 
 .battle-unit[data-defeated="true"] { pointer-events:none; }
+.battle-unit__art { transition: opacity 180ms ease; }
+@media (prefers-reduced-motion: reduce) { .battle-unit__art { transition: none; } }
 .battle-unit[data-defeated="true"] .battle-unit__art,
-.battle-unit[data-defeated="true"] .battle-unit__hud { opacity:.3; }
+.battle-unit[data-defeated="true"] .battle-unit__hud { opacity:.45; }
 .battle-unit__numbers {position:absolute;top:15%;left:50%;z-index:5;display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none;white-space:nowrap;}
 .battle-unit__numbers strong {color:#ffd4b9;font-size:clamp(12px,1.8cqw,26px);font-weight:900;text-shadow:0 2px 3px #000,1px 0 #000,-1px 0 #000;}
 .battle-unit__numbers [data-critical="true"] {color:#ffd363;}
