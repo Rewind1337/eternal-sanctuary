@@ -1,4 +1,4 @@
-import { heroUpgradeRequirements, heroBreakthroughRequirements, campaignBaseReward, grantAccountXp, rewardBonus, aspectMaterialId, passiveHeroXpPerMinute } from '../data/prototypeEconomy.js'
+import { economy, heroUpgradeRequirements, heroBreakthroughRequirements, campaignBaseReward, grantAccountXp, rewardBonus, aspectMaterialId, passiveHeroXpPerMinute } from '../data/prototypeEconomy.js'
 function spendRequirements(balances, requirements) {
   if(!requirements)return null
   const next={...balances}
@@ -214,6 +214,7 @@ function reduceGameState(state, action) {
       const validAspects = ['Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant']
       const nextOwned = new Set(state.heroes.ownedHeroIds)
       const nextDuplicates = { ...state.gacha.duplicateCounts }
+      const fragments={...state.heroes.fragments}
       let nextAPlus = state.gacha.introAPlusObtained
       let nextS = state.gacha.introSObtained
 
@@ -250,6 +251,7 @@ function reduceGameState(state, action) {
           nextOwned.add(pull.heroId)
         } else {
           nextDuplicates[pull.heroId] = (nextDuplicates[pull.heroId] ?? 0) + 1
+          fragments[pull.heroId]=(fragments[pull.heroId]??0)+economy.duplicateFragments[canonical.rank]
         }
         nextAPlus ||= ['A', 'S'].includes(pull.rank)
         nextS ||= pull.rank === 'S'
@@ -269,7 +271,7 @@ function reduceGameState(state, action) {
         ...state,
         resources: { ...state.resources, summonToken: state.resources.summonToken - count },
         teams: state.playground.scenario === 'fresh' && state.gacha.totalSummons < 2 ? { ...state.teams, activePresetId: 'Campaign', presets: { ...state.teams.presets, Campaign: [...ownedHeroIds.slice(0,5), ...Array(5).fill(null)].slice(0,5) } } : state.teams,
-        heroes: { ...state.heroes, ownedHeroIds, levels },
+        heroes: { ...state.heroes, ownedHeroIds, levels, fragments },
         gacha: {
           ...state.gacha,
           totalSummons: state.gacha.totalSummons + count,
@@ -282,6 +284,18 @@ function reduceGameState(state, action) {
       }
     }
 
+    case 'shrine/exchange':
+    case 'shrine/purchase': {
+      const {heroId,quantity}=action.payload??{}
+      if(!demoHeroes.some(h=>h.id===heroId)||!Number.isSafeInteger(quantity)||quantity<=0)return state
+      const fragments={...state.heroes.fragments}
+      const held=fragments[heroId]??0
+      const sigils=state.resources.remembranceSigil??0
+      const exchange=action.type==='shrine/exchange'
+      if(exchange?held<quantity:sigils<quantity*economy.shrinePurchase)return state
+      fragments[heroId]=held+(exchange?-quantity:quantity)
+      return {...state,heroes:{...state.heroes,fragments},resources:{...state.resources,remembranceSigil:sigils+(exchange?quantity*economy.shrineExchange:-quantity*economy.shrinePurchase)}}
+    }
     case 'quest/advance': {
       const { questId, goal, initialProgress = 0 } = action.payload ?? {}
       if (!isNonEmptyString(questId) || !Number.isFinite(goal) || goal <= 0) return state
