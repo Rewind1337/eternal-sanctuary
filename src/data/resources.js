@@ -22,6 +22,7 @@ const extraItems = [
 ].map(item=>({...item,name:item.id.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),sprite:'resources:'+item.id,resourceKey:item.id.replace(/-([a-z0-9])/g,(_,c)=>c.toUpperCase())}))
 
 
-export const resources = [...initialItems, ...extraItems]
+const sourceById = {aether:'Campaign, quests, expeditions and sanctuary production','experience-wisp':'Grand Archive and activity rewards','remembrance-sigil':'Shrine conversion','hero-shard':'Duplicate summons and Shrine exchange','tempering-dust':'Forge production','summon-token':'Activity rewards'}
+export const resources = [...initialItems, ...extraItems].map(item=>({...item,sources:sourceById[item.id] ?? (item.category === 'aspects' && item.tier ? 'Aspect material rewards; exact tables pending' : undefined),uses:item.description}))
 export const getResource = key => resources.find(item => item.id === key || item.resourceKey === key)
 export const resourceTier = item => item.tier ?? ({'experience-tome':2,'experience-codex':3,'summon-token':3,'remembrance-sigil':3}[item.id] ?? 1)
