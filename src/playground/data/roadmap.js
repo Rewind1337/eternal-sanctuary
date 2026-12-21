@@ -1029,6 +1029,16 @@ export const roadmapSections = [
         "id": "alchemy-unlocks",
         "label": "Connect progressive output unlocks and output-switching rules",
         "done": false
+      },
+      {
+        "id": "persistent-lab-production",
+        "label": "Persist Laboratory selection, timer and inventory collection with 12-hour cap",
+        "done": true
+      },
+      {
+        "id": "lab-production-qa",
+        "label": "Verify Laboratory production, workforce modifiers and overview collection",
+        "done": false
       }
     ]
   },
@@ -1290,6 +1300,16 @@ export const roadmapSections = [
         "id": "reaction-delay",
         "label": "Show reaction artwork shortly after ordinary impact",
         "done": false
+      },
+      {
+        "id": "enhancement-combat-preview",
+        "label": "Apply saved enhancement and breakthrough preview effects in campaign combat",
+        "done": true
+      },
+      {
+        "id": "mandatory-tutorial-flow",
+        "label": "Guide fresh scenario through C summon, stage 1 and B summon; browser QA pending",
+        "done": true
       }
     ]
   },
