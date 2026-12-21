@@ -1,3 +1,4 @@
+import { enemyRoster } from '../data/enemyRoster.js'
 import { advanceBattle, createBattleState, FORMATION_ORDER } from './combatEngine.js'
 
 // One deterministic random stream per action: safe to replay and to use in React state updaters.
@@ -36,7 +37,7 @@ export function advanceCombatSession(session) {
   return { ...session, battle: next, status, latestEvents: next.log.slice(battle.log.length) }
 }
 
-// Temporary opponents use the roster's real base kits, not final authored campaign monster data.
+// Prototype creature encounters use canonical base kits; authored scaling remains pending.
 export function createRosterEncounter({ roster, teamIds, stage, sandbox = false, seed = 42 }) {
   const heroById = new Map(roster.map(hero => [hero.id, hero]))
   const used = new Set()
@@ -45,14 +46,19 @@ export function createRosterEncounter({ roster, teamIds, stage, sandbox = false,
     used.add(id)
     return [{ id: 'ally:' + id, hero: heroById.get(id), position: FORMATION_ORDER[index] }]
   })
-  const opponents = roster.filter(hero => !used.has(hero.id))
+  const aspect = stage.chapter?.aspect
+  const regulars = enemyRoster.filter(enemy => enemy.classification === 'Regular')
+  const elites = enemyRoster.filter(enemy => enemy.classification === 'Elite')
+  const preferred = pool => [...pool.filter(enemy => enemy.aspect === aspect), ...pool.filter(enemy => enemy.aspect !== aspect)]
+  const opponents = sandbox ? preferred(enemyRoster.filter(enemy => enemy.classification !== 'Boss')) : preferred(regulars)
   const count = sandbox ? 5 : stage.enemiesPerWave
   const waveCount = sandbox ? 1 : stage.waves
   if (!Number.isInteger(count) || count < 1 || count > 5 || !Number.isInteger(waveCount) || waveCount < 1 || opponents.length < count) {
     throw new Error('Encounter formation is not available.')
   }
   const waves = Array.from({ length: waveCount }, (_, wave) => Array.from({ length: count }, (_, index) => {
-    const hero = opponents[((stage.stage - 1 + wave) * count + index) % opponents.length]
+    const pool = !sandbox && stage.stage % 5 === 0 && wave === waveCount - 1 && index === 0 ? preferred(elites) : opponents
+    const hero = pool[((stage.stage - 1 + wave) * count + index) % pool.length]
     return { id: 'enemy:' + wave + ':' + hero.id, hero, position: FORMATION_ORDER[index] }
   }))
   return createCombatSession({ allies, waves, seed })
