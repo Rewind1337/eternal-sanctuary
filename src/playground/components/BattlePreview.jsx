@@ -1,3 +1,4 @@
+import { deriveHeroStats } from '../../game/data/progression.js'
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, Shield } from 'lucide-react'
@@ -117,22 +118,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
 
 function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }) {
   const { state: gameState } = useGame()
-  const roster = demoHeroes.map(hero => {
-    const preview = gameState.heroes.upgradePreviews?.[hero.id] ?? {}
-    const nodes = preview.enhancements ?? []
-    const primary = hero.primary.toLowerCase()
-    const breakthrough = Math.pow(1.1, preview.breakthroughs ?? 0)
-    return { ...hero,
-      power: hero.power * breakthrough, magic: hero.magic * breakthrough, focus: hero.focus * breakthrough,
-      health: hero.health * breakthrough * (nodes.includes(2) ? 1.1 : 1),
-      defence: hero.defence * breakthrough * (nodes.includes(6) ? 1.1 : 1),
-      [primary]: hero[primary] * breakthrough * Math.pow(1.1, Number(nodes.includes(0)) + Number(nodes.includes(4))),
-      effectAccuracy: (hero.effectAccuracy ?? 0) + (nodes.includes(1) ? 10 : 0),
-      effectResistance: (hero.effectResistance ?? 0) + (nodes.includes(5) ? 10 : 0),
-      statusDurationBonus: nodes.includes(3) ? 1 : 0,
-      gaugeMultiplier: nodes.includes(7) ? 1.2 : 1,
-    }
-  })
+  const roster = demoHeroes.map(hero => deriveHeroStats(hero, gameState.heroes.levels[hero.id] ?? 1, gameState.heroes.upgradePreviews?.[hero.id]))
   const chapter = stage.chapter ?? demoHarbourActivities.chapter
   const battlefieldArt = getSpriteUrl('battlefields',chapter.aspect.toLowerCase())
   const [preferences] = useState(readBattlePreferences)
