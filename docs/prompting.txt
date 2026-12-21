@@ -5,9 +5,9 @@ PURPOSE
 -------
 
 This is the outstanding visual-asset checklist for Eternal Sanctuary.
-The numbered checklist covers remaining environment backgrounds plus the
-existing Playground equipment and crop concepts. Additional enemy, boss and
-resource art is planned but depends on approved game-content definitions.
+The numbered checklist covers environment backgrounds, existing Playground
+equipment and crop concepts, and 25 planned non-hero enemy visual designs.
+Enemy art is planned independently of combat-stat and encounter design.
 This document is a backlog, not an instruction to start generation immediately.
 
 Completed generation work (not part of the remaining checklist):
@@ -47,7 +47,7 @@ ONE-IMAGE / MULTI-CROP PRINCIPLE
 Each numbered environment entry means ONE generated background image.
 Each numbered equipment or crop entry means ONE distinct final item sprite;
 where appropriate, batch them on a crop-ready atlas to reduce generation
-cost. For future character or detailed item assets, the reusable layouts
+cost. Each numbered enemy entry means ONE multi-view enemy asset sheet. For future character or detailed item assets, the reusable layouts
 below include multiple consistent views on a single canvas.
 
 CHARACTER SHEET LAYOUT — for future approved characters:
@@ -345,16 +345,13 @@ Deferred B. Hero Enhancement Materials — NOT YET DEFINED
 The shared hero-node path has a defined structure, but its dedicated material
 family and acquisition rules remain open. Do not generate these sprites yet.
 
-Conservatory starter crop art (entries 28–31, proposed Playground concepts)
+Conservatory starter crop art (entries 28–31, COMPLETED; reference only)
 -----------------------------------------------------------------------
 These are the four existing crops in src/playground/data/demoPlants.js.
 Their gameplay yields, growth times and final catalogue status are not fixed.
-Generate only if their concepts are retained for the Conservatory prototype.
-Use the same isolated square sprite style as inventory resources. Prefer
-one 2x2 transparent atlas with equal cells, generous margins and one complete
-harvestable plant per cell, or individual high-resolution images if needed.
-Export each sprite at 256x256 px with transparent alpha. No pots, soil,
-containers, labels or rarity borders. Apply the Global Negative Prompt.
+The four species have already been generated in conservatory-plant-stages.png
+as a 4x4 atlas: seeds, sprout, mature, harvest-ready, with 256x256 px cells.
+Retain the visual descriptions as reference only; do not generate again.
 
 28. Moonleaf — one soft silver-green leaf or small cluster, gently luminous
     edges and a recognizable crescent-like silhouette.
@@ -372,57 +369,183 @@ before the building output and resource economy are finalized. Reuse
 existing materials wherever possible.
 
 ===================================================================
-4. ENEMIES AND BOSSES — DEFERRED
+4. PLANNED ENEMY AND BOSS VISUAL ROSTER — 25 DESIGNS
 ===================================================================
 
-Actual enemies are the highest-priority missing character art for a playable
-Campaign. Chapter 1 is The Sanctuary Outskirts (Verdant); its enemy counts
-are designed but its individual enemy identities and skill kits are not.
-Define a small reusable Chapter 1 roster first (suggested 3–4 distinct
-silhouettes covering melee, ranged/caster and durable enemy roles); then
-create each approved enemy sheet and idle/recoil/attack combat keyframes.
-Use the existing battle art and reusable combat effects. The first boss
-stages use a normal enemy with stronger stats; a boss badge or CSS scaling
-can distinguish it without generating a separate boss model. Bespoke bosses
-and additional chapter enemy families remain deferred until designed.
+The five Aspect enemy families contain two regular enemies, two more
+elaborate dangerous enemies (labelled Elite for visual classification
+only), and one distinctive boss each. They are non-hero combat units
+intended to supplement the hero roster, not summonable characters.
+Their designs must be clearly non-humanoid creatures or constructs,
+visually separate from the existing 25 heroes and five companions.
+They do not have Ultimate abilities. This section defines visual concepts
+only: no stats, abilities, targeting, encounter placement, drops or other
+gameplay rules are specified. The names are working visual asset names.
 
-Enemy sprite template:
-"Create one multi-use asset sheet for [ENEMY NAME], a [ENEMY TYPE] aligned
-with [ASPECT OR THEME]. Main view: full creature or construct, complete
-silhouette, readable battle stance, isolated on transparent background.
-Upper-right: complete right-facing side-profile combat sprite. Lower-right: close-up of
-the face, mask or defining core. Stylized 2D fantasy RPG comic-book /
-cel-shaded art, strong dark outer contour, simplified anatomy, one or two
-shadow tones, minimal texture. Keep every view consistent and crop-ready.
-Use the Character Sheet Layout. No scenery, text, UI, labels or watermark."
+ENEMY MASTER STYLESHEET — append to each individual enemy visual prompt
+----------------------------------------------------------------------
+Create ONE landscape 3:2 multi-use character asset sheet, using the
+established Eternal Sanctuary Character Sheet Layout adapted to a
+creature or construct instead of a hero. LEFT: a large complete
+three-quarter full-body illustration of the enemy. UPPER RIGHT: complete
+right-facing strict lateral side-profile idle combat sprite, matching
+the exact same silhouette, anatomy, palette, materials and details.
+LOWER RIGHT: a close-up of the face, head, core or defining visual feature
+of the same enemy, without inventing a humanoid face. Flying or floating
+enemies should keep their natural suspended posture in the side-profile
+sprite, with their full silhouette and appendages visible. The three
+views must remain independently crop-ready, with generous clear margins
+and no overlaps. Use bold dark outlines, flat cel-shaded comic-book
+shapes, one or two hard-edged shadow tones, controlled visual detail,
+clear silhouettes and actual RGBA transparency. No scenery, cast shadows,
+UI, labels, text or baked-in effects. Use the Global Negative Prompt.
+Regular creatures have compact, comparatively simple silhouettes; Elite
+creatures are more imposing, detailed and dangerous-looking; bosses have
+the most distinctive, elaborate silhouette while still remaining clearly
+readable at battle scale. Do not depict heroes, humanoid warriors,
+upright armored people, human faces, costumes, held weapons, or existing
+companions. Individual descriptions below specify only visible design
+features, not combat behaviors or abilities. No generation until requested.
 
-Boss sprite template:
-"Create one multi-use boss asset sheet for [BOSS NAME]. Main left view is a
-full-body, imposing but readable boss creature or construct with clear
-silhouette and scale cues. Upper-right full-body right-facing combat profile and lower-right face/core
-close-up depict the exact same design. Stylized 2D cel-shaded fantasy game
-art, bold silhouette contour, simplified large shapes, controlled detail,
-transparent background, crop-ready views, no scenery, text, UI, labels or
-watermark."
+VERDANT — Living growth, leaves, roots and bark
+-------------------------------------------------
+
+32. Mossmunch (Regular)
+Prompt:
+"A squat, round-bodied insect-like forest detritivore, with six stubby segmented legs, a dark moss-green carapace covered by three large leaf-shaped shell plates, ochre mandibles and two small amber eyes. Broad low silhouette, short antennae and earthy bark-brown joints; a wild foraging pest, never a humanoid or a cute woodland companion."
+
+33. Thornsnout (Regular)
+Prompt:
+"A compact wild boar-like beast with four short strong legs, a wedge-shaped head, ivory tusks and coarse forest-green bristles. Its back is covered by a sparse ridge of thick thorny twigs instead of fur, with dark brown hide and small wary eyes. Natural animal proportions, rugged and scrappy rather than cuddly."
+
+34. Briar Maw (Elite)
+Prompt:
+"A tall, carnivorous pitcher-plant monster on a spreading cluster of thick, tangled walking roots. Its enormous sideways-opening green pitcher forms a curved jaw edged with hardened white thorns, surrounded by layered jagged leaves, reddish inner surfaces and several smaller hanging unopened pitchers. Distinct asymmetrical plant silhouette, no humanoid face or body."
+
+35. Rootcoil (Elite)
+Prompt:
+"A long serpentine beast assembled from intertwined living vines, with successive thorn-covered bark segments, a flattened wedge-shaped reptilian head, pale green leaf fins along the spine and a tightly curling tapering tail. Deep forest-green scales of overlapping leaves and warm wooden joints; predatory, sinuous silhouette, no limbs resembling arms."
+
+36. The Elder Wildwood (Boss)
+Prompt:
+"An enormous six-legged ancient woodland creature resembling an uprooted living hill. Massive gnarled root legs support a low, broad trunk-shaped body; a weathered knot forms a stern beastlike face, flanked by huge branching antler-like roots. A full dark-green miniature canopy of layered leaves and moss blankets its back, with a few bright emerald crystal buds set naturally into the bark. Heavy, majestic hexapodal proportions with six load-bearing legs, not an upright humanoid tree guardian."
+
+TIDAL — Ocean water, reef stone, fins and shells
+-------------------------------------------------
+
+37. Foamclaw (Regular)
+Prompt:
+"A compact shallow-water crab with two noticeably unequal pincers, six visible walking legs, a rounded teal shell with smooth wave-patterned ridges and short amber eye stalks. Muted coral-red accents on the claw tips and pale foam-coloured belly plates; clean, angular crustacean silhouette, no anthropomorphic posture."
+
+38. Riptide Skimmer (Regular)
+Prompt:
+"A small airborne manta-ray-like water creature with broad triangular fins, a narrow flattened turquoise body, dark blue edges and a long trailing ribbon tail. Its pale underside has luminous aqua markings, and its tiny sharp eyes sit at the front of the flat head. Smooth fin shapes and an open, gliding silhouette; no arms, clothing or human features."
+
+39. Reefbreaker (Elite)
+Prompt:
+"A massive, aggressive sea turtle-like monster with a wide, domed shell covered in angular blue-green reef stone and sharp ivory coral growths. Four stout webbed flippers, a blunt reptilian head with a heavy hooked beak, pale aqua eyes and layered deep-blue shell joints. Worn coastal texture suggested by a few large shapes, squat and armored, not a humanoid tank."
+
+40. Abyssfang (Elite)
+Prompt:
+"A long deep-sea eel with a narrow, hooked head, pronounced angular jaws, small ivory teeth and a single luminous turquoise lure above its brow. Its flexible navy scales transition to muted aqua on the underside, with thin pale-blue fin ridges and luminous dots embedded along its flank. Sinuous, menacing sea-serpent silhouette with no human features."
+
+41. The Tidevault Kraken (Boss)
+Prompt:
+"A gigantic cephalopod with a heavy rounded navy-blue mantle clad in jagged mother-of-pearl and turquoise shell plates, two piercing luminous aqua eyes and eight thick, clearly separated tapering tentacles. The tentacle undersides display large pale suction-cup patterns; three crown-like natural shell ridges frame the mantle. Broad predatory underwater silhouette, refined ocean palette, completely non-humanoid."
+
+MACHINE — Brass, copper, steel and precise mechanisms
+-------------------------------------------------
+
+42. Rivet Skitter (Regular)
+Prompt:
+"A small three-legged workshop automaton with a triangular riveted brass chassis, three independently hinged spring-loaded feet and a single round amber viewing lens on its slanted front plate. Exposed dark-steel joints and short copper coils, compact asymmetrical machine silhouette; clearly built from parts rather than modeled after a person or animal."
+
+43. Gyro Sentry (Regular)
+Prompt:
+"A compact floating mechanical surveillance unit built from a faceted black-iron core enclosed by two interlocking brass gyroscopic rings, a bright amber central lens and three small copper stabilizer plates. Open spaces between the moving rings remain visible, with precise mechanical geometry and a circular floating silhouette; no face, arms or body resembling a humanoid."
+
+44. Piston Ram (Elite)
+Prompt:
+"A low, heavy quadrupedal demolition construct with a wide wedge-shaped steel front plate, massive copper hydraulic cylinders and four thick articulated piston legs ending in broad mechanical pads. Narrow amber visual slit, reinforced riveted shoulder blocks and dark gear housings; a rugged piece of industrial machinery rather than a mechanical animal or armored hero."
+
+45. Crucible Strider (Elite)
+Prompt:
+"A tall mobile furnace machine carried on four long angular insect-like articulated steel legs. Its suspended central body is a heavy bell-shaped copper crucible with three large glowing amber observation slits, a dark cap of iron plates and curved exhaust flanges. Distinct tall open negative-space silhouette between the legs, no head, torso, hands or humanoid proportions."
+
+46. The Iron Foundry (Boss)
+Prompt:
+"A monumental self-propelled industrial fortress on two broad segmented metal treads. Its tiered chassis combines enormous riveted dark-steel plates, brass flywheels, heavy copper pipework, furnace-orange observation ports and a large central pressure chamber beneath a stepped mechanical crown. Broad, imposing block-like silhouette; entirely machine-shaped, not a walking humanoid or hero in armor."
+
+HOLLOW — Obsidian, fractured shadow and void violet
+-------------------------------------------------
+
+47. Gloam Creep (Regular)
+Prompt:
+"A low, many-legged creature with a smooth elongated black chitin shell segmented by deep violet cracks, six hooked tapering legs and a flattened eyeless head marked by one small violet slit. Its edge breaks into a few hard-edged shadow notches, while the actual body remains solid and readable. Strange, unsettling insectoid silhouette, no humanoid features or cute companion appearance."
+
+48. Null Shard (Regular)
+Prompt:
+"A hovering irregular dark obsidian shard cluster composed of three asymmetrical broken stone plates surrounding a narrow empty violet fissure. The outer plates are sharply chipped with restrained lavender edges and a single small glimmer suspended in the middle; deliberate open transparent gaps between fragments, no limbs, face, jewelry or recognizable tool shape."
+
+49. Veilweaver (Elite)
+Prompt:
+"A tall shadow-spider creature supported by four long, angular scythe-shaped legs plus four shorter rear limbs, with a compact oval body built from overlapping black-violet shell plates. Its faceless central body bears several small lavender hollows, and thin angular ridges trace its limbs. Large open gaps under the body, ominous narrow silhouette, no humanoid anatomy or cloth."
+
+50. The Hushbell (Elite)
+Prompt:
+"A huge floating hollow carapace shaped like an inverted irregular cracked bell, formed from overlapping layers of matte black obsidian with deep purple inner surfaces. Several pointed tendrils of solid shadow hang beneath its open rim around an empty interior, with one small violet aperture high on the front. A hanging, cavernous silhouette, not a ghost wearing a robe and not a humanoid figure."
+
+51. The Unbound Gate (Boss)
+Prompt:
+"An enormous mobile broken arch of black-violet obsidian surrounding a wide, genuinely empty central aperture. Jagged interlocking plates form a cracked, uneven circular portal-like creature, with a single suspended angular violet pupil and four thick tapered shadow tendrils anchoring the lower structure. Layered lavender fracture lines and large chunks of solid dark stone, coherent monumental silhouette, no humanoid figure or surrounding background effect."
+
+RADIANT — Ivory, crystal and bright sun-gold
+-------------------------------------------------
+
+52. Suncap Snail (Regular)
+Prompt:
+"A stout snail-like magical creature with an ivory body, two short angular sensory stalks and a bright golden spiral shell made of tightly overlapping sunburst-shaped plates. A small amber core is visible at the shell's centre, with pale warm-yellow highlights on its foot. Low rounded silhouette with a tiny wary face, clearly a wild creature, not a dressed companion."
+
+53. Gleamwing (Regular)
+Prompt:
+"A sharp, birdlike creature made of ivory and gold crystal rather than flesh: small pointed beak, narrow head, two long angular wings with layered translucent-looking golden feather plates, and a forked tail. Bright amber markings along its wings and crystalline dark-gold joints, slender gliding silhouette; no lion body, human body or decorative outfit."
+
+54. Prism Stag (Elite)
+Prompt:
+"A large four-legged celestial stag with long slender legs plated in ivory crystal, a narrow animal head, bright amber eyes and branching golden crystalline antlers. Angular sunlit facets along its shoulders and back, a short sharp tail and restrained glowing seams in the material. Distinct elegant but imposing forest-animal silhouette, no rider, clothing or humanoid anatomy."
+
+55. Heliolith (Elite)
+Prompt:
+"A tall hovering nonliving crystalline obelisk whose elongated central golden prism is enclosed by three curved ivory stone plates and five short angular gold facets. A small radiant amber core sits inside the prism's recessed middle; deliberate empty space separates the floating plates. Upright geometric silhouette without any face, wings, head, body or limbs resembling a human figure."
+
+56. The Zenith Oculus (Boss)
+Prompt:
+"A massive non-humanoid celestial creature built around a brilliant faceted golden eye-like sun core inside a thick ivory corona. Six immense independently articulated wings made of overlapping pale crystal feather plates radiate outward in a dramatic symmetrical crown, edged in antique gold, with four small angular golden apertures around its central lens. No body, human face, arms, legs, armor, clothing or halo drawn behind a person. Keep the whole luminous creature cohesive, with the wing structures individually readable."
 
 ===================================================================
 5. ADDITIONAL RESOURCE NEEDS AND GENERATION ORDER
 ===================================================================
 
-Numbered checklist: 31 distinct asset designs, pending generation approval:
+Numbered checklist: 56 distinct asset design entries:
 - 18 environment backgrounds (01–18): all ten building interiors plus eight
   activity/world backgrounds, including five separate Aspect towers.
 - 9 starter equipment sprites (19–27): existing Playground item concepts.
-- 4 crop sprites (28–31): existing Playground crop concepts, provisional.
-If the equipment and crop atlases are batched successfully, this means 20
-source images (18 backgrounds and two item sheets), not 31 generation calls.
-Deferred enemy sheets and other future resources are not counted.
+- 4 crop concepts (28–31): the existing Conservatory crops, now represented
+  by the completed 16-sprite growth-stage atlas; do not generate again.
+- 25 non-hero enemy sheets (32–56): two regular enemies, two Elite visual
+  concepts, and one boss per Aspect; visual concepts only.
+The 52 outstanding designs can be produced as 44 source images if the nine
+starter equipment sprites fit on one atlas (18 backgrounds + 1 equipment
+atlas + 25 enemy sheets). Future enemy action keyframes and other deferred
+resources are not included. Generate only on explicit request.
 
-Recommended order: define Chapter 1 enemies and their combat keyframes for
-playable battles; generate opening building interiors (Hero Hall, Summoning
-Hall, Harbour, Forge), then Campaign background and existing starter gear.
-Add remaining interiors and crops as their screens are implemented; later
-challenge backgrounds and the Lighthouse can wait until needed.
+Recommended order: start with the five Verdant enemy visual concepts for
+Chapter 1 when requested; define their gameplay and encounter placement
+separately. Generate opening building interiors (Hero Hall, Summoning Hall,
+Harbour, Forge), then Campaign background and existing starter gear.
+Add remaining interiors and other Aspect enemy families as their screens or
+chapters are implemented; later challenge backgrounds and the Lighthouse
+can wait until needed.
 Before generating, check current src/assets and saved artwork for duplicates.
 
 Additional resources to define before generating (not counted above):
@@ -432,13 +555,14 @@ Additional resources to define before generating (not counted above):
   production catalogue before expanding beyond entries 28–31.
 - Expedition bonus materials: reuse existing resources unless recipes require
   new items.
-- Enemy and boss sheets: define campaign roster and boss encounters first.
+- Enemy and boss gameplay: define Chapter rosters, encounter placement and
+  combat kits separately. Do not infer fixed mechanics from visual tiers.
 - Expanded equipment: define final loot catalogue and gear mechanics before
   expanding beyond entries 19–27.
 - Companion progression materials: reuse existing companion feed initially.
 - Special summon banners and event artwork: one per approved event/banner.
-- Optional distinct Ultimate poses: 25 images if the shared attack poses
-  prove insufficient.
+- Optional distinct HERO Ultimate poses: 25 images if the shared hero attack
+  poses prove insufficient. Enemies do not use Ultimates.
 - Offline Campaign reward chest: optional closed/open sprite pair if the
   existing reward presentation needs distinctive artwork; one matched sheet.
 - Companion hatch egg/capsule or reveal art: only if a concrete hatch item
