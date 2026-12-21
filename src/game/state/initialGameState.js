@@ -55,6 +55,7 @@ export function createInitialGameState(now = Date.now()) {
     },
     gacha: {
       totalSummons: 0,
+      permanentPity: 0,
       introAPlusObtained: false,
       introSObtained: false,
       duplicateCounts: {},
@@ -73,7 +74,7 @@ export function createInitialGameState(now = Date.now()) {
       },
     },
     expeditions: [],
-    sanctuary: createInitialSanctuaryState(),
+    sanctuary: { ...createInitialSanctuaryState(), alchemy: null },
     mailbox: {
       readMessageIds: ['notice'],
       claimedMessageIds: [],
