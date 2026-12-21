@@ -49,6 +49,7 @@ export const demoHarbourActivities = {
       "description": "Record the markings of an abandoned waystone."
     }
   ],
+  "chapter": { "number": 1, "aspect": "Verdant", "name": "The Sanctuary Outskirts" },
   "campaignStages": [
     {
       "stage": 1,
