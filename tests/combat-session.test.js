@@ -7,14 +7,14 @@ const teamIds = [demoHeroes[0].id, null, demoHeroes[1].id, demoHeroes[2].id, dem
 const stage = { stage: 2, enemiesPerWave: 2, waves: 3 }
 const create = () => createRosterEncounter({ roster: demoHeroes, teamIds, stage, seed: 123 })
 
-test('encounter uses authored wave counts, distinct opposing heroes and exact formation slots', () => {
+test('encounter uses authored wave counts, distinct opposing creatures and exact formation slots', () => {
   const session = create()
   assert.equal(session.waves.length, 3)
   assert.deepEqual(session.allies.map(unit => unit.position), ['F1','B1','B2','B3'])
   for (const wave of session.waves) {
     assert.equal(wave.length, 2)
     assert.equal(new Set(wave.map(unit => unit.hero.id)).size, 2)
-    assert.ok(wave.every(unit => !teamIds.includes(unit.hero.id)))
+    assert.ok(wave.every(unit => unit.hero.classification === 'Regular'))
   }
   const sandbox = createRosterEncounter({ roster: demoHeroes, teamIds, stage, sandbox: true })
   assert.equal(sandbox.waves.length, 1)
