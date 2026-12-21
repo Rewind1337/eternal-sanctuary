@@ -78,7 +78,9 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
   const idle = unit.classification ? enemySpriteKey(unit, 'side') : id + '/' + id + '_side'
   const ultimate = idle+'_ultimate'
   const pose = hit ? idle+(unit.classification ? '_recoil' : '_hurt') : acting && frame.skill.skillSlot === 'ultimate' && getSpriteUrl(group,ultimate) ? ultimate : idle+'_attack'
-  const art = (hit || acting) && getSpriteUrl(group,pose) ? pose : idle
+  const defeat = idle+'_defeat'
+  const recoil = idle+(unit.classification ? '_recoil' : '_hurt')
+  const art = unit.health <= 0 && !hit ? (getSpriteUrl(group,defeat) ? defeat : getSpriteUrl(group,recoil) ? recoil : idle) : (hit || acting) && getSpriteUrl(group,pose) ? pose : idle
   const geometry = getCombatPoseGeometry(group+'/'+idle,group+'/'+art,{rear:index>=2,mirrored:side==='enemy'})
   const artStyle = geometry ? {width:geometry.width+'cqw',height:geometry.height+'cqw',left:'calc(50% - '+Math.abs(geometry.offsetX)+'cqw)',bottom:geometry.offsetBottom+'cqw'} : undefined
   const effects = [...new Set(events.filter(event => event.targetId === unit.id).map(event => {
