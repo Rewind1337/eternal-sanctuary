@@ -424,7 +424,7 @@ function HeroHall({ tab }) {
   return renderRoster()
 }
 
-function SummoningHall({ tab }) {
+function SummoningHall({ tab, onSummonRevealChange }) {
   const addToast = useToast()
   const { state: gameState, dispatch } = useGame()
   const summons = gameState.gacha.totalSummons
@@ -494,6 +494,7 @@ function SummoningHall({ tab }) {
     })
     setResults(generated)
     setRevealOpen(true)
+    onSummonRevealChange?.(true)
     addToast({
       title: 'Summon preview complete',
       description: generated.length + ' result' + (generated.length === 1 ? '' : 's') + ' added. ' + generated.filter(result => result.isNew).length + ' new heroes acquired.',
@@ -576,7 +577,7 @@ function SummoningHall({ tab }) {
         <small>{scrolls} Scrolls available · {Math.min(summons, 25)} / 25 introductory summons completed. {tutorialBlocked ? 'Clear Chapter 1 Stage 1 before your second summon.' : !introductionActive ? 'S-rank pity: '+(gameState.gacha.permanentPity ?? 0)+'/100' : ''}</small>
       </Paper>
 
-      {revealOpen && <SummonReveal results={results} onClose={() => setRevealOpen(false)}/>}
+      {revealOpen && <SummonReveal results={results} onClose={() => { setRevealOpen(false); onSummonRevealChange?.(false) }}/>}
       <div className="summon-pool">
         <SectionHeading title="Hero pool preview" detail="Browse the documented heroes before summoning. The final featured-hero selection mechanic is not decided." />
         <SegmentedControl value={poolAspect} onChange={setPoolAspect}
@@ -1434,8 +1435,8 @@ function Shrine({ tab }) {
   )
 }
 
-function BuildingWorkspace({ building, initialTab }) {
-  const tabs = [...(tabDefinitions[building.id] ?? ['Overview']), 'Workspaces']
+function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutorialActive }) {
+  const tabs = tutorialActive && building.id === 'harbour' ? ['Campaign'] : tutorialActive && building.id === 'summoning-hall' ? ['Banners'] : [...(tabDefinitions[building.id] ?? ['Overview']), 'Workspaces']
   const [activeTab,setActiveTab]=useState(() => initialTab ?? tabs[0])
   const title = building.name
   let content
@@ -1444,7 +1445,7 @@ function BuildingWorkspace({ building, initialTab }) {
   } else {
     switch(building.id) {
     case 'hero-hall': content=<HeroHall tab={activeTab}/>; break
-    case 'summoning-hall': content=<SummoningHall tab={activeTab}/>; break
+    case 'summoning-hall': content=<SummoningHall tab={activeTab} onSummonRevealChange={onSummonRevealChange}/>; break
     case 'forge': content=<Forge tab={activeTab}/>; break
     case 'conservatory': content=<Conservatory tab={activeTab}/>; break
     case 'harbour': content=<Harbour tab={activeTab}/>; break
