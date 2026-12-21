@@ -1168,3 +1168,7 @@ This section supersedes conflicting earlier prototype rules. Numerical progressi
 - Presentation: reaction artwork on trigger unit shortly after ordinary impact; keep free drag with smooth building focus; companion development deferred until core progression works.
 
 Implementation status: first-clear Scroll grant and wave state carryover implemented; other decisions above are approved design, not claims of completed gameplay. Premium exchange rate, XP/stat curves, costs, rewards, reset reward limits and all other unspecified numbers remain open.
+
+## Approved numerical progression values
+
+XP to next level = round(100 × 1.05^(level−1)). Wisp/Tome/Codex grant 100/2500/62500 XP. Automatic leveling stops at breakthrough gates and discards excess item XP at the gate. Linear per-level growth: Power/Magic/Focus 2%, Health 3%, Defence 2%, Speed 0%; each breakthrough multiplies accumulated growing stats and future gains by 1.1. Shared derived stats are connected to Hero Hall and campaign combat. Repeat campaign reward multiplier 0.25 and unstaffed productivity 0.5 are approved configuration values; reward tables and workforce production integration remain pending. Prototype cap 100. Paid breakthrough and enhancement costs remain undefined. Regression/build/browser QA pending.
