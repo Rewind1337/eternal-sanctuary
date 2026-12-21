@@ -79,7 +79,14 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
   const art = (hit || acting) && getSpriteUrl(group,pose) ? pose : idle
   const geometry = getCombatPoseGeometry(group+'/'+idle,group+'/'+art,{rear:index>=2,mirrored:side==='enemy'})
   const artStyle = geometry ? {width:geometry.width+'cqw',height:geometry.height+'cqw',left:'calc(50% - '+Math.abs(geometry.offsetX)+'cqw)',bottom:geometry.offsetBottom+'cqw'} : undefined
-  const effects = [...new Set(events.filter(event => event.targetId === unit.id).map(event => visualEffectForEvent(event,frame.profile,frame.area)).filter(Boolean))]
+  const effects = [...new Set(events.filter(event => event.targetId === unit.id).map(event => {
+    if (event.type === 'reaction') {
+      const key = event.reaction.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '_')
+      if (getSpriteUrl('reaction-effects', key)) return 'reaction-effects:' + key
+    }
+    const effect = visualEffectForEvent(event, frame.profile, frame.area)
+    return effect ? 'combat-effects:' + effect : null
+  }).filter(Boolean))]
   const effectOpacity = reducedMotion ? .65 : Math.max(.18,Math.sin(Math.PI * progress))
   const healthTitle = 'Health ' + format(unit.health) + ' / ' + format(unit.maxHealth) + ' · Shield ' + format(unit.shield)
   const gaugeTitle = unit.hasUltimateGauge ? 'Ultimate ' + unit.gauge + ' / 100' : 'No Ultimate'
@@ -90,7 +97,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
       <div className="battle-unit__art" style={{transform:'translate('+moveX+'cqw,'+moveY+'cqw)'}} data-acting={acting}>
         <Sprite name={group+':'+art} size="100%" className={geometry?'battle-pose-normalized':undefined} style={artStyle}/>
       </div>
-    {effects.map((effect,i) => <div key={effect} className="battle-unit__effect" style={{opacity:effectOpacity*(i ? .75 : 1),transform:'scale('+(reducedMotion ? 1 : .85+progress*.25)+')'}}><Sprite name={"combat-effects:"+effect} size="100%"/></div>)}
+    {effects.map((effect,i) => <div key={effect} className={"battle-unit__effect" + (effect.endsWith("_area") ? " battle-unit__effect--ground" : "")} style={{opacity:effectOpacity*(i ? .75 : 1),transform:'scale('+(reducedMotion ? 1 : .85+progress*.25)+')'}}><Sprite name={effect} size="100%"/></div>)}
     </div>
     <div className={'battle-unit battle-unit--'+side+' battle-unit--overlay'} style={{...position,zIndex:200+Math.round(y)}} {...common} tabIndex={unit.health>0?0:undefined} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle}>
     <div className="battle-unit__hud">
