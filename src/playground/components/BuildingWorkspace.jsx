@@ -1,4 +1,4 @@
-import { deriveHeroStats, xpRequired } from '../../game/data/progression.js'
+import { deriveHeroStats, xpRequired, progression } from '../../game/data/progression.js'
 import { enhancementNodes } from '../data/heroUpgradePresentation.js'
 import { RosterHeroCard, HeroSkillCard } from './HeroPresentation.jsx'
 import SummonReveal, { SummonResultCard } from './SummonReveal.jsx'
@@ -264,16 +264,16 @@ function HeroHall({ tab }) {
         <SectionHeading title="Training and progression" detail="Current preview ceiling 100 · breakthroughs every ten levels · all heroes can reach S Rank." />
         <Paper tone="ornate" className="building-detail-card hero-aspect-surface" data-aspect={selectedHero.aspect.toLowerCase()}>
           <CompactHero hero={selectedHero}/>
-          <div className="building-stat-grid"><StatCard label="Experience toward next level" value={selectedHero.experience.toLocaleString()+" / "+xpRequired(selectedHero.level).toLocaleString()} icon={<Sparkles size={16} />} /><StatCard label="Breakthroughs" value={selectedHero.breakthroughs + ' / 10'} icon={<ArrowUpRight size={16} />} /></div>
+          <div className="building-stat-grid"><StatCard label="Experience toward next level" value={selectedHero.experience.toLocaleString()+" / "+xpRequired(selectedHero.level).toLocaleString()} icon={<Sparkles size={16} />} /><StatCard label="Breakthroughs" value={selectedHero.breakthroughs + ' / ' + progression.levelCap / 10} icon={<ArrowUpRight size={16} />} /></div>
           <div className="training-controls">
             <label className="building-field">Experience item<select value={trainingItem} onChange={event => setTrainingItem(event.target.value)}>{experienceItems.map(entry => <option key={entry.name}>{entry.name}</option>)}</select></label>
             <div className="training-item-preview"><Sprite name={resources.find(resource=>resource.resourceKey===item.resource)?.sprite??"resources:experience-wisp"} size={40}/><strong>+{item.value.toLocaleString()} XP</strong><small>Available: {item.stock}</small></div>
-            <Button disabled={item.stock < 1 || selectedHero.level >= Math.min(100, (selectedHero.breakthroughs+1)*10) || !ownedHeroIds.includes(selectedHero.id)} onClick={() => { dispatch({type:'hero/use-experience',payload:{heroId:selectedHero.id,resource:item.resource}}); addToast({ title: item.name + ' used', description: selectedHero.name + ' used an experience item.' }) }}>Use {item.name}</Button>
+            <Button disabled={item.stock < 1 || selectedHero.level >= Math.min(progression.levelCap, (selectedHero.breakthroughs+1)*10) || !ownedHeroIds.includes(selectedHero.id)} onClick={() => { dispatch({type:'hero/use-experience',payload:{heroId:selectedHero.id,resource:item.resource}}); addToast({ title: item.name + ' used', description: selectedHero.name + ' used an experience item.' }) }}>Use {item.name}</Button>
           </div>
           <div className="training-controls">
             <div><span className="building-eyebrow">LEVEL PREVIEW</span><p className="building-note">Experience items now level heroes automatically. Developer level controls remain for testing.</p></div>
-            <Button disabled={selectedHero.level >= 100 || !ownedHeroIds.includes(selectedHero.id)} onClick={() => {
-              const nextLevel = Math.min(100, selectedHero.level + 1)
+            <Button disabled={selectedHero.level >= progression.levelCap || !ownedHeroIds.includes(selectedHero.id)} onClick={() => {
+              const nextLevel = Math.min(progression.levelCap, selectedHero.level + 1)
               dispatch({ type: 'hero/set-level', payload: { heroId: selectedHero.id, level: nextLevel } })
               addToast({ title: 'Level increased', description: selectedHero.name + ' is now level ' + nextLevel + '. This level is saved locally.' })
             }}>Preview +1 level</Button>
