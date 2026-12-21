@@ -175,3 +175,7 @@ The in-app checklist now records 236 of 352 prototype tasks complete. All 21 rea
 ## Gameplay integration pass
 
 Scroll-funded summons, first two guaranteed ranks, permanent pity persistence and fresh-scenario tutorial navigation are implemented. Campaign combat uses saved breakthrough and enhancement preview effects; paid upgrades, XP thresholds and level growth await approved numerical tables. Laboratory production selection and timer persist, collection credits inventory, and accumulation is capped at twelve hours. Existing example rates remain provisional. Workforce modifiers and overview collection are open. Campaign economy beyond first-clear Scrolls remains open. Automated regression, build and browser verification remain required; do not treat these implementations as fully validated.
+
+## Approved numerical progression values
+
+XP to next level = round(100 × 1.05^(level−1)). Wisp/Tome/Codex grant 100/2500/62500 XP. Automatic leveling stops at breakthrough gates and discards excess item XP at the gate. Linear per-level growth: Power/Magic/Focus 2%, Health 3%, Defence 2%, Speed 0%; each breakthrough multiplies accumulated growing stats and future gains by 1.1. Shared derived stats are connected to Hero Hall and campaign combat. Repeat campaign reward multiplier 0.25 and unstaffed productivity 0.5 are approved configuration values; reward tables and workforce production integration remain pending. Prototype cap 100. Paid breakthrough and enhancement costs remain undefined. Regression/build/browser QA pending.
