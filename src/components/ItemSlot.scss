@@ -9,3 +9,7 @@
 .item-slot--list .item-slot__name{text-align:left;}
 
 .item-slot-tooltip {display:block;min-width:0;width:100%;} .item-slot-tooltip > .item-slot {width:100%;box-sizing:border-box;} .item-tooltip-detail {display:grid;gap:6px;min-width:140px;max-width:220px;white-space:normal;text-align:left;} .item-tooltip-detail small {color:var(--accent-gold);}
+
+.item-slot:not(.item-slot--list){width:112px;height:112px;box-sizing:border-box;grid-template-rows:64px 26px;gap:4px;padding:8px 5px;align-content:center;}
+.item-slot:not(.item-slot--list) .item-slot__name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:13px;}
+.item-slot-tooltip:has(>.item-slot:not(.item-slot--list)){width:112px;}
