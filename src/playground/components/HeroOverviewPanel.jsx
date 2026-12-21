@@ -1,4 +1,4 @@
-import { SkillDescription, BreakthroughStars } from './HeroPresentation.jsx'
+import { SkillDescription, BreakthroughStars, SkillArtwork } from './HeroPresentation.jsx'
 import Paper from '../../components/Paper.jsx'
 import Badge from '../../components/Badge.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
@@ -100,7 +100,7 @@ function HeroOverviewPanel({
             { label: 'ULTIMATE', skill: hero.ultimateSkill, number: '02' },
           ].map(({ label, skill }) => (
             <Paper tone="soft" className="hero-overview-skill" key={label}>
-              <span className="hero-overview-skill__number"><Sprite name={'skills:' + hero.aspect.toLowerCase() + '/' + hero.id + '-' + skill.name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')} size={64} /></span>
+              <SkillArtwork hero={hero} skill={skill} size={80}/>
               <div className="hero-overview-skill__body">
                 <span>{label}</span>
                 <h5>{skill.name}</h5>
