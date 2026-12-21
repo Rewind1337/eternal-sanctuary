@@ -1,0 +1,39 @@
+// Approved prototype values. Unspecified quantities deliberately remain unconfigured.
+export const economy = Object.freeze({
+  duplicateFragments: Object.freeze({C:5,B:10,A:20,S:40}),
+  shrineExchange:1, shrinePurchase:2, premiumSummonCost:100,
+  repeatRewardMultiplier:0.25, idleAetherPerMinute:10, idleCapMinutes:720, idleMinimumMinutes:15,
+  forgePerHour:10, companionFeedPerHour:10, buildingGrowth:0.25,
+  buildingCap:10, workforceLevels:Object.freeze([1,4,7,10]), unstaffedProductivity:0.5, preferredProductivity:1.5,
+  energyRegenMinutes:30, energyCap:10, expeditionBonusBase:0.1, expeditionBonusExtra:0.1,
+  accountStageXp:10, accountBuildingXp:50, accountRewardGrowth:0.01,
+})
+export function breakthroughCost(level) {
+  if (!Number.isInteger(level)||level<10||level>180||level%10) return null
+  const i=level/10-1
+  return {aether:Math.round(1000*1.5**i),tier:Math.floor(i/4)+1,quantity:5*(i%4+1)}
+}
+export function upgradeCost(index) {
+  if (!Number.isInteger(index)||index<0||index>=8) return null
+  return {level:20*(index+1),aether:5000*2**index,manualVolume:Math.floor(index/2)+1,manualQuantity:1+index%2}
+}
+export const promotionCosts=Object.freeze({C:{rank:'B',fragments:25,aether:5000,materials:10},B:{rank:'A',fragments:50,aether:15000,materials:20},A:{rank:'S',fragments:100,aether:45000,materials:40}})
+export const accountXpRequired=level=>100+50*(level-1)
+export function grantAccountXp(account,amount) {
+  let {level,experience}=account
+  experience+=amount
+  while(experience>=accountXpRequired(level)){experience-=accountXpRequired(level);level++}
+  return {...account,level,experience}
+}
+export function campaignBaseReward(chapter,stage) {
+  const amount=Math.round(100*2**(chapter-1)*1.02**(stage-1))
+  return {aether:amount,heroXp:amount,aspectMaterials:1+(stage%5===0?5:0),wisps:stage%5===0?2:0,scrolls:1}
+}
+export const buildingUpgradeCost=level=>level>=1&&level<10&&Number.isInteger(level)?1000*2**(level-1):null
+export const expeditionRankCost=Object.freeze({C:1,B:2,A:3,S:4})
+export const expeditionBonusChance=extra=>Math.min(1,0.1+0.1*Math.max(0,extra))
+export function availableBossAspects(now) {
+  const aspects=['Verdant','Tidal','Machine','Hollow','Radiant']
+  const day=new Date(now).getUTCDay()
+  return day===0||day===6?aspects:[aspects[day-1]]
+}
