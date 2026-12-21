@@ -1537,6 +1537,7 @@ function BuildingWorkspace({ building, initialTab }) {
   }
   return <div className="building-workspace">
     <Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">SANCTUARY FACILITY</span><p>{descriptions[building.id] ?? building.description}</p></div></Paper>
+    <hr className="ornate-separator" />
     <Tabs tabs={tabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
     <div className="building-workspace__content" role="tabpanel">{content}</div>
     
