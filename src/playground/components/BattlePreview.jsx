@@ -1,5 +1,6 @@
 import RewardItems from '../../components/RewardItems.jsx'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { ArrowLeft, Shield } from 'lucide-react'
 import Badge from '../../components/Badge.jsx'
 import Button from '../../components/Button.jsx'
@@ -7,7 +8,8 @@ import Paper from '../../components/Paper.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
-import battlefieldArt from '../../assets/battlefields/verdant.webp'
+import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
+import { getSpriteUrl } from '../../data/spriteDatabase.jsx'
 import './BattlePreview.scss'
 
 const sampleGauge = [25, 50, 75, 0, 10]
@@ -30,18 +32,20 @@ const formation = {
 }
 function BattleUnit({ unit, side, index }) {
   const [x,y] = formation[side][index]
-  return <div className={'battle-unit battle-unit--'+side} style={{left:x+'%',top:y+'%',zIndex:Math.round(y)}} aria-label={unit.name}>
+  return <div className={'battle-unit battle-unit--'+side} style={{left:x+'%',top:y+'%',zIndex:Math.round(y)}} tabIndex={0} aria-label={unit.name+' · Health '+unit.health+' / '+unit.maxHealth+' · Ultimate '+unit.gauge+' / 100'} data-row={index < 2 ? 'front' : 'rear'}>
     <div className="battle-unit__hud">
-      <strong>{unit.name}</strong>
+      <strong className="battle-unit__name">{unit.name}</strong>
       <div className="battle-unit__statuses">{unit.statuses?.map(status=><span key={status} title={status+' · 1 turn'}><Sprite name={'status-icons:'+status.toLowerCase().replaceAll(' ','-')} size={20}/><small>1</small></span>)}</div>
       <meter className="battle-unit__health" min={0} max={unit.maxHealth} value={unit.health} aria-label="Health" title={unit.health+' / '+unit.maxHealth}/>
-      {<meter className="battle-unit__gauge" min={0} max={100} value={unit.gauge} aria-label="Ultimate gauge" title={unit.gauge+' / 100'}/>}
+      <meter className="battle-unit__gauge" min={0} max={100} value={unit.gauge} aria-label="Ultimate gauge" title={unit.gauge+' / 100'}/>
     </div>
     <div className="battle-unit__art"><Sprite name={'heroes:'+unit.id+'/'+unit.id+'_side'} size="100%"/></div>
   </div>
 }
 
-function BattlePreview({ stage, teamIds = [], onExit, onClear }) {
+function BattleContent({ stage, teamIds = [], onExit, onClear }) {
+  const chapter = stage.chapter ?? demoHarbourActivities.chapter
+  const battlefieldArt = getSpriteUrl('battlefields',chapter.aspect.toLowerCase())
   const [wave, setWave] = useState(1)
   const [initialPreferences] = useState(readBattlePreferences)
   const [speed, setSpeed] = useState(initialPreferences.speed)
@@ -73,7 +77,7 @@ function BattlePreview({ stage, teamIds = [], onExit, onClear }) {
         <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Back to Campaign</Button><Badge variant="gold">Result preview</Badge></div>
         <Paper tone="raised" className="battle-result">
           <span className="battle-result__crest"><Shield size={30}/></span>
-          <span className="building-eyebrow">CHAPTER 1 · STAGE {stage.stage}</span>
+          <span className="building-eyebrow">CHAPTER {chapter.number} · STAGE {stage.stage}</span>
           <h2 className="font-accent">Victory Preview</h2>
           <p>This is a presentation-only result screen. No combat was resolved and no rewards were granted.</p>
           <div className="battle-result__stats">
@@ -85,7 +89,7 @@ function BattlePreview({ stage, teamIds = [], onExit, onClear }) {
             <h3>Example contribution</h3>
             {team.map((hero, index) => <div key={hero.id}><span>{hero.name}</span><strong>{[1420, 980, 840, 620, 960][index].toLocaleString()}</strong></div>)}
           </div>
-          <div className="battle-result__rewards"><span>Reward preview</span><RewardItems rewards={[{id:"aether"},{id:"experience-wisp"},{id:"faint-verdant-shard"}]} note="Illustrative rewards; quantities TBD."/></div>
+          <div className="battle-result__rewards"><span>Reward preview</span><RewardItems rewards={[{id:"aether"},...(stage.boss?[{id:"faint-"+chapter.aspect.toLowerCase()+"-shard"}]:[])]} note="Fixed stage reward types; amounts TBD."/></div>
           <div className="battle-result__actions"><Button variant="quiet" onClick={onExit}>Return to Campaign</Button><Button onClick={onClear}>Mark stage clear · Demo</Button></div>
         </Paper>
       </div>
@@ -99,11 +103,11 @@ function BattlePreview({ stage, teamIds = [], onExit, onClear }) {
         <div><Badge>5-enemy visual test</Badge><Badge>{speed} display speed</Badge></div>
       </div>
       <div className="battle-preview__heading">
-        <div><span className="building-eyebrow">CHAPTER 1 · STAGE {stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">The Sanctuary Outskirts</h2></div>
+        <div><span className="building-eyebrow">CHAPTER {chapter.number} · STAGE {stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
         <div className="battle-preview__controls"><SegmentedControl value={speed} onChange={setSpeed} options={['1×', '2×']} size="small"/><SegmentedControl value={wave} onChange={setWave} options={Array.from({ length: stage.waves }, (_, index) => ({ value: index + 1, label: 'Wave ' + (index + 1) }))} size="small"/></div>
       </div>
       <div className="battlefield">
-        <img className="battlefield__background" src={battlefieldArt} alt="Verdant battlefield"/>
+        <img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+" battlefield"}/>
         {team.map(hero => <BattleUnit key={hero.id} unit={hero} side="hero" index={['F1','F2','B1','B2','B3'].indexOf(hero.position)}/>)}
         {enemies.slice(0,5).map((enemy,index) => <BattleUnit key={enemy.id} unit={enemy} side="enemy" index={index}/>)}
       </div>
@@ -116,4 +120,11 @@ function BattlePreview({ stage, teamIds = [], onExit, onClear }) {
   )
 }
 
-export default BattlePreview
+export default function BattlePreview(props) {
+  useEffect(() => {
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
+  }, [])
+  return createPortal(<main className="battle-screen" aria-label="Campaign combat"><BattleContent {...props}/></main>,document.body)
+}
