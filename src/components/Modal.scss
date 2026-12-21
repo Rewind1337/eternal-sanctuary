@@ -181,3 +181,5 @@
 .ui-modal__header {position:relative;}
 .ui-modal__header::after {content:"";position:absolute;bottom:-1px;left:24px;width:100px;height:1px;background:linear-gradient(90deg,#e7c77f,transparent);pointer-events:none;}
 .ui-modal__content {overscroll-behavior:contain;}
+
+.ui-modal__heading {display:flex;align-items:center;gap:14px;min-width:0;}
