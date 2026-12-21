@@ -553,7 +553,7 @@
 .hero-overview-stat { grid-template-columns: 28px minmax(0, 1fr); background: #182638; }
 .hero-overview-stat--primary { grid-template-columns: 32px minmax(0, 1fr); min-height: 84px; }
 .hero-overview-stat small, .hero-overview-secondary-stats .hero-overview-stat small { font-size: 11px; color: #b7c5d5; white-space: normal; }
-.hero-overview-skill { grid-template-columns: 64px minmax(0, 1fr); border: 1px solid var(--hero-aspect); box-shadow: inset 0 0 0 3px #101b29; }
+.hero-overview-skill { grid-template-columns: 80px minmax(0, 1fr); border: 1px solid var(--hero-aspect); box-shadow: inset 0 0 0 3px #101b29; }
 .hero-overview-skill__number { width: 64px; height: 64px; }
 .hero-overview-skill p { font-size: 12px; color: #d3deea; }
 .hero-overview-skill h5 { font-size: 15px; }
@@ -564,3 +564,5 @@
 
 /* Keep the full overview canvas dark and textured; reserve brighter art for the portrait. */
 .hero-overview-screen { background-color: #101b29; background-image: repeating-linear-gradient(135deg, transparent 0 42px, #ffffff09 42px 43px), radial-gradient(ellipse at 12% 18%, var(--hero-aspect-soft), transparent 60%), linear-gradient(120deg, #101b29b8, #101b29f5 72%), var(--hero-background, none); background-size: auto, cover, cover, cover; background-position: center; background-repeat: repeat, no-repeat, no-repeat, no-repeat; border: 1px solid color-mix(in srgb, var(--hero-aspect) 40%, transparent); }
+
+.hero-overview-skill { align-items: start; }
