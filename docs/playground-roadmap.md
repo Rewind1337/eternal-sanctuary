@@ -52,7 +52,7 @@ The UI Playground is the visual development area for reusable React components a
 - Shared Aspect, rank, building, text and semantic color tokens drive building modal accents, workspace headers and tabs, Sanctuary overview, skill effect labels and Combat Lab accents. Buildings retain dark shared surfaces with existing building illustrations as decorative motifs. Full stylesheet deduplication remains open.
 - Plant stage illustrations map to current preview crops and timer progress; this mapping is provisional. Avatar borders are cosmetic, all five available in the Playground, with persistent selection. Companion previews use the five approved artwork identities from game-design.md: Leaf-Eared Mossbound Fox, Otter Spirit, Brass Clockwork Beetle, Spectral Veilwing Moth and Golden Winged Griffin. No invented companion names or abilities are shown.
 - Reward / quest / mail / calendar / chest artwork, hero fragment portrait layers, Archive reference illustrations and the existing hero worker portraits replace generic placeholders. Expedition collection and duplicate fragment quantities remain presentation previews until reward rules are agreed.
-- Open: dedicated Ultimate artwork (25) and named reaction effects (21), companion combat rules and side art integration, full asset mapping and browser visual QA. Melee/projectile playback is implemented; layered hero fragments are the approved final presentation. No new artwork or numerical economy values were introduced.
+- Open: dedicated Ultimate artwork (25 heroes and 15 Elite/Boss enemies), reaction-effect browser QA (all 21 named sprites integrated), companion combat rules and side art integration, full asset mapping and browser visual QA. Melee/projectile playback is implemented; layered hero fragments are the approved final presentation. No new artwork or numerical economy values were introduced.
 
 ### Player HUD
 
@@ -90,7 +90,7 @@ The in-app roadmap is data-driven by `src/playground/data/roadmap.js`. Each entr
 | Building activities | Forge, Conservatory, Harbour, Archive, Laboratory, Spirit Sanctuary and Shrine screens have first-pass interactions. | Persist their inventories, timers, selected outputs, harvest stock, companions and exchange results; connect them to the shared resource economy. |
 | Campaign and combat | Chapter map, active formation, deterministic automatic battles with multiple waves, live damage / status feedback, real result breakdown and saved victory clears; separate five-enemy sandbox. | Balance the implemented enemy test kits, author creature encounters, integrate progression stats, final wave rules, persistent battle history, hero experience and fixed rewards. |
 | Recurring activities | Quest, mission, expedition, event, mailbox and offline reward previews exist. | Add authoritative objectives, resets, reward delivery, claims, expiry rules and time-cap behaviour. |
-| Save and testing | Versioned local save, normalization, import / export and reducer tests. | Add scenario controls and extend regression tests as additional state systems become persistent. |
+| Save and testing | Versioned local save, normalization, import / export and reducer tests. | Developer scenario controls are implemented; extend timer and save regression tests as additional systems become persistent. |
 
 ## Planned component areas
 
@@ -158,3 +158,16 @@ Next: configure hero XP thresholds, explicit per-level gains, breakthrough formu
 - [ ] Tune manual support-point overrides if needed after visual review. Future Ultimate poses require regenerating metadata; do not generate artwork in this pass.
 
 All upgrade effects, resource costs, summon rates, combat mechanics and unlock rules remain unchanged.
+
+## Roadmap reconciliation — 2026-12-21
+
+The in-app checklist now records 236 of 352 prototype tasks complete. All 21 reaction effect filenames match the combat engine reaction names; the renderer resolves the dedicated artwork on the reaction event target. All `_area` combat effects have ground anchoring. Browser visual verification remains open. Hero portraits, full-body art, building art, town panorama, regional battlefields and paired skill upgrade UI are implemented. Chapter 1 prototype creature encounters and campaign launch are implemented; authored levels, strengthened Elite modifiers and final reward delivery remain open.
+
+### Next implementation order
+
+1. Encounter discovery and Bestiary persistence; dedicated standalone Boss presentation.
+2. Rotating Boss challenge entry, tier progression, scheduling and rewards after rules approval.
+3. Authored campaign difficulty and fixed rewards; derived hero stats, XP, breakthroughs and skill progression.
+4. Atomic summoning costs, hero-specific fragments, inventory and reward transactions.
+5. Persistent timed building production, expeditions, crops and offline collection; real quests and tutorial.
+6. Responsive/browser QA, build/lint regression, shared styles and remaining approved art. Deferred equipment, companion combat and online systems remain separate.
