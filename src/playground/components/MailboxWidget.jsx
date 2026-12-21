@@ -1,3 +1,4 @@
+import ItemSlot from '../../components/ItemSlot.jsx'
 import { useState } from 'react'
 import { useGame } from '../../game/state/GameContext.js'
 import { useToast } from '../../components/ToastContext.js'
@@ -128,7 +129,7 @@ function MailboxWidget() {
                   <span>{message.age}</span>
                   {message.reward && (
                     <div className="mail-message__reward">
-                      <span>{message.reward}</span>
+                      <ItemSlot view="list" item={{id:message.rewardPayload.resource,name:message.reward.replace(/^\d+\s+/,''),amount:message.rewardPayload.amount,sprite:'resources:'+(message.rewardPayload.resource==='experienceWisp'?'experience-wisp':message.rewardPayload.resource),description:'Mailbox attachment'}}/>
                       <Button
                         size="small"
                         variant={message.claimed ? 'quiet' : 'primary'}
