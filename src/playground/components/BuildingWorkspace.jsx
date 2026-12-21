@@ -1,3 +1,4 @@
+import RewardItems from '../../components/RewardItems.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
   Search,
@@ -272,7 +273,7 @@ function HeroHall({ tab }) {
     return (
       <div className="building-stack hero-training-screen">
         <SectionHeading title="Training and progression" detail="Current preview ceiling 100 · breakthroughs every ten levels · all heroes can reach S Rank." />
-        <Paper tone="soft" className="building-detail-card">
+        <Paper tone="ornate" className="building-detail-card">
           <CompactHero hero={selectedHero}/>
           <div className="building-stat-grid"><StatCard label="Experience stored" value={selectedHero.experience.toLocaleString()} icon={<Sparkles size={16} />} /><StatCard label="Breakthroughs" value={selectedHero.breakthroughs + ' / 18'} icon={<ArrowUpRight size={16} />} /></div>
           <div className="training-controls">
@@ -625,7 +626,7 @@ function SummoningHall({ tab }) {
                 <Badge variant={result.rank === 'S' ? 'gold' : 'neutral'}>{result.rank} Rank</Badge>
                 <strong>{result.name}</strong><small>{result.title}</small>
                 <span className="summon-result-card__status">{result.isNew ? 'Hero acquired' : 'Duplicate · Hero Shards'}</span>
-                {!result.isNew && <small>Shard quantity remains to be balanced.</small>}
+                {!result.isNew && <RewardItems rewards={[{id:"hero-shard"}]} note="Hero-specific shard quantity TBD."/>}
               </Paper>
             ))}
           </div>
@@ -696,7 +697,7 @@ function Forge({ tab }) {
     <div className="building-stack">
       <SectionHeading title="Enhance equipment" detail="The sample cost and stat increase are placeholders, not final balance values." />
       <SegmentedControl value={selectedId} onChange={setSelectedId} options={inventory.map(item => ({ value: item.id, label: item.name }))} size="small" />
-      {selected ? <Paper tone="soft" className="building-detail-card">
+      {selected ? <Paper tone="ornate" className="building-detail-card">
         <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selected.rarity.toUpperCase()} · {selected.slot.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3></div><Badge>Level {selected.level} / 20</Badge></div>
         <div className="building-stat-grid"><StatCard label={selected.mainStat} value={selected.mainValue} icon={<ArrowUpRight size={16} />} />{selected.secondary.map(stat => <StatCard key={stat.stat} label={stat.stat} value={stat.value} icon={<Sparkles size={16} />} />)}</div>
         <div className="forge-enhance-preview"><p>Next level preview</p><strong>{selected.mainStat}: {selected.mainValue} → {selected.mainValue + 2}</strong><small>Example cost: 150 Tempering Dust</small></div>
@@ -709,7 +710,7 @@ function Forge({ tab }) {
   if (tab === 'Refinement') return (
     <div className="building-stack">
       <SectionHeading title="Equipment refinement" detail="A placeholder for the future refinement system. Its tiers, costs and stat rules are intentionally not invented." />
-      <Paper tone="soft" className="building-detail-card">
+      <Paper tone="ornate" className="building-detail-card">
         <span className="building-eyebrow">REFINEMENT PREVIEW</span><h3 className="font-accent">{selected?.name ?? 'Select equipment'}</h3>
         <p>Refinement will eventually provide another equipment progression layer. The exact rules are still deferred in the game design.</p>
         <div className="refinement-placeholder">{Array.from({ length: 4 }, (_, index) => <span key={index} className={index <= refinementPreview ? 'is-selected' : ''}>{index + 1}</span>)}</div>
@@ -1026,10 +1027,10 @@ function Harbour({ tab }) {
         <SectionHeading title="Expedition board" detail="Choose a destination and assign up to five heroes. Durations and rewards are sample values." />
         <div className="expedition-list">{demoHarbourActivities.expeditions.map(item => (
           <button type="button" className={selectedExpeditionId === item.id ? 'expedition-choice is-selected' : 'expedition-choice'} key={item.id} onClick={() => setSelectedExpeditionId(item.id)}>
-            <span className="building-eyebrow">{item.durationSeconds}s SAMPLE</span><strong>{item.name}</strong><small>{item.description}</small><span>{item.rewardPreview}</span>
+            <span className="building-eyebrow">{item.durationSeconds}s SAMPLE</span><strong>{item.name}</strong><small>{item.description}</small><RewardItems rewards={item.rewards} note={item.rewardPreview}/>
           </button>
         ))}</div>
-        <Paper tone="soft" className="expedition-assignment">
+        <Paper tone="ornate" className="expedition-assignment">
           <SectionHeading title="Assign expedition team" detail={assignedHeroes.length + ' / 5 selected'} />
           <div className="expedition-hero-list">{ownedHeroes.map(hero => (
             <label key={hero.id} className="expedition-hero-option">
@@ -1133,7 +1134,7 @@ function Harbour({ tab }) {
           <div className="campaign-idle-card__footer">
             <div className="campaign-idle-card__amount">
               <span>Uncollected Aether</span>
-              <strong>{pendingIdleAether.toLocaleString()}</strong>
+              <RewardItems rewards={[{id:"aether",amount:pendingIdleAether}]}/>
               <small>{idleElapsedMinutes} minute(s) accumulated</small>
             </div>
             {idleRewardReady ? (
@@ -1157,7 +1158,7 @@ function Harbour({ tab }) {
           {item.stage}{item.boss ? ' ★' : ''}
         </Button>
       ))}</div>
-      <Paper tone="soft" className="stage-preview">
+      <Paper tone="ornate" className="stage-preview">
         <span className="building-eyebrow">CHAPTER 1 · STAGE {selectedStage}{isBossStage ? ' · BOSS STAGE' : ''}</span>
         <h3 className="font-accent">{isBossStage ? 'A Guardian at the Threshold' : 'Sanctuary Outskirts'}</h3>
         <p>{stageInfo.waves ? stageInfo.waves + ' waves · ' : 'Wave count not yet specified · '}{canPreviewFormation ? stageInfo.enemiesPerWave + ' enemies per wave' : 'Enemy formation not yet specified'}</p>
@@ -1166,7 +1167,7 @@ function Harbour({ tab }) {
             {canPreviewFormation ? <div className="stage-enemy-row">{Array.from({ length: stageInfo.enemiesPerWave }, (_, enemyIndex) => <span className={isBossStage && waveIndex === stageInfo.waves - 1 && enemyIndex === 0 ? 'stage-enemy is-boss' : 'stage-enemy'} key={enemyIndex}>{isBossStage && waveIndex === stageInfo.waves - 1 && enemyIndex === 0 ? 'Boss' : 'Enemy'}</span>)}</div> : <small>Formation to be authored</small>}
           </div>
         )) : <EmptyState icon={<CircleHelp size={18} />} title="Wave structure to be authored" description="The enemy count and number of waves for Stages 9–10 are still undecided." size="compact" />}</div>
-        <div className="stage-rewards"><span>Reward preview</span><strong>Aether · Experience items · chapter materials</strong></div>
+        <div className="stage-rewards"><span>Reward preview</span><RewardItems rewards={[{id:"aether"},{id:"experience-wisp"},{id:"faint-verdant-shard"}]} note="Illustrative reward types; quantities TBD."/></div>
         <Button disabled={!canPreviewFormation || clearedStages.includes(selectedStage) || activeTeam.length === 0} onClick={() => setBattleOpen(true)}>{clearedStages.includes(selectedStage) ? 'Stage cleared' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle preview'}</Button>
       </Paper>
       <p className="building-note">Stages 1–8 follow the documented enemy ramp. Stages 9–10 have no finalized enemy counts; Stage 10 remains a Boss Stage. Rewards are examples, not final values. This screen does not start combat.</p>
