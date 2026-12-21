@@ -17,7 +17,7 @@ export function SkillDescription({ text = '' }) {
   })}</>
 }
 export function SkillArtwork({hero,skill,size=80}) {
-  return <Sprite name={'skills:'+hero.aspect.toLowerCase()+'/'+hero.id+'-'+skill.name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')} size={size} className="skill-artwork"/>
+  return <Sprite name={'skills:heroes/'+hero.aspect.toLowerCase()+'/'+hero.id+'-'+skill.name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')} size={size} className="skill-artwork"/>
 }
 export function BreakthroughStars({count=0}) {
   return <div className="breakthrough-stars" aria-label={count+' completed breakthroughs'}>{Array.from({length:6},(_,i)=>{
