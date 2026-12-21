@@ -1,4 +1,5 @@
 import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
+import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { resources } from '../../data/resources.js'
 import { playgroundReducer } from './playgroundTools.js'
 import { getTimestamp } from '../../utility/time.js'
@@ -170,6 +171,10 @@ function reduceGameState(state, action) {
     case 'gacha/record-pulls': {
       const { count, introAPlusObtained, introSObtained, pulls } = action.payload ?? {}
       if (!Number.isInteger(count) || count < 1 || count > 10) return state
+      if ((state.resources.summonToken ?? 0) < count) return state
+      if (state.gacha.totalSummons < 2 && count !== 1) return state
+      if (state.playground.scenario === 'fresh' && state.gacha.totalSummons === 1 && !state.campaign.clearedStages.includes(1)) return state
+      let pity = state.gacha.permanentPity ?? 0
       if (typeof introAPlusObtained !== 'boolean' || typeof introSObtained !== 'boolean') return state
 
       if (!Array.isArray(pulls) || pulls.length !== count) return state
@@ -201,6 +206,13 @@ function reduceGameState(state, action) {
           && validAspects.includes(pull.aspect)
           && typeof pull.isNew === 'boolean'
         if (!isValid || pull.isNew !== !nextOwned.has(pull.heroId)) return state
+        const canonical = demoHeroes.find(hero => hero.id === pull.heroId)
+        if (!canonical || canonical.rank !== pull.rank || canonical.aspect !== pull.aspect) return state
+        if (pullNumber === 1 && pull.rank !== 'C' || pullNumber === 2 && pull.rank !== 'B') return state
+        if (pullNumber > 25) {
+          if (pity >= 99 && pull.rank !== 'S') return state
+          pity = pull.rank === 'S' ? 0 : pity + 1
+        }
         if ((pullNumber === 10 || pullNumber === 20) && pull.rank !== 'A') return state
         if (pullNumber === 25 && pull.rank !== 'S') return state
 
@@ -225,10 +237,13 @@ function reduceGameState(state, action) {
 
       return {
         ...state,
+        resources: { ...state.resources, summonToken: state.resources.summonToken - count },
+        teams: state.playground.scenario === 'fresh' && state.gacha.totalSummons < 2 ? { ...state.teams, activePresetId: 'Campaign', presets: { ...state.teams.presets, Campaign: [...ownedHeroIds.slice(0,5), ...Array(5).fill(null)].slice(0,5) } } : state.teams,
         heroes: { ...state.heroes, ownedHeroIds, levels },
         gacha: {
           ...state.gacha,
           totalSummons: state.gacha.totalSummons + count,
+          permanentPity: pity,
           introAPlusObtained: nextAPlus || introAPlusObtained,
           introSObtained: nextS || introSObtained,
           duplicateCounts: nextDuplicates,
