@@ -1,3 +1,4 @@
+import { progression } from '../../game/data/progression.js'
 import { useState } from 'react'
 import { Clock, Database, Users, Package, Home, Search } from 'lucide-react'
 import Modal from '../../components/Modal.jsx'
@@ -97,8 +98,8 @@ function DeveloperTools({ onClose, onLoadScenario }) {
         {hero && <Paper tone="ornate" className="developer-tools__panel" data-aspect={hero.aspect.toLowerCase()}>
           <Sprite name={'heroes:'+hero.id+'/'+hero.id+'_full'} size={120}/><h3>{hero.name} — {hero.title}</h3><p>{hero.aspect} · Rank {hero.rank}</p>
           <Button disabled={owned.includes(hero.id)} onClick={() => unlock([hero.id])}>{owned.includes(hero.id) ? 'Already owned' : 'Unlock hero'}</Button>
-          <label>Hero level (current: {state.heroes.levels[hero.id] ?? '—'})<input type="number" min="1" max="100" step="1" value={heroLevel} onChange={e => setHeroLevel(e.target.value)}/></label>
-          <Button disabled={!owned.includes(hero.id) || !validNumber(heroLevel,1,100)} onClick={() => dispatch({type:'hero/set-level',payload:{heroId:hero.id,level:Number(heroLevel)}})}>Set level</Button><p>Levels are saved, but level-based combat stat scaling is still pending.</p>
+          <label>Hero level (current: {state.heroes.levels[hero.id] ?? '—'})<input type="number" min="1" max={progression.levelCap} step="1" value={heroLevel} onChange={e => setHeroLevel(e.target.value)}/></label>
+          <Button disabled={!owned.includes(hero.id) || !validNumber(heroLevel,1,progression.levelCap)} onClick={() => dispatch({type:'hero/set-level',payload:{heroId:hero.id,level:Number(heroLevel)}})}>Set level</Button><p>Levels are saved and used for campaign combat stat scaling.</p>
         </Paper>}
       </div>}
       {tab === 'Time' && <div className="developer-tools__split">
