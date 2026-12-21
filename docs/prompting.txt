@@ -5,8 +5,10 @@ PURPOSE
 -------
 
 This is the outstanding visual-asset checklist for Eternal Sanctuary.
-Only the remaining environment prompts are numbered. Enemy, boss, item and
-equipment templates are retained for future approved content.
+The numbered checklist covers remaining environment backgrounds plus the
+existing Playground equipment and crop concepts. Additional enemy, boss and
+resource art is planned but depends on approved game-content definitions.
+This document is a backlog, not an instruction to start generation immediately.
 
 Completed generation work (not part of the remaining checklist):
 - Hero art, idle combat profiles, avatars, skills, building art, the town
@@ -43,9 +45,10 @@ ONE-IMAGE / MULTI-CROP PRINCIPLE
 -------------------------------
 
 Each numbered environment entry means ONE generated background image.
-For future sprite assets, the reusable layouts below intentionally include a
-main view and one or more smaller views of the exact same subject, separated
-by whitespace so they can be cropped into separate files later.
+Each numbered equipment or crop entry means ONE distinct final item sprite;
+where appropriate, batch them on a crop-ready atlas to reduce generation
+cost. For future character or detailed item assets, the reusable layouts
+below include multiple consistent views on a single canvas.
 
 CHARACTER SHEET LAYOUT — for future approved characters:
 "Create ONE landscape 3:2 PNG character asset sheet with a real RGBA alpha
@@ -115,6 +118,27 @@ These are separate wide background images, not transparent sprites. Use 16:9
 or wider landscape composition. Leave useful negative space for UI overlays.
 No text, labels, characters in the foreground or interface-like symbols.
 
+BUILDING INTERIOR MASTER STYLESHEET — append to prompts 09–18
+-------------------------------------------------------------
+Create one wide 16:9 or wider opaque background illustration matching the
+existing Eternal Sanctuary town panorama, building exterior sprite and
+cel-shaded fantasy comic-book style. Supply the actual building exterior
+sprite as a visual reference whenever available; carry its materials,
+architecture, accent colours and scale into a believable interior.
+Use an inviting ground-level or slightly elevated wide-angle view, bold
+clean contours, simplified large shapes, flat colour fills, restrained
+hard-edged shadows and modest atmospheric depth. Keep the principal
+landmark or workstation recognizable; concentrate secondary details near
+the edges and leave quiet, readable space for the building's shared modal
+UI. Do not depict interface panels, counters, text, characters or heroes.
+Only the background illustration is generated; all navigation and controls
+are rendered by React/CSS. Apply the Global Negative Prompt's environment
+exception. Each of the ten actual buildings gets one unique reusable
+interior. The outdoor expedition chart at 02 is a separate activity view;
+09 also serves as the Summoning Hall's interior, not a second banner asset.
+The Lighthouse interior is lower priority while its function is undecided.
+The Quest Board is an outdoor marker, not an additional interior.
+
 01. Campaign World — Chapter Select Background
 Prompt:
 "A wide fantasy world-map landscape seen from a slightly elevated viewpoint,
@@ -153,7 +177,7 @@ stairs and a clear central floor, cel-shaded fantasy art, no characters or UI.
 The five towers should look like the same class of building, differentiated
 by Aspect rather than by completely unrelated architecture.
 
-09. Summoning Chamber — Introduction and Permanent Banner
+09. Summoning Hall — Summoning Chamber Interior
 Prompt:
 "A mysterious but welcoming fantasy summoning chamber inside the sanctuary,
 with a central stone dais, a floating ring of soft magical light and five
@@ -161,7 +185,7 @@ subtle colour accents suggesting the five Aspects. Leave broad negative space
 on one side for summon results and on the opposite side for banner details.
 Stylized 2D cel-shaded fantasy background, no readable runes, no text, no UI."
 
-10. Forge Interior — Equipment Management Background (future)
+10. Forge / Armory Interior — Equipment Management Background
 Prompt:
 "An inviting fantasy smithy interior with anvil, furnace glow, tool racks,
 workbench and warm copper light. Leave one side visually quiet for equipment
@@ -174,15 +198,138 @@ hanging vines, flower beds and soft natural light. Leave the central region
 uncluttered for assignment and production panels. Stylized 2D fantasy
 background, no characters, no text, no UI."
 
-12. Grand Archive Interior — Research Background
+12. Grand Archive Interior — Collection and Catalogue Background
 Prompt:
 "A tall quiet archive interior with bookshelves, ladders, an old circular
 window and a softly lit study desk. Keep details toward the edges and leave
-space for research panels. Stylized 2D cel-shaded fantasy background, no
-readable book text, no characters, no UI."
+space for catalogue and collection panels. Stylized 2D cel-shaded fantasy
+background, no readable book text, no characters, no UI."
+
+13. Hero Hall — Training and Management Interior
+Prompt:
+"A welcoming spacious adventurers' lodge inside the sanctuary, warm timber
+beams, weathered stone walls, a curved hearth, weapon racks, training dummies
+and a long planning table. A few tasteful five-Aspect emblems in the distant
+architecture suggest the shared home of all heroes. Keep the middle and one
+side quiet for roster, team and training overlays. No people or readable text."
+
+14. Harbour — Expedition and Adventure Headquarters Interior
+Prompt:
+"A coastal harbour master's lodge with timber framing, rope coils, nautical
+instruments, crates and a simple unlabeled nautical chart on a side wall.
+Wide open windows overlook the sheltered harbour, moored vessels and the
+separate lighthouse beside it. Leave an uncluttered area for activity and
+campaign navigation. Sunlit teal sea, warm wood, no people, no readable text."
+
+15. Lighthouse — Beacon Tower Interior (later, purpose TBD)
+Prompt:
+"A serene circular stone lighthouse interior with a spiral staircase,
+aged brass fittings, arched windows overlooking the sea, and a softly lit
+beacon mechanism suggested high above. Weathered coastal materials and warm
+lantern light. Keep the floor and surrounding space visually quiet so it can
+support a future unspecified building function. No characters or implied UI."
+
+16. Alchemical Laboratory — Material Production and Transmutation Interior
+Prompt:
+"A compact magical material workshop with alchemical workbenches, crystal
+samples, brass instruments, glass distillation vessels and orderly reagent
+shelves. Cool-violet and warm amber accents, with clear central space for
+material production and transmutation overlays. No potion-item catalogue,
+characters, written formulae or readable labels."
+
+17. Spirit Sanctuary — Companion Management Interior
+Prompt:
+"A peaceful timber-and-stone spirit sanctuary with sheltered grassy nooks,
+soft cushions, little perches, carved wooden alcoves, indoor greenery and a
+subtle magical hatching alcove. Gentle sunlight and muted pastel Aspect
+accents evoke a nurturing home. Leave quiet space for companion management
+panels; do not illustrate any actual companion or invent a new hatch system."
+
+18. Shrine — Remembrance and Fragment Exchange Interior
+Prompt:
+"A quiet intimate sanctuary shrine with aged pale stone, warm lanterns,
+subtle gold ornament, a central remembrance altar and small abstract
+crystal recesses representing the five Aspects without readable symbols.
+A calm contemplative atmosphere, clear negative space for fragment conversion
+and exchange UI, no worshippers, readable text or interface graphics."
 
 ===================================================================
-2. RESOURCE AND ITEM SPRITES — DEFERRED
+2. EQUIPMENT — STARTER SPRITES
+===================================================================
+
+Four slots are planned: Weapon, Armour, Accessory and Relic. The current
+Playground already defines nine named sample pieces in
+src/playground/data/demoEquipment.js, used by Forge / Armory, Hero Hall and
+Grand Archive. Entries 19–27 below are their actual existing concepts, not
+a new equipment system or final item-stat catalogue. Final rarities,
+main/secondary stat rolls, set bonuses, upgrade rules and crafting remain
+subject to design. Do not generate a full tier-by-tier catalogue yet.
+
+EQUIPMENT MASTER STYLESHEET — append to equipment prompts
+-------------------------------------------------------
+Create a distinctive fantasy RPG equipment inventory sprite in the
+Eternal Sanctuary style, with bold clean dark outer contour, flat colours,
+one or two hard-edged shadow tones, simplified large shapes, restrained
+material highlights, readable silhouette and consistent apparent scale.
+The whole item must be visible, isolated, centered and crop-ready with
+generous transparent margins. No hero, mannequin, hands, stand, floor or
+cast shadow. No labels, numbers, rarity borders, item slot backgrounds,
+watermarks or UI; game data supplies rarity and stats. Use the existing
+resource sprites as rendering and scale references. True RGBA transparency.
+Produce one square final sprite per item (256x256 px export, retain a larger
+source when possible). Prefer one large 3x3 atlas containing entries 19–27
+in order, one item per equally sized cell, substantial transparent gutters,
+no grid lines or overlaps. If batching compromises consistency or detail,
+generate individual isolated images instead. Include the Global Negative
+Prompt. Reuse the same artwork in inventory, equipment slots, item details
+and Archive; no additional detail drawing is required for these starter items.
+
+19. Dawnthread Blade (Weapon)
+Prompt: A light elegant single-edged blade, slender pale steel, simple gold
+hilt and fine sun-catching golden threads woven around the grip.
+
+20. Tideglass Spear (Weapon)
+Prompt: A well-balanced coastal spear with translucent aqua-blue glass-like
+spearhead on a weathered timber shaft and restrained marine metal fittings.
+
+21. Copperbound Tool (Weapon)
+Prompt: A practical compact workshop tool repurposed for precise strikes,
+with a solid copper/brass mechanical head, simple steel contact surface
+and dark wrapped handle.
+
+22. Warden Mantle (Armour)
+Prompt: A layered protective shoulder mantle and short cape, sturdy warm
+neutral fabric, subtle reinforced leather and muted gold clasps, presented
+as a complete wearable garment without a body.
+
+23. Harbourguard Coat (Armour)
+Prompt: A weatherproof coastal crew coat, thick deep teal cloth, practical
+brown leather cuffs and toggles, reinforced seams and recognizable shape,
+presented as a complete garment without a body.
+
+24. Glasswing Charm (Accessory)
+Prompt: A delicate wing-shaped translucent glass charm, pale aqua and
+lavender reflections, fine silver or brass rim, small original clasp.
+
+25. Tidepool Pendant (Accessory)
+Prompt: A polished blue-green tidepool stone pendant, smooth rounded form,
+subtle wave-like coloration, simple metal setting and short cord.
+
+26. Quiet Ember (Relic)
+Prompt: A small magical ember with a compact golden-orange core resting
+inside a dark charcoal-like mineral shell, crisp warm highlights, no broad
+glow or open flame effects extending beyond its silhouette.
+
+27. Old Root Token (Relic)
+Prompt: A palm-sized carved heartwood token, rich warm wood grain suggested
+by a few bold shapes, simple root spiral motif and restrained moss-green
+accent, no readable text.
+
+Additional gear concepts (including a dedicated magical weapon) should
+only be added when needed for the real equipment catalogue or testing.
+
+===================================================================
+3. RESOURCE AND ITEM SPRITES — STARTER CROPS AND DEFERRED MATERIALS
 ===================================================================
 
 For newly defined items, generate one image per item. Append the Item Sheet
@@ -198,19 +345,46 @@ Deferred B. Hero Enhancement Materials — NOT YET DEFINED
 The shared hero-node path has a defined structure, but its dedicated material
 family and acquisition rules remain open. Do not generate these sprites yet.
 
-Deferred C. Sanctuary Production Resources — FUTURE INVENTORY
-Herbs, ore, fish, spirit essence, research components and similar production
-items have not yet been individually specified. Do not generate a large
-collection before the building output and resource economy are finalized.
-When defined, use the Item Sheet Layout and generate one image per actual
-resource item, with a consistent family style.
+Conservatory starter crop art (entries 28–31, proposed Playground concepts)
+-----------------------------------------------------------------------
+These are the four existing crops in src/playground/data/demoPlants.js.
+Their gameplay yields, growth times and final catalogue status are not fixed.
+Generate only if their concepts are retained for the Conservatory prototype.
+Use the same isolated square sprite style as inventory resources. Prefer
+one 2x2 transparent atlas with equal cells, generous margins and one complete
+harvestable plant per cell, or individual high-resolution images if needed.
+Export each sprite at 256x256 px with transparent alpha. No pots, soil,
+containers, labels or rarity borders. Apply the Global Negative Prompt.
+
+28. Moonleaf — one soft silver-green leaf or small cluster, gently luminous
+    edges and a recognizable crescent-like silhouette.
+29. Glass Orchid — one delicate orchid blossom with translucent pale petals,
+    subtle lavender or aqua reflections, a simple stem and leaves.
+30. Sunroot — one golden-orange cultivated root with a compact tapering bulb
+    and short fresh green leaves, warm sunlight-like accent.
+31. Tide Reed — one sturdy bundle of coastal reed stems with teal-green
+    blades and a restrained mineral-rich sheen.
+
+Deferred C. Other Sanctuary Production Resources — FUTURE INVENTORY
+Ore, fish, spirit essence, research components and similar resources have
+not yet been individually specified. Do not generate a large collection
+before the building output and resource economy are finalized. Reuse
+existing materials wherever possible.
 
 ===================================================================
-3. ENEMIES AND BOSSES — DEFERRED
+4. ENEMIES AND BOSSES — DEFERRED
 ===================================================================
 
-Enemy and boss designs remain deferred until the campaign roster and
-encounters are defined.
+Actual enemies are the highest-priority missing character art for a playable
+Campaign. Chapter 1 is The Sanctuary Outskirts (Verdant); its enemy counts
+are designed but its individual enemy identities and skill kits are not.
+Define a small reusable Chapter 1 roster first (suggested 3–4 distinct
+silhouettes covering melee, ranged/caster and durable enemy roles); then
+create each approved enemy sheet and idle/recoil/attack combat keyframes.
+Use the existing battle art and reusable combat effects. The first boss
+stages use a normal enemy with stronger stats; a boss badge or CSS scaling
+can distinguish it without generating a separate boss model. Bespoke bosses
+and additional chapter enemy families remain deferred until designed.
 
 Enemy sprite template:
 "Create one multi-use asset sheet for [ENEMY NAME], a [ENEMY TYPE] aligned
@@ -232,45 +406,45 @@ transparent background, crop-ready views, no scenery, text, UI, labels or
 watermark."
 
 ===================================================================
-4. EQUIPMENT — DEFERRED
-===================================================================
-
-Equipment is not a current implementation priority. Four slots are planned:
-Weapon, Armour, Accessory and Relic. Avoid generating a large equipment
-catalogue before stats, rarities, sets and item progression are designed.
-
-Future equipment prompt template:
-"One fantasy RPG [EQUIPMENT SLOT] item: [ITEM NAME / CONCEPT]. The object
-must have a clean, recognizable silhouette and be fully visible. Stylized 2D
-comic-book / cel-shaded fantasy game art, bold dark outline, simplified
-materials, one or two hard-edged shadow tones, restrained detail. True transparent PNG alpha. One large item view on the left and a separated
-close-up of its defining detail on the right, same exact item, no character,
-no display stand, no text, no UI, no watermark."
-
-===================================================================
 5. ADDITIONAL RESOURCE NEEDS AND GENERATION ORDER
 ===================================================================
 
-Numbered checklist: 12 remaining environment images (01–12), including
-optional and future-screen backgrounds. The five Aspect towers each count as
-one image. Prioritize screen backgrounds as their features are implemented;
-optional interiors and challenge artwork can wait.
-Before generating, compare the entry with current src/assets and saved
-artwork to avoid duplicates. Deferred resources and enemies are not included
-in this total until their actual catalogues are defined.
+Numbered checklist: 31 distinct asset designs, pending generation approval:
+- 18 environment backgrounds (01–18): all ten building interiors plus eight
+  activity/world backgrounds, including five separate Aspect towers.
+- 9 starter equipment sprites (19–27): existing Playground item concepts.
+- 4 crop sprites (28–31): existing Playground crop concepts, provisional.
+If the equipment and crop atlases are batched successfully, this means 20
+source images (18 backgrounds and two item sheets), not 31 generation calls.
+Deferred enemy sheets and other future resources are not counted.
+
+Recommended order: define Chapter 1 enemies and their combat keyframes for
+playable battles; generate opening building interiors (Hero Hall, Summoning
+Hall, Harbour, Forge), then Campaign background and existing starter gear.
+Add remaining interiors and crops as their screens are implemented; later
+challenge backgrounds and the Lighthouse can wait until needed.
+Before generating, check current src/assets and saved artwork for duplicates.
 
 Additional resources to define before generating (not counted above):
 - Rank promotion and hero enhancement materials: decide whether existing
   Aspect materials and fragments suffice before adding new currencies.
-- Conservatory crops and sellable produce: define actual production catalogue.
+- Additional Conservatory crops and sellable produce: confirm final
+  production catalogue before expanding beyond entries 28–31.
 - Expedition bonus materials: reuse existing resources unless recipes require
   new items.
 - Enemy and boss sheets: define campaign roster and boss encounters first.
-- Equipment: define item catalogue, then generate only actual items.
+- Expanded equipment: define final loot catalogue and gear mechanics before
+  expanding beyond entries 19–27.
 - Companion progression materials: reuse existing companion feed initially.
 - Special summon banners and event artwork: one per approved event/banner.
 - Optional distinct Ultimate poses: 25 images if the shared attack poses
   prove insufficient.
+- Offline Campaign reward chest: optional closed/open sprite pair if the
+  existing reward presentation needs distinctive artwork; one matched sheet.
+- Companion hatch egg/capsule or reveal art: only if a concrete hatch item
+  or visual reveal state is defined; reuse the completed companion artwork.
+- Expedition/operation location thumbnails: optional for approved locations;
+  prefer reuse of environment backgrounds before commissioning new art.
 - Optional building-specific decorative illustrations: only if CSS and
   existing building sprites cannot provide the intended visual identity.
 
@@ -294,6 +468,9 @@ Keep generated artwork separate from game data. Use stable asset IDs such as:
 - background.hero_preview.verdant
 - background.battle.verdant
 - background.tower.radiant
+- background.building.hero-hall
+- equipment.dawnthread-blade
+- crop.moonleaf
 
 Hero-specific fragments use the same three-layer composition for each hero:
 1. The 256x256 background for their Aspect.
