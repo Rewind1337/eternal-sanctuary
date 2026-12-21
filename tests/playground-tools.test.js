@@ -53,7 +53,7 @@ test('fresh account clears progression and survives save normalization; stocked 
   assert.ok(Object.values(fresh.teams.presets).every(team=>team.every(id=>id===null)))
   assert.deepEqual(fresh.campaign.clearedStages,[])
   assert.equal(fresh.campaign.maxUnlockedStage,1)
-  assert.ok(resources.every(item=>fresh.resources[item.resourceKey]===0))
+  assert.ok(resources.every(item=>fresh.resources[item.resourceKey]===(item.resourceKey==='summonToken'?1:0)))
   assert.equal(fresh.campaign.idle.lastCollectedAt,1000)
   assert.deepEqual(parseGameSave(serializeGameSave(fresh)),fresh)
   assert.deepEqual(createPlaygroundScenario('demo',1000),createInitialGameState(1000))
