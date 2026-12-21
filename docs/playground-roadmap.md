@@ -181,3 +181,7 @@ Scroll-funded summons, first two guaranteed ranks, permanent pity persistence an
 XP to next level = round(100 × 1.05^(level−1)). Wisp/Tome/Codex grant 100/2500/62500 XP. Automatic leveling stops at breakthrough gates and discards excess item XP at the gate. Linear per-level growth: Power/Magic/Focus 2%, Health 3%, Defence 2%, Speed 0%; each breakthrough multiplies accumulated growing stats and future gains by 1.1. Shared derived stats are connected to Hero Hall and campaign combat. Repeat campaign reward multiplier 0.25 and unstaffed productivity 0.5 are approved configuration values; reward tables and workforce production integration remain pending. Prototype cap 100. Paid breakthrough and enhancement costs remain undefined. Regression/build/browser QA pending.
 
 Upgrade unlocks now occur individually every 20 levels through 160 on all three tracks. Prototype hero ceiling 180; save validation and Developer Tools updated. Existing effects unchanged; regression QA pending.
+
+## Prototype regression pass
+
+Dedicated Bestiary now records canonical enemy IDs on actual wave entry, persists discoveries and excludes sandbox fights. Tutorial waits for summon reveal dismissal and restricts building tabs. Updated initial pity and Laboratory state and obsolete XP/Scroll test expectations. Added progression and Bestiary regression tests; execution and browser verification remain outstanding.
