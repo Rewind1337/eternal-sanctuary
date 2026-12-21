@@ -1,3 +1,4 @@
+import { enemyRoster } from '../data/enemyRoster.js'
 import { progression, upgradeLevels } from '../data/progression.js'
 import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
 import { resources as resourceCatalogue } from '../../data/resources.js'
@@ -223,6 +224,7 @@ export function normalizeGameState(savedState) {
     teams: { activePresetId, presets: normalizedTeamPresets },
     gacha: normalizedGacha,
     campaign: {
+      discoveredEnemyIds: cleanStringIds(campaign.discoveredEnemyIds, []).filter(id => enemyRoster.some(enemy => enemy.id === id)),
       selectedChapter: Number.isInteger(campaign.selectedChapter) && campaign.selectedChapter >= 1
         ? campaign.selectedChapter
         : initial.campaign.selectedChapter,
