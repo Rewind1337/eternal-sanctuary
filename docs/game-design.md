@@ -561,6 +561,20 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 | **Shrine** | Hero-Shard conversion and exchange | Let the player choose how many Hero Shards to convert into **Remembrance Sigils** (working currency), then spend Sigils on shards for a selected hero. The player makes the conversion decision manually; the game does not automatically reserve shards for future Promotion costs. A cumulative shard-conversion reward track is a later feature, not part of the first draft. The Shrine's separate passive output is still undecided. |
 | **Summoning Hall** (working name) | Hero summoning and acquisition | Dedicated building for all summon banners, summon previews, summon results and duplicate conversion. It unlocks very early and is part of the first playable version. Its own resource-production role, if any, remains undecided. |
 
+### Initial companion roster
+
+The initial roster contains five companions, one per Aspect. The following descriptive names identify the approved artwork; final in-game names and abilities remain open.
+
+| Aspect | Companion | Artwork theme |
+|---|---|---|
+| Verdant | Leaf-Eared Mossbound Fox | Leaf-covered fox with a glowing sprout on its tail |
+| Tidal | Otter Spirit | Aquatic otter with flowing wave motifs |
+| Machine | Brass Clockwork Beetle | Brass mechanical beetle with a glowing gear core |
+| Hollow | Spectral Veilwing Moth | Violet spectral moth with luminous markings |
+| Radiant | Golden Winged Griffin | Gold-and-ivory griffin with sun motifs |
+
+Each companion has four transparent sprite variants: full art, right-facing side profile, portrait and circular avatar. Companion-specific abilities, stats, acquisition requirements and combat integration remain to be defined; this roster does not change existing Spirit Sanctuary or team-size decisions.
+
 ### Building unlock phases
 
 **Selected broad progression; exact triggers remain open:**
