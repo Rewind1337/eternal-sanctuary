@@ -4,9 +4,23 @@ ETERNAL SANCTUARY — REMAINING IMAGE-GENERATION PROMPTS
 PURPOSE
 -------
 
-This is the outstanding visual-asset checklist for Eternal Sanctuary. Completed hero, building, town, battle arena, hero-preview and resource prompts have been removed. The intended
-workflow is to generate ONE image per listed asset and crop several useful
-game assets from that single canvas.
+This is the outstanding visual-asset checklist for Eternal Sanctuary.
+Only the remaining environment prompts are numbered. Enemy, boss, item and
+equipment templates are retained for future approved content.
+
+Completed generation work (not part of the remaining checklist):
+- Hero art, idle combat profiles, avatars, skills, building art, the town
+  panorama, battle arenas, hero-preview backgrounds and resource icons.
+- All 25 heroes' damage-reaction and basic attack/casting poses (50 poses
+  generated as 25 two-pose sheets, excluding revisions).
+- All five Aspect companion sheets.
+- The reusable combat-effects atlas (22 planned effects).
+- Hero-fragment layer sheet: five Aspect backgrounds and five matching
+  foreground borders, replacing the former 25 individual fragment prompts.
+- The Aspect-advantage diagram in both requested sizes.
+
+Generated art may still need cropping, export or integration into src/assets;
+that is implementation work, not a reason to regenerate the art.
 
 The project will use Lucide (or other icon libraries) for interface symbols,
 and HTML/CSS/React for panels, buttons, frames, labels, bars, maps, layout and
@@ -28,10 +42,10 @@ The authoritative visual direction is in game-design.md:
 ONE-IMAGE / MULTI-CROP PRINCIPLE
 -------------------------------
 
-Each numbered sprite entry means ONE generated image, not several separate
-images. The prompt layouts below intentionally include a main view and one or
-more smaller views of the exact same subject, separated by whitespace so they
-can be cropped into separate files later.
+Each numbered environment entry means ONE generated background image.
+For future sprite assets, the reusable layouts below intentionally include a
+main view and one or more smaller views of the exact same subject, separated
+by whitespace so they can be cropped into separate files later.
 
 CHARACTER SHEET LAYOUT — for future approved characters:
 "Create ONE landscape 3:2 PNG character asset sheet with a real RGBA alpha
@@ -167,51 +181,13 @@ window and a softly lit study desk. Keep details toward the edges and leave
 space for research panels. Stylized 2D cel-shaded fantasy background, no
 readable book text, no characters, no UI."
 
-2. RESOURCE AND ITEM SPRITES
+===================================================================
+2. RESOURCE AND ITEM SPRITES — DEFERRED
 ===================================================================
 
-Generate one image per item. Append the Item Sheet Layout and Global Negative
-Prompt. Item rarity, quantities, volume labels and other numbers should be
-rendered by HTML/CSS, not baked into the artwork.
-
-13–37. Hero-specific Fragments — 25 separate sprites
-
-Hero fragments are collectible items associated with a specific hero, used
-for Promotion and hero investment. Proposed appearance; confirm before generating the entire family.
-Use this shared prompt once for each hero, replacing [HERO NAME] and [ASPECT]:
-"One magical memory fragment associated with [HERO NAME], a [ASPECT] hero.
-A small faceted crystal shard containing an abstract silhouette hint or
-distinctive emblem inspired by that hero's theme, not a full character
-portrait. Use the correct Aspect palette and a simple unique motif. Inventory
-item scale, isolated transparent background, one large item and a separate
-detail crop on a single canvas. No letters, text, numbers, UI or watermark."
-
-Generate one for each hero:
-- Tessa Fragment
-- Garrick Fragment
-- Elowen Fragment
-- Moss Fragment
-- Vaela Fragment
-- Neri Fragment
-- Corin Fragment
-- Maelis Fragment
-- Rook Fragment
-- Maren Fragment
-- Pip Fragment
-- Dax Fragment
-- Vexa Fragment
-- Orla Fragment
-- Axiom Fragment
-- Nox Fragment
-- Sable Fragment
-- Ilyra Fragment
-- Dorian Fragment
-- Veyra Fragment
-- Lumi Fragment
-- Aric Fragment
-- Eira Fragment
-- Serin Fragment
-- Solenne Fragment
+For newly defined items, generate one image per item. Append the Item Sheet
+Layout and Global Negative Prompt. Item rarity, quantities, volume labels and
+other numbers should be rendered by HTML/CSS, not baked into the artwork.
 
 Deferred A. Rank Promotion Materials — NOT YET DEFINED
 No final rank-material names, mechanics or visual motifs have been approved.
@@ -230,11 +206,11 @@ When defined, use the Item Sheet Layout and generate one image per actual
 resource item, with a consistent family style.
 
 ===================================================================
-3. ENEMIES AND COMPANIONS
+3. ENEMIES AND BOSSES — DEFERRED
 ===================================================================
 
-Enemy designs remain deferred. Five companion concepts are proposed below;
- their names and gameplay effects are not final.
+Enemy and boss designs remain deferred until the campaign roster and
+encounters are defined.
 
 Enemy sprite template:
 "Create one multi-use asset sheet for [ENEMY NAME], a [ENEMY TYPE] aligned
@@ -255,120 +231,8 @@ art, bold silhouette contour, simplified large shapes, controlled detail,
 transparent background, crop-ready views, no scenery, text, UI, labels or
 watermark."
 
-COMPANION MASTER STYLESHEET — append to every companion prompt
-------------------------------------------------------------
-Create ONE landscape 3:2 PNG asset sheet with genuine transparent RGBA alpha.
-Match the existing Eternal Sanctuary hero illustrations: bold clean dark
-outer contours, cel-shaded comic-book artwork, flat vibrant colours, one or
-two hard-edged shadow tones, simplified readable shapes and minimal texture.
-Companions have compact, expressive, slightly stylized creature proportions,
-not humanoid bodies or oversized chibi heads. Keep the same anatomy, markings,
-palette, accessories and silhouette across all three views.
-LEFT 55–60%: large complete three-quarter full-body illustration.
-UPPER RIGHT: complete right-facing 90-degree side-profile idle combat pose.
-LOWER RIGHT: enlarged face/head or defining core close-up.
-All views isolated with transparent safety margins; no overlap, cropped
-appendages, scenery, floor, shadows, text, UI or simulated transparency.
-Use existing hero artwork as a style reference, not a character reference.
-Each numbered concept supplies the subject; this stylesheet supplies the
-shared composition and rendering rules. Apply the global negative prompt.
-
-38–42. Five companion sheets (one per Aspect; proposed concepts)
-Append the Companion Master Stylesheet to each individual concept:
-38. Sylvi, The Mossbound (Verdant) — small moss-covered fox with leaf ears and a sprouting tail.
-39. Nimue, The Rippleweaver (Tidal) — playful otter-like spirit with flowing fin accents.
-40. Cogsworth, The Clockwork Spark (Machine) — small brass clockwork beetle with a luminous core.
-41. Nyxil, The Veilflutter (Hollow) — tiny shadow moth with violet markings and soft spectral wings.
-42. Aureli, The Dawnwing (Radiant) — small golden feathered griffin with ivory wings.
-These are visual concepts only; no combat or passive effects are implied.
-
 ===================================================================
-4. HERO COMBAT POSES — 50 IMAGES
-===================================================================
-
-43–67. Damage reaction poses (25, one per existing hero).
-68–92. Attack/casting poses (25, one per existing hero).
-For each range use the exact 25-hero order in entries 13–37.
-COMBAT POSE MASTER STYLESHEET — append to every pose prompt
-----------------------------------------------------------
-Use the supplied existing hero side-profile sprite as the authoritative
-identity, orientation, proportions and scale reference; full art may be a
-secondary reference. Create ONE isolated full-body pose, not a character
-sheet. Match the reference canvas aspect ratio and pixel dimensions when
-supported. Maintain the same visual scale, baseline/foot anchor and facing
-RIGHT in a strict lateral side view. Preserve face, hairstyle, costume,
-colours, accessories, weapon, anatomy and line thickness. Change only the
-pose and necessary expression. Match the original bold dark silhouette,
-flat fills and hard-edged cel shadows. Keep all limbs, feet and equipment
-inside the canvas with transparent margins; do not zoom to fill the canvas.
-No baked-in spell effects, motion trails, impact flashes, scenery, shadows,
-text, UI or extra views. Genuine RGBA alpha outside the silhouette.
-Use the same reference for both poses of a hero; mirror only in the game.
-If output dimensions or foot alignment differ, normalize during cropping
-without stretching the artwork. Apply the global negative prompt.
-
-Damage prompt: the same hero recoils from an impact, with a readable flinch,
-defensive posture or stagger, no wounds or gore, feet fully visible.
-Attack prompt: the same hero in a clear active attack or casting pose,
-matching their canonical skill kit in hero-roster.md. Weapon users swing,
-thrust or aim their actual weapon; casters gesture with their actual focus.
-Do not invent new weapons or skills. Keep reusable effects separate.
-One attack pose per hero initially, not one per skill. Additional distinct
-Ultimate poses are optional later (25 more).
-
-===================================================================
-5. REUSABLE COMBAT EFFECTS — 22 IMAGES
-===================================================================
-
-REUSABLE COMBAT EFFECT MASTER STYLESHEET — append to every effect prompt
------------------------------------------------------------------------
-Create ONE square PNG with true RGBA transparency, preferably 512x512 or
-larger for later downscaling. One isolated static magical or physical
-effect, centered with generous transparent margins. Match Eternal Sanctuary:
-stylized 2D comic-book/cel-shaded art, clean decisive contours, simplified
-large shapes, crisp edges, restrained highlights and one or two shadow
-tones. Effects may use controlled translucent edges and a compact luminous
-core, but no broad opaque glow, background wash or photorealistic particles.
-Use the same apparent scale and visual intensity within each effect family.
-Directional projectiles and slashes travel RIGHT; impacts radiate from
-the center; area effects spread around a central ground-level anchor;
-healing and buffs rise, debuffs descend. Shield is a readable protective arc.
-Aspect palettes: Verdant leaf green, Tidal aqua/blue, Machine copper/brass
-with sparks, Hollow deep violet, Radiant bright gold/ivory. Physical uses
-neutral pale steel tones; support effects remain visually distinguishable.
-No characters, weapons, scenery, ground plane, text, UI, borders, numbers,
-sprite sheets or multiple separate effects. No simulated checkerboard.
-Use CSS for motion, fading, scaling and timing; do not bake in animation.
-Append the individual effect description below and the global negative
-prompt. The effect-specific allowance for translucent glow overrides the
-generic isolated-sprite halo restriction only within the effect itself.
-
-93. Physical slash — sweeping pale arc.
-94. Physical impact — compact starburst.
-95. Physical projectile — short directional streak.
-96. Verdant projectile — leaf and thorn energy.
-97. Verdant impact — burst of roots and leaves.
-98. Verdant area effect — spreading botanical energy.
-99. Tidal projectile — compact water bolt.
-100. Tidal impact — splash burst.
-101. Tidal area effect — curling wave.
-102. Machine projectile — copper energy bolt.
-103. Machine impact — sparks and mechanical energy.
-104. Machine area effect — expanding electric circuit pulse.
-105. Hollow projectile — violet void bolt.
-106. Hollow impact — fractured shadow burst.
-107. Hollow area effect — expanding void ripple.
-108. Radiant projectile — golden light bolt.
-109. Radiant impact — bright sunburst.
-110. Radiant area effect — expanding golden rays.
-111. Healing — soft upward green-gold motes.
-112. Shield — translucent protective arc.
-113. Buff — upward magical wisps.
-114. Debuff — downward dark magical wisps.
-Existing status/reaction icons remain the source for effect labels.
-
-===================================================================
-6. EQUIPMENT — DEFERRED
+4. EQUIPMENT — DEFERRED
 ===================================================================
 
 Equipment is not a current implementation priority. Four slots are planned:
@@ -384,19 +248,16 @@ close-up of its defining detail on the right, same exact item, no character,
 no display stand, no text, no UI, no watermark."
 
 ===================================================================
-7. ADDITIONAL RESOURCE NEEDS AND GENERATION ORDER
+5. ADDITIONAL RESOURCE NEEDS AND GENERATION ORDER
 ===================================================================
 
-Numbered checklist: 114 images total, including proposed and optional art.
-- 12 environments (01–12); optional building interiors and challenge art
-  can wait until their screens need them.
-- 25 hero fragments (13–37); proposed appearance.
-- 5 companion sheets (38–42); proposed concepts.
-- 50 combat poses (43–92).
-- 22 reusable effects (93–114).
-
-Recommended order: combat poses, effects, companions, fragments, environments.
-Before generating, compare the entry with current src/assets to avoid duplicates.
+Numbered checklist: 12 remaining environment images (01–12), including
+optional and future-screen backgrounds. The five Aspect towers each count as
+one image. Prioritize screen backgrounds as their features are implemented;
+optional interiors and challenge artwork can wait.
+Before generating, compare the entry with current src/assets and saved
+artwork to avoid duplicates. Deferred resources and enemies are not included
+in this total until their actual catalogues are defined.
 
 Additional resources to define before generating (not counted above):
 - Rank promotion and hero enhancement materials: decide whether existing
@@ -415,7 +276,9 @@ Additional resources to define before generating (not counted above):
 
 Do not regenerate existing heroes, skills, status icons, breakthrough stars,
 Aspect icons, resource icons, town panorama, battlefield backgrounds,
-hero-preview backgrounds or existing banner artwork. No new generic UI art.
+hero-preview backgrounds, existing banner artwork, basic combat pose sheets,
+companion sheets, reusable combat effects, fragment layers or the Aspect
+advantage diagrams. No new generic UI art.
 
 IMPLEMENTATION NOTE
 -------------------
@@ -427,10 +290,16 @@ Keep generated artwork separate from game data. Use stable asset IDs such as:
 - item.experience_wisp
 - item.aspect.verdant.faint_shard
 - item.skill_manual.magic.vol_1
-- item.fragment.tessa
+- item.fragment.tessa (runtime composition, not a unique generated sprite)
 - background.hero_preview.verdant
 - background.battle.verdant
 - background.tower.radiant
+
+Hero-specific fragments use the same three-layer composition for each hero:
+1. The 256x256 background for their Aspect.
+2. A cropped and masked image of the hero's existing face/avatar.
+3. The matching 256x256 foreground border for that Aspect.
+Reuse the ten generated layers; do not generate 25 individual fragment icons.
 
 Use Lucide, CSS, SVG or React for UI icons and all interface structures.
 Only generate bespoke artwork for actual characters, buildings, environments,
