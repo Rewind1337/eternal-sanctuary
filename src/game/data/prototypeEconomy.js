@@ -37,3 +37,19 @@ export function availableBossAspects(now) {
   const day=new Date(now).getUTCDay()
   return day===0||day===6?aspects:[aspects[day-1]]
 }
+
+export const enhancementMaterialCost=index=>({tier:Math.floor(index/2)+1,quantity:5*(index%2+1)})
+export const aspectMaterialId=(aspect,tier)=>{const a=aspect.toLowerCase();return ['faint-'+a+'-shard','greater-'+a+'-shard',a+'-orb','greater-'+a+'-orb',a+'-heart'][tier-1]}
+export const rewardBonus=level=>1+0.01*Math.max(0,level-1)
+export const passiveHeroXpPerMinute=chapter=>10*2**(chapter-1)
+export const accountActivityXp=Object.freeze({bossFirstClear:25,dailyQuest:5,weeklyQuest:15})
+export function heroUpgradeRequirements(hero,track,index) {
+  const cost=upgradeCost(index)
+  if(!cost)return null
+  const material=enhancementMaterialCost(index)
+  return [{id:'aether',amount:cost.aether},track==='enhancements'?{id:aspectMaterialId(hero.aspect,material.tier),amount:material.quantity}:{id:(track==='basicSkillUpgrades'?hero.basicSkill.scaling:hero.ultimateSkill.scaling).toLowerCase()+'-skill-manual-vol-'+cost.manualVolume,amount:cost.manualQuantity}]
+}
+export function heroBreakthroughRequirements(hero,level) {
+  const cost=breakthroughCost(level)
+  return cost?[{id:'aether',amount:cost.aether},{id:aspectMaterialId(hero.aspect,cost.tier),amount:cost.quantity}]:null
+}
