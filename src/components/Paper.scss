@@ -1,3 +1,4 @@
+@use './designTokens';
 .paper {
   min-width: 0;
   border: 1px solid rgba(183, 203, 224, 0.13);
@@ -27,4 +28,4 @@
 }
 
 /* Opt-in ornate surface for feature panels and reward details. */
-.paper--ornate {border-color:#a68a5577;background:radial-gradient(ellipse at top left,#a68a5518,transparent 55%),linear-gradient(145deg,#223448,#101b29);box-shadow:inset 0 0 0 2px #101b29,0 8px 24px #0003;}
+.paper--ornate {border-color:var(--ornate-border);background:radial-gradient(ellipse at top left,#a68a5518,transparent 55%),linear-gradient(145deg,var(--surface-raised),var(--surface-deep));box-shadow:inset 0 0 0 2px var(--surface-deep),var(--panel-shadow);}
