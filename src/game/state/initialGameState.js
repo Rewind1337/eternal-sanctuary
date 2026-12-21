@@ -61,6 +61,7 @@ export function createInitialGameState(now = Date.now()) {
       history: [],
     },
     campaign: {
+      discoveredEnemyIds: [],
       selectedChapter: 1,
       heroUsage: {},
       clearedStages: [1],
