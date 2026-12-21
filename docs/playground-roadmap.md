@@ -161,7 +161,7 @@ All upgrade effects, resource costs, summon rates, combat mechanics and unlock r
 
 ## Roadmap reconciliation — 2026-12-21
 
-The in-app checklist now records 236 of 352 prototype tasks complete. All 21 reaction effect filenames match the combat engine reaction names; the renderer resolves the dedicated artwork on the reaction event target. All `_area` combat effects have ground anchoring. Browser visual verification remains open. Hero portraits, full-body art, building art, town panorama, regional battlefields and paired skill upgrade UI are implemented. Chapter 1 prototype creature encounters and campaign launch are implemented; authored levels, strengthened Elite modifiers and final reward delivery remain open.
+The in-app checklist now records 236 of 352 prototype tasks complete. All 21 reaction effect filenames match the combat engine reaction names; the renderer resolves the dedicated artwork on the reaction event target. All `_area` combat effects have ground anchoring. Browser visual verification remains open. Hero portraits, full-body art, building art, town panorama, regional battlefields and sequential skill upgrade UI are implemented. Chapter 1 prototype creature encounters and campaign launch are implemented; authored levels, strengthened Elite modifiers and final reward delivery remain open.
 
 ### Next implementation order
 
@@ -179,3 +179,5 @@ Scroll-funded summons, first two guaranteed ranks, permanent pity persistence an
 ## Approved numerical progression values
 
 XP to next level = round(100 × 1.05^(level−1)). Wisp/Tome/Codex grant 100/2500/62500 XP. Automatic leveling stops at breakthrough gates and discards excess item XP at the gate. Linear per-level growth: Power/Magic/Focus 2%, Health 3%, Defence 2%, Speed 0%; each breakthrough multiplies accumulated growing stats and future gains by 1.1. Shared derived stats are connected to Hero Hall and campaign combat. Repeat campaign reward multiplier 0.25 and unstaffed productivity 0.5 are approved configuration values; reward tables and workforce production integration remain pending. Prototype cap 100. Paid breakthrough and enhancement costs remain undefined. Regression/build/browser QA pending.
+
+Upgrade unlocks now occur individually every 20 levels through 160 on all three tracks. Prototype hero ceiling 180; save validation and Developer Tools updated. Existing effects unchanged; regression QA pending.
