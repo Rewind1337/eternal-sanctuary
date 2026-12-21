@@ -118,7 +118,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
 
 function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }) {
   const { state: gameState, dispatch } = useGame()
-  const roster = demoHeroes.map(hero => deriveHeroStats(hero, gameState.heroes.levels[hero.id] ?? 1, gameState.heroes.upgradePreviews?.[hero.id]))
+  const roster = demoHeroes.map(hero => deriveHeroStats(hero, gameState.heroes.levels[hero.id] ?? 1, gameState.heroes.upgradePreviews?.[hero.id],gameState.heroes.ranks?.[hero.id]))
   const chapter = stage.chapter ?? demoHarbourActivities.chapter
   const battlefieldArt = getSpriteUrl('battlefields',chapter.aspect.toLowerCase())
   const [preferences] = useState(readBattlePreferences)
