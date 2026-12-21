@@ -1,6 +1,6 @@
-.item-slot {--tier:#8799ae;position:relative;display:grid;justify-items:center;gap:6px;min-width:0;padding:10px 6px;border:1px solid var(--tier);border-radius:9px;color:#e5edf5;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--tier) 20%,#172333),#101b29 80%);cursor:pointer;}
-.item-slot--tier-2{--tier:#82bd8b}.item-slot--tier-3{--tier:#79b9ed}.item-slot--tier-4{--tier:#b78ee7}.item-slot--tier-5{--tier:#e7bf69}
-.item-slot:hover,.item-slot.is-selected,.item-slot:focus-visible {outline:2px solid #e8c77d;outline-offset:1px;box-shadow:inset 0 0 18px #e8c77d22;}
+.item-slot {--tier:var(--rarity-1);position:relative;display:grid;justify-items:center;gap:6px;min-width:0;padding:10px 6px;border:1px solid var(--tier);border-radius:9px;color:#e5edf5;background:radial-gradient(ellipse at top,color-mix(in srgb,var(--tier) 20%,#172333),var(--surface-deep) 80%);cursor:pointer;}
+.item-slot--tier-2{--tier:var(--rarity-2)}.item-slot--tier-3{--tier:var(--rarity-3)}.item-slot--tier-4{--tier:var(--rarity-4)}.item-slot--tier-5{--tier:var(--rarity-5)}
+.item-slot:hover,.item-slot.is-selected,.item-slot:focus-visible {outline:2px solid var(--accent-gold);outline-offset:1px;box-shadow:inset 0 0 18px #e8c77d22;}
 .item-slot__art{display:grid;place-items:center;min-height:64px;width:100%;}
 .item-slot__name{font-size:11px;text-align:center;overflow-wrap:anywhere;}
 .item-slot__quantity{position:absolute;top:6px;right:6px;padding:2px 5px;border-radius:4px;background:#0b1524e8;color:#f5dfac;font-size:11px;}
