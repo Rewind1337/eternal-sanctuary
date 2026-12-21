@@ -32,7 +32,7 @@ const steps = [
     title: 'Welcome new companions',
     eyebrow: 'SUMMONING HALL',
     icon: <Sparkles size={28}/>,
-    body: 'The Introduction Banner guides the first 20 summons. It guarantees an A-rank-or-higher hero by summon 10 and an S-rank hero by summon 20.',
+    body: 'The Introduction Banner guides the first 25 summons. Pulls 10 and 20 guarantee A-rank heroes, and pull 25 guarantees an S-rank hero.',
     tip: 'A first copy grants the complete hero. Later copies become that hero’s Hero Shards.',
   },
   {

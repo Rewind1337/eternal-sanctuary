@@ -87,7 +87,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
   const { state, dispatch } = useGame()
   const quests = Object.fromEntries(Object.entries(questGroups).map(([group, entries]) => [
     group,
-    entries.map(quest => ({ ...quest, progress: state.quests.progress[quest.id] ?? quest.progress })),
+    entries.map(quest => ({ ...quest, progress: state.quests.progress[quest.id] ?? (state.playground.scenario === 'fresh' ? 0 : quest.progress) })),
   ]))
   const claimedQuests = state.quests.claimedIds
   const addToast = useToast()

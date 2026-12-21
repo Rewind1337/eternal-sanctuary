@@ -41,7 +41,7 @@ import BattlePreview from './BattlePreview.jsx'
 import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastContext.js'
-import { getTimestamp } from '../../utility/time.js'
+import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import HeroOverviewPanel from './HeroOverviewPanel.jsx'
 import SkillUpgradeTrack from './SkillUpgradeTrack.jsx'
@@ -109,6 +109,7 @@ function HeroHall({ tab }) {
   const [aspect, setAspect] = useState('All')
   const [sortBy, setSortBy] = useState('Name')
   const [trainingItem, setTrainingItem] = useState('Experience Tome')
+  const [trainingItemsUsed, setTrainingItemsUsed] = useState({})
   const teamPreset = gameState.teams.activePresetId
   const teams = gameState.teams.presets
   const [draggedHero, setDraggedHero] = useState(null)
@@ -123,10 +124,10 @@ function HeroHall({ tab }) {
   const ranks = ['All', 'C', 'B', 'A', 'S']
   const aspects = ['All', 'Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant']
   const experienceItems = [
-    { name: 'Experience Wisp', value: 1, stock: 100 },
-    { name: 'Experience Tome', value: 25, stock: 20 },
-    { name: 'Experience Codex', value: 625, stock: 5 },
-  ]
+    { name: 'Experience Wisp', value: 1, resource: 'experienceWisp' },
+    { name: 'Experience Tome', value: 25, resource: 'experienceTome' },
+    { name: 'Experience Codex', value: 625, resource: 'experienceCodex' },
+  ].map(item => ({ ...item, stock: Math.max(0, gameState.resources[item.resource] - (trainingItemsUsed[item.resource] ?? 0)) }))
   const equipmentSlots = ['Weapon', 'Armour', 'Accessory', 'Relic']
 
   const filteredHeroes = useMemo(() => {
@@ -148,7 +149,7 @@ function HeroHall({ tab }) {
   }, [heroStates, ownedHeroIds, gameState.heroes.levels, search, rank, aspect, sortBy])
 
   function updateSelected(patch) {
-    setHeroStates(current => current.map(hero => hero.id === selectedId
+    setHeroStates(current => current.map(hero => hero.id === selectedHero.id
       ? { ...hero, ...(typeof patch === 'function' ? patch(hero) : patch) }
       : hero))
   }
@@ -190,6 +191,8 @@ function HeroHall({ tab }) {
       </div>
     )
   }
+
+  if (!ownedHeroStates.length && !['Roster','Teams'].includes(tab)) return <EmptyState title="No heroes collected yet" description="Summon a hero or unlock one with Developer Tools to use this section."/>
 
   if (tab === 'Overview') {
     const currentAssignment = gameState.sanctuary?.buildings?.find(building =>
@@ -281,7 +284,7 @@ function HeroHall({ tab }) {
           <div className="training-controls">
             <label className="building-field">Experience item<select value={trainingItem} onChange={event => setTrainingItem(event.target.value)}>{experienceItems.map(entry => <option key={entry.name}>{entry.name}</option>)}</select></label>
             <div className="training-item-preview"><strong>+{item.value.toLocaleString()} XP</strong><small>Example item stock: {item.stock}</small></div>
-            <Button onClick={() => { updateSelected(hero => ({ experience: hero.experience + item.value })); addToast({ title: item.name + ' used', description: selectedHero.name + ' received ' + item.value.toLocaleString() + ' example XP.' }) }}>Use {item.name}</Button>
+            <Button disabled={item.stock < 1} onClick={() => { setTrainingItemsUsed(current => ({...current, [item.resource]:(current[item.resource]??0)+1})); updateSelected(hero => ({ experience: hero.experience + item.value })); addToast({ title: item.name + ' used', description: selectedHero.name + ' received ' + item.value.toLocaleString() + ' example XP.' }) }}>Use {item.name}</Button>
           </div>
           <div className="training-controls">
             <div><span className="building-eyebrow">LEVEL PREVIEW</span><p className="building-note">The exact XP curve is still being finalized; this previews level progression.</p></div>
@@ -640,8 +643,10 @@ function SummoningHall({ tab }) {
 
 function Forge({ tab }) {
   const addToast = useToast()
+  const { state: gameState } = useGame()
   const [inventory, setInventory] = useState(() => demoEquipment.map(item => ({ ...item, favourite: false })))
-  const [dust, setDust] = useState(2400)
+  const [dustDelta, setDustDelta] = useState(0)
+  const dust = Math.max(0, gameState.resources.temperingDust + dustDelta)
   const [selectedId, setSelectedId] = useState('dawnthread-blade')
   const [compareId, setCompareId] = useState('tideglass-spear')
   const [slotFilter, setSlotFilter] = useState('All')
@@ -666,7 +671,7 @@ function Forge({ tab }) {
     if (dust < recipe.cost) return
     const base = demoEquipment.find(item => item.id === recipe.itemId)
     const created = { ...base, id: base.id + '-crafted-' + (craftedCount + 1), level: 1, favourite: false }
-    setDust(value => value - recipe.cost)
+    setDustDelta(value => value - recipe.cost)
     setInventory(current => [...current, created])
     setSelectedId(created.id)
     setCraftedCount(value => value + 1)
@@ -676,13 +681,13 @@ function Forge({ tab }) {
   function enhance() {
     if (!selected || dust < 150 || selected.level >= 20) return
     setInventory(current => current.map(item => item.id === selected.id ? { ...item, level: item.level + 1, mainValue: item.mainValue + 2 } : item))
-    setDust(value => value - 150)
+    setDustDelta(value => value - 150)
     addToast({ title: 'Equipment enhanced', description: selected.name + ' reached Level ' + (selected.level + 1) + ' in this preview.' })
   }
 
   if (tab === 'Crafting') return (
     <div className="building-stack">
-      <SectionHeading title="Craft equipment" detail="Recipe costs and material returns are illustrative placeholders until the equipment economy is designed." />
+      <SectionHeading title="Craft equipment" detail="Recipe costs and material returns are illustrative. Dust starts from saved inventory, but preview crafting spending and equipment remain session-local." />
       <div className="forge-recipe-grid">{recipes.map(recipe => (
         <Paper tone="soft" key={recipe.id} className="forge-recipe">
           <span className="building-eyebrow">{recipe.slot.toUpperCase()} RECIPE</span><h3>{recipe.name}</h3>
@@ -737,7 +742,7 @@ function Forge({ tab }) {
         <Paper tone="soft" className="forge-salvage-summary"><span>{selectedItems.length} selected</span><strong>Example return: {sampleReturn} Tempering Dust</strong>
           <Button disabled={!selectedItems.length} onClick={() => {
             setInventory(current => current.filter(item => !salvageSelection.includes(item.id)))
-            setDust(value => value + sampleReturn)
+            setDustDelta(value => value + sampleReturn)
             setSalvageSelection([])
             if (selectedItems.some(item => item.id === selectedId)) setSelectedId(inventory.find(item => !salvageSelection.includes(item.id))?.id ?? '')
             addToast({ title: 'Equipment dismantled', description: selectedItems.length + ' item(s) removed. The example Dust return was added.' })
@@ -802,30 +807,19 @@ function Conservatory({ tab }) {
   const [wallet, setWallet] = useState({ Aether: 0, 'Experience Wisp': 0, 'Experience Tome': 0, 'Tempering Dust': 0 })
   const [sellQuantities, setSellQuantities] = useState({})
   const [marketFactors, setMarketFactors] = useState(() => Object.fromEntries(demoPlants.map(plant => [plant.id, 1])))
-  const [marketUpdatedAt, setMarketUpdatedAt] = useState(0)
-  const [now, setNow] = useState(0)
+  const { now, readNow } = usePlaygroundClock()
+  const [marketUpdatedAt, setMarketUpdatedAt] = useState(readNow)
   const [selectedPlantId, setSelectedPlantId] = useState('moonleaf')
   const selectedPlant = demoPlants.find(plant => plant.id === selectedPlantId) ?? demoPlants[0]
 
   useEffect(() => {
-    if (!marketUpdatedAt) {
-      const startTimer = window.setTimeout(() => {
-        const startedAt = getTimestamp()
-        setNow(startedAt)
-        setMarketUpdatedAt(startedAt)
-      }, 0)
-      return () => window.clearTimeout(startTimer)
-    }
-    const timer = window.setInterval(() => {
-      const current = getTimestamp()
-      setNow(current)
-      if (current - marketUpdatedAt >= 60 * 60 * 1000) {
-        setMarketFactors(Object.fromEntries(demoPlants.map(plant => [plant.id, Number((0.5 + Math.random() * 1.5).toFixed(2))])))
-        setMarketUpdatedAt(current)
-      }
-    }, 1000)
-    return () => window.clearInterval(timer)
-  }, [marketUpdatedAt])
+    if (now - marketUpdatedAt < 60 * 60 * 1000) return
+    const timer = window.setTimeout(() => {
+      setMarketFactors(Object.fromEntries(demoPlants.map(plant => [plant.id, Number((0.5 + Math.random() * 1.5).toFixed(2))])))
+      setMarketUpdatedAt(now)
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [now, marketUpdatedAt])
 
   function formatRemaining(milliseconds) {
     const seconds = Math.max(0, Math.ceil(milliseconds / 1000))
@@ -835,7 +829,7 @@ function Conservatory({ tab }) {
 
   function plantSeed(plotId) {
     const plant = demoPlants.find(item => item.id === selections[plotId]) ?? demoPlants[0]
-    const readyAt = getTimestamp() + plant.growthSeconds * 1000
+    const readyAt = readNow() + plant.growthSeconds * 1000
     setPlots(current => current.map(plot => plot.id === plotId ? { ...plot, plantId: plant.id, readyAt } : plot))
     addToast({ title: plant.name + ' planted', description: 'This example crop will be ready in ' + formatRemaining(plant.growthSeconds * 1000) + '.' })
   }
@@ -850,8 +844,7 @@ function Conservatory({ tab }) {
 
   function refreshMarket() {
     setMarketFactors(Object.fromEntries(demoPlants.map(plant => [plant.id, Number((0.5 + Math.random() * 1.5).toFixed(2))])))
-    setMarketUpdatedAt(getTimestamp())
-    setNow(getTimestamp())
+    setMarketUpdatedAt(readNow())
     addToast({ title: 'Market prices refreshed', description: 'The preview prices have been independently updated within the 50–200% range.' })
   }
 
@@ -940,7 +933,7 @@ function Conservatory({ tab }) {
 
 function Harbour({ tab }) {
   const addToast = useToast()
-  const [now, setNow] = useState(() => getTimestamp())
+  const { now, readNow } = usePlaygroundClock()
   const [selectedStage, setSelectedStage] = useState(1)
   const { state: gameState, dispatch } = useGame()
   const maxUnlockedStage = gameState.campaign.maxUnlockedStage
@@ -948,7 +941,7 @@ function Harbour({ tab }) {
   const activeTeamIds = gameState.teams.presets[gameState.teams.activePresetId] ?? []
   const activeTeam = activeTeamIds.filter(id => id && gameState.heroes.ownedHeroIds.includes(id))
   const [selectedExpeditionId, setSelectedExpeditionId] = useState(demoHarbourActivities.expeditions[0].id)
-  const [assignedHeroes, setAssignedHeroes] = useState(['tessa', 'corin'])
+  const [assignedHeroes, setAssignedHeroes] = useState(() => ['tessa', 'corin'].filter(id => gameState.heroes.ownedHeroIds.includes(id)))
   const [activeExpeditions, setActiveExpeditions] = useState([])
   const [activeOperations, setActiveOperations] = useState([])
   const [tower, setTower] = useState('Verdant')
@@ -960,10 +953,6 @@ function Harbour({ tab }) {
   const [battleOpen, setBattleOpen] = useState(false)
   const [rewardReveal,setRewardReveal] = useState(null)
 
-  useEffect(() => {
-    const timer = window.setInterval(() => setNow(getTimestamp()), 1000)
-    return () => window.clearInterval(timer)
-  }, [])
 
   function formatRemaining(milliseconds) {
     const seconds = Math.max(0, Math.ceil(milliseconds / 1000))
@@ -981,11 +970,11 @@ function Harbour({ tab }) {
     const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId)
     if (!expedition || !assignedHeroes.length) return
     const dispatched = {
-      id: getTimestamp(),
+      id: readNow(),
       expeditionId: expedition.id,
       name: expedition.name,
       heroIds: [...assignedHeroes],
-      readyAt: getTimestamp() + expedition.durationSeconds * 1000,
+      readyAt: readNow() + expedition.durationSeconds * 1000,
       rewardPreview: expedition.rewardPreview,
       rewards: expedition.rewards,
     }
@@ -1001,7 +990,7 @@ function Harbour({ tab }) {
   }
 
   function acceptOperation(operation) {
-    const accepted = { ...operation, instanceId: getTimestamp(), readyAt: getTimestamp() + operation.durationSeconds * 1000 }
+    const accepted = { ...operation, instanceId: readNow(), readyAt: readNow() + operation.durationSeconds * 1000 }
     setActiveOperations(current => [...current, accepted])
     addToast({ title: 'Operation accepted', description: operation.name + ' has been added to your active operations.' })
   }
@@ -1183,7 +1172,7 @@ function Harbour({ tab }) {
           </div>
         )) : <EmptyState icon={<CircleHelp size={18} />} title="Wave structure to be authored" description="The enemy count and number of waves for Stages 9–10 are still undecided." size="compact" />}</div>
         <div className="stage-rewards"><span><Sprite name={"interface_rewards:chest_"+(isBossStage?"gold":"silver")} size={36}/> Reward preview</span><RewardItems rewards={[{id:"aether"},{id:"experience-wisp"},{id:"faint-verdant-shard"}]} note="Illustrative reward types; quantities TBD."/></div>
-        <Button disabled={!canPreviewFormation || clearedStages.includes(selectedStage) || activeTeam.length === 0} onClick={() => setBattleOpen('campaign')}>{clearedStages.includes(selectedStage) ? 'Stage cleared' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle'}</Button>
+        <Button disabled={!canPreviewFormation || selectedStage > maxUnlockedStage || clearedStages.includes(selectedStage) || activeTeam.length === 0} onClick={() => setBattleOpen('campaign')}>{clearedStages.includes(selectedStage) ? 'Stage cleared' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle'}</Button>
         <Button variant="quiet" disabled={activeTeam.length === 0} onClick={() => setBattleOpen('sandbox')}>5-enemy combat sandbox</Button>
       </Paper>
       <p className="building-note">Stages 1–8 follow the documented enemy ramp. Stages 9–10 have no finalized enemy counts; Stage 10 remains a Boss Stage. Rewards are examples, not final values. Combat runs with temporary roster opponents and base stats; the sandbox never advances campaign progress.</p>
@@ -1311,8 +1300,8 @@ function Archive({ tab }) {
 
 function Alchemy({ tab }) {
   const addToast = useToast()
-  const [now, setNow] = useState(0)
-  const [productionStartedAt, setProductionStartedAt] = useState(0)
+  const { now, readNow } = usePlaygroundClock()
+  const [productionStartedAt, setProductionStartedAt] = useState(readNow)
   const [selectedOutputId, setSelectedOutputId] = useState('experience-wisp')
   const [stored, setStored] = useState({})
   const [selectedRecipeId, setSelectedRecipeId] = useState(demoAlchemyData.recipes[0].id)
@@ -1324,18 +1313,7 @@ function Alchemy({ tab }) {
   const nextUnitProgress = productionStartedAt ? (elapsed % rateMilliseconds) / rateMilliseconds * 100 : 0
   const nextUnitRemaining = productionStartedAt ? rateMilliseconds - (elapsed % rateMilliseconds) : rateMilliseconds
 
-  useEffect(() => {
-    const startTimer = window.setTimeout(() => {
-      const startedAt = getTimestamp()
-      setNow(startedAt)
-      setProductionStartedAt(startedAt)
-    }, 0)
-    const timer = window.setInterval(() => setNow(getTimestamp()), 1000)
-    return () => {
-      window.clearTimeout(startTimer)
-      window.clearInterval(timer)
-    }
-  }, [])
+
 
   function formatDuration(milliseconds) {
     const seconds = Math.max(0, Math.ceil(milliseconds / 1000))
@@ -1406,11 +1384,13 @@ function Alchemy({ tab }) {
 
 function Spirits({ tab }) {
   const addToast = useToast()
-  const [ownedIds, setOwnedIds] = useState(['mossling', 'tidekit'])
+  const { state: gameState } = useGame()
+  const [ownedIds, setOwnedIds] = useState(() => gameState.playground.scenario === 'fresh' ? [] : ['mossling', 'tidekit'])
   const [selectedId, setSelectedId] = useState('mossling')
   const [selectedAspect, setSelectedAspect] = useState('Verdant')
-  const [feed, setFeed] = useState(340)
-  const [levels, setLevels] = useState({ mossling: 12, tidekit: 4, 'clockwork-mote': 1 })
+  const [feedSpent, setFeedSpent] = useState(0)
+  const feed = Math.max(0, gameState.resources.companionFeed - feedSpent)
+  const [levels, setLevels] = useState(() => gameState.playground.scenario === 'fresh' ? {} : { mossling: 12, tidekit: 4, 'clockwork-mote': 1 })
   const selected = demoCompanions.find(companion => companion.id === selectedId) ?? demoCompanions[0]
   const hatchPreview = demoCompanions.find(companion => companion.aspect === selectedAspect)
   const owned = demoCompanions.filter(companion => ownedIds.includes(companion.id))
@@ -1428,7 +1408,7 @@ function Spirits({ tab }) {
 
   function levelUp() {
     if (feed < 25) return
-    setFeed(value => value - 25)
+    setFeedSpent(value => value + 25)
     setLevels(current => ({ ...current, [selectedId]: (current[selectedId] ?? 1) + 1 }))
     addToast({ title: selected.name + ' developed', description: 'Companion level increased by one in this preview.' })
   }
@@ -1451,6 +1431,8 @@ function Spirits({ tab }) {
     )
   }
 
+  if (!owned.length) return <EmptyState title="No companions discovered" description="Visit Hatching to discover your first companion."/>
+
   if (tab === 'Development') {
     return (
       <div className="building-stack">
@@ -1470,7 +1452,7 @@ function Spirits({ tab }) {
             {!selected.abilities.length && <span className="building-note">Ability details are not defined yet.</span>}{selected.abilities.map((ability,index) => <Paper tone="raised" key={ability.name} className="companion-ability-row"><span>{index+1}</span><div><strong>{ability.name}</strong><small>{ability.description}</small></div><Badge>Preview</Badge></Paper>)}
           </div>
         </Paper>
-        <p className="building-note">The Feed cost and level progression are illustrative. Companion attributes, level caps, ability unlocks and upgrade rules remain open.</p>
+        <p className="building-note">Feed starts from saved inventory; preview spending and levels are session-local. Companion attributes, caps, abilities and upgrades remain open.</p>
       </div>
     )
   }
@@ -1495,8 +1477,11 @@ function Spirits({ tab }) {
 
 function Shrine({ tab }) {
   const addToast = useToast()
-  const [shards, setShards] = useState(120)
-  const [sigils, setSigils] = useState(12)
+  const { state: gameState } = useGame()
+  const [shardsDelta, setShardsDelta] = useState(0)
+  const [sigilsDelta, setSigilsDelta] = useState(0)
+  const shards = Math.max(0, gameState.resources.heroShard + shardsDelta)
+  const sigils = Math.max(0, gameState.resources.remembranceSigil + sigilsDelta)
   const [quantity, setQuantity] = useState(10)
   const [heroId, setHeroId] = useState(demoHeroes[0].id)
   const [shardBalances, setShardBalances] = useState({})
@@ -1519,7 +1504,7 @@ function Shrine({ tab }) {
           <div className="building-stat-grid"><StatCard label="Remembrance Sigils" value={sigils} icon={<Sprite name="resources:remembrance-sigil" size={26}/>} /><StatCard label="Selected hero shards" value={shardBalances[heroId] ?? 0} icon={<Sparkles size={16} />} /></div>
           <p>Example shop offer: 10 {selectedHero.name} Shards for 5 Remembrance Sigils.</p>
           <Button disabled={sigils < sampleShopCost} onClick={() => {
-            setSigils(value => value - sampleShopCost)
+            setSigilsDelta(value => value - sampleShopCost)
             setShardBalances(current => ({ ...current, [heroId]: (current[heroId] ?? 0) + 10 }))
             addToast({ title: 'Hero Shards purchased', description: '10 shards for ' + selectedHero.name + ' were added to this preview.' })
           }}>Purchase 10 shards · 5 Sigils</Button>
@@ -1540,13 +1525,13 @@ function Shrine({ tab }) {
         <Button disabled={shards < quantity || quantity < sampleConversionRate} onClick={() => {
           const amount = Math.floor(quantity / sampleConversionRate) * sampleConversionRate
           const reward = amount / sampleConversionRate
-          setShards(value => value - amount)
-          setSigils(value => value + reward)
+          setShardsDelta(value => value - amount)
+          setSigilsDelta(value => value + reward)
           setQuantity(Math.max(10, Math.min(shards - amount, 10)))
           addToast({ title: 'Hero Shards converted', description: amount + ' shards became ' + reward + ' Remembrance Sigils in this preview.' })
         }}>Confirm exchange</Button>
       </Paper>
-      <p className="building-note">The conversion ratio is a placeholder, not a decided game value. Any leftover shards remain in your balance; you choose when and how many to convert.</p>
+      <p className="building-note">The conversion ratio is a placeholder. Balances start from saved inventory; preview exchanges are session-local until shard ownership and conversion rules are finalized.</p>
     </div>
   )
 }

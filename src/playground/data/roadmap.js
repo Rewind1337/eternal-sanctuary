@@ -1336,24 +1336,54 @@ export const roadmapSections = [
         "done": false
       },
       {
+        "id": "developer-tools-modal",
+        "label": "Developer Tools from header and open building dialogs, shared state and design tokens",
+        "done": true
+      },
+      {
+        "id": "developer-hero-controls",
+        "label": "Unlock any canonical roster hero or all 25; set owned hero levels",
+        "done": true
+      },
+      {
+        "id": "developer-progression-controls",
+        "label": "Set Chapter 1 test progress and building levels without claiming rewards",
+        "done": true
+      },
+      {
+        "id": "developer-tools-tests",
+        "label": "Regression tests for catalogue grants, clean account, clock, saves, hero unlocks and progression validation",
+        "done": true
+      },
+      {
+        "id": "developer-tools-browser-qa",
+        "label": "Visually test nested tools dialog, time jumps, item grant and full save reset in browser",
+        "done": false
+      },
+      {
+        "id": "developer-preview-persistence",
+        "label": "Persist crop, expedition, operation, Laboratory and companion state so time can skip across closed workspaces",
+        "done": false
+      },
+      {
         "id": "quick-building-access",
         "label": "Quick-open directory for all building workspaces",
         "done": false
       },
       {
         "id": "resource-controls",
-        "label": "Adjust demo resources, account level and profile statistics",
-        "done": false
+        "label": "Grant, set and remove catalogue items; edit account level and view saved balances",
+        "done": true
       },
       {
         "id": "idle-time-controls",
-        "label": "Advance or reset the campaign idle-reward timer for testing",
-        "done": false
+        "label": "Persistent forward-only test clock, active building timers and campaign idle reset",
+        "done": true
       },
       {
         "id": "save-scenarios",
-        "label": "Reset or load named local playground save scenarios",
-        "done": false
+        "label": "Confirmed fresh-account and stocked-demo reset with backup export and tutorial replay",
+        "done": true
       }
     ]
   },

@@ -1,3 +1,4 @@
+import { MAX_CLOCK_OFFSET_MS } from '../../utility/time.js'
 import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from './initialGameState.js'
 import { buildingWorkspaceDefinitions } from '../data/buildingWorkspaces.js'
 
@@ -14,6 +15,7 @@ export function normalizeGameState(savedState) {
   const initial = createInitialGameState()
   if (!isRecord(savedState)) return initial
 
+  const playground = isRecord(savedState.playground) ? savedState.playground : {}
   const profile = isRecord(savedState.profile) ? savedState.profile : {}
   const account = isRecord(savedState.account) ? savedState.account : {}
   const accountStats = isRecord(account.stats) ? account.stats : {}
@@ -28,9 +30,9 @@ export function normalizeGameState(savedState) {
   const sanctuary = isRecord(savedState.sanctuary) ? savedState.sanctuary : {}
 
   const ownedHeroIds = cleanStringIds(heroes.ownedHeroIds, initial.heroes.ownedHeroIds)
-  const showcaseHeroId = typeof profile.showcaseHeroId === 'string' && ownedHeroIds.includes(profile.showcaseHeroId)
+  const showcaseHeroId = profile.showcaseHeroId === null ? null : typeof profile.showcaseHeroId === 'string' && ownedHeroIds.includes(profile.showcaseHeroId)
     ? profile.showcaseHeroId
-    : ownedHeroIds[0] ?? initial.profile.showcaseHeroId
+    : ownedHeroIds[0] ?? null
   const savedLevels = isRecord(heroes.levels) ? heroes.levels : {}
   const levels = Object.fromEntries(ownedHeroIds.map(heroId => {
     const candidate = savedLevels[heroId] ?? initial.heroes.levels[heroId] ?? 1
@@ -154,6 +156,10 @@ export function normalizeGameState(savedState) {
     : {}
 
   return {
+    playground: {
+      clockOffsetMs: Number.isSafeInteger(playground.clockOffsetMs) && playground.clockOffsetMs >= 0 ? Math.min(MAX_CLOCK_OFFSET_MS, playground.clockOffsetMs) : 0,
+      scenario: playground.scenario === 'fresh' ? 'fresh' : 'demo',
+    },
     profile: {
       displayName: typeof profile.displayName === 'string' && profile.displayName.trim()
         ? profile.displayName.trim()
@@ -268,4 +274,16 @@ export function parseGameSave(serialized) {
 
 export function saveGame(state) {
   window.localStorage.setItem(SAVE_KEY, serializeGameSave(state))
+}
+
+export function downloadGameSave(state) {
+  const blob = new Blob([serializeGameSave(state)], { type: 'application/json' })
+  const downloadUrl = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = downloadUrl
+  link.download = 'eternal-sanctuary-save-' + new Date().toISOString().slice(0, 10) + '.json'
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 1000)
 }

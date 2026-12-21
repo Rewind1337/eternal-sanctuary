@@ -189,3 +189,5 @@
 .ui-modal .ui-modal__header {background:linear-gradient(110deg,color-mix(in srgb,var(--dialog-accent) 12%,transparent),transparent 65%);border-bottom-color:color-mix(in srgb,var(--dialog-accent) 35%,transparent);}
 .ui-modal .ui-modal__header::after {background:linear-gradient(90deg,var(--dialog-accent),transparent);}
 .ui-modal .ui-modal__title,.ui-modal .ui-modal__eyebrow {color:var(--dialog-accent);}
+
+.ui-modal__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; }

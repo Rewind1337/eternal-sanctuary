@@ -1,3 +1,5 @@
+import { playgroundReducer } from './playgroundTools.js'
+import { getTimestamp } from '../../utility/time.js'
 import { createInitialGameState } from './initialGameState.js'
 
 function isNonEmptyString(value) {
@@ -5,6 +7,7 @@ function isNonEmptyString(value) {
 }
 
 function gameReducer(state, action) {
+  if (typeof action.type === 'string' && action.type.startsWith('playground/')) return playgroundReducer(state, action)
   switch (action.type) {
     case 'game/replace':
       return action.payload
@@ -259,7 +262,7 @@ function gameReducer(state, action) {
 
     case 'campaign/collect-idle': {
       const idle = state.campaign.idle
-      const now = Number.isFinite(action.payload?.now) ? action.payload.now : Date.now()
+      const now = Number.isFinite(action.payload?.now) ? action.payload.now : getTimestamp(state.playground.clockOffsetMs)
       if (!idle || !Number.isFinite(idle.lastCollectedAt) || !Number.isInteger(idle.aetherPerMinute) || idle.aetherPerMinute <= 0) return state
 
       const elapsedMinutes = Math.floor((now - idle.lastCollectedAt) / 60000)

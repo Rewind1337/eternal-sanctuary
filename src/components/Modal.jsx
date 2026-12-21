@@ -14,6 +14,7 @@ function Modal({
   children,
   size = 'medium',
   accent,
+  headerActions,
 }) {
   const titleId = useId()
   const layerRef = useRef(null)
@@ -61,6 +62,8 @@ function Modal({
             </div>
           </div>
 
+          <div className="ui-modal__actions">
+          {headerActions}
           <button
             className="ui-modal__close"
             type="button"
@@ -69,6 +72,7 @@ function Modal({
           >
             ×
           </button>
+          </div>
         </header>
 
         <div className="ui-modal__content">{children}</div>

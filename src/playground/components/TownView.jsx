@@ -1,3 +1,4 @@
+import Button from '../../components/Button.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useDraggable } from 'react-use-draggable-scroll-safe'
 import Modal from '../../components/Modal.jsx'
@@ -7,7 +8,7 @@ import BuildingMarker from './BuildingMarker.jsx'
 import TownHud from './TownHud.jsx'
 import './TownView.scss'
 
-function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
+function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTools }) {
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
   const [selectedBuilding, setSelectedBuilding] = useState(null)
   const [selectedBuildingTab, setSelectedBuildingTab] = useState(null)
@@ -113,6 +114,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
         title={selectedBuilding?.name ?? ''}
         description={selectedBuilding?.description}
         accent={selectedBuilding?.color}
+        headerActions={<Button size="small" variant="quiet" onClick={onOpenDeveloperTools}>Developer tools</Button>}
         icon={selectedBuilding ? "buildings:"+selectedBuilding.id : undefined}
         size={["hero-hall","summoning-hall","forge","harbour","lighthouse"].includes(selectedBuilding?.id) ? "screen" : "wide"}
       >

@@ -6,7 +6,7 @@ import Paper from '../../components/Paper.jsx'
 import Tabs from '../../components/Tabs.jsx'
 import Badge from '../../components/Badge.jsx'
 import { useGame } from '../../game/state/GameContext.js'
-import { parseGameSave, serializeGameSave } from '../../game/state/saveService.js'
+import { parseGameSave, downloadGameSave } from '../../game/state/saveService.js'
 import { useToast } from '../../components/ToastContext.js'
 import './SettingsWidget.scss'
 
@@ -73,15 +73,7 @@ function SettingsWidget() {
 
   function exportGameData() {
     try {
-      const blob = new Blob([serializeGameSave(state)], { type: 'application/json' })
-      const downloadUrl = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = downloadUrl
-      link.download = 'eternal-sanctuary-save-' + new Date().toISOString().slice(0, 10) + '.json'
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      window.setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 1000)
+      downloadGameSave(state)
       addToast({ title: 'Save backup exported', description: 'A JSON backup of your current local game has been downloaded.' })
     } catch {
       addToast({ title: 'Could not export save', description: 'The browser could not create the save backup.', variant: 'warning' })

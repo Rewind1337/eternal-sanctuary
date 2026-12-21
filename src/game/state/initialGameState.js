@@ -1,10 +1,12 @@
+import { resources } from '../../data/resources.js'
 import { createInitialSanctuaryState } from '../data/buildingWorkspaces.js'
 
 export const SAVE_VERSION = 1
 export const SAVE_KEY = 'eternal-sanctuary-save'
 
-export function createInitialGameState() {
+export function createInitialGameState(now = Date.now()) {
   return {
+    playground: { clockOffsetMs: 0, scenario: 'demo' },
     profile: {
       displayName: 'Sanctuary Keeper',
       avatar: 'moon',
@@ -20,6 +22,7 @@ export function createInitialGameState() {
       },
     },
     resources: {
+      ...Object.fromEntries(resources.map(item => [item.resourceKey, 0])),
       aether: 12450,
       experienceWisp: 24,
       experienceTome: 6,
@@ -60,7 +63,7 @@ export function createInitialGameState() {
       idle: {
         chapter: 1,
         aetherPerMinute: 12,
-        lastCollectedAt: Date.now(),
+        lastCollectedAt: now,
       },
     },
     sanctuary: createInitialSanctuaryState(),
