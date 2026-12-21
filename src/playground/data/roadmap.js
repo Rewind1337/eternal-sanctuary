@@ -178,7 +178,7 @@ export const roadmapSections = [
       },
       {
         "id": "camera-polish",
-        "label": "Final camera zones, easing and small-screen tuning",
+        "label": "Keep free dragging; smooth building focus and return transitions",
         "done": false
       },
       {
@@ -218,12 +218,12 @@ export const roadmapSections = [
       },
       {
         "id": "camera-zone-navigation",
-        "label": "Replace free-drag panning with predefined town camera zones and building focus",
+        "label": "Keep free dragging; smooth building focus and return transitions",
         "done": false
       },
       {
         "id": "camera-focus-transitions",
-        "label": "Camera-zone transitions and return-to-overview behaviour",
+        "label": "Keep free dragging; smooth building focus and return transitions",
         "done": false
       },
       {
@@ -295,7 +295,7 @@ export const roadmapSections = [
       },
       {
         "id": "worker-combat-rule",
-        "label": "Decide whether a hero working in the sanctuary remains available for combat",
+        "label": "Enforce worker exclusion from expeditions while retaining combat availability",
         "done": false
       },
       {
@@ -1163,7 +1163,7 @@ export const roadmapSections = [
       },
       {
         "id": "battle-engine",
-        "label": "Finalize authored enemy data, persistent battle history and progression integration",
+        "label": "Finalize authored enemy data and progression integration (no persistent battle history)",
         "done": false
       },
       {
@@ -1253,7 +1253,7 @@ export const roadmapSections = [
       },
       {
         "id": "combat-wave-progression",
-        "label": "Finalize authored enemy waves and shield / status carryover rules",
+        "label": "Finalize authored enemy waves; carryover implemented",
         "done": false
       },
       {
@@ -1274,6 +1274,21 @@ export const roadmapSections = [
       {
         "id": "reaction-vfx-qa",
         "label": "Verify all reaction effects and ground anchors in live combat",
+        "done": false
+      },
+      {
+        "id": "wave-carryover",
+        "label": "Preserve surviving unit combat state across waves",
+        "done": true
+      },
+      {
+        "id": "stage-scroll",
+        "label": "Grant one Summoning Scroll per first stage clear",
+        "done": true
+      },
+      {
+        "id": "reaction-delay",
+        "label": "Show reaction artwork shortly after ordinary impact",
         "done": false
       }
     ]
