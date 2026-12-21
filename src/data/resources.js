@@ -1,8 +1,8 @@
 const initialItems = [
   { id: 'aether', resourceKey: 'aether', name: 'Aether', category: 'currency', sprite: 'resources:aether', description: 'The sanctuary’s main general-purpose currency.' },
-  { id: 'experience-wisp', resourceKey: 'experienceWisp', name: 'Experience Wisps', category: 'growth', sprite: 'resources:experience-wisp', description: 'Small hero experience items.', xp: 1 },
-  { id: 'experience-tome', resourceKey: 'experienceTome', name: 'Experience Tomes', category: 'growth', sprite: 'resources:experience-tome', description: 'Medium hero experience items.', xp: 25 },
-  { id: 'experience-codex', resourceKey: 'experienceCodex', name: 'Experience Codices', category: 'growth', sprite: 'resources:experience-codex', description: 'Large hero experience items.', xp: 625 },
+  { id: 'experience-wisp', resourceKey: 'experienceWisp', name: 'Experience Wisps', category: 'growth', sprite: 'resources:experience-wisp', description: 'Small hero experience items.', xp: 100 },
+  { id: 'experience-tome', resourceKey: 'experienceTome', name: 'Experience Tomes', category: 'growth', sprite: 'resources:experience-tome', description: 'Medium hero experience items.', xp: 2500 },
+  { id: 'experience-codex', resourceKey: 'experienceCodex', name: 'Experience Codices', category: 'growth', sprite: 'resources:experience-codex', description: 'Large hero experience items.', xp: 62500 },
   { id: 'tempering-dust', resourceKey: 'temperingDust', name: 'Tempering Dust', category: 'equipment', sprite: 'resources:tempering-dust', description: 'A material used for equipment improvement.' },
   { id: 'remembrance-sigil', resourceKey: 'remembranceSigil', name: 'Remembrance Sigils', category: 'currency', sprite: 'resources:remembrance-sigil', description: 'Currency obtained by converting Hero Shards at the Shrine.' },
   { id: 'hero-shard', resourceKey: 'heroShard', name: 'Hero Shards', category: 'growth', sprite: 'resources:hero-shard', description: 'Hero-specific fragments used for Rank Promotion and investment.' },
