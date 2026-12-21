@@ -1593,7 +1593,7 @@ export const roadmapSections = [
       },
       {
         "id": "upgrade-gates",
-        "label": "Four paired skill upgrade groups with level gates",
+        "label": "Eight sequential skill upgrade nodes at levels 20–160",
         "done": true
       },
       {
