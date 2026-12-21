@@ -56,7 +56,7 @@ export function normalizeGameState(savedState) {
         const prefix = buildingId + '-workspace-'
         if (!workspaceId.startsWith(prefix) || definedWorkspaceIds.has(workspaceId)) return false
         const suffix = workspaceId.slice(prefix.length)
-        return /^\\d+$/.test(suffix) && Number(suffix) >= 2 && String(Number(suffix)) === suffix
+        return /^\d+$/.test(suffix) && Number.isSafeInteger(Number(suffix)) && Number(suffix) >= 2 && String(Number(suffix)) === suffix
       }))]
       .sort((left, right) => Number(left.slice((buildingId + '-workspace-').length)) - Number(right.slice((buildingId + '-workspace-').length)))
     const workspaceIds = [...definitions.map(definition => definition.workspaceId), ...extraWorkspaceIds]
@@ -107,7 +107,8 @@ export function normalizeGameState(savedState) {
       && validAspects.includes(entry.aspect)
       && validRanks.includes(entry.rank)
       && typeof entry.isNew === 'boolean')
-      .slice(0, 50)
+      .sort((left, right) => left.pullNumber - right.pullNumber)
+      .slice(-50)
       .map(entry => ({
         id: entry.id,
         pullNumber: entry.pullNumber,

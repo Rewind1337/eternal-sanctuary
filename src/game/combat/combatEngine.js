@@ -269,6 +269,7 @@ function applyDamage(state, source, target, amount, options = {}) {
     healthDamage,
     damageKind: options.kind ?? 'direct',
     critical: Boolean(options.critical),
+    ...(options.calculation ? { calculation: options.calculation } : {}),
   })
   return { totalDamage, shieldDamage, healthDamage, critical: Boolean(options.critical) }
 }
@@ -291,7 +292,7 @@ function calculateDamage(source, target, coefficient, options, rng) {
   const amount = options.trueDamage
     ? raw
     : raw * defenceMultiplier * aspectMultiplier * modifier * criticalMultiplier
-  return { amount, critical, aspectMultiplier, defenceMultiplier }
+  return { amount, critical, aspectMultiplier, defenceMultiplier, coefficient, scaling, scalingValue, raw, defence, modifier, criticalMultiplier }
 }
 
 function healUnit(state, source, target, amount, reason = 'heal') {
@@ -389,7 +390,7 @@ function reactionDamage(state, actor, target, skill, coefficient, extra = {}, rn
     bonusMultiplier: extra.bonusMultiplier ?? 1,
     canCrit: true,
   }, rng)
-  const applied = applyDamage(state, actor, target, result.amount, { critical: result.critical, kind: 'reaction' })
+  const applied = applyDamage(state, actor, target, result.amount, { critical: result.critical, kind: 'reaction', calculation: result })
   return applied.totalDamage
 }
 
@@ -647,6 +648,7 @@ function resolveSkill(state, actor, skill, slot, rng) {
     const applied = applyDamage(state, actor, target, calculated.amount, {
       critical: calculated.critical,
       kind: 'direct',
+      calculation: calculated,
     })
     damageByTarget[target.id] = (damageByTarget[target.id] ?? 0) + applied.totalDamage
     receivedHitTargets.add(target.id)
@@ -801,6 +803,8 @@ export function advanceBattle(previousState, options = {}) {
     log: [...previousState.log],
     config: { ...previousState.config },
   }
+  checkBattleEnd(state)
+  if (state.status !== 'ongoing') return state
   const actor = state.units.filter(isAlive).sort((a, b) => a.nextActionAt - b.nextActionAt || a.order - b.order)[0]
   if (!actor) return checkBattleEnd(state)
 

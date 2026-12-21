@@ -1311,6 +1311,31 @@ export const roadmapSections = [
     "description": "Temporary controls that make it easier to inspect and exercise every prototype screen.",
     "items": [
       {
+        "id": "combat-lab-formation",
+        "label": "Combat lab: independent five-slot teams, empty slots, roster selection and stat modifiers",
+        "done": true
+      },
+      {
+        "id": "combat-lab-batches",
+        "label": "Combat lab: reproducible 1–250 battle trials in a cancellable background worker",
+        "done": true
+      },
+      {
+        "id": "combat-lab-analysis",
+        "label": "Combat lab: outcomes, contribution metrics, filtered first-trial event trace, calculation details, baseline comparison and JSON export",
+        "done": true
+      },
+      {
+        "id": "combat-lab-tests",
+        "label": "Regression coverage for seeded batches, event accounting, terminal outcomes, workspace saves and summon history",
+        "done": true
+      },
+      {
+        "id": "combat-lab-browser-qa",
+        "label": "Visually verify combat lab layout, worker progress/cancellation and export in browser",
+        "done": false
+      },
+      {
         "id": "quick-building-access",
         "label": "Quick-open directory for all building workspaces",
         "done": false

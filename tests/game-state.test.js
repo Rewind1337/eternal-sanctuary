@@ -413,7 +413,7 @@ test('records complete summon batches and enforces introductory guarantees', () 
 
   const permanentPull = recordBatch(finalIntroBatch, createPulls(26, 1))
   assert.equal(permanentPull.gacha.totalSummons, 26)
-  assert.equal(permanentPull.gacha.history[0].banner, 'Permanent Banner')
+  assert.equal(permanentPull.gacha.history.at(-1).banner, 'Permanent Banner')
 
   const invalidBatch = gameReducer(initial, {
     type: 'gacha/record-pulls',
@@ -607,4 +607,52 @@ test('quest progress is bounded by its configured goal', () => {
 
   assert.equal(progressed.quests.progress['daily-gather'], 2)
   assert.equal(completed, progressed)
+})
+
+test('workspace normalization retains canonical numeric IDs and rejects malformed or unsafe suffixes', () => {
+  const state = normalizeGameState({
+    heroes:{ownedHeroIds:['tessa','corin']},
+    sanctuary:{buildings:[{buildingId:'conservatory',level:3,workspaces:[
+      {id:'conservatory-workspace-10',assignedHeroId:'corin'},
+      {id:'conservatory-workspace-2',assignedHeroId:'tessa'},
+      {id:'conservatory-workspace-02',assignedHeroId:'corin'},
+      {id:'conservatory-workspace-0',assignedHeroId:'corin'},
+      {id:'conservatory-workspace-9007199254740992',assignedHeroId:'corin'},
+      {id:'conservatory-workspace-2',assignedHeroId:'corin'},
+      {id:'conservatory-workspace-2x',assignedHeroId:'corin'},
+      {id:'harbour-workspace-2',assignedHeroId:'corin'},
+    ]}]},
+  })
+  const building = state.sanctuary.buildings.find(row=>row.buildingId==='conservatory')
+  assert.deepEqual(building.workspaces,[
+    {id:'conservatory-workspace-1',assignedHeroId:null},
+    {id:'conservatory-workspace-2',assignedHeroId:'tessa'},
+    {id:'conservatory-workspace-10',assignedHeroId:'corin'},
+  ])
+  assert.deepEqual(parseGameSave(serializeGameSave(state)),state)
+})
+
+test('imported history retains newest 50 pulls in chronological order even when input is reversed', () => {
+  const history=Array.from({length:60},(_,index)=>{
+    const pullNumber=index+1
+    return {id:pullNumber+'-tessa',pullNumber,banner:pullNumber<=25?'Introduction Banner':'Permanent Banner',heroId:'tessa',name:'Tessa',title:'Seedkeeper',aspect:'Verdant',rank:'C',isNew:false}
+  }).reverse()
+  const state=normalizeGameState({gacha:{totalSummons:60,history}})
+  assert.equal(state.gacha.history.length,50)
+  assert.deepEqual(state.gacha.history.map(item=>item.pullNumber),Array.from({length:50},(_,index)=>index+11))
+  assert.equal(state.gacha.history.at(-1).banner,'Permanent Banner')
+  assert.deepEqual(parseGameSave(serializeGameSave(state)).gacha.history,state.gacha.history)
+  assert.equal(history[0].pullNumber,60)
+})
+
+test('summoning guarantees reject an invalid fixed-rank pull and incorrect banner atomically', () => {
+  const state=createInitialGameState()
+  const atNine={...state,gacha:{...state.gacha,totalSummons:9}}
+  const pull={id:'10-tessa',pullNumber:10,banner:'Introduction Banner',heroId:'tessa',name:'Tessa',title:'Seedkeeper',aspect:'Verdant',rank:'C',isNew:false}
+  const record=(current,item)=>gameReducer(current,{type:'gacha/record-pulls',payload:{count:1,introAPlusObtained:item.rank==='A',introSObtained:false,pulls:[item]}})
+  assert.equal(record(atNine,pull),atNine)
+  assert.equal(record(atNine,{...pull,rank:'A',banner:'Permanent Banner'}),atNine)
+  const valid=record(atNine,{...pull,rank:'A'})
+  assert.equal(valid.gacha.totalSummons,10)
+  assert.equal(valid.gacha.history.at(-1).rank,'A')
 })

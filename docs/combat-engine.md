@@ -162,3 +162,13 @@ Provisional transition: surviving heroes carry Health and Ultimate gauge; shield
 ## Balance comparison
 
 The repeatable formation comparison and current measured results are documented in [Combat Balance Baseline](combat-balance-baseline.md). It uses the real coefficient and targeting definitions for Sable, Ilyra, Dax, Rook and Neri while normalizing their relevant scaling stats. Neutral, high-Health enemies with 50 Defence isolate targeting patterns and coefficients; this is not intended to represent campaign enemy balance.
+
+## Combat lab
+
+Open **Combat lab** in the Playground header. The lab uses the same headless session and roster data as the live campaign, with five independent positional slots per side (including empty slots). The same hero may appear on opposing teams, but not twice on one side. Independent 25–400% modifiers affect Health, the three scaling attributes together, Defence and Speed for testing only.
+
+Run 1, 10, 50, 100 or 250 trials with a configurable unsigned seed and 1–1000 action cap. Each trial uses the next 32-bit seed; settings and seed determine reproducible results. A dedicated browser worker runs the simulation, reports progress, and can be terminated without modifying saved game data. Each trial is a single wave with base hero kits. Outcome counts distinguish wins, losses, draws and action-limit timeouts.
+
+The results display mean actions and internal queue time (not real-world seconds), per-side damage, per-hero applied Health/shield damage, damage received, actual healing, shielding, action counts, critical-hit rate, reaction count and survival. Unattributed turn-start damage is reported separately rather than credited to an arbitrary hero. The first trial retains the complete event trace, filterable by action and event type; direct skill and calculated reaction damage events expose raw amount and actual multipliers before absorption/overkill. Other damage events still show applied damage. Pin a report to compare allied win-rate percentage points against a new setup; export JSON to retain the configuration, aggregated metrics and first trace.
+
+These tools measure the prototype rules, not final balance. Role priorities, progression stats, companions, actual campaign enemy kits, and final wave rules remain open. No changes were made to the canonical hero roster or skill coefficients.

@@ -2,7 +2,7 @@ import appIcon from '../../assets/branding/app-icon-192.webp'
 import Button from '../../components/Button.jsx'
 import './PlaygroundHeader.scss'
 
-function PlaygroundHeader({ isRoadmapOpen, onToggleRoadmap, onOpenAssets }) {
+function PlaygroundHeader({ isRoadmapOpen, onToggleRoadmap, onOpenAssets, onOpenCombatLab }) {
   return (
     <header className="playground-header">
       <div className="playground-brand">
@@ -23,6 +23,7 @@ function PlaygroundHeader({ isRoadmapOpen, onToggleRoadmap, onOpenAssets }) {
       </div>
 
       <div className="playground-header__actions">
+      <Button variant="secondary" size="small" onClick={onOpenCombatLab}>Combat lab</Button>
       <Button variant="secondary" size="small" onClick={onOpenAssets}>Asset catalogue</Button>
       <Button
         className="roadmap-toggle"
