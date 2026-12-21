@@ -1,3 +1,4 @@
+import { heroUpgradeRequirements, heroBreakthroughRequirements } from '../../game/data/prototypeEconomy.js'
 import { deriveHeroStats, xpRequired, progression } from '../../game/data/progression.js'
 import { enhancementNodes } from '../data/heroUpgradePresentation.js'
 import { RosterHeroCard, HeroSkillCard } from './HeroPresentation.jsx'
@@ -128,6 +129,8 @@ function HeroHall({ tab }) {
     level: gameState.heroes.levels[selectedHeroBase.id] ?? selectedHeroBase.level,
     experience: gameState.heroes.experience?.[selectedHeroBase.id] ?? 0,
   }
+  const affordable = requirements => Boolean(requirements?.every(({id,amount}) => (gameState.resources[resources.find(item=>item.id===id)?.resourceKey]??0)>=amount))
+  const costText = requirements => requirements?.map(({id,amount})=>amount.toLocaleString()+' '+(resources.find(item=>item.id===id)?.name??id)).join(' + ')
   const ranks = ['All', 'C', 'B', 'A', 'S']
   const aspects = ['All', 'Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant']
   const experienceItems = [
@@ -258,10 +261,11 @@ function HeroHall({ tab }) {
 
   if (tab === 'Training') {
     const item = experienceItems.find(entry => entry.name === trainingItem)
-    const canBreakthrough = selectedHero.level > 0 && selectedHero.level % 10 === 0 && selectedHero.breakthroughs < selectedHero.level / 10
+    const breakthroughRequirements=heroBreakthroughRequirements(selectedHero,(selectedHero.breakthroughs+1)*10)
+    const canBreakthrough = affordable(breakthroughRequirements) && selectedHero.level > 0 && selectedHero.level % 10 === 0 && selectedHero.breakthroughs < selectedHero.level / 10
     return (
       <div className="building-stack hero-training-screen">
-        <SectionHeading title="Training and progression" detail="Current preview ceiling 100 · breakthroughs every ten levels · all heroes can reach S Rank." />
+        <SectionHeading title="Training and progression" detail="Current prototype ceiling 180 · breakthroughs every ten levels · all heroes can reach S Rank." />
         <Paper tone="ornate" className="building-detail-card hero-aspect-surface" data-aspect={selectedHero.aspect.toLowerCase()}>
           <CompactHero hero={selectedHero}/>
           <div className="building-stat-grid"><StatCard label="Experience toward next level" value={selectedHero.experience.toLocaleString()+" / "+xpRequired(selectedHero.level).toLocaleString()} icon={<Sparkles size={16} />} /><StatCard label="Breakthroughs" value={selectedHero.breakthroughs + ' / ' + progression.levelCap / 10} icon={<ArrowUpRight size={16} />} /></div>
@@ -280,19 +284,20 @@ function HeroHall({ tab }) {
           </div>
           <div className="breakthrough-track"><SectionHeading title="Breakthrough milestones" detail="A 10% base-stat increase at each milestone, as currently specified." />
             <BreakthroughStars count={selectedHero.breakthroughs}/>
-            <Button size="small" disabled={!canBreakthrough} onClick={() => { dispatch({type:'hero/preview-breakthrough',payload:selectedHero.id}); addToast({ title: 'Breakthrough preview applied', description: 'The next 10% base-stat milestone was recorded locally.' }) }}>Apply breakthrough preview</Button>
+            <Button size="small" disabled={!canBreakthrough} onClick={() => { dispatch({type:'hero/purchase-breakthrough',payload:selectedHero.id}) }}>Break through</Button><p className="building-note">{costText(breakthroughRequirements)}</p>
           </div>
           <div className="hero-enhancement-track">
-            <SectionHeading title="Hero enhancement" detail="Eight shared nodes in a fixed progression path. Two nodes unlock at each level gate." />
+            <SectionHeading title="Hero enhancement" detail="Eight shared nodes in a fixed progression path. One node unlocks every 20 levels." />
             <div className="hero-enhancement-list">
               {enhancementNodes.map((node, index) => {
                 const unlocked = selectedHero.enhancements.includes(index)
-                const available = selectedHero.level >= node.level && (index === 0 || selectedHero.enhancements.includes(index - 1))
+                const requirements=heroUpgradeRequirements(selectedHero,'enhancements',index)
+                const available = affordable(requirements) && selectedHero.level >= node.level && (index === 0 || selectedHero.enhancements.includes(index - 1))
                 return <Paper tone="soft" className={'hero-enhancement-node hero-overview-skill'+(unlocked?' is-unlocked':available?' is-available':'')} key={node.name}>
                   <span className="hero-enhancement-node__number">{index + 1}</span>
-                  <div><strong>{node.name}</strong><p>{node.effect}</p><small>Unlocks at Level {node.level}</small></div>
+                  <div><strong>{node.name}</strong><p>{node.effect}</p><small>Unlocks at Level {node.level} · {costText(requirements)}</small></div>
                   <Button size="small" variant={unlocked ? 'quiet' : 'secondary'} disabled={unlocked || !available}
-                    onClick={() => { dispatch({type:'hero/preview-upgrade',payload:{heroId:selectedHero.id,track:'enhancements',index}}); addToast({ title: 'Enhancement unlocked', description: node.name + ' was added to this saved hero preview.' }) }}>
+                    onClick={() => { dispatch({type:'hero/purchase-upgrade',payload:{heroId:selectedHero.id,track:'enhancements',index}}) }}>
                     {unlocked ? 'Unlocked' : 'Unlock'}
                   </Button>
                 </Paper>
