@@ -6,7 +6,7 @@ import Button from '../../components/Button.jsx'
 import Badge from '../../components/Badge.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
 import Tabs from '../../components/Tabs.jsx'
-import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
+import { Sprite, getSpriteUrl, enemySpriteKey } from '../../data/spriteDatabase.jsx'
 import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
 import { createLabConfig, LAB_DEFAULT_MODIFIERS, LAB_RUN_COUNTS, LAB_STAT_FIELDS, validateLabConfig, labRoster } from '../../game/combat/combatLab.js'
 import { demoHeroes } from '../data/demoHeroes.js'
@@ -32,7 +32,7 @@ function FormationEditor({ side, config, onChange, disabled }) {
       {slots.map((id,index) => {
         const hero = heroById.get(id)
         const group = hero?.classification ? 'enemies' : 'heroes'
-        const portrait = id+'/'+id+'_portrait'
+        const portrait = hero?.classification ? enemySpriteKey(hero, 'portrait') : id+'/'+id+'_portrait'
         const basic = hero?.skills?.basic ?? hero?.basicSkill
         const ultimate = hero?.skills?.ultimate ?? hero?.ultimateSkill
         return <div key={FORMATION_ORDER[index]} className="combat-lab__slot">
