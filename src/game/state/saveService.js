@@ -185,6 +185,7 @@ export function normalizeGameState(savedState) {
       },
     },
     resources: resourceState,
+    acquiredResources: [...new Set([...(Array.isArray(savedState.acquiredResources)?savedState.acquiredResources.filter(key=>Object.hasOwn(resourceState,key)):[]),...Object.keys(resourceState).filter(key=>resourceState[key]>0)])],
     heroes: { ownedHeroIds, levels },
     teams: { activePresetId, presets: normalizedTeamPresets },
     gacha: normalizedGacha,
