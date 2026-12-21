@@ -112,7 +112,8 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
         eyebrow="SANCTUARY BUILDING"
         title={selectedBuilding?.name ?? ''}
         description={selectedBuilding?.description}
-        size="screen"
+        icon={selectedBuilding ? "buildings:"+selectedBuilding.id : undefined}
+        size={["hero-hall","summoning-hall","forge","harbour","lighthouse"].includes(selectedBuilding?.id) ? "screen" : "wide"}
       >
         {selectedBuilding && <BuildingWorkspace building={selectedBuilding} initialTab={selectedBuildingTab} />}
       </Modal>
