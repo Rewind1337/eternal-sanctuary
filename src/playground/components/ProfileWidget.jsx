@@ -49,6 +49,8 @@ function ProfileWidget() {
           totalPower={state.account.stats.totalPower}
           sanctuaryDays={state.account.stats.sanctuaryDays}
           showcaseHero={showcaseHero}
+          ownedHeroes={demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))}
+          onShowcaseChange={value => dispatch({type:'profile/update',payload:{showcaseHeroId:value}})}
           onNameChange={value => dispatch({ type: 'profile/update', payload: { displayName: value } })}
           onAvatarChange={value => dispatch({ type: 'profile/update', payload: { avatar: value } })}
         />
