@@ -30,3 +30,15 @@ test('all ten campaign stages share three valid preview waves',()=>{
     if(entry.stage%5===0) assert.equal(waves[2][0].hero.classification,'Elite')
   }
 })
+test('upgrade previews persist and obey sequential level gates',()=>{
+  let state=createInitialGameState()
+  const node=index=>({type:'hero/preview-upgrade',payload:{heroId:'tessa',track:'basicSkillUpgrades',index}})
+  assert.equal(gameReducer(state,node(0)),state)
+  state=gameReducer(state,{type:'hero/set-level',payload:{heroId:'tessa',level:40}})
+  assert.equal(gameReducer(state,node(1)),state)
+  state=gameReducer(state,node(0))
+  state=gameReducer(state,node(1))
+  assert.equal(gameReducer(state,node(2)),state)
+  state=gameReducer(state,{type:'hero/preview-breakthrough',payload:'tessa'})
+  assert.deepEqual(normalizeGameState(state).heroes.upgradePreviews.tessa,{basicSkillUpgrades:[0,1],breakthroughs:1})
+})

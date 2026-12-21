@@ -141,6 +141,7 @@ Completed prototype work:
 - Companion hatch removed; locked views use circle art; acquisition may eventually connect to Aspect Towers. Companion gameplay remains undecided.
 - Archive now displays existing Aspect-advantage diagram in small and full sizes, and creature circle artwork for list entries.
 - Static sprite audit: see [sprite-audit.md](sprite-audit.md), and updated [prompting.txt](prompting.txt). Browser visual QA remains separate.
-- Added regression coverage for persistent XP, campaign participation and three-wave encounter layouts.
+- Added regression coverage for persistent XP, campaign participation, three-wave encounter layouts and saved sequential upgrade previews.
+- Basic and Ultimate skill tracks, hero enhancements and breakthrough previews now persist, and Profile shows the same saved preview nodes. Actual upgrades, materials, stat gains and combat effects remain unconnected.
 
-Next: configure hero XP thresholds, explicit per-level gains, breakthrough formulas, real account power/age/XP, persistent upgrade tracks, actual quest progress and rewards, expedition timers and rewards, companion acquisition, authored stage scaling, Boss challenges, and browser layout QA. Do not mark the remaining mechanics complete simply because their UI is present.
+Next: configure hero XP thresholds, explicit per-level gains, breakthrough formulas, real account power/age/XP, permanent upgrade purchase rules and combat effects, actual quest progress and rewards, expedition timers and rewards, companion acquisition, authored stage scaling, Boss challenges, and browser layout QA. Do not mark the remaining mechanics complete simply because their UI is present.

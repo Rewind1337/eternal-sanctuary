@@ -22,7 +22,7 @@ export function createPlaygroundScenario(scenario, now = Date.now()) {
       key, key === 'expeditionEnergyCap' ? state.resources[key] : 0,
     ])),
     acquiredResources: [],
-    heroes: { ownedHeroIds: [], levels: {}, experience: {} },
+    heroes: { ownedHeroIds: [], levels: {}, experience: {}, upgradePreviews: {} },
     teams: { ...state.teams, presets: Object.fromEntries(Object.keys(state.teams.presets).map(id => [id, Array(5).fill(null)])) },
     campaign: { ...state.campaign, clearedStages: [], maxUnlockedStage: 1 },
     mailbox: { readMessageIds: [], claimedMessageIds: [] },

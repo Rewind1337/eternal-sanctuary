@@ -5,6 +5,8 @@ import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
 import EmptyState from '../../components/EmptyState.jsx'
 import { assetCatalogue, findAssetUrl } from '../../data/assetIndex.js'
+import { enemyRoster } from '../../game/data/enemyRoster.js'
+import { enemySpriteKey } from '../../data/spriteDatabase.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
 import './AssetCatalogue.scss'
 
@@ -12,6 +14,10 @@ const PAGE_SIZE = 48
 const groups = [...new Set(assetCatalogue.map(asset => asset.group))]
 const poseCoverage = ['side','side_attack','side_hurt'].map(pose => ({
   pose, available: demoHeroes.filter(hero => findAssetUrl('heroes/'+hero.id+'/'+hero.id+'_'+pose)).length,
+}))
+
+const creatureCoverage = ['circle','portrait','full','side','side_attack','side_recoil'].map(pose=>({
+  pose, available: enemyRoster.filter(enemy=>findAssetUrl('enemies/'+enemySpriteKey(enemy,pose))).length,
 }))
 
 export default function AssetCatalogue({ onClose }) {
@@ -23,6 +29,7 @@ export default function AssetCatalogue({ onClose }) {
   return <Modal isOpen onClose={onClose} eyebrow="Playground tools" title="Asset catalogue" description="Bundled image assets and combat sprite coverage." size="screen">
     <div className="asset-catalogue">
       <Paper tone="soft" className="asset-catalogue__summary"><strong>{assetCatalogue.length} images · {groups.length} categories</strong>{poseCoverage.map(({pose,available}) => <span key={pose}>{pose === 'side' ? 'Idle' : pose === 'side_attack' ? 'Attack / cast' : 'Hit / hurt'}: {available}/{demoHeroes.length}</span>)}</Paper>
+      <Paper tone="soft" className="asset-catalogue__summary"><strong>Creature views</strong>{creatureCoverage.map(({pose,available})=><span key={pose}>{pose.replaceAll("_"," ")}: {available}/{enemyRoster.length}</span>)}</Paper>
       <p className="building-note">Coverage expects hero-name_side.webp, hero-name_side_attack.webp and hero-name_side_hurt.webp in each hero folder. Missing poses use idle art. Recovered recoil art uses the side_hurt filename. Only bundled assets are listed.</p>
       <div className="asset-catalogue__filters"><label>Search asset paths<input type="search" value={query} placeholder="e.g. verdant, status, tessa" onChange={event => { setQuery(event.target.value); setPage(0) }}/></label><label>Category<select value={group} onChange={event => { setGroup(event.target.value); setPage(0) }}><option value="">All categories</option>{groups.map(name => <option key={name} value={name}>{name} ({assetCatalogue.filter(asset => asset.group===name).length})</option>)}</select></label></div>
       <div className="asset-catalogue__pagination"><span>{filtered.length} matching images · Page {page+1} / {pages}</span><div><Button size="small" disabled={page===0} onClick={() => setPage(value => value-1)}>Previous</Button><Button size="small" disabled={page+1>=pages} onClick={() => setPage(value => value+1)}>Next</Button></div></div>

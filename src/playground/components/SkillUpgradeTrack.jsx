@@ -8,21 +8,9 @@ import './SkillUpgradeTrack.scss'
 const nodeLevels = [40, 40, 60, 60, 80, 80, 100, 100]
 
 function getNodeDescription(index, trackType) {
-  const isBasic = trackType === 'basicSkillUpgrades'
-  const gaugeText = isBasic
-    ? 'Increase Ultimate gauge gained from this Basic Attack.'
-    : 'Reduce this hero’s personal Ultimate activation threshold.'
-  const descriptions = [
-    'Increase the skill’s primary numerical coefficient by 20 percentage points.',
-    gaugeText,
-    'Improve chance-based status application, or the primary effect when no chance applies.',
-    gaugeText,
-    'Further increase the primary numerical coefficient by 20 percentage points.',
-    gaugeText,
-    'Further improve status chance, or the primary effect when no chance applies.',
-    gaugeText,
-  ]
-  return descriptions[index]
+  if (index % 2 === 0) return 'Increase the skill’s numerical coefficient; exact value to be balanced.'
+  return trackType === 'basicSkillUpgrades' ? 'Improve the Basic Attack effect, status, duration or targeting.' : 'Improve the Ultimate effect, status, duration or targeting.'
+
 }
 
 function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
@@ -53,7 +41,7 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 {unlocked ? <Check size={13} /> : available ? <ArrowUpRight size={13} /> : <Lock size={12} />}
               </div>
-              <strong>{['Coefficient', 'Gauge economy', 'Status / effect', 'Gauge economy', 'Coefficient', 'Gauge economy', 'Status / effect', 'Gauge economy'][index]}</strong>
+              <strong>{index % 2 === 0 ? 'Coefficient' : 'Skill effect'}</strong>
               <p>{getNodeDescription(index, trackType)}</p>
               <small>LEVEL {level}</small>
               <Button
@@ -69,7 +57,7 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
         })}
       </div>
       <p className="skill-upgrade-track__note">
-        Preview only. Upgrade costs, material consumption and battle calculation are not connected.
+        Saved preview only. Upgrade costs, material consumption and battle calculation are not connected.
       </p>
     </Paper>
   )

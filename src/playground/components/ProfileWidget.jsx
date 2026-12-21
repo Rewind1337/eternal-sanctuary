@@ -10,7 +10,7 @@ function ProfileWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
   const { displayName, avatar, avatarBorder } = state.profile
-  const ownedHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id)).map(hero=>({...hero,level:state.heroes.levels[hero.id]??1}))
+  const ownedHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id)).map(hero=>({...hero,...state.heroes.upgradePreviews?.[hero.id],level:state.heroes.levels[hero.id]??1}))
   const showcaseHero = ownedHeroes.find(hero => hero.id === state.profile.showcaseHeroId) ?? null
 
   return (

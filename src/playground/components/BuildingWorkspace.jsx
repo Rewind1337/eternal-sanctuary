@@ -123,6 +123,7 @@ function HeroHall({ tab }) {
   const selectedHeroBase = ownedHeroStates.find(hero => hero.id === selectedId) ?? ownedHeroStates[0] ?? heroStates[0]
   const selectedHero = {
     ...selectedHeroBase,
+    ...gameState.heroes.upgradePreviews?.[selectedHeroBase.id],
     level: gameState.heroes.levels[selectedHeroBase.id] ?? selectedHeroBase.level,
     experience: gameState.heroes.experience?.[selectedHeroBase.id] ?? 0,
   }
@@ -143,6 +144,7 @@ function HeroHall({ tab }) {
       (aspect === 'All' || hero.aspect === aspect)
     ).map(hero => ({
       ...hero,
+      ...gameState.heroes.upgradePreviews?.[hero.id],
       level: gameState.heroes.levels[hero.id] ?? hero.level,
     }))
     return filtered.sort((a, b) => {
@@ -151,7 +153,7 @@ function HeroHall({ tab }) {
       if (sortBy === 'Primary stat') return b[b.primary.toLowerCase()] - a[a.primary.toLowerCase()]
       return a.name.localeCompare(b.name)
     })
-  }, [heroStates, ownedHeroIds, gameState.heroes.levels, search, rank, aspect, sortBy])
+  }, [heroStates, ownedHeroIds, gameState.heroes.levels, gameState.heroes.upgradePreviews, search, rank, aspect, sortBy])
 
   function updateSelected(patch) {
     setHeroStates(current => current.map(hero => hero.id === selectedHero.id
@@ -240,8 +242,8 @@ function HeroHall({ tab }) {
             skill={selectedHero.basicSkill}
             trackType={basicTrackKey}
             onPreviewNode={index => {
-              updateSelected(hero => ({ basicSkillUpgrades: [...(hero.basicSkillUpgrades ?? []), index] }))
-              addToast({ title: 'Basic Attack node previewed', description: 'This is a local UI preview only; no materials are consumed and the battle engine is unchanged.' })
+              dispatch({type:'hero/preview-upgrade',payload:{heroId:selectedHero.id,track:basicTrackKey,index}})
+              addToast({ title: 'Basic Attack node previewed', description: 'This preview is saved; no materials are consumed and the battle engine is unchanged.' })
             }}
           />
           <SkillUpgradeTrack
@@ -249,8 +251,8 @@ function HeroHall({ tab }) {
             skill={selectedHero.ultimateSkill}
             trackType={ultimateTrackKey}
             onPreviewNode={index => {
-              updateSelected(hero => ({ ultimateSkillUpgrades: [...(hero.ultimateSkillUpgrades ?? []), index] }))
-              addToast({ title: 'Ultimate node previewed', description: 'This is a local UI preview only; no materials are consumed and the battle engine is unchanged.' })
+              dispatch({type:'hero/preview-upgrade',payload:{heroId:selectedHero.id,track:ultimateTrackKey,index}})
+              addToast({ title: 'Ultimate node previewed', description: 'This preview is saved; no materials are consumed and the battle engine is unchanged.' })
             }}
           />
         </div>
@@ -293,7 +295,7 @@ function HeroHall({ tab }) {
           </div>
           <div className="breakthrough-track"><SectionHeading title="Breakthrough milestones" detail="A 10% base-stat increase at each milestone, as currently specified." />
             <BreakthroughStars count={selectedHero.breakthroughs}/>
-            <Button size="small" disabled={!canBreakthrough} onClick={() => { updateSelected(hero => ({ breakthroughs: hero.breakthroughs + 1 })); addToast({ title: 'Breakthrough preview applied', description: 'The next 10% base-stat milestone was recorded locally.' }) }}>Apply breakthrough preview</Button>
+            <Button size="small" disabled={!canBreakthrough} onClick={() => { dispatch({type:'hero/preview-breakthrough',payload:selectedHero.id}); addToast({ title: 'Breakthrough preview applied', description: 'The next 10% base-stat milestone was recorded locally.' }) }}>Apply breakthrough preview</Button>
           </div>
           <div className="hero-enhancement-track">
             <SectionHeading title="Hero enhancement" detail="Eight shared nodes in a fixed progression path. Two nodes unlock at each level gate." />
@@ -305,7 +307,7 @@ function HeroHall({ tab }) {
                   <span className="hero-enhancement-node__number">{index + 1}</span>
                   <div><strong>{node.name}</strong><p>{node.effect}</p><small>Unlocks at Level {node.level}</small></div>
                   <Button size="small" variant={unlocked ? 'quiet' : 'secondary'} disabled={unlocked || !available}
-                    onClick={() => { updateSelected(hero => ({ enhancements: [...hero.enhancements, index] })); addToast({ title: 'Enhancement unlocked', description: node.name + ' was added to this local hero preview.' }) }}>
+                    onClick={() => { dispatch({type:'hero/preview-upgrade',payload:{heroId:selectedHero.id,track:'enhancements',index}}); addToast({ title: 'Enhancement unlocked', description: node.name + ' was added to this saved hero preview.' }) }}>
                     {unlocked ? 'Unlocked' : 'Unlock'}
                   </Button>
                 </Paper>

@@ -1,6 +1,6 @@
 # Sprite audit — 2026-12-21
 
-Source: recursive GitHub tree of main at 52abf22913827b793cd11d60ee3c3d4f08a4849d (567 bundled image files), plus static review of actual Sprite consumers, dynamic paths, CSS and combat event mapping. Catalogue-only visibility is not gameplay usage. This is a static inventory, not browser runtime screenshot QA.
+Source: recursive GitHub tree of main at 52abf22913827b793cd11d60ee3c3d4f08a4849d (567 bundled image files), plus static review of actual Sprite consumers, dynamic paths, CSS and combat event mapping. Catalogue-only visibility is not gameplay usage. This is a static inventory, not browser runtime screenshot QA. Verified all 150 expected enemy files and all 50 canonical hero skill icon filenames against the actual repository tree: 200/200 present. The in-app Asset Catalogue now includes separate creature-view coverage counters.
 
 | Group | Files | Integration status |
 |---|---:|---|

@@ -1854,8 +1854,13 @@ export const roadmapSections = [
       },
       {
         "id": "hero-xp-curve",
-        "label": "Define XP thresholds, level stat gains, breakthroughs and apply them to combat",
+        "label": "Define XP thresholds, level stat gains, breakthrough costs and apply them to combat",
         "done": false
+      },
+      {
+        "id": "saved-upgrade-preview",
+        "label": "Persist sequential skill, enhancement and breakthrough preview nodes; show them in Profile",
+        "done": true
       },
       {
         "id": "profile-stat-formula",

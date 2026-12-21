@@ -41,6 +41,24 @@ export function normalizeGameState(savedState) {
     return [heroId, level]
   }))
 
+  const upgradePreviews = {}
+  for (const id of ownedHeroIds) {
+    const source = heroes.upgradePreviews?.[id]
+    if (!isRecord(source)) continue
+    const entry = {}
+    if (Number.isInteger(source.breakthroughs) && source.breakthroughs > 0) entry.breakthroughs = Math.min(10, Math.floor(levels[id] / 10), source.breakthroughs)
+    for (const track of ['enhancements','basicSkillUpgrades','ultimateSkillUpgrades']) {
+      if (!Array.isArray(source[track])) continue
+      const nodes=[]
+      for(let index=0;index<8;index++) {
+        if (!source[track].includes(index) || levels[id] < [40,40,60,60,80,80,100,100][index]) break
+        nodes.push(index)
+      }
+      if(nodes.length) entry[track]=nodes
+    }
+    if(Object.keys(entry).length) upgradePreviews[id]=entry
+  }
+
   const storedSanctuaryBuildings = Array.isArray(sanctuary.buildings) ? sanctuary.buildings : []
   const assignedWorkplaceHeroIds = new Set()
   const sanctuaryBuildingIds = [...new Set(buildingWorkspaceDefinitions.map(definition => definition.buildingId))]
@@ -187,7 +205,7 @@ export function normalizeGameState(savedState) {
     },
     resources: resourceState,
     acquiredResources: [...new Set([...(Array.isArray(savedState.acquiredResources)?savedState.acquiredResources.filter(key=>resourceCatalogue.some(item=>item.resourceKey===key)):[]),...resourceCatalogue.map(item=>item.resourceKey).filter(key=>resourceState[key]>0)])],
-    heroes: { ownedHeroIds, levels, experience: Object.fromEntries(ownedHeroIds.filter(id=>Number.isSafeInteger(heroes.experience?.[id]) && heroes.experience[id]>=0).map(id=>[id,heroes.experience[id]])) },
+    heroes: { ownedHeroIds, levels, upgradePreviews, experience: Object.fromEntries(ownedHeroIds.filter(id=>Number.isSafeInteger(heroes.experience?.[id]) && heroes.experience[id]>=0).map(id=>[id,heroes.experience[id]])) },
     teams: { activePresetId, presets: normalizedTeamPresets },
     gacha: normalizedGacha,
     campaign: {

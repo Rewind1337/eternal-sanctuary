@@ -86,6 +86,26 @@ function reduceGameState(state, action) {
       }
     }
 
+    case 'hero/preview-upgrade': {
+      const { heroId, track, index } = action.payload ?? {}
+      const allowed = ['enhancements','basicSkillUpgrades','ultimateSkillUpgrades']
+      if (!state.heroes.ownedHeroIds.includes(heroId) || !allowed.includes(track) || !Number.isInteger(index) || index < 0 || index >= 8) return state
+      const previous = state.heroes.upgradePreviews?.[heroId] ?? {}
+      const nodes = previous[track] ?? []
+      if (nodes.length !== index || state.heroes.levels[heroId] < [40,40,60,60,80,80,100,100][index]) return state
+      return { ...state, heroes: { ...state.heroes, upgradePreviews: { ...state.heroes.upgradePreviews, [heroId]: { ...previous, [track]: [...nodes,index] } } } }
+    }
+
+    case 'hero/preview-breakthrough': {
+      const heroId = action.payload
+      const level = state.heroes.levels[heroId]
+      if (!state.heroes.ownedHeroIds.includes(heroId) || !level || level % 10 !== 0) return state
+      const previous = state.heroes.upgradePreviews?.[heroId] ?? {}
+      const count = previous.breakthroughs ?? 0
+      if (count >= level / 10) return state
+      return { ...state, heroes: { ...state.heroes, upgradePreviews: { ...state.heroes.upgradePreviews, [heroId]: { ...previous, breakthroughs: count+1 } } } }
+    }
+
     case 'hero/set-level': {
       const { heroId, level } = action.payload ?? {}
       if (!state.heroes.ownedHeroIds.includes(heroId) || !Number.isInteger(level)) return state
