@@ -10,7 +10,7 @@ import TutorialGuide from './components/TutorialGuide.jsx'
 import './Playground.scss'
 
 function Playground() {
-  const { dispatch } = useGame()
+  const { state, dispatch } = useGame()
   const [isDeveloperToolsOpen, setIsDeveloperToolsOpen] = useState(false)
   const [scenarioRevision, setScenarioRevision] = useState(0)
   const [isRoadmapOpen, setIsRoadmapOpen] = useState(false)
@@ -51,7 +51,7 @@ function Playground() {
         />
       </main>
 
-      <TutorialGuide key={scenarioRevision}/>
+      {state.playground.scenario !== 'fresh' && <TutorialGuide key={scenarioRevision}/>}
       {isDeveloperToolsOpen && <DeveloperTools onClose={() => setIsDeveloperToolsOpen(false)} onLoadScenario={loadScenario}/>}
       {isCombatLabOpen && <CombatLab onClose={() => setIsCombatLabOpen(false)}/>}
       {isAssetsOpen && <AssetCatalogue onClose={() => setIsAssetsOpen(false)}/>}
