@@ -169,12 +169,12 @@ export const roadmapSections = [
       {
         "id": "panorama-art",
         "label": "Replace CSS scenery with one panorama image",
-        "done": false
+        "done": true
       },
       {
         "id": "building-art",
         "label": "Replace orb placeholders with building sprites",
-        "done": false
+        "done": true
       },
       {
         "id": "camera-polish",
@@ -1350,125 +1350,189 @@ export const roadmapSections = [
         "done": false
       }
     ]
+  },
+  {
+    "id": "sprite-integration",
+    "title": "Artwork and visual polish",
+    "description": "Integrate the canonical artwork library and replace prototype placeholders.",
+    "items": [
+      {
+        "id": "shared-sprites",
+        "label": "Shared sprite resolver and fallback icons",
+        "done": true
+      },
+      {
+        "id": "town-art",
+        "label": "Town panorama and building artwork",
+        "done": true
+      },
+      {
+        "id": "hero-art",
+        "label": "Hero roster and overview artwork",
+        "done": true
+      },
+      {
+        "id": "branding",
+        "label": "Application icon and favicon",
+        "done": true
+      },
+      {
+        "id": "modal-layer",
+        "label": "Portal-based modal layering and fantasy frame",
+        "done": true
+      },
+      {
+        "id": "summon-art",
+        "label": "Summoning banner and reveal artwork",
+        "done": false
+      },
+      {
+        "id": "combat-art",
+        "label": "Combat side sprites, battlefields and status icons",
+        "done": false
+      },
+      {
+        "id": "inventory-art",
+        "label": "All resource, equipment slot and inventory artwork",
+        "done": false
+      },
+      {
+        "id": "visual-qa",
+        "label": "Responsive visual QA and asset coverage audit",
+        "done": false
+      },
+      {
+        "id": "hero-layout",
+        "label": "Bound full hero artwork and improve overview contrast and skill cards",
+        "done": true
+      },
+      {
+        "id": "asset-audit",
+        "label": "Verify all skill, stat, status and resource mappings against asset filenames",
+        "done": false
+      },
+      {
+        "id": "hero-selector",
+        "label": "Tall illustrated roster cards and persistent hero selector",
+        "done": false
+      },
+      {
+        "id": "upgrade-gates",
+        "label": "Four paired skill upgrade groups with level gates",
+        "done": false
+      },
+      {
+        "id": "battle-regions",
+        "label": "Region-selected battlefield backgrounds and floating combat HUD",
+        "done": false
+      },
+      {
+        "id": "reaction-visuals",
+        "label": "Timed status icons and floating reaction animations",
+        "done": false
+      },
+      {
+        "id": "inventory-views",
+        "label": "Illustrated grid/list inventory with rarity and Aspect accents",
+        "done": true
+      },
+      {
+        "id": "summon-reveal",
+        "label": "Skippable animated reveals and multi-summon summary",
+        "done": false
+      },
+      {
+        "id": "building-layouts",
+        "label": "Compact headers and content-sized building modals",
+        "done": false
+      },
+      {
+        "id": "building-accents",
+        "label": "Shared ornate frames and building-specific accents",
+        "done": false
+      },
+      {
+        "id": "town-camera",
+        "label": "Manual zoom and smooth building focus",
+        "done": false
+      },
+      {
+        "id": "asset-catalogue",
+        "label": "Developer asset catalogue",
+        "done": false
+      },
+      {
+        "id": "responsive-qa",
+        "label": "Normal zoom, ultrawide, keyboard and reduced-motion testing",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "ui-consolidation",
+    "title": "UI consolidation and reward presentation",
+    "description": "Shared primitives and remaining integration checks.",
+    "items": [
+      {
+        "id": "design-tokens",
+        "label": "Shared Aspect, rank, rarity and surface tokens",
+        "done": true
+      },
+      {
+        "id": "token-migration",
+        "label": "Migrate remaining legacy styles to shared tokens",
+        "done": false
+      },
+      {
+        "id": "resource-catalogue",
+        "label": "Shared resource catalogue and tier resolution",
+        "done": true
+      },
+      {
+        "id": "item-slot",
+        "label": "Reusable illustrated ItemSlot and item tooltip",
+        "done": true
+      },
+      {
+        "id": "reward-items",
+        "label": "Shared reward groups in campaign, expedition board and duplicate summons",
+        "done": true
+      },
+      {
+        "id": "reward-delivery",
+        "label": "Finalize reward quantities and connect delivery",
+        "done": false
+      },
+      {
+        "id": "panel-migration",
+        "label": "Migrate remaining legacy panels to shared surfaces",
+        "done": false
+      },
+      {
+        "id": "stylesheet-dedup",
+        "label": "Full stylesheet deduplication and cascade audit",
+        "done": false
+      },
+      {
+        "id": "decorative-separator",
+        "label": "Shared decorative separator",
+        "done": true
+      },
+      {
+        "id": "battlefield-alignment",
+        "label": "Align Verdant formation anchors and independent combat HUD",
+        "done": true
+      },
+      {
+        "id": "battlefield-qa",
+        "label": "Verify sprite padding, HUD overlap and all five battlefield layouts",
+        "done": false
+      },
+      {
+        "id": "build-regression",
+        "label": "Run build, lint and responsive regression checks",
+        "done": false
+      }
+    ]
   }
-,
-  {
-  "id": "sprite-integration",
-  "title": "Artwork and visual polish",
-  "description": "Integrate the canonical artwork library and replace prototype placeholders.",
-  "items": [
-    {
-      "id": "shared-sprites",
-      "label": "Shared sprite resolver and fallback icons",
-      "done": true
-    },
-    {
-      "id": "town-art",
-      "label": "Town panorama and building artwork",
-      "done": true
-    },
-    {
-      "id": "hero-art",
-      "label": "Hero roster and overview artwork",
-      "done": true
-    },
-    {
-      "id": "branding",
-      "label": "Application icon and favicon",
-      "done": true
-    },
-    {
-      "id": "modal-layer",
-      "label": "Portal-based modal layering and fantasy frame",
-      "done": true
-    },
-    {
-      "id": "summon-art",
-      "label": "Summoning banner and reveal artwork",
-      "done": false
-    },
-    {
-      "id": "combat-art",
-      "label": "Combat side sprites, battlefields and status icons",
-      "done": false
-    },
-    {
-      "id": "inventory-art",
-      "label": "All resource, equipment slot and inventory artwork",
-      "done": false
-    },
-    {
-      "id": "visual-qa",
-      "label": "Responsive visual QA and asset coverage audit",
-      "done": false
-    },
-
-  {
-    "id": "hero-layout",
-    "label": "Bound full hero artwork and improve overview contrast and skill cards",
-    "done": false
-  },
-  {
-    "id": "asset-audit",
-    "label": "Verify all skill, stat, status and resource mappings against asset filenames",
-    "done": false
-  },
-  {
-    "id": "hero-selector",
-    "label": "Tall illustrated roster cards and persistent hero selector",
-    "done": false
-  },
-  {
-    "id": "upgrade-gates",
-    "label": "Four paired skill upgrade groups with level gates",
-    "done": false
-  },
-  {
-    "id": "battle-regions",
-    "label": "Region-selected battlefield backgrounds and floating combat HUD",
-    "done": false
-  },
-  {
-    "id": "reaction-visuals",
-    "label": "Timed status icons and floating reaction animations",
-    "done": false
-  },
-  {
-    "id": "inventory-views",
-    "label": "Illustrated grid/list inventory with rarity and Aspect accents",
-    "done": false
-  },
-  {
-    "id": "summon-reveal",
-    "label": "Skippable animated reveals and multi-summon summary",
-    "done": false
-  },
-  {
-    "id": "building-layouts",
-    "label": "Compact headers and content-sized building modals",
-    "done": false
-  },
-  {
-    "id": "building-accents",
-    "label": "Shared ornate frames and building-specific accents",
-    "done": false
-  },
-  {
-    "id": "town-camera",
-    "label": "Manual zoom and smooth building focus",
-    "done": false
-  },
-  {
-    "id": "asset-catalogue",
-    "label": "Developer asset catalogue",
-    "done": false
-  },
-  {
-    "id": "responsive-qa",
-    "label": "Normal zoom, ultrawide, keyboard and reduced-motion testing",
-    "done": false
-  }
-
-  ]
-}
 ]
