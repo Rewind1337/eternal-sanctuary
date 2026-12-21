@@ -1,3 +1,4 @@
+import { deriveHeroStats, xpRequired } from '../../game/data/progression.js'
 import { enhancementNodes } from '../data/heroUpgradePresentation.js'
 import { RosterHeroCard, HeroSkillCard } from './HeroPresentation.jsx'
 import SummonReveal, { SummonResultCard } from './SummonReveal.jsx'
@@ -122,7 +123,7 @@ function HeroHall({ tab }) {
   const ownedHeroStates = heroStates.filter(hero => ownedHeroIds.includes(hero.id))
   const selectedHeroBase = ownedHeroStates.find(hero => hero.id === selectedId) ?? ownedHeroStates[0] ?? heroStates[0]
   const selectedHero = {
-    ...selectedHeroBase,
+    ...deriveHeroStats(selectedHeroBase, gameState.heroes.levels[selectedHeroBase.id] ?? 1, gameState.heroes.upgradePreviews?.[selectedHeroBase.id]),
     ...gameState.heroes.upgradePreviews?.[selectedHeroBase.id],
     level: gameState.heroes.levels[selectedHeroBase.id] ?? selectedHeroBase.level,
     experience: gameState.heroes.experience?.[selectedHeroBase.id] ?? 0,
@@ -130,9 +131,9 @@ function HeroHall({ tab }) {
   const ranks = ['All', 'C', 'B', 'A', 'S']
   const aspects = ['All', 'Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant']
   const experienceItems = [
-    { name: 'Experience Wisp', value: 1, resource: 'experienceWisp' },
-    { name: 'Experience Tome', value: 25, resource: 'experienceTome' },
-    { name: 'Experience Codex', value: 625, resource: 'experienceCodex' },
+    { name: 'Experience Wisp', value: 100, resource: 'experienceWisp' },
+    { name: 'Experience Tome', value: 2500, resource: 'experienceTome' },
+    { name: 'Experience Codex', value: 62500, resource: 'experienceCodex' },
   ].map(item => ({ ...item, stock: gameState.resources[item.resource] }))
   const equipmentSlots = ['Weapon', 'Armour', 'Accessory', 'Relic']
 
@@ -263,14 +264,14 @@ function HeroHall({ tab }) {
         <SectionHeading title="Training and progression" detail="Current preview ceiling 100 · breakthroughs every ten levels · all heroes can reach S Rank." />
         <Paper tone="ornate" className="building-detail-card hero-aspect-surface" data-aspect={selectedHero.aspect.toLowerCase()}>
           <CompactHero hero={selectedHero}/>
-          <div className="building-stat-grid"><StatCard label="Experience stored" value={selectedHero.experience.toLocaleString()} icon={<Sparkles size={16} />} /><StatCard label="Breakthroughs" value={selectedHero.breakthroughs + ' / 10'} icon={<ArrowUpRight size={16} />} /></div>
+          <div className="building-stat-grid"><StatCard label="Experience toward next level" value={selectedHero.experience.toLocaleString()+" / "+xpRequired(selectedHero.level).toLocaleString()} icon={<Sparkles size={16} />} /><StatCard label="Breakthroughs" value={selectedHero.breakthroughs + ' / 10'} icon={<ArrowUpRight size={16} />} /></div>
           <div className="training-controls">
             <label className="building-field">Experience item<select value={trainingItem} onChange={event => setTrainingItem(event.target.value)}>{experienceItems.map(entry => <option key={entry.name}>{entry.name}</option>)}</select></label>
             <div className="training-item-preview"><Sprite name={resources.find(resource=>resource.resourceKey===item.resource)?.sprite??"resources:experience-wisp"} size={40}/><strong>+{item.value.toLocaleString()} XP</strong><small>Available: {item.stock}</small></div>
-            <Button disabled={item.stock < 1 || selectedHero.level >= 100 || !ownedHeroIds.includes(selectedHero.id)} onClick={() => { dispatch({type:'hero/use-experience',payload:{heroId:selectedHero.id,resource:item.resource}}); addToast({ title: item.name + ' used', description: selectedHero.name + ' received ' + item.value.toLocaleString() + ' stored XP.' }) }}>Use {item.name}</Button>
+            <Button disabled={item.stock < 1 || selectedHero.level >= Math.min(100, (selectedHero.breakthroughs+1)*10) || !ownedHeroIds.includes(selectedHero.id)} onClick={() => { dispatch({type:'hero/use-experience',payload:{heroId:selectedHero.id,resource:item.resource}}); addToast({ title: item.name + ' used', description: selectedHero.name + ' used an experience item.' }) }}>Use {item.name}</Button>
           </div>
           <div className="training-controls">
-            <div><span className="building-eyebrow">LEVEL PREVIEW</span><p className="building-note">The exact XP curve is still being finalized; this previews level progression.</p></div>
+            <div><span className="building-eyebrow">LEVEL PREVIEW</span><p className="building-note">Experience items now level heroes automatically. Developer level controls remain for testing.</p></div>
             <Button disabled={selectedHero.level >= 100 || !ownedHeroIds.includes(selectedHero.id)} onClick={() => {
               const nextLevel = Math.min(100, selectedHero.level + 1)
               dispatch({ type: 'hero/set-level', payload: { heroId: selectedHero.id, level: nextLevel } })
