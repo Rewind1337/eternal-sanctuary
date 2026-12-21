@@ -84,7 +84,7 @@ The in-app roadmap is data-driven by `src/playground/data/roadmap.js`. Each entr
 | Town navigation | Drag-pan panorama, ten building markers, Quest Board and floating widgets. | Replace free drag with the intended camera zones and focus transitions; add final town and building art when requested assets are ready. |
 | Building entry | Select an unlocked marker, open a 95%-viewport modal, choose a building tab, close via backdrop / close button / Escape. | Add focus restoration and verify all internal screens remain usable at narrow viewport sizes. |
 | Workforce | Sanctuary overview → building tab → workspace → owned-hero assignment; assignment changes are saved. | Connect building-level upgrades that unlock additional slots, ideal-workplace modifiers, real production and the final combat-availability rule. |
-| Hero management | Roster → Overview → Skills / Training / Equipment / Teams / Showcase / Workspaces. | Persist experience, promotion, breakthroughs, enhancement nodes, skill-node purchases and equipment; recalculate final stats from all sources. |
+| Hero management | Roster → Overview → Skills / Training / Equipment / Teams / Workspaces; Showcase in Profile. | Persist experience, promotion, breakthroughs, enhancement nodes, skill-node purchases and equipment; recalculate final stats from all sources. |
 | Summoning | Introduction Banner → single / ten-pull → results → ownership, duplicate counts and history. | Connect summon currency costs and duplicate Hero Shard awards; make the tutorial distribute its pulls; add final presentation assets as they become available. |
 | Inventory and resources | HUD widgets and category-filtered item list are connected to core resource balances; some item actions are preview-only. | Unify every resource and equipment item with the same inventory model; connect all spending / reward transactions and quantities. |
 | Building activities | Forge, Conservatory, Harbour, Archive, Laboratory, Spirit Sanctuary and Shrine screens have first-pass interactions. | Persist their inventories, timers, selected outputs, harvest stock, companions and exchange results; connect them to the shared resource economy. |
@@ -145,3 +145,16 @@ Completed prototype work:
 - Basic and Ultimate skill tracks, hero enhancements and breakthrough previews now persist, and Profile shows the same saved preview nodes. Actual upgrades, materials, stat gains and combat effects remain unconnected. Profile sanctuary age now derives from a saved account creation date; old accounts approximate it from their previous stored day count. Total power is explicitly labelled preview until a formula is agreed.
 
 Next: configure hero XP thresholds, explicit per-level gains, breakthrough formulas, real account power/age/XP, permanent upgrade purchase rules and combat effects, actual quest progress and rewards, expedition energy and rewards, companion acquisition, authored stage scaling, Boss challenges, and browser layout QA. Do not mark the remaining mechanics complete simply because their UI is present.
+
+## Eight-screenshot UI and combat presentation follow-up
+
+- [x] Reuse one summon-result component for the fullscreen reveal and latest results: ten cards across at wide desktop sizes, responsive five/two columns, existing full art, Aspect/attribute/rank sprites, rank glow and new/duplicate indicators.
+- [x] Use the shared Hero Hall roster card in summoning pool, history and discovered Archive entries; retain unknown silhouettes and history metadata.
+- [x] Share Overview skill cards with Skills, tint hero headers subtly, compress Training and show all eight enhancement nodes horizontally on wide screens.
+- [x] Profile showcase displays both skill artworks and three eight-orb paths; individual focusable tooltips describe the saved preview, level requirement and effect.
+- [x] Measure all 150 existing hero/creature combat poses; normalize visible height and lower-silhouette anchoring, mirror the anchor for opponents, and separate HUD layers from moving art.
+- [x] Add geometry regression tests for all canonical units, both rows and facing directions; see [sprite audit](sprite-audit.md).
+- [ ] Browser QA: desktop and narrow ten-pull layout, training, shared roster surfaces and showcase tooltips; compare all pose transitions and HUD overlap in live combat, including broad creatures and bosses.
+- [ ] Tune manual support-point overrides if needed after visual review. Future Ultimate poses require regenerating metadata; do not generate artwork in this pass.
+
+All upgrade effects, resource costs, summon rates, combat mechanics and unlock rules remain unchanged.

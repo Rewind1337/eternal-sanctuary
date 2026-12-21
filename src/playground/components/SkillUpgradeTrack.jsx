@@ -3,22 +3,15 @@ import { ArrowUpRight, Lock, Check } from 'lucide-react'
 import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
 import Badge from '../../components/Badge.jsx'
+import { getUpgradeNode, upgradeLevels } from '../data/heroUpgradePresentation.js'
 import './SkillUpgradeTrack.scss'
-
-const nodeLevels = [40, 40, 60, 60, 80, 80, 100, 100]
-
-function getNodeDescription(index, trackType) {
-  if (index % 2 === 0) return 'Increase the skill’s numerical coefficient; exact value to be balanced.'
-  return trackType === 'basicSkillUpgrades' ? 'Improve the Basic Attack effect, status, duration or targeting.' : 'Improve the Ultimate effect, status, duration or targeting.'
-
-}
 
 function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
   const unlockedNodes = useMemo(() => hero[trackType] ?? [], [hero, trackType])
   const isBasic = trackType === 'basicSkillUpgrades'
 
   return (
-    <Paper tone="soft" className={"skill-upgrade-track skill-upgrade-track--" + hero.aspect.toLowerCase()}>
+    <Paper tone="soft" className={"skill-upgrade-track hero-aspect-surface skill-upgrade-track--" + hero.aspect.toLowerCase()} data-aspect={hero.aspect.toLowerCase()}>
       <div className="skill-upgrade-track__header">
         <div>
           <span className="building-eyebrow">{isBasic ? 'BASIC ATTACK' : 'ULTIMATE'} · DEVELOPMENT TRACK</span>
@@ -28,12 +21,12 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
         <Badge>{unlockedNodes.length} / 8 previewed</Badge>
       </div>
       <div className="skill-upgrade-track__grid">
-        {nodeLevels.map((level, index) => {
+        {upgradeLevels.map((level, index) => {
           const unlocked = unlockedNodes.includes(index)
           const available = hero.level >= level && (index === 0 || unlockedNodes.includes(index - 1))
           return (
             <div className={[
-              'skill-upgrade-node',
+              'skill-upgrade-node hero-overview-skill',
               unlocked ? 'is-previewed' : '',
               available && !unlocked ? 'is-available' : '',
             ].filter(Boolean).join(' ')} key={index}>
@@ -42,7 +35,7 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
                 {unlocked ? <Check size={13} /> : available ? <ArrowUpRight size={13} /> : <Lock size={12} />}
               </div>
               <strong>{index % 2 === 0 ? 'Coefficient' : 'Skill effect'}</strong>
-              <p>{getNodeDescription(index, trackType)}</p>
+              <p>{getUpgradeNode(trackType,index).effect}</p>
               <small>LEVEL {level}</small>
               <Button
                 size="small"

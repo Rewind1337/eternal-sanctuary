@@ -7,6 +7,20 @@ import { demoHeroes } from '../data/demoHeroes.js'
 import { duplicateShardAmount } from '../../game/data/rewardPolicies.js'
 import './SummonReveal.scss'
 
+export function SummonResultCard({result}) {
+  const hero=demoHeroes.find(entry=>entry.id===result.heroId)
+  return <article data-rank={result.rank} className="summon-reveal__card">
+    <div className="summon-reveal__art"><Sprite name={'heroes:'+result.heroId+'/'+result.heroId+'_full'} size="100%"/></div>
+    <div className="summon-reveal__icons">
+      <Sprite name={'aspects:'+result.aspect} size={28} title={result.aspect}/>
+      {hero && <Sprite name={'attributes:'+hero.primary} size={28} title={hero.primary}/>}
+      <Sprite name={'ranks:'+result.rank} size={30} title={result.rank+' Rank'}/>
+    </div>
+    <strong>{result.name}</strong><small>{result.title}</small>
+    <div className="summon-reveal__outcome">{result.isNew ? <span>New hero</span> : <><HeroFragment hero={hero} amount={duplicateShardAmount(result.heroId) ?? 'TBD'} size={46}/><small>Duplicate</small></>}</div>
+  </article>
+}
+
 export default function SummonReveal({ results, onClose }) {
   const [revealed, setRevealed] = useState(() => {
     try { return Boolean(JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings') ?? '{}').reducedMotion) || window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return window.matchMedia('(prefers-reduced-motion: reduce)').matches }
@@ -21,12 +35,7 @@ export default function SummonReveal({ results, onClose }) {
     <div className="summon-reveal" data-rank={highest}>
       {!revealed ? <><div className="summon-reveal__portal"><Sprite name="buildings:summoning-hall" size={180}/></div><h2 className="font-accent">The sanctuary calls…</h2><Button variant="secondary" onClick={() => setRevealed(true)}>Skip animation</Button></> : <>
         <h2 className="font-accent">{results.filter(result => result.isNew).length} new heroes · {results.length} summons</h2>
-        <div className="summon-reveal__grid">{results.map(result => <article key={result.id} data-rank={result.rank} className="summon-reveal__card">
-          <Sprite name={'heroes:'+result.heroId+'/'+result.heroId+'_full'} size={148}/>
-          <Sprite name={'ranks:'+result.rank} size={36}/>
-          <strong>{result.name}</strong><small>{result.rank} · {result.aspect}</small>
-          {result.isNew ? <span>New hero</span> : <HeroFragment hero={demoHeroes.find(hero => hero.id === result.heroId)} amount={duplicateShardAmount(result.heroId) ?? 'TBD'} size={46}/>}
-        </article>)}</div><Button onClick={onClose}>Continue</Button>
+        <div className="summon-reveal__grid" data-multi={results.length>1}>{results.map(result=><SummonResultCard key={result.id} result={result}/>)}</div><Button onClick={onClose}>Continue</Button>
       </>}
     </div>
   </Modal>

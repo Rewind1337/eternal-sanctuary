@@ -44,3 +44,10 @@ Source: recursive GitHub tree of main at 52abf22913827b793cd11d60ee3c3d4f08a4849
 - Optional only after mechanics/art requirements are approved: unique event/banner images, dedicated Elite/Boss ultimate poses, location thumbnails, and new material or equipment designs. Do not generate any hatching imagery, generic UI, duplicate hero fragments, crop or enemy sheets.
 
 See prompting.txt for detailed prompts. Counts refer to files/output assets, not generator calls. Verify composition and facing in a browser before marking visual QA complete.
+
+
+## Combat pose geometry follow-up
+
+Measured the actual alpha bounds of all 150 combat poses (25 heroes and 25 creatures, three poses each). The old fixed-slot contain scaling independently fitted each image canvas, including transparent padding: in the front row, 50 of the 100 non-idle poses changed visible height by over 10%, and 29 changed by over 25%. Abyssfang recoil reached 2.21 times idle height; Rook hurt 1.59 times. Maelis idle occupies only 241 of its 635 canvas pixels horizontally, while its attack occupies 623; different aspect ratios and padding led to visibly inconsistent sizes. The old unit-level depth stacking context also placed HUDs behind later foreground artwork.
+
+The renderer now sizes each pose against the idle visible height, preserves image aspect ratio, aligns the bottom visible extent and uses a lower-silhouette weighted support point (mirrored for enemies). Moving art/effects and fixed HUD/numbers have independent depth layers. The support point is an automated heuristic, not a hand-authored anatomical foot anchor; live visual QA and any manual overrides remain open. No source artwork was modified. Run `python scripts/audit-combat-sprites.py src/assets > src/playground/combat/spriteMetrics.js` with Pillow when replacing or adding poses. Geometry tests cover all 50 units and both rows/facings. Unmeasured future poses retain the existing fallback rendering until the metadata is regenerated.

@@ -9,6 +9,7 @@ import { Sprite, getSpriteUrl, enemySpriteKey } from '../../data/spriteDatabase.
 import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
 import { createRosterEncounter, summarizeCombat } from '../../game/combat/battleSession.js'
 import { advancePlaybackPhase, createPlaybackState, currentPlaybackFrame, playbackDuration, tickPlayback, visualEffectForEvent } from '../combat/combatPlayback.js'
+import { getCombatPoseGeometry } from '../combat/spriteGeometry.js'
 import { rosterSpriteId } from '../combat/skillPresentation.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
@@ -76,24 +77,34 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
   const ultimate = idle+'_ultimate'
   const pose = hit ? idle+(unit.classification ? '_recoil' : '_hurt') : acting && frame.skill.skillSlot === 'ultimate' && getSpriteUrl(group,ultimate) ? ultimate : idle+'_attack'
   const art = (hit || acting) && getSpriteUrl(group,pose) ? pose : idle
+  const geometry = getCombatPoseGeometry(group+'/'+idle,group+'/'+art,{rear:index>=2,mirrored:side==='enemy'})
+  const artStyle = geometry ? {width:geometry.width+'cqw',height:geometry.height+'cqw',left:'calc(50% - '+Math.abs(geometry.offsetX)+'cqw)',bottom:geometry.offsetBottom+'cqw'} : undefined
   const effects = [...new Set(events.filter(event => event.targetId === unit.id).map(event => visualEffectForEvent(event,frame.profile,frame.area)).filter(Boolean))]
   const effectOpacity = reducedMotion ? .65 : Math.max(.18,Math.sin(Math.PI * progress))
   const healthTitle = 'Health ' + format(unit.health) + ' / ' + format(unit.maxHealth) + ' · Shield ' + format(unit.shield)
   const gaugeTitle = unit.hasUltimateGauge ? 'Ultimate ' + unit.gauge + ' / 100' : 'No Ultimate'
-  return <div className={'battle-unit battle-unit--'+side} style={{left:x+'%',top:y+'%',zIndex:Math.round(y)}} tabIndex={0} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle} data-aspect={unit.aspect.toLowerCase()} data-row={index < 2 ? 'front' : 'rear'} data-defeated={unit.health <= 0} data-hit={hit}>
+  const position = {left:x+'%',top:y+'%'}
+  const common = {'data-aspect':unit.aspect.toLowerCase(),'data-row':index < 2 ? 'front' : 'rear','data-defeated':unit.health <= 0,'data-hit':hit}
+  return <>
+    <div className={'battle-unit battle-unit--'+side+' battle-unit--visual'} style={{...position,zIndex:Math.round(y)}} {...common} aria-hidden="true">
+      <div className="battle-unit__art" style={{transform:'translate('+moveX+'cqw,'+moveY+'cqw)'}} data-acting={acting}>
+        <Sprite name={group+':'+art} size="100%" className={geometry?'battle-pose-normalized':undefined} style={artStyle}/>
+      </div>
+    {effects.map((effect,i) => <div key={effect} className="battle-unit__effect" style={{opacity:effectOpacity*(i ? .75 : 1),transform:'scale('+(reducedMotion ? 1 : .85+progress*.25)+')'}}><Sprite name={"combat-effects:"+effect} size="100%"/></div>)}
+    </div>
+    <div className={'battle-unit battle-unit--'+side+' battle-unit--overlay'} style={{...position,zIndex:200+Math.round(y)}} {...common} tabIndex={unit.health>0?0:undefined} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle}>
     <div className="battle-unit__hud">
       <strong className="battle-unit__name">{unit.name}</strong>
       <meter className="battle-unit__health" min={0} max={unit.maxHealth} value={unit.health} aria-label="Health" title={healthTitle}/>
       {unit.hasUltimateGauge && <meter className="battle-unit__gauge" min={0} max={100} value={unit.gauge} aria-label="Ultimate gauge" title={gaugeTitle}/>}
       <div className="battle-unit__statuses">{unit.statuses.map(({id: status, turnsRemaining}) => <span key={status} title={status+' · '+turnsRemaining+' turn(s)'} aria-label={status+' · '+turnsRemaining+' turn(s)'}>{getSpriteUrl('status-icons',status) ? <Sprite name={'status-icons:'+status} size={20}/> : <b className="battle-status-letter">{status.slice(0,2)}</b>}<small>{turnsRemaining}</small></span>)}</div>
     </div>
-    <div className="battle-unit__art" style={{transform:'translate('+moveX+'cqw,'+moveY+'cqw)'}} data-acting={acting}><Sprite name={group+':'+art} size="100%"/></div>
-    {effects.map((effect,i) => <div key={effect} className="battle-unit__effect" style={{opacity:effectOpacity*(i ? .75 : 1),transform:'scale('+(reducedMotion ? 1 : .85+progress*.25)+')'}}><Sprite name={"combat-effects:"+effect} size="100%"/></div>)}
     {(feedback.length > 0 || reactions.length > 0) && <div className="battle-unit__numbers" style={{transform:'translate(-50%,'+(reducedMotion ? 0 : -progress*22)+'px)'}} aria-hidden="true">
       {reactions.map((event,i) => <span className="battle-unit__reaction" key={'reaction-'+i}>{event.reaction}</span>)}
       {feedback.map((event,i) => <strong key={i} data-kind={event.type} data-critical={event.critical || false}>{event.type === 'damage' ? '−' : '+'}{format(event.amount)}{event.critical ? '!' : ''}</strong>)}
     </div>}
-  </div>
+    </div>
+  </>
 }
 
 function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }) {
@@ -181,3 +192,4 @@ export default function BattlePreview(props) {
   }, [onExit])
   return createPortal(<main className="battle-screen" aria-label="Campaign combat"><BattleContent {...props}/></main>,document.body)
 }
+

@@ -262,3 +262,7 @@
 .profile-modal__avatar-options small {color:var(--text-muted);font-size:11px;}
 
 .profile-modal__showcase>.hero-card{flex:0 0 145px;max-width:145px}.profile-modal__showcase-copy{flex:1}.profile-upgrade{display:grid;gap:4px;margin-top:8px}.profile-upgrade progress{width:100%;accent-color:var(--accent-gold)}
+
+.profile-modal__showcase {align-items:start;}
+.profile-modal__showcase-copy {min-width:0;}
+@media(max-width:560px){.profile-modal__showcase{flex-direction:column;align-items:center;}.profile-modal__showcase-copy{width:100%;}.profile-modal__showcase>.hero-card{flex:auto;}}

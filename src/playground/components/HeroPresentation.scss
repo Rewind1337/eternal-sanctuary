@@ -12,3 +12,25 @@
 .hero-fragment__layer{position:absolute;inset:0;pointer-events:none;}
 .hero-fragment__portrait{position:absolute;inset:16%;width:68%;height:68%;object-fit:contain;border-radius:50%;}
 .hero-fragment__amount{position:absolute;bottom:0;right:0;z-index:4;border:1px solid var(--aspect-color);border-radius:4px;background:var(--surface-deep);padding:2px 5px;color:var(--text-primary);font-size:10px;font-weight:700;}
+
+/* Common hero identity surface across Overview, Skills, Training and profile. */
+.hero-aspect-surface, .compact-hero {
+  --hero-aspect: var(--aspect-color, #92a9ba);
+  --hero-aspect-soft: color-mix(in srgb,var(--hero-aspect) 12%,transparent);
+}
+.compact-hero {background:linear-gradient(135deg,var(--hero-aspect-soft),#142031 65%);border-color:color-mix(in srgb,var(--hero-aspect) 35%,transparent);}
+.hero-card .hero-card__portrait {width:96px;height:96px;max-width:100%;aspect-ratio:1;overflow:hidden;}
+.hero-card {min-width:0;}
+.hero-upgrade-summary {display:grid;gap:10px;margin-top:8px;}
+.hero-upgrade-summary__row {display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:10px;}
+.hero-upgrade-summary__icon {display:grid;place-items:center;width:44px;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--aspect-color) 40%,transparent);border-radius:8px;background:#142031;cursor:help;}
+.hero-upgrade-summary__heading {display:flex;align-items:center;gap:8px;justify-content:space-between;margin-bottom:5px;}
+.hero-upgrade-summary__orbs {display:grid;grid-template-columns:repeat(8,minmax(0,32px));gap:4px;}
+.hero-upgrade-summary__orbs>.ui-tooltip {width:100%;}
+.hero-upgrade-orb {display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;border:1px solid #6c7d8f88;background:#101b29;color:#aab8c7;cursor:help;font-size:11px;}
+.hero-upgrade-summary .hero-upgrade-orb[data-status="previewed"] {background:radial-gradient(circle at 30% 25%,var(--aspect-color),var(--aspect-dark));border-color:var(--aspect-color);color:#fff;font-weight:bold;}
+.hero-upgrade-summary .hero-upgrade-orb[data-status="available"] {border-color:var(--aspect-color);color:var(--aspect-color);}
+.hero-upgrade-summary .ui-tooltip__content p {margin:5px 0;}
+.hero-upgrade-orb:focus-visible,.hero-upgrade-summary__icon:focus-visible{outline:2px solid var(--accent-gold);outline-offset:2px;}
+
+.hero-upgrade-summary__description {display:block;margin:4px 0;}

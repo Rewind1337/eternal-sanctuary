@@ -1,4 +1,7 @@
 import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
+import Paper from '../../components/Paper.jsx'
+import Tooltip from '../../components/Tooltip.jsx'
+import { getUpgradeNode } from '../data/heroUpgradePresentation.js'
 import IconOrb from '../../components/IconOrb.jsx'
 import './HeroPresentation.scss'
 
@@ -27,7 +30,7 @@ export function BreakthroughStars({count=0}) {
   })}</div>
 }
 export function CompactHero({hero}) {
-  return <div className={'compact-hero aspect-'+hero.aspect.toLowerCase()} style={{'--preview-art':`url(${getSpriteUrl('background','hero-preview/'+hero.aspect.toLowerCase())})`}}><span className={'hero-card__portrait aspect-'+hero.aspect.toLowerCase()}><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size="100%"/></span><div><strong>{hero.name}</strong><small>{hero.title} · Lv. {hero.level}</small><BreakthroughStars count={hero.breakthroughs}/></div><Sprite name={'aspects:'+hero.aspect} size={30}/><Sprite name={'ranks:'+hero.rank} size={30}/></div>
+  return <div className={'compact-hero aspect-'+hero.aspect.toLowerCase()} ><span className={'hero-card__portrait aspect-'+hero.aspect.toLowerCase()}><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size="100%"/></span><div><strong>{hero.name}</strong><small>{hero.title} · Lv. {hero.level}</small><BreakthroughStars count={hero.breakthroughs}/></div><Sprite name={'aspects:'+hero.aspect} size={30}/><Sprite name={'ranks:'+hero.rank} size={30}/></div>
 }
 
 export function HeroOrb({group,value,position}) {
@@ -45,8 +48,47 @@ export function HeroFragment({hero,amount,size=64}) {
   </span>
 }
 
-export function RosterHeroCard({hero, selected=false, onClick, onDragStart, onDragEnd}) {
+export function RosterHeroCard({hero, selected=false, onClick, onDragStart, onDragEnd, showProgress=true}) {
  const Tag=onClick?'button':'div'
  return <Tag className={'hero-card'+(selected?' is-selected':'')} {...(onClick?{type:'button',onClick,draggable:!!onDragStart,onDragStart,onDragEnd,'aria-pressed':selected}:{})}>
- <span className="hero-card__art" style={{'--preview-art':`url(${getSpriteUrl('background','hero-preview/'+hero.aspect.toLowerCase())})`}}><span className={'hero-card__portrait aspect-'+hero.aspect.toLowerCase()}><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size="100%"/></span><HeroOrb group="aspects" value={hero.aspect} position="aspect"/><HeroOrb group="attributes" value={hero.primary} position="primary"/><HeroOrb group="ranks" value={hero.rank} position="rank"/></span><strong>{hero.name}</strong><small className="hero-card__title">{hero.title}</small><BreakthroughStars count={hero.breakthroughs}/><small>Lv. {hero.level ?? 1}</small></Tag>
+ <span className="hero-card__art" style={{'--preview-art':`url(${getSpriteUrl('background','hero-preview/'+hero.aspect.toLowerCase())})`}}><span className={'hero-card__portrait aspect-'+hero.aspect.toLowerCase()}><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size="100%"/></span><HeroOrb group="aspects" value={hero.aspect} position="aspect"/><HeroOrb group="attributes" value={hero.primary} position="primary"/><HeroOrb group="ranks" value={hero.rank} position="rank"/></span><strong>{hero.name}</strong><small className="hero-card__title">{hero.title}</small>{showProgress && <><BreakthroughStars count={hero.breakthroughs}/><small>Lv. {hero.level ?? 1}</small></>}</Tag>
+}
+
+
+export function HeroSkillCard({hero,skill,label,detail}) {
+  return <Paper tone="soft" className="hero-overview-skill hero-aspect-surface" data-aspect={hero.aspect.toLowerCase()}>
+    <SkillArtwork hero={hero} skill={skill}/>
+    <div className="hero-overview-skill__body"><span>{label}</span><h5>{skill.name}</h5><p><SkillDescription text={skill.description}/></p>{detail && <small>{detail}</small>}</div>
+  </Paper>
+}
+
+export function HeroUpgradeSummary({hero}) {
+  return <div className="hero-upgrade-summary" data-aspect={hero.aspect.toLowerCase()}>
+    {[
+      ['Basic Attack','basicSkillUpgrades',hero.basicSkill],
+      ['Ultimate','ultimateSkillUpgrades',hero.ultimateSkill],
+      ['Hero enhancement','enhancements',null],
+    ].map(([label,track,skill])=>{
+      const nodes=hero[track]??[]
+      return <div key={track} className="hero-upgrade-summary__row">
+        <Tooltip content={<><strong>{skill?.name??label}</strong><span className="hero-upgrade-summary__description">{skill?<SkillDescription text={skill.description}/>: 'Eight shared enhancement nodes.'}</span></>}>
+          <span className="hero-upgrade-summary__icon" tabIndex={0} aria-label={skill?.name??label}>{skill?<SkillArtwork hero={hero} skill={skill} size={44}/>:<Sprite name={'attributes:'+hero.primary} size={36}/>}</span>
+        </Tooltip>
+        <div className="hero-upgrade-summary__track">
+          <div className="hero-upgrade-summary__heading"><strong>{label}</strong><small>{nodes.length}/8</small></div>
+          <div className="hero-upgrade-summary__orbs">
+            {Array.from({length:8},(_,index)=>{
+              const node=getUpgradeNode(track,index)
+              const unlocked=nodes.includes(index)
+              const available=hero.level>=node.level&&(index===0||nodes.includes(index-1))
+              const status=unlocked?'Previewed':available?'Available':'Locked'
+              return <Tooltip key={index} content={<><strong>{label} · {index+1}: {node.name}</strong><span className="hero-upgrade-summary__description">{node.effect}</span><small>Level {node.level} · {status}</small></>} placement="top">
+                <span tabIndex={0} className="hero-upgrade-orb" data-status={status.toLowerCase()} aria-label={label+' node '+(index+1)+' · '+status}>{unlocked?'✓':index+1}</span>
+              </Tooltip>
+            })}
+          </div>
+        </div>
+      </div>
+    })}
+  </div>
 }

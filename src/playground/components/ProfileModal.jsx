@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
-import { RosterHeroCard } from './HeroPresentation.jsx'
+import { RosterHeroCard, HeroUpgradeSummary } from './HeroPresentation.jsx'
 import AvatarOrb from './AvatarOrb.jsx'
 import './ProfileModal.scss'
 
@@ -134,7 +134,8 @@ function ProfileModal({
             <RosterHeroCard hero={showcaseHero}/>
             <div className="profile-modal__showcase-copy">
               <strong>{showcaseHero.name} — {showcaseHero.title}</strong>
-              <span>{showcaseHero.aspect} · {showcaseHero.rank} Rank</span>{[["Basic skill",showcaseHero.basicSkillUpgrades],["Ultimate",showcaseHero.ultimateSkillUpgrades],["Hero enhancement",showcaseHero.enhancements]].map(([label,nodes])=><div key={label} className="profile-upgrade"><span>{label} · {nodes?.length ?? 0}/8</span><progress max={8} value={nodes?.length ?? 0}/></div>)}
+              <span>{showcaseHero.aspect} · {showcaseHero.rank} Rank</span>
+              <HeroUpgradeSummary hero={showcaseHero}/>
             </div>
           </div>}
         </section>

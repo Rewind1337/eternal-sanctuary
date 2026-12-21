@@ -1,5 +1,6 @@
-import { RosterHeroCard } from './HeroPresentation.jsx'
-import SummonReveal from './SummonReveal.jsx'
+import { enhancementNodes } from '../data/heroUpgradePresentation.js'
+import { RosterHeroCard, HeroSkillCard } from './HeroPresentation.jsx'
+import SummonReveal, { SummonResultCard } from './SummonReveal.jsx'
 import { createEncounterWaves } from '../../game/combat/battleSession.js'
 import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
 import Modal from '../../components/Modal.jsx'
@@ -17,7 +18,6 @@ import {
   Hammer,
   PawPrint,
   BookOpen,
-  CircleHelp,
   Lightbulb,
   Heart,
   Sprout,
@@ -46,12 +46,12 @@ import BattlePreview from './BattlePreview.jsx'
 import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastContext.js'
-import { duplicateShardAmount, resolveExpeditionRewardPreview } from '../../game/data/rewardPolicies.js'
+import { resolveExpeditionRewardPreview } from '../../game/data/rewardPolicies.js'
 import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import HeroOverviewPanel from './HeroOverviewPanel.jsx'
 import SkillUpgradeTrack from './SkillUpgradeTrack.jsx'
-import { CompactHero, BreakthroughStars, SkillDescription, SkillArtwork, HeroOrb, HeroFragment } from './HeroPresentation.jsx'
+import { CompactHero, BreakthroughStars, HeroFragment } from './HeroPresentation.jsx'
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
@@ -227,13 +227,7 @@ function HeroHall({ tab }) {
             ['BASIC ATTACK', selectedHero.basicSkill, 'Used when the Ultimate gauge is below its activation threshold.'],
             ['ULTIMATE', selectedHero.ultimateSkill, 'Automatically replaces the next Basic Attack when the gauge is ready.'],
           ].map(([label, skill, detail]) => (
-            <Paper tone="soft" className="skill-preview" key={label}>
-              <span className="building-eyebrow">{label}</span>
-              <div className="skill-preview__header"><SkillArtwork hero={selectedHero} skill={skill}/><h3 className="font-accent">{skill.name}</h3></div>
-              <p><SkillDescription text={skill.description}/></p>
-              
-              <small>{detail}</small>
-            </Paper>
+            <HeroSkillCard key={label} hero={selectedHero} skill={skill} label={label} detail={detail}/>
           ))}
         </div>
         <div className="hero-skills-screen__tracks">
@@ -264,25 +258,15 @@ function HeroHall({ tab }) {
   if (tab === 'Training') {
     const item = experienceItems.find(entry => entry.name === trainingItem)
     const canBreakthrough = selectedHero.level > 0 && selectedHero.level % 10 === 0 && selectedHero.breakthroughs < selectedHero.level / 10
-    const enhancementNodes = [
-      { name: 'Primary Attribute I', effect: '+10% to the hero’s Primary Attribute', level: 40 },
-      { name: 'Effect Accuracy', effect: '+10 percentage points Effect Accuracy', level: 40 },
-      { name: 'Maximum Health', effect: '+10% Max Health', level: 60 },
-      { name: 'Status Mastery', effect: '+1 Turn to applicable status effects', level: 60 },
-      { name: 'Primary Attribute II', effect: '+10% to the hero’s Primary Attribute', level: 80 },
-      { name: 'Effect Resistance', effect: '+10 percentage points Effect Resistance', level: 80 },
-      { name: 'Defence', effect: '+10% Defence', level: 100 },
-      { name: 'Ultimate Flow', effect: 'Improved Ultimate gauge generation', level: 100 },
-    ]
     return (
       <div className="building-stack hero-training-screen">
         <SectionHeading title="Training and progression" detail="Current preview ceiling 100 · breakthroughs every ten levels · all heroes can reach S Rank." />
-        <Paper tone="ornate" className="building-detail-card">
+        <Paper tone="ornate" className="building-detail-card hero-aspect-surface" data-aspect={selectedHero.aspect.toLowerCase()}>
           <CompactHero hero={selectedHero}/>
-          <div className="building-stat-grid"><StatCard label="Experience stored" value={selectedHero.experience.toLocaleString()} icon={<Sparkles size={16} />} /><StatCard label="Breakthroughs" value={selectedHero.breakthroughs + ' / 18'} icon={<ArrowUpRight size={16} />} /></div>
+          <div className="building-stat-grid"><StatCard label="Experience stored" value={selectedHero.experience.toLocaleString()} icon={<Sparkles size={16} />} /><StatCard label="Breakthroughs" value={selectedHero.breakthroughs + ' / 10'} icon={<ArrowUpRight size={16} />} /></div>
           <div className="training-controls">
             <label className="building-field">Experience item<select value={trainingItem} onChange={event => setTrainingItem(event.target.value)}>{experienceItems.map(entry => <option key={entry.name}>{entry.name}</option>)}</select></label>
-            <div className="training-item-preview"><strong>+{item.value.toLocaleString()} XP</strong><small>Example item stock: {item.stock}</small></div>
+            <div className="training-item-preview"><Sprite name={resources.find(resource=>resource.resourceKey===item.resource)?.sprite??"resources:experience-wisp"} size={40}/><strong>+{item.value.toLocaleString()} XP</strong><small>Available: {item.stock}</small></div>
             <Button disabled={item.stock < 1 || selectedHero.level >= 100 || !ownedHeroIds.includes(selectedHero.id)} onClick={() => { dispatch({type:'hero/use-experience',payload:{heroId:selectedHero.id,resource:item.resource}}); addToast({ title: item.name + ' used', description: selectedHero.name + ' received ' + item.value.toLocaleString() + ' stored XP.' }) }}>Use {item.name}</Button>
           </div>
           <div className="training-controls">
@@ -303,7 +287,7 @@ function HeroHall({ tab }) {
               {enhancementNodes.map((node, index) => {
                 const unlocked = selectedHero.enhancements.includes(index)
                 const available = selectedHero.level >= node.level && (index === 0 || selectedHero.enhancements.includes(index - 1))
-                return <Paper tone="soft" className={unlocked ? 'hero-enhancement-node is-unlocked' : 'hero-enhancement-node'} key={node.name}>
+                return <Paper tone="soft" className={'hero-enhancement-node hero-overview-skill'+(unlocked?' is-unlocked':available?' is-available':'')} key={node.name}>
                   <span className="hero-enhancement-node__number">{index + 1}</span>
                   <div><strong>{node.name}</strong><p>{node.effect}</p><small>Unlocks at Level {node.level}</small></div>
                   <Button size="small" variant={unlocked ? 'quiet' : 'secondary'} disabled={unlocked || !available}
@@ -515,13 +499,14 @@ function SummoningHall({ tab }) {
     return (
       <div className="building-stack">
         <SectionHeading title="Summon history" detail="The most recent 50 local preview results." />
-        {history.length ? [...history].reverse().map(item => (
-          <Paper tone="soft" key={item.id} className="history-row">
-            <span className={'hero-card__portrait aspect-' + item.aspect.toLowerCase()}><Sprite name={'heroes:' + (item.heroId ?? item.id ?? item.name.toLowerCase()) + '/' + (item.heroId ?? item.id ?? item.name.toLowerCase()) + '_portrait'} size="100%" /></span>
-            <span><strong>{item.name} — {item.title}</strong><small>{item.banner} · Pull {item.pullNumber} · {item.isNew ? 'New hero' : 'Duplicate'}</small></span>
-            <Badge variant={item.rank === 'S' ? 'gold' : 'neutral'}>{item.rank}</Badge>
-          </Paper>
-        )) : <EmptyState icon={<Sparkles size={20} />} title="No summons yet" description="Your recent summon results will appear here." size="compact" />}
+        {history.length ? <div className="hero-roster-grid summon-history-grid">{[...history].reverse().map(item => {
+          const hero=demoHeroes.find(entry=>entry.id===item.heroId)
+          return <div className="summon-history-entry" key={item.id}>
+            {hero ? <RosterHeroCard hero={{...hero,rank:item.rank}} showProgress={false}/> : <Paper tone="soft">{item.name} · {item.rank}</Paper>}
+            <small>{item.banner} · Pull {item.pullNumber}</small><Badge>{item.isNew?'New hero':'Duplicate'}</Badge>
+          </div>
+        })}</div> : <EmptyState icon={<Sparkles size={20} />} title="No summons yet" description="Your recent summon results will appear here." size="compact" />}
+
       </div>
     )
   }
@@ -592,18 +577,13 @@ function SummoningHall({ tab }) {
         <SegmentedControl value={poolAspect} onChange={setPoolAspect}
           options={['All', 'Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant'].map(value => ({ value, label: value }))} size="small" />
         <div className="summon-pool-layout">
-          <div className="summon-pool-grid">
+          <div className="summon-pool-grid hero-roster-grid">
             {filteredPool.map(hero => (
-              <button key={hero.id} type="button" className={previewHeroId === hero.id ? 'summon-pool-card is-selected' : 'summon-pool-card'} onClick={() => setPreviewHeroId(hero.id)}>
-                <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '/' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '_portrait'} size="100%" /></span>
-                <strong>{hero.name}</strong><small>{hero.title}</small><Badge variant={hero.rank === 'S' ? 'gold' : 'neutral'}>{hero.rank}</Badge>
-              </button>
+              <RosterHeroCard key={hero.id} hero={hero} showProgress={false} selected={previewHeroId===hero.id} onClick={()=>setPreviewHeroId(hero.id)}/>
             ))}
           </div>
           <Paper tone="soft" className="summon-hero-preview">
-            <span className={'hero-card__portrait aspect-' + previewHero.aspect.toLowerCase()}><Sprite name={'heroes:' + (previewHero.heroId ?? previewHero.id ?? previewHero.name.toLowerCase()) + '/' + (previewHero.heroId ?? previewHero.id ?? previewHero.name.toLowerCase()) + '_portrait'} size="100%" /></span>
-            <span className="building-eyebrow">{previewHero.aspect.toUpperCase()} · {previewHero.rank} RANK</span>
-            <h3 className="font-accent">{previewHero.name} — {previewHero.title}</h3>
+            <RosterHeroCard hero={previewHero} showProgress={false}/>
             <p>{previewHero.role}</p>
             <small>{previewHero.primary} · {previewHero.power} Power · {previewHero.magic} Magic · {previewHero.focus} Focus</small>
           </Paper>
@@ -613,17 +593,7 @@ function SummoningHall({ tab }) {
       {results.length > 0 && (
         <div className="summon-results">
           <SectionHeading title="Latest results" detail="A first summon grants the complete hero. Later copies become Hero Shards." />
-          <div className="summon-results__grid">
-            {results.map(result => (
-              <Paper tone="soft" key={result.id} className="summon-result-card" data-aspect={result.aspect.toLowerCase()} data-rank={result.rank}>
-                <span className={'hero-card__portrait aspect-' + result.aspect.toLowerCase()}><Sprite name={'heroes:' + (result.heroId ?? result.id ?? result.name.toLowerCase()) + '/' + (result.heroId ?? result.id ?? result.name.toLowerCase()) + '_portrait'} size="100%" /></span>
-                <Badge variant={result.rank === 'S' ? 'gold' : 'neutral'}>{result.rank} Rank</Badge>
-                <strong>{result.name}</strong><small>{result.title}</small>
-                <span className="summon-result-card__status">{result.isNew ? 'Hero acquired' : 'Duplicate · Hero Shards'}</span>
-                {!result.isNew && <div className="summon-result-card__fragment"><HeroFragment hero={demoHeroes.find(hero => hero.id === result.heroId)} amount={duplicateShardAmount(result.heroId) ?? 'TBD'} size={58}/></div>}
-              </Paper>
-            ))}
-          </div>
+          <div className="summon-reveal__grid" data-multi={results.length>1}>{results.map(result=><SummonResultCard key={result.id} result={result}/>)}</div>
         </div>
       )}
     </div>
@@ -1225,8 +1195,8 @@ function Archive({ tab }) {
       {activeCategory === 'Aspects' && <Paper tone="soft" className="archive-aspect-diagram"><a href={findAssetUrl('aspect-advantages-768x512')} target="_blank" rel="noreferrer"><img src={findAssetUrl('aspect-advantages-256x171')} alt="Aspect advantage diagram · open full size"/></a><span>Aspect relationships · open the diagram for a larger view.</span></Paper>}
       <label className="building-search"><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder={'Search ' + activeCategory.toLowerCase()} /></label>
       <div className="archive-layout">
-        <div className="archive-list">
-          {entries.length ? entries.map(entry => (
+        <div className={activeCategory==='Heroes'?'archive-list archive-hero-grid hero-roster-grid':'archive-list'}>
+          {entries.length ? entries.map(entry => activeCategory==='Heroes' && entry.discovered ? <RosterHeroCard key={entry.id} hero={demoHeroes.find(hero=>hero.id===entry.id)} showProgress={false} selected={selectedEntry?.id===entry.id} onClick={()=>setSelectedId(entry.id)}/> : (
             <button type="button" className={selectedEntry?.id === entry.id ? 'archive-entry is-selected' : 'archive-entry'} key={entry.id} onClick={() => setSelectedId(entry.id)}>
               <span className="archive-entry__icon"><ArchiveArt entry={entry} category={activeCategory} size={38}/></span>
               <span><strong>{entry.discovered ? entry.name : "Undiscovered entry"}</strong><small>{entry.discovered ? entry.metadata : "Unknown"}</small></span>

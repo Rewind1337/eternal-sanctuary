@@ -79,3 +79,13 @@
 @media(prefers-reduced-motion:reduce){.battle-unit__art{transform:none!important;}.battle-projectile{display:none;}}
 .battle-result__crest:has(img){width:92px;height:92px;border:0;background:none;}
 .battle-unit__hud meter {border-color:color-mix(in srgb,var(--aspect-color) 45%,#000);}
+
+/* Normalize visible art to the idle silhouette; do not constrain wide poses
+   to the formation slot. HUDs are separate siblings above every combat sprite. */
+.battle-unit--visual { pointer-events:none; }
+.battle-unit__art img.battle-pose-normalized { position:absolute; max-width:none; max-height:none; object-fit:fill; }
+.battle-unit--overlay { pointer-events:none; }
+.battle-unit--overlay .battle-unit__hud { pointer-events:auto; }
+.battle-unit--overlay:focus-visible { outline:none; }
+.battle-unit--overlay:focus-visible .battle-unit__hud { outline:1px solid var(--aspect-radiant); }
+.battle-unit--overlay[data-defeated="true"] .battle-unit__hud { pointer-events:none; }

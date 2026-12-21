@@ -154,3 +154,7 @@
 .skill-upgrade-node__top span {
   color: var(--track-accent);
 }
+.skill-upgrade-track .skill-upgrade-node.hero-overview-skill {display:flex;flex-direction:column;box-shadow:none;background:linear-gradient(135deg,var(--hero-aspect-soft),#142031 65%);border-color:color-mix(in srgb,var(--hero-aspect) 25%,transparent);}
+.skill-upgrade-track .skill-upgrade-node.is-previewed,.skill-upgrade-track .skill-upgrade-node.is-available {border-color:var(--hero-aspect);}
+.skill-upgrade-track .skill-upgrade-node>p {font-size:11px;min-height:0;}
+.skill-upgrade-track .skill-upgrade-node>.ui-button {margin-top:auto;}

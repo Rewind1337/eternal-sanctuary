@@ -861,3 +861,32 @@
 @media(max-width:750px){.expedition-board__layout{grid-template-columns:1fr;}.stage-field{flex-direction:column;}}
 .archive-aspect-diagram{display:flex;align-items:center;gap:14px;padding:12px;flex-wrap:wrap;}
 .archive-aspect-diagram img{max-width:256px;width:100%;height:auto;}
+
+/* Shared roster cards, rather than alternate pool and archive portrait styles. */
+.summon-pool-layout {grid-template-columns:minmax(0,1fr) minmax(150px,220px);}
+.summon-pool-grid,.archive-list.archive-hero-grid,.summon-history-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:9px;}
+.summon-hero-preview>.hero-card {width:100%;padding:8px;}
+.archive-list.archive-hero-grid {max-height:650px;align-items:start;}
+.archive-hero-grid>.hero-card {flex-direction:column;}
+.archive-hero-grid>.archive-entry {min-height:145px;justify-content:center;flex-direction:column;text-align:center;}
+.summon-history-entry {display:flex;flex-direction:column;gap:5px;align-items:center;min-width:0;}
+.summon-history-entry>.hero-card {width:100%;}
+.summon-history-entry>small {font-size:10px;color:var(--text-muted);text-align:center;}
+/* Eight enhancements on desktop; keep cards legible in smaller windows. */
+.hero-training-screen .hero-enhancement-list {grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;}
+.hero-training-screen .hero-enhancement-node {display:flex;flex-direction:column;align-items:start;gap:6px;min-width:0;padding:8px!important;}
+.hero-enhancement-node>div {flex:1;min-width:0;}
+.hero-enhancement-node .ui-button {width:100%;margin-top:auto;white-space:normal;}
+.hero-enhancement-node.is-unlocked,.hero-enhancement-node.is-available {border-color:var(--hero-aspect);}
+.hero-training-screen .building-detail-card {gap:10px;padding:12px!important;}
+.hero-training-screen .training-controls {min-height:0;gap:8px;padding:8px;}
+.hero-training-screen .training-controls>* {flex:1 1 100px;}
+.hero-training-screen .training-item-preview {display:grid;grid-template-columns:40px 1fr;align-items:center;gap:2px 6px;}
+.training-item-preview img {grid-row:span 2;}
+.hero-training-screen .breakthrough-track {margin-top:0;padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;}
+.hero-training-screen .breakthrough-track>.building-section-heading {grid-column:1/-1;}
+.hero-training-screen .breakthrough-track .breakthrough-stars {justify-content:start;flex-wrap:wrap;}
+.hero-training-screen .hero-enhancement-track {margin-top:4px;}
+.hero-skills-screen__cards>.hero-overview-skill {min-width:0;}
+@media(max-width:1250px){.hero-training-screen .hero-enhancement-list{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(max-width:680px){.summon-pool-layout{grid-template-columns:1fr;}.hero-training-screen .hero-enhancement-list{grid-template-columns:repeat(2,minmax(0,1fr));}.hero-training-screen .breakthrough-track{grid-template-columns:1fr;}}

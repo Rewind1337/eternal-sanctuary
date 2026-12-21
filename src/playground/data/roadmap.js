@@ -1888,6 +1888,31 @@ export const roadmapSections = [
         "done": false
       },
       {
+        "id": "summon-results-roster",
+        "label": "Responsive ten-pull result grid, sprite icons and shared roster cards in pool/history/Archive",
+        "done": true
+      },
+      {
+        "id": "shared-skill-training",
+        "label": "Shared Overview skill cards, compact Training and horizontal enhancement nodes",
+        "done": true
+      },
+      {
+        "id": "showcase-upgrade-orbs",
+        "label": "Showcase skill art and 24 individually tooltip-enabled upgrade orbs",
+        "done": true
+      },
+      {
+        "id": "combat-pose-geometry",
+        "label": "Audit all 150 hero/enemy poses, normalize support anchors and isolate combat HUD layers; regression tests",
+        "done": true
+      },
+      {
+        "id": "feedback-browser-qa",
+        "label": "Review screenshot feedback layouts, tooltip clipping, and actual pose transitions in browser; tune support points if needed",
+        "done": false
+      },
+      {
         "id": "remaining-art",
         "label": "Generate only approved missing assets listed in prompting.txt",
         "done": false
