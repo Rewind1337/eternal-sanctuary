@@ -28,7 +28,8 @@ import ProgressBar from '../../components/ProgressBar.jsx'
 import Tabs from '../../components/Tabs.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
 import Badge from '../../components/Badge.jsx'
-import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
+import { Sprite, getSpriteUrl, enemySpriteKey } from '../../data/spriteDatabase.jsx'
+import { enemyRoster } from '../../game/data/enemyRoster.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { demoEquipment } from '../data/demoEquipment.js'
 import { demoPlants } from '../data/demoPlants.js'
@@ -1192,6 +1193,7 @@ function archiveArtwork(category, entry) {
   if (!entry.discovered) return 'interface_rewards:lock'
   switch (category) {
     case 'Heroes': return 'heroes:'+entry.id+'/'+entry.id+'_portrait'
+    case 'Enemies': return 'enemies:'+enemySpriteKey(entry,'portrait')
     case 'Buildings': return 'buildings:'+entry.id
     case 'Aspects': return 'aspects:'+entry.name
     case 'Statuses': return 'status-icons:'+entry.name
@@ -1202,7 +1204,7 @@ function archiveArtwork(category, entry) {
   }
 }
 function ArchiveArt({category,entry,size=42}) {
-  const sprite = archiveArtwork(category,entry)
+  const sprite = category === 'Enemies' && entry.discovered && size >= 128 ? 'enemies:'+enemySpriteKey(entry,'full') : archiveArtwork(category,entry)
   if (!sprite) return <BookOpen size={size}/>
   const [group,key] = sprite.split(':')
   return getSpriteUrl(group,key) ? <Sprite name={sprite} size={size}/> : <BookOpen size={size}/>
@@ -1230,7 +1232,7 @@ function Archive({ tab }) {
       skills: hero.basicSkill.name + ' · ' + hero.ultimateSkill.name,
       discovered: tab !== 'Discoveries' || gameState.heroes.ownedHeroIds.includes(hero.id),
     })),
-    Enemies: demoArchiveEntries.enemies,
+    Enemies: enemyRoster.map(enemy => ({...enemy, description: enemy.role, metadata: enemy.aspect+' · '+enemy.classification, details: 'Power '+enemy.power+' · Magic '+enemy.magic+' · Focus '+enemy.focus+' · Health '+enemy.health+' · Defence '+enemy.defence+' · Speed '+enemy.speed, skills: [enemy.skills.basic?.name, enemy.skills.ultimate?.name, enemy.passive?.name].filter(Boolean).join(' · '), discovered: tab !== 'Discoveries'})),
     Equipment: demoEquipment.map(item => ({
       id: item.id,
       name: item.name,
