@@ -1,4 +1,4 @@
-import { heroUpgradeRequirements, heroBreakthroughRequirements } from '../../game/data/prototypeEconomy.js'
+import { promotionCosts, aspectMaterialId, heroUpgradeRequirements, heroBreakthroughRequirements } from '../../game/data/prototypeEconomy.js'
 import { deriveHeroStats, xpRequired, progression } from '../../game/data/progression.js'
 import { enhancementNodes } from '../data/heroUpgradePresentation.js'
 import { RosterHeroCard, HeroSkillCard } from './HeroPresentation.jsx'
@@ -124,7 +124,7 @@ function HeroHall({ tab }) {
   const ownedHeroStates = heroStates.filter(hero => ownedHeroIds.includes(hero.id))
   const selectedHeroBase = ownedHeroStates.find(hero => hero.id === selectedId) ?? ownedHeroStates[0] ?? heroStates[0]
   const selectedHero = {
-    ...deriveHeroStats(selectedHeroBase, gameState.heroes.levels[selectedHeroBase.id] ?? 1, gameState.heroes.upgradePreviews?.[selectedHeroBase.id]),
+    ...deriveHeroStats(selectedHeroBase, gameState.heroes.levels[selectedHeroBase.id] ?? 1, gameState.heroes.upgradePreviews?.[selectedHeroBase.id],gameState.heroes.ranks?.[selectedHeroBase.id]),
     ...gameState.heroes.upgradePreviews?.[selectedHeroBase.id],
     level: gameState.heroes.levels[selectedHeroBase.id] ?? selectedHeroBase.level,
     experience: gameState.heroes.experience?.[selectedHeroBase.id] ?? 0,
@@ -304,8 +304,8 @@ function HeroHall({ tab }) {
               })}
             </div>
           </div>
-          <div className="promotion-preview"><div><span className="building-eyebrow">RANK PROMOTION</span><p>Every hero can eventually reach S Rank. Costs and required materials will be connected later.</p></div>
-            <Button size="small" variant="secondary" disabled={selectedHero.rank === 'S'} onClick={() => { const nextRank = ['C', 'B', 'A', 'S'][['C', 'B', 'A', 'S'].indexOf(selectedHero.rank) + 1]; updateSelected({ rank: nextRank }); addToast({ title: 'Rank preview advanced', description: selectedHero.name + ' is now shown at ' + nextRank + ' Rank.' }) }}>Preview next Rank</Button>
+          <div className="promotion-preview"><div><span className="building-eyebrow">RANK PROMOTION</span><p>{selectedHero.rank==='S'?'Maximum rank reached':costText([{id:'aether',amount:promotionCosts[selectedHero.rank].aether},{id:aspectMaterialId(selectedHero.aspect,['C','B','A'].indexOf(selectedHero.rank)+1),amount:promotionCosts[selectedHero.rank].materials}])+' + '+promotionCosts[selectedHero.rank].fragments+' hero fragments'}</p><small>Owned fragments: {gameState.heroes.fragments?.[selectedHero.id]??0}</small></div>
+            <Button size="small" variant="secondary" disabled={selectedHero.rank==='S'||(gameState.heroes.fragments?.[selectedHero.id]??0)<promotionCosts[selectedHero.rank]?.fragments||!affordable([{id:'aether',amount:promotionCosts[selectedHero.rank]?.aether},{id:aspectMaterialId(selectedHero.aspect,['C','B','A'].indexOf(selectedHero.rank)+1),amount:promotionCosts[selectedHero.rank]?.materials}])} onClick={()=>dispatch({type:'hero/promote',payload:selectedHero.id})}>Promote</Button>
           </div>
         </Paper>
         {renderRoster()}
