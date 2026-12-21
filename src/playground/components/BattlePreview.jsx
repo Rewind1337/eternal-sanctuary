@@ -160,7 +160,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
     <div className="battlefield"><img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+' battlefield'} onLoad={event=>setRatio(event.currentTarget.naturalHeight/event.currentTarget.naturalWidth)}/>{units.map(unit => <BattleUnit key={unit.id} unit={unit} units={units} frame={frame} progress={progress} ratio={ratio} reducedMotion={reducedMotion}/>)}{frame?.travels.map((travel,index) => <BattleProjectile key={index} travel={travel} units={units} progress={progress} ratio={ratio}/>)}</div>
     <Paper as="footer" tone="ornate" className="battle-preview__footer">
       <div className="battle-preview__action-log"><div><span className="building-eyebrow">ACTION {displayedActionCount} · WAVE {waveIndex+1}</span><p>{finished ? 'Battle ended · '+status : actionText}</p></div><Button disabled={!finished} onClick={() => setShowResults(true)}>Battle results</Button></div>
-      <p className="building-note">Prototype opponents use roster base stats and skills. Enemy priority, encounter tuning and stage rewards are not final.</p>
+      <p className="building-note">Prototype creatures use canonical enemy base stats and skills. Enemy priority, encounter tuning and stage rewards are not final.</p>
     </Paper>
   </div>
 }
