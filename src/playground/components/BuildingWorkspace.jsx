@@ -1229,14 +1229,19 @@ function Archive({ tab }) {
 function Alchemy({ tab }) {
   const addToast = useToast()
   const { now, readNow } = usePlaygroundClock()
-  const [productionStartedAt, setProductionStartedAt] = useState(readNow)
-  const [selectedOutputId, setSelectedOutputId] = useState('experience-wisp')
-  const [stored, setStored] = useState({})
+  const { state: gameState, dispatch } = useGame()
+  const production = gameState.sanctuary.alchemy
+  const productionStartedAt = production?.startedAt
+  const selectedOutputId = production?.outputId ?? 'experience-wisp'
+  const stored = Object.fromEntries(resources.map(item => [item.id, gameState.resources[item.resourceKey] ?? 0]))
+  useEffect(() => {
+    if (!production) dispatch({ type: 'production/alchemy', payload: { outputId: 'experience-wisp', now: readNow() } })
+  }, [production, dispatch, readNow])
   const [selectedRecipeId, setSelectedRecipeId] = useState(demoAlchemyData.recipes[0].id)
   const selectedOutput = demoAlchemyData.outputs.find(item => item.id === selectedOutputId) ?? demoAlchemyData.outputs[0]
   const selectedRecipe = demoAlchemyData.recipes.find(item => item.id === selectedRecipeId) ?? demoAlchemyData.recipes[0]
   const rateMilliseconds = selectedOutput.rateSeconds * 1000
-  const elapsed = Math.max(0, now - productionStartedAt)
+  const elapsed = Math.min(43200000, Math.max(0, now - (productionStartedAt ?? now)))
   const produced = productionStartedAt ? Math.floor(elapsed / rateMilliseconds) : 0
   const nextUnitProgress = productionStartedAt ? (elapsed % rateMilliseconds) / rateMilliseconds * 100 : 0
   const nextUnitRemaining = productionStartedAt ? rateMilliseconds - (elapsed % rateMilliseconds) : rateMilliseconds
@@ -1251,16 +1256,13 @@ function Alchemy({ tab }) {
 
   function selectOutput(nextId) {
     if (nextId === selectedOutputId) return
-    if (produced > 0) setStored(current => ({ ...current, [selectedOutputId]: (current[selectedOutputId] ?? 0) + produced }))
-    setSelectedOutputId(nextId)
-    setProductionStartedAt(now)
+    dispatch({ type: 'production/alchemy', payload: { outputId: nextId, now: readNow() } })
   }
 
   function collectProduction() {
     if (!produced) return
-    setStored(current => ({ ...current, [selectedOutputId]: (current[selectedOutputId] ?? 0) + produced }))
-    setProductionStartedAt(now)
-    addToast({ title: 'Production collected', description: produced + ' ' + selectedOutput.name + ' added to your local storage.' })
+    dispatch({ type: 'production/alchemy', payload: { outputId: selectedOutputId, now: readNow(), collect: true } })
+    addToast({ title: 'Production collected', description: produced + ' ' + selectedOutput.name + ' added to your inventory.' })
   }
 
   if (tab === 'Conversion') {
@@ -1305,7 +1307,7 @@ function Alchemy({ tab }) {
         <Button disabled={!produced} onClick={collectProduction}>Collect {produced} {selectedOutput.name}</Button>
       </Paper>
       <div className="building-stat-grid">{demoAlchemyData.outputs.filter(output => output.unlocked).map(output => <StatCard key={output.id} label={output.name} value={(stored[output.id] ?? 0).toLocaleString()} icon={<Sprite name={'resources:'+output.id} size={24}/>} />)}</div>
-      <p className="building-note">Production rates shown here are example values for the local prototype. Actual rates, unlock conditions, storage behaviour and offline accumulation rules remain undecided.</p>
+      <p className="building-note">Production rates shown here are example values for the local prototype. Timers and collection persist with a 12-hour cap. Final rates, unlocks and workforce modifiers remain pending.</p>
     </div>
   )
 }
