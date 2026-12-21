@@ -1532,6 +1532,51 @@ export const roadmapSections = [
         "id": "build-regression",
         "label": "Run build, lint and responsive regression checks",
         "done": false
+      },
+      {
+        "id": "combat-screen",
+        "label": "Dedicated combat screen and hover HUD",
+        "done": true
+      },
+      {
+        "id": "chapter-affinity",
+        "label": "Chapter affinity and regional battlefield selection",
+        "done": true
+      },
+      {
+        "id": "fixed-stage-rewards",
+        "label": "Author fixed increasing stage rewards and boss extras",
+        "done": false
+      },
+      {
+        "id": "expedition-bonus",
+        "label": "Guaranteed expedition rewards and bonus roll",
+        "done": false
+      },
+      {
+        "id": "expedition-popup",
+        "label": "Illustrated expedition collection popup",
+        "done": false
+      },
+      {
+        "id": "duplicate-overlay",
+        "label": "Duplicate summon shard overlay",
+        "done": false
+      },
+      {
+        "id": "compact-quantities",
+        "label": "Compact item quantities and exact tooltip values",
+        "done": true
+      },
+      {
+        "id": "resource-metadata",
+        "label": "Complete resource sources, uses and owned amount integration",
+        "done": false
+      },
+      {
+        "id": "facility-decoration",
+        "label": "Building-specific decorative accents and motifs",
+        "done": false
       }
     ]
   }
