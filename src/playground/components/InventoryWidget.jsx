@@ -3,38 +3,16 @@ import { Search, Package } from 'lucide-react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import Modal from '../../components/Modal.jsx'
-import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
+import { Sprite } from '../../data/spriteDatabase.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastContext.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { useGame } from '../../game/state/GameContext.js'
+import { resources } from '../../data/resources.js'
 import ItemSlot from '../../components/ItemSlot.jsx'
 import './InventoryWidget.scss'
 
-
-const initialItems = [
-  { id: 'aether', resourceKey: 'aether', name: 'Aether', amount: 12450, category: 'currency', sprite: 'resources:aether', description: 'The sanctuary’s main general-purpose currency.' },
-  { id: 'experience-wisp', resourceKey: 'experienceWisp', name: 'Experience Wisps', amount: 24, category: 'growth', sprite: 'resources:experience-wisp', description: 'Small hero experience items.', xp: 1 },
-  { id: 'experience-tome', resourceKey: 'experienceTome', name: 'Experience Tomes', amount: 6, category: 'growth', sprite: 'resources:experience-tome', description: 'Medium hero experience items.', xp: 25 },
-  { id: 'experience-codex', resourceKey: 'experienceCodex', name: 'Experience Codices', amount: 2, category: 'growth', sprite: 'resources:experience-codex', description: 'Large hero experience items.', xp: 625 },
-  { id: 'tempering-dust', resourceKey: 'temperingDust', name: 'Tempering Dust', amount: 2400, category: 'equipment', sprite: 'resources:tempering-dust', description: 'A material used for equipment improvement.' },
-  { id: 'remembrance-sigil', resourceKey: 'remembranceSigil', name: 'Remembrance Sigils', amount: 18, category: 'currency', sprite: 'resources:remembrance-sigil', description: 'Currency obtained by converting Hero Shards at the Shrine.' },
-  { id: 'hero-shard', resourceKey: 'heroShard', name: 'Hero Shards', amount: 48, category: 'growth', sprite: 'resources:hero-shard', description: 'Hero-specific fragments used for Rank Promotion and investment.' },
-  { id: 'companion-feed', resourceKey: 'companionFeed', name: 'Companion Feed', amount: 340, category: 'growth', sprite: 'resources:companion-feed', description: 'A resource used to develop companions.' },
-  { id: 'expedition-energy', resourceKey: 'expeditionEnergy', name: 'Expedition Energy', amount: 8, category: 'activity', sprite: 'resources:expedition-energy', description: 'Energy used to launch expeditions from the Harbour.' },
-  { id: 'summon-token', resourceKey: 'summonToken', name: 'Summoning Scrolls', amount: 3, category: 'summoning', sprite: 'resources:summon-token', description: 'Used for regular summoning banners.' },
-  { id: 'verdant-essence', resourceKey: 'verdantEssence', name: 'Verdant Essence', amount: 8, category: 'aspects', sprite: 'aspects:Verdant', description: 'A sample material associated with the Verdant Aspect.' },
-  { id: 'tidal-essence', resourceKey: 'tidalEssence', name: 'Tidal Essence', amount: 5, category: 'aspects', sprite: 'aspects:Tidal', description: 'A sample material associated with the Tidal Aspect.' },
-]
-
-const extraItems = [
-  ...['verdant','tidal','machine','hollow','radiant'].flatMap(aspect =>
-    ['faint-'+aspect+'-shard','greater-'+aspect+'-shard',aspect+'-orb','greater-'+aspect+'-orb',aspect+'-heart'].map((id,i)=>({id,category:'aspects',tier:i+1,description:'Aspect-attuned breakthrough material.'}))),
-  ...['power','magic','focus'].flatMap(attribute=>Array.from({length:4},(_,i)=>({id:attribute+'-skill-manual-vol-'+(i+1),category:'manuals',tier:i+1,description:'Skill upgrade manual.'}))),
-  ...[2,3,4].map(tier=>({id:'tempering-dust-'+tier,category:'equipment',tier,description:'Equipment improvement material.'})),
-  {id:'special-summoning-scroll',category:'summoning',tier:4,description:'Used for special summoning banners.'},
-].filter(item=>getSpriteUrl('resources',item.id)).map(item=>({...item,name:item.id.replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),sprite:'resources:'+item.id,resourceKey:item.id.replace(/-([a-z0-9])/g,(_,c)=>c.toUpperCase())}))
 
 const filters = [
   { value: 'manuals', label: 'Manuals' },
@@ -52,7 +30,7 @@ function InventoryWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
   const availableHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))
-  const items = useMemo(() => [...initialItems, ...extraItems].map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })), [state.resources])
+  const items = useMemo(() => resources.map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })), [state.resources])
   const [view, setView] = useState('grid')
   const [activeFilter, setActiveFilter] = useState('all')
   const [search, setSearch] = useState('')
