@@ -1,3 +1,4 @@
+import RewardItems from '../../components/RewardItems.jsx'
 import { useState } from 'react'
 import { ArrowLeft, Shield, Swords } from 'lucide-react'
 import Badge from '../../components/Badge.jsx'
@@ -90,7 +91,7 @@ function BattlePreview({ stage, teamIds = [], onExit, onClear }) {
             <h3>Example contribution</h3>
             {team.map((hero, index) => <div key={hero.id}><span>{hero.name}</span><strong>{[1420, 980, 840, 620, 960][index].toLocaleString()}</strong></div>)}
           </div>
-          <div className="battle-result__rewards"><span>Reward preview</span><strong>Aether · Experience items · chapter materials</strong></div>
+          <div className="battle-result__rewards"><span>Reward preview</span><RewardItems rewards={[{id:"aether"},{id:"experience-wisp"},{id:"faint-verdant-shard"}]} note="Illustrative rewards; quantities TBD."/></div>
           <div className="battle-result__actions"><Button variant="quiet" onClick={onExit}>Return to Campaign</Button><Button onClick={onClear}>Mark stage clear · Demo</Button></div>
         </Paper>
       </div>
