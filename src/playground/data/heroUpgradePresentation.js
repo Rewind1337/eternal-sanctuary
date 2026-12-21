@@ -8,7 +8,7 @@ export const enhancementNodes = [
   {name:'Primary Attribute II',effect:'+10% to the hero’s Primary Attribute'},
   {name:'Effect Resistance',effect:'+10 percentage points Effect Resistance'},
   {name:'Defence',effect:'+10% Defence'},
-  {name:'Ultimate Flow',effect:'Improved Ultimate gauge generation'},
+  {name:'Ultimate Flow',effect:'+20% Ultimate gauge generation'},
 ].map((node,index)=>({...node,level:upgradeLevels[index]}))
 
 export function getUpgradeNode(track,index) {
