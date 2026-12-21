@@ -1,4 +1,4 @@
-export const progression = Object.freeze({ initialXp:100, xpGrowth:1.05, attributeGrowth:0.02, healthGrowth:0.03, defenceGrowth:0.02, speedGrowth:0, repeatRewardMultiplier:0.25, unstaffedProductivity:0.5, levelCap:100 })
+export const progression = Object.freeze({ initialXp:100, xpGrowth:1.05, attributeGrowth:0.02, healthGrowth:0.03, defenceGrowth:0.02, speedGrowth:0, repeatRewardMultiplier:0.25, unstaffedProductivity:0.5, levelCap:180 })
 export const xpRequired = level => Math.round(progression.initialXp * progression.xpGrowth ** (level-1))
 export function applyExperience(level, experience, amount, breakthroughs=0) {
   const cap = Math.min(progression.levelCap, (breakthroughs+1)*10)
@@ -24,3 +24,5 @@ export function deriveHeroStats(hero, level=1, preview={}) {
   result.defence*=nodes.includes(6)?1.1:1
   return {...result,effectAccuracy:(hero.effectAccuracy??0)+(nodes.includes(1)?10:0),effectResistance:(hero.effectResistance??0)+(nodes.includes(5)?10:0),statusDurationBonus:nodes.includes(3)?1:0,gaugeMultiplier:nodes.includes(7)?1.2:1}
 }
+
+export const upgradeLevels = Object.freeze(Array.from({length:8},(_,index)=>(index+1)*20))
