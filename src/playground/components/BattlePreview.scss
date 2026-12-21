@@ -38,3 +38,10 @@
 .battle-unit__gauge::-moz-meter-bar {background:#e5bc59;}
 .battle-unit--enemy .battle-unit__art img {transform:scaleX(-1);}
 @media (max-width:460px) {.battle-result__stats{grid-template-columns:1fr}}
+
+.battle-screen {position:fixed;inset:0;z-index:10000;overflow:auto;background:var(--surface-deep,#101c29);padding:clamp(12px,2vw,32px);}
+.battle-screen .battle-preview {max-width:1800px;margin:auto;}
+.battle-unit[data-row="rear"] {height:11.5cqw;}
+.battle-unit__name {visibility:hidden;}
+.battle-unit:hover .battle-unit__name,.battle-unit:focus-visible .battle-unit__name {visibility:visible;}
+.battle-unit:focus-visible {outline:1px solid var(--aspect-radiant,#e8c77d);}
