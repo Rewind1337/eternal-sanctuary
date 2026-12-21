@@ -1,5 +1,6 @@
 // Display definitions only. The reducer remains authoritative for preview gates.
-export const upgradeLevels = [40,40,60,60,80,80,100,100]
+import { upgradeLevels } from '../../game/data/progression.js'
+export { upgradeLevels }
 export const enhancementNodes = [
   {name:'Primary Attribute I',effect:'+10% to the hero’s Primary Attribute'},
   {name:'Effect Accuracy',effect:'+10 percentage points Effect Accuracy'},
