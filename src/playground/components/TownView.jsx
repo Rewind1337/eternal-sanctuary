@@ -1,3 +1,4 @@
+import { useGame } from '../../game/state/GameContext.js'
 import Button from '../../components/Button.jsx'
 import { useEffect, useRef, useState } from 'react'
 import { useDraggable } from 'react-use-draggable-scroll-safe'
@@ -9,6 +10,9 @@ import TownHud from './TownHud.jsx'
 import './TownView.scss'
 
 function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTools }) {
+  const { state } = useGame()
+  const tutorialActive = state.playground.scenario === 'fresh' && state.gacha.totalSummons < 2
+  const tutorialBuilding = state.gacha.totalSummons === 1 && !state.campaign.clearedStages.includes(1) ? 'harbour' : 'summoning-hall'
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
   const [selectedBuilding, setSelectedBuilding] = useState(null)
   const [selectedBuildingTab, setSelectedBuildingTab] = useState(null)
@@ -45,8 +49,14 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
     return () => window.removeEventListener('resize', handleResize)
   }, [])
 
+  useEffect(() => {
+    if (!tutorialActive) return
+    setSelectedBuilding(buildings.find(building => building.id === tutorialBuilding))
+    setSelectedBuildingTab(tutorialBuilding === 'harbour' ? 'Campaign' : null)
+  }, [tutorialActive, tutorialBuilding])
+
   function openBuilding(building, initialTab = null) {
-    if (building.unlocked) {
+    if (building.unlocked && (!tutorialActive || building.id === tutorialBuilding)) {
       setSelectedBuilding(building)
       setSelectedBuildingTab(initialTab)
     }
@@ -108,16 +118,16 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
 
       <Modal
         isOpen={Boolean(selectedBuilding)}
-        onClose={() => { setSelectedBuilding(null); setSelectedBuildingTab(null) }}
+        onClose={() => { if (!tutorialActive) { setSelectedBuilding(null); setSelectedBuildingTab(null) } }}
         eyebrow="SANCTUARY BUILDING"
         title={selectedBuilding?.name ?? ''}
-        description={selectedBuilding?.description}
+        description={tutorialActive ? (tutorialBuilding === 'harbour' ? 'Tutorial: win Chapter 1 Stage 1 with your first hero.' : 'Tutorial: summon one hero using your Scroll.') : selectedBuilding?.description}
         accent={selectedBuilding?.color}
         headerActions={<Button size="small" variant="quiet" onClick={onOpenDeveloperTools}>Developer tools</Button>}
         icon={selectedBuilding ? "buildings:"+selectedBuilding.id : undefined}
         size={["hero-hall","summoning-hall","forge","harbour","lighthouse"].includes(selectedBuilding?.id) ? "screen" : "wide"}
       >
-        {selectedBuilding && <BuildingWorkspace building={selectedBuilding} initialTab={selectedBuildingTab} />}
+        {selectedBuilding && <BuildingWorkspace key={selectedBuilding.id} building={selectedBuilding} initialTab={selectedBuildingTab} />}
       </Modal>
     </section>
   )
