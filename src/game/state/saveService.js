@@ -144,6 +144,7 @@ export function normalizeGameState(savedState) {
       }))
     : []
   const normalizedGacha = {
+    permanentPity: Number.isInteger(gacha.permanentPity) ? Math.max(0, Math.min(99, gacha.permanentPity)) : 0,
     totalSummons: Number.isInteger(gacha.totalSummons) && gacha.totalSummons >= 0
       ? gacha.totalSummons
       : initial.gacha.totalSummons,
