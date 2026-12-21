@@ -7,16 +7,16 @@ const effects = {
   Mirebloom:'verdant-tidal', Rootbreaker:'verdant-machine', Nightbloom:'verdant-hollow', Soulbloom:'verdant-radiant', Corrosion:'tidal-machine', 'Black Tide':'tidal-hollow', Soultide:'tidal-radiant', Nullstrike:'machine-hollow', Soulforge:'machine-radiant', Eclipse:'hollow-radiant', 'Breaker Wave':'tidal', 'Last Rite':'hollow', Overdrive:'machine', Shatterpoint:'machine', Splinterburst:'verdant',
 }
 const attributes = ['Power','Magic','Focus']
-const pattern = new RegExp('(' + [...attributes, ...Object.keys(effects)].sort((a,b)=>b.length-a.length).join('|') + ')','gi')
+const pattern = new RegExp('(' + [...attributes, ...Object.keys(effects)].sort((a,b)=>b.length-a.length).join('|') + '|[0-9]+(?:[.,][0-9]+)?%)','gi')
 export function SkillDescription({ text = '' }) {
   return <>{text.split(pattern).map((part,i)=>{
     const attr=attributes.find(a=>a.toLowerCase()===part.toLowerCase())
     const effect=Object.keys(effects).find(a=>a.toLowerCase()===part.toLowerCase())
-    return attr ? <span key={i} className={'rich-attribute rich-'+attr.toLowerCase()}><Sprite name={'attributes:'+attr} size={22}/>{part}</span> : effect ? <span key={i} className={'rich-effect rich-'+effects[effect]}><Sprite name={'status-icons:'+effect} size={22}/>{part}</span> : part
+    return /^\d+(?:[.,]\d+)?%$/.test(part) ? <strong key={i} className="rich-percentage">{part}</strong> : attr ? <span key={i} className={'rich-attribute rich-'+attr.toLowerCase()}><Sprite name={'attributes:'+attr} size={22}/>{part}</span> : effect ? <span key={i} className={'rich-effect rich-'+effects[effect]}><Sprite name={'status-icons:'+effect} size={22}/>{part}</span> : part
   })}</>
 }
-export function SkillArtwork({hero,skill,size=64}) {
-  return <Sprite name={'skills:'+hero.aspect.toLowerCase()+'/'+hero.id+'-'+skill.name} size={size} className="skill-artwork"/>
+export function SkillArtwork({hero,skill,size=80}) {
+  return <Sprite name={'skills:'+hero.aspect.toLowerCase()+'/'+hero.id+'-'+skill.name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')} size={size} className="skill-artwork"/>
 }
 export function BreakthroughStars({count=0}) {
   return <div className="breakthrough-stars" aria-label={count+' completed breakthroughs'}>{Array.from({length:6},(_,i)=>{
