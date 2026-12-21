@@ -8,6 +8,11 @@ const aliases = {
   'resources:summon-token': 'summoning-scroll',
 }
 
+export function enemySpriteKey(unit, pose = 'circle') {
+  const id = (unit.definitionId ?? unit.id.split(':').at(-1)).replaceAll('-', '_')
+  return unit.aspect.toLowerCase() + '/' + id + '/' + id + '_' + pose
+}
+
 export function getSpriteUrl(group, key) {
   const normalized = key.toLowerCase().replace(/['’]/g, '').replace(/\s+/g, '-')
   const filename = aliases[group + ':' + normalized] ?? normalized
