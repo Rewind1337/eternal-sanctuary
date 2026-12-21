@@ -69,7 +69,7 @@ export function createInitialGameState(now = Date.now()) {
       maxUnlockedStage: 2,
       idle: {
         chapter: 1,
-        aetherPerMinute: 12,
+        aetherPerMinute: 10,
         lastCollectedAt: now,
       },
     },
