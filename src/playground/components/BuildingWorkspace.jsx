@@ -51,15 +51,15 @@ import { CompactHero, BreakthroughStars, SkillDescription, SkillArtwork, HeroOrb
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
-  'hero-hall': ['Roster', 'Overview', 'Skills', 'Training', 'Equipment', 'Teams', 'Showcase'],
+  'hero-hall': ['Roster', 'Overview', 'Skills', 'Training', 'Equipment', 'Teams'],
   'summoning-hall': ['Banners', 'History', 'Rates'],
   forge: ['Inventory', 'Crafting', 'Enhancement', 'Refinement', 'Salvage'],
   conservatory: ['Garden', 'Market', 'Stock'],
-  harbour: ['Campaign', 'Expeditions', 'Missions', 'Endless Descent', 'Aspect Towers', 'Events'],
+  harbour: ['Campaign', 'Expeditions', 'Endless Descent', 'Aspect Towers', 'Events'],
   lighthouse: ['Beacon', 'Records'],
   'grand-archive': ['Catalogue', 'Discoveries', 'Reference'],
   'alchemical-laboratory': ['Conversion', 'Production'],
-  'spirit-sanctuary': ['Companions', 'Hatching', 'Development'],
+  'spirit-sanctuary': ['Companions', 'Development'],
   shrine: ['Exchange', 'Shard Shop'],
 }
 
@@ -115,7 +115,6 @@ function HeroHall({ tab }) {
   const teamPreset = gameState.teams.activePresetId
   const teams = gameState.teams.presets
   const [draggedHero, setDraggedHero] = useState(null)
-  const [showcaseId, setShowcaseId] = useState(() => gameState.profile.showcaseHeroId ?? ownedHeroIds[0] ?? 'tessa')
   const addToast = useToast()
   const ownedHeroStates = heroStates.filter(hero => ownedHeroIds.includes(hero.id))
   const selectedHeroBase = ownedHeroStates.find(hero => hero.id === selectedId) ?? ownedHeroStates[0] ?? heroStates[0]
@@ -437,19 +436,6 @@ function HeroHall({ tab }) {
         {renderRoster()}
       </div>
     )
-  }
-
-  if (tab === 'Showcase') {
-    const showcase = ownedHeroStates.find(hero => hero.id === showcaseId) ?? ownedHeroStates[0] ?? heroStates[0]
-    return <div className="building-stack"><SectionHeading title="Sanctuary showcase" detail="Choose the hero displayed on your player profile." />
-      <label className="building-field">Showcase hero<select value={showcaseId} onChange={event => setShowcaseId(event.target.value)}>{ownedHeroStates.map(hero => <option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
-      <Paper tone="raised" className="showcase-preview"><span className={'hero-card__portrait aspect-' + showcase.aspect.toLowerCase()}><Sprite name={'heroes:' + (showcase.heroId ?? showcase.id ?? showcase.name.toLowerCase()) + '/' + (showcase.heroId ?? showcase.id ?? showcase.name.toLowerCase()) + '_portrait'} size="100%" /></span><span className="building-eyebrow">{showcase.aspect.toUpperCase()} · {showcase.rank} RANK</span><h3 className="font-accent">{showcase.name} — {showcase.title}</h3><p>{showcase.role}</p>
-        <Button onClick={() => {
-          dispatch({ type: 'profile/update', payload: { showcaseHeroId: showcase.id } })
-          addToast({ title: 'Showcase updated', description: showcase.name + ' is now saved as your profile showcase hero.' })
-        }}>Set as showcase hero</Button>
-      </Paper>
-    </div>
   }
 
   return renderRoster()
@@ -1389,53 +1375,20 @@ function Alchemy({ tab }) {
 function Spirits({ tab }) {
   const addToast = useToast()
   const { state: gameState } = useGame()
-  const [ownedIds, setOwnedIds] = useState(() => gameState.playground.scenario === 'fresh' ? [] : ['mossling', 'tidekit'])
+  const ownedIds = gameState.playground.scenario === 'fresh' ? [] : ['mossling', 'tidekit']
   const [selectedId, setSelectedId] = useState('mossling')
-  const [selectedAspect, setSelectedAspect] = useState('Verdant')
   const [feedSpent, setFeedSpent] = useState(0)
   const feed = Math.max(0, gameState.resources.companionFeed - feedSpent)
   const [levels, setLevels] = useState(() => gameState.playground.scenario === 'fresh' ? {} : { mossling: 12, tidekit: 4, 'clockwork-mote': 1 })
   const selected = demoCompanions.find(companion => companion.id === selectedId) ?? demoCompanions[0]
-  const hatchPreview = demoCompanions.find(companion => companion.aspect === selectedAspect)
   const owned = demoCompanions.filter(companion => ownedIds.includes(companion.id))
 
-  function hatchCompanion() {
-    if (!hatchPreview) return
-    if (ownedIds.includes(hatchPreview.id)) {
-      addToast({ title: 'Companion already discovered', description: 'Duplicate hatching and compensation rules have not been designed yet.' })
-      return
-    }
-    setOwnedIds(current => [...current, hatchPreview.id])
-    setSelectedId(hatchPreview.id)
-    addToast({ title: 'New companion discovered', description: hatchPreview.name + ' joined your collection.' })
-  }
-
   function levelUp() {
-    if (feed < 25) return
+    if (feed < 25 || !ownedIds.includes(selectedId)) return
     setFeedSpent(value => value + 25)
     setLevels(current => ({ ...current, [selectedId]: (current[selectedId] ?? 1) + 1 }))
     addToast({ title: selected.name + ' developed', description: 'Companion level increased by one in this preview.' })
   }
-
-  if (tab === 'Hatching') {
-    return (
-      <div className="building-stack">
-        <SectionHeading title="Discover a companion" detail="Choose an Aspect-aligned sample egg and preview the companion it contains. Hatch rates and duplicate rules remain undecided." />
-        <SegmentedControl value={selectedAspect} onChange={setSelectedAspect} options={demoCompanions.map(companion => companion.aspect)} />
-        {hatchPreview ? <Paper tone="raised" className="companion-hatch-preview" data-aspect={hatchPreview.aspect.toLowerCase()}>
-          <span className={'companion-card__orb aspect-' + hatchPreview.aspect.toLowerCase()}><Sprite name={"companions:"+hatchPreview.aspect.toLowerCase()+"_full"} size="100%"/></span>
-          <span className="building-eyebrow">{hatchPreview.aspect.toUpperCase()} COMPANION</span>
-          <h3 className="font-accent">{hatchPreview.name}</h3>
-          <p>{hatchPreview.description}</p>
-          <Badge>{ownedIds.includes(hatchPreview.id) ? 'Already discovered' : 'New discovery preview'}</Badge>
-          <Button disabled={ownedIds.includes(hatchPreview.id)} onClick={hatchCompanion}>{ownedIds.includes(hatchPreview.id) ? 'Already in collection' : 'Hatch sample companion'}</Button>
-        </Paper> : <EmptyState title="No sample egg defined" description="This Aspect's companion concepts have not been added to the prototype yet." />}
-        <p className="building-note">This is a deterministic preview, not a random summon. Egg items, hatch chances, resource costs and duplicate compensation are not yet designed.</p>
-      </div>
-    )
-  }
-
-  if (!owned.length) return <EmptyState title="No companions discovered" description="Visit Hatching to discover your first companion."/>
 
   if (tab === 'Development') {
     return (
@@ -1443,14 +1396,14 @@ function Spirits({ tab }) {
         <SectionHeading title="Companion development" detail="Companions can be developed with Companion Feed. They do not have hunger or maintenance timers." />
         <div className="companion-grid">{owned.map(companion => (
           <button type="button" key={companion.id} className={selectedId === companion.id ? 'companion-card is-selected' : 'companion-card'} onClick={() => setSelectedId(companion.id)}>
-            <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><Sprite name={"companions:"+companion.aspect.toLowerCase()+"_circle"} size="100%"/></span><strong>{companion.name}</strong><small>{companion.aspect} · Lv. {levels[companion.id] ?? 1}</small>
+            <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><Sprite name={"companions:"+companion.aspect.toLowerCase()+"_circle"} size="100%"/></span><strong>{companion.name}</strong><small>{companion.aspect} · {ownedIds.includes(companion.id) ? 'Lv. '+(levels[companion.id] ?? 1) : 'Locked'}</small>
           </button>
         ))}</div>
         <Paper tone="soft" className="companion-development-panel" data-aspect={selected.aspect.toLowerCase()}>
-          <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selected.aspect.toUpperCase()} · {selected.role.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3></div><Badge variant="gold">Lv. {levels[selected.id] ?? 1}</Badge></div>
+          <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selected.aspect.toUpperCase()} · {selected.role.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3></div><Badge variant="gold">{ownedIds.includes(selected.id) ? 'Lv. '+(levels[selected.id] ?? 1) : 'Locked'}</Badge></div>
           <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={150}/><p>{selected.description}</p></div>
           <StatCard label="Companion Feed" value={feed.toLocaleString()} icon={<Sprite name="resources:companion-feed" size={26}/>} />
-          <Button disabled={feed < 25} onClick={levelUp}>Preview level up · 25 Feed</Button>
+          <Button disabled={feed < 25 || !ownedIds.includes(selectedId)} onClick={levelUp}>Preview level up · 25 Feed</Button>
           <div className="companion-abilities">
             <SectionHeading title="Abilities" detail="Ability management structure; final companion abilities are not designed yet." />
             {!selected.abilities.length && <span className="building-note">Ability details are not defined yet.</span>}{selected.abilities.map((ability,index) => <Paper tone="raised" key={ability.name} className="companion-ability-row"><span>{index+1}</span><div><strong>{ability.name}</strong><small>{ability.description}</small></div><Badge>Preview</Badge></Paper>)}
@@ -1464,15 +1417,15 @@ function Spirits({ tab }) {
   return (
     <div className="building-stack">
       <SectionHeading title="Companion collection" detail={owned.length + ' discovered · select a companion to inspect its current profile.'} />
-      {owned.length ? <div className="companion-grid">{owned.map(companion => (
+      {demoCompanions.length ? <div className="companion-grid">{demoCompanions.map(companion => (
         <button type="button" key={companion.id} className={selectedId === companion.id ? 'companion-card is-selected' : 'companion-card'} onClick={() => setSelectedId(companion.id)}>
-          <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><Sprite name={"companions:"+companion.aspect.toLowerCase()+"_circle"} size="100%"/></span><strong>{companion.name}</strong><small>{companion.aspect} · Lv. {levels[companion.id] ?? 1}</small>
+          <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><Sprite name={"companions:"+companion.aspect.toLowerCase()+"_circle"} size="100%"/></span><strong>{companion.name}</strong><small>{companion.aspect} · {ownedIds.includes(companion.id) ? 'Lv. '+(levels[companion.id] ?? 1) : 'Locked'}</small>
         </button>
-      ))}</div> : <EmptyState icon={<PawPrint size={20} />} title="No companions discovered" description="Visit the Hatching section to discover your first companion." />}
+      ))}</div> : <EmptyState icon={<PawPrint size={20} />} title="No companions discovered" description="Companion unlock requirements are not finalized." />}
       <Paper tone="soft" className="companion-development-panel" data-aspect={selected.aspect.toLowerCase()}>
-        <span className="building-eyebrow">SELECTED COMPANION</span><div className="companion-profile-heading"><span className={'companion-card__orb aspect-' + selected.aspect.toLowerCase()}><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_portrait"} size="100%"/></span><div><h3 className="font-accent">{selected.name}</h3><small>{selected.aspect} · {selected.role}</small></div></div>
+        <span className="building-eyebrow">SELECTED COMPANION</span><div className="companion-profile-heading"><span className={'companion-card__orb aspect-' + selected.aspect.toLowerCase()}><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_circle"} size="100%"/></span><div><h3 className="font-accent">{selected.name}</h3><small>{selected.aspect} · {selected.role}</small></div></div>
         <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={150}/><p>{selected.description}</p></div>
-        <StatCard label="Current level" value={levels[selected.id] ?? 1} icon={<Sparkles size={16} />} />
+        <StatCard label="Current level" value={ownedIds.includes(selected.id) ? levels[selected.id] ?? 1 : 'Locked'} icon={<Sparkles size={16} />} />
         <p className="building-note">Companions are collection and development units. No hunger or upkeep mechanic is planned.</p>
       </Paper>
     </div>
