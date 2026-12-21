@@ -117,7 +117,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
 }
 
 function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }) {
-  const { state: gameState } = useGame()
+  const { state: gameState, dispatch } = useGame()
   const roster = demoHeroes.map(hero => deriveHeroStats(hero, gameState.heroes.levels[hero.id] ?? 1, gameState.heroes.upgradePreviews?.[hero.id]))
   const chapter = stage.chapter ?? demoHarbourActivities.chapter
   const battlefieldArt = getSpriteUrl('battlefields',chapter.aspect.toLowerCase())
@@ -128,6 +128,9 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
   const [showResults, setShowResults] = useState(false)
   const [ratio,setRatio] = useState(.5625)
   const { session } = playback
+  useEffect(() => {
+    if (!sandbox) dispatch({ type: 'bestiary/discover', payload: session.waves[session.waveIndex].map(unit => unit.hero.id) })
+  }, [sandbox, session.waves, session.waveIndex, dispatch])
   const { battle, waveIndex, status } = session
   const frame = currentPlaybackFrame(playback)
   const progress = clampProgress(playback.elapsed / playbackDuration(playback))
