@@ -1,4 +1,4 @@
-import { economy, heroUpgradeRequirements, heroBreakthroughRequirements, campaignBaseReward, grantAccountXp, rewardBonus, aspectMaterialId, passiveHeroXpPerMinute } from '../data/prototypeEconomy.js'
+import { promotionCosts, economy, heroUpgradeRequirements, heroBreakthroughRequirements, campaignBaseReward, grantAccountXp, rewardBonus, aspectMaterialId, passiveHeroXpPerMinute } from '../data/prototypeEconomy.js'
 function spendRequirements(balances, requirements) {
   if(!requirements)return null
   const next={...balances}
@@ -112,6 +112,18 @@ function reduceGameState(state, action) {
       }
     }
 
+    case 'hero/promote': {
+      const heroId=action.payload
+      const hero=demoHeroes.find(h=>h.id===heroId)
+      if(!hero||!state.heroes.ownedHeroIds.includes(heroId))return state
+      const rank=state.heroes.ranks?.[heroId]??hero.rank
+      const cost=promotionCosts[rank]
+      const held=state.heroes.fragments?.[heroId]??0
+      if(!cost||held<cost.fragments)return state
+      const balances=spendRequirements(state.resources,[{id:'aether',amount:cost.aether},{id:aspectMaterialId(hero.aspect,['C','B','A'].indexOf(rank)+1),amount:cost.materials}])
+      if(!balances)return state
+      return {...state,resources:balances,heroes:{...state.heroes,ranks:{...state.heroes.ranks,[heroId]:cost.rank},fragments:{...state.heroes.fragments,[heroId]:held-cost.fragments}}}
+    }
     case 'hero/purchase-upgrade':
     case 'hero/preview-upgrade': {
       const { heroId, track, index } = action.payload ?? {}
