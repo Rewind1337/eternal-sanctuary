@@ -1,3 +1,4 @@
+import { RosterHeroCard } from './HeroPresentation.jsx'
 import Modal from '../../components/Modal.jsx'
 import { resources } from '../../data/resources.js'
 import RewardItems from '../../components/RewardItems.jsx'
@@ -176,15 +177,7 @@ function HeroHall({ tab }) {
         {filteredHeroes.length ? (
           <div className="hero-roster-grid">
             {filteredHeroes.map(hero => (
-              <button key={hero.id} className={selectedId === hero.id ? 'hero-card is-selected' : 'hero-card'}
-                onClick={() => setSelectedId(hero.id)} draggable
-                onDragStart={() => setDraggedHero(hero.id)} onDragEnd={() => setDraggedHero(null)}
-                aria-pressed={selectedId === hero.id}>
-                <span className="hero-card__art" style={{'--preview-art': `url(${getSpriteUrl('background','hero-preview/'+hero.aspect.toLowerCase())})`}}><span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + hero.id + '/' + hero.id + '_circle'} size="100%" /></span><HeroOrb group="aspects" value={hero.aspect} position="aspect"/><HeroOrb group="attributes" value={hero.primary} position="primary"/><HeroOrb group="ranks" value={hero.rank} position="rank"/></span>
-                <strong>{hero.name}</strong><small className="hero-card__title">{hero.title}</small>
-                <BreakthroughStars count={hero.breakthroughs}/>
-                <small>Lv. {hero.level}</small>
-              </button>
+              <RosterHeroCard key={hero.id} hero={hero} selected={selectedId===hero.id} onClick={()=>setSelectedId(hero.id)} onDragStart={()=>setDraggedHero(hero.id)} onDragEnd={()=>setDraggedHero(null)}/>
             ))}
           </div>
         ) : <EmptyState icon={<Search size={20} />} title="No heroes found" description="Try a different name, Rank or Aspect filter." size="compact" action={<Button size="small" variant="quiet" onClick={() => { setSearch(''); setRank('All'); setAspect('All') }}>Clear filters</Button>} />}
