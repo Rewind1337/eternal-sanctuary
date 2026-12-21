@@ -24,9 +24,7 @@ import Button from '../../components/Button.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
 import Tabs from '../../components/Tabs.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
-import Tooltip from '../../components/Tooltip.jsx'
 import Badge from '../../components/Badge.jsx'
-import Popover from '../../components/Popover.jsx'
 import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { demoEquipment } from '../data/demoEquipment.js'
@@ -1538,10 +1536,7 @@ function BuildingWorkspace({ building, initialTab }) {
     }
   }
   return <div className="building-workspace">
-    <div className="building-workspace__intro">
-      <div className="building-workspace__icon"><Sprite name={'buildings:'+building.id} size={25}/></div>
-      <div><span className="building-eyebrow">SANCTUARY FACILITY</span><p>{descriptions[building.id] ?? building.description}</p></div>
-    </div>
+    <Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">SANCTUARY FACILITY</span><p>{descriptions[building.id] ?? building.description}</p></div></Paper>
     <Tabs tabs={tabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
     <div className="building-workspace__content" role="tabpanel">{content}</div>
     
