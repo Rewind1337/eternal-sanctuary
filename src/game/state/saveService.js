@@ -1,3 +1,4 @@
+import { resources as resourceCatalogue } from '../../data/resources.js'
 import { MAX_CLOCK_OFFSET_MS } from '../../utility/time.js'
 import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from './initialGameState.js'
 import { buildingWorkspaceDefinitions } from '../data/buildingWorkspaces.js'
@@ -185,8 +186,8 @@ export function normalizeGameState(savedState) {
       },
     },
     resources: resourceState,
-    acquiredResources: [...new Set([...(Array.isArray(savedState.acquiredResources)?savedState.acquiredResources.filter(key=>Object.hasOwn(resourceState,key)):[]),...Object.keys(resourceState).filter(key=>resourceState[key]>0)])],
-    heroes: { ownedHeroIds, levels },
+    acquiredResources: [...new Set([...(Array.isArray(savedState.acquiredResources)?savedState.acquiredResources.filter(key=>resourceCatalogue.some(item=>item.resourceKey===key)):[]),...resourceCatalogue.map(item=>item.resourceKey).filter(key=>resourceState[key]>0)])],
+    heroes: { ownedHeroIds, levels, experience: Object.fromEntries(ownedHeroIds.filter(id=>Number.isSafeInteger(heroes.experience?.[id]) && heroes.experience[id]>=0).map(id=>[id,heroes.experience[id]])) },
     teams: { activePresetId, presets: normalizedTeamPresets },
     gacha: normalizedGacha,
     campaign: {
@@ -194,6 +195,7 @@ export function normalizeGameState(savedState) {
         ? campaign.selectedChapter
         : initial.campaign.selectedChapter,
       clearedStages,
+      heroUsage: Object.fromEntries(ownedHeroIds.filter(id=>Number.isSafeInteger(campaign.heroUsage?.[id]) && campaign.heroUsage[id]>0).map(id=>[id,campaign.heroUsage[id]])),
       maxUnlockedStage: Math.max(storedMaxUnlocked, nextAfterCleared),
       idle: {
         chapter: Number.isInteger(idleCampaign.chapter) && idleCampaign.chapter >= 1 && idleCampaign.chapter <= 10
@@ -288,3 +290,4 @@ export function downloadGameSave(state) {
   link.remove()
   window.setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 1000)
 }
+

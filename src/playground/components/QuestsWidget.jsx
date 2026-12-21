@@ -157,7 +157,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
                       <h3>{quest.title}</h3>
                       <p>{quest.detail}</p>
                     </div>
-                    <div className="quest-card__reward"><Sprite name={"interface_rewards:chest_"+(activeTab==="achievements"?"ornate":activeTab==="weekly"?"silver":"bronze")} size={42}/>{quest.resource ? <ItemSlot view="list" item={{...getResource(quest.resource),amount:quest.amount}}/> : quest.reward}</div>
+                    <div className="quest-card__reward"><Sprite name={"interface_rewards:chest_"+(activeTab==="achievements"?"ornate":activeTab==="weekly"?"silver":"bronze")} size={26}/>{quest.resource ? <ItemSlot view="compact" item={{...getResource(quest.resource),amount:quest.amount}}/> : quest.reward}</div>
                   </div>
 
                   <div className="quest-card__progress">

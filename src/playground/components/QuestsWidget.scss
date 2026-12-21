@@ -107,3 +107,10 @@
 .quest-card__progress > span { color: #98abc0; }
 .quests-modal__note { color: #879bb2; }
 .quest-card__reward {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.quest-card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:10px 12px;}
+.quest-card__top{grid-column:1/-1;align-items:center;}
+.quest-card__top h3{font-size:14px;}
+.quest-card__top p{font-size:12px;}
+.quest-card__progress{min-width:0;}
+.quest-card__actions{align-items:center;}
+@media(max-width:600px){.quest-card{grid-template-columns:1fr;}.quest-card__top{gap:6px;}.quest-card__actions{justify-content:flex-end;}}

@@ -4,9 +4,9 @@ ETERNAL SANCTUARY — REMAINING IMAGE-GENERATION PROMPTS
 PURPOSE
 -------
 
-This is the outstanding visual-asset checklist for Eternal Sanctuary.
-The numbered checklist covers environment backgrounds, existing Playground
-equipment and crop concepts, and 25 planned non-hero enemy visual designs.
+This is the outstanding and historical visual-asset checklist for Eternal Sanctuary.
+The numbered checklist covers environments, existing Playground equipment,
+and completed crop and enemy designs retained for reference.
 Enemy art is planned independently of combat-stat and encounter design.
 This document is a backlog, not an instruction to start generation immediately.
 
@@ -16,6 +16,8 @@ Completed generation work (not part of the remaining checklist):
 - All 25 heroes' damage-reaction and basic attack/casting poses (50 poses
   generated as 25 two-pose sheets, excluding revisions).
 - All five Aspect companion sheets.
+- All 25 non-hero creatures: full, circle, portrait, idle, attack and recoil (150 bundled sprites).
+- All 16 plant growth illustrations, five avatar borders and ten interface/reward icons.
 - The reusable combat-effects atlas (22 planned effects).
 - Hero-fragment layer sheet: five Aspect backgrounds and five matching
   foreground borders, replacing the former 25 individual fragment prompts.
@@ -369,7 +371,7 @@ before the building output and resource economy are finalized. Reuse
 existing materials wherever possible.
 
 ===================================================================
-4. PLANNED ENEMY AND BOSS VISUAL ROSTER — 25 DESIGNS
+4. COMPLETED ENEMY AND BOSS VISUAL ROSTER — 25 DESIGNS (REFERENCE ONLY)
 ===================================================================
 
 The five Aspect enemy families contain two regular enemies, two more
@@ -535,18 +537,19 @@ Numbered checklist: 56 distinct asset design entries:
   by the completed 16-sprite growth-stage atlas; do not generate again.
 - 25 non-hero enemy sheets (32–56): two Regular enemies, two Elites,
   and one Boss per Aspect; see enemy-roster.md for draft gameplay kits.
-The 52 outstanding designs can be produced as 44 source images if the nine
-starter equipment sprites fit on one atlas (18 backgrounds + 1 equipment
-atlas + 25 enemy sheets). Future enemy action keyframes and other deferred
-resources are not included. Generate only on explicit request.
+Current outstanding numbered designs: 27 (18 environments + 9 starter
+equipment sprites). All 25 enemy designs and four crop designs are completed;
+retain their prompts only as reference. No need to regenerate them.
+Additional approved deferred assets: 25 unique hero Ultimate poses and 21
+named reaction effects. Total known missing final assets: 73, including the
+lower-priority Lighthouse interior. This is a count of final outputs, not
+generation requests; compatible items may share an atlas.
 
-Recommended order: start with the five Verdant enemy visual concepts for
-Chapter 1 when requested; define their gameplay and encounter placement
-separately. Generate opening building interiors (Hero Hall, Summoning Hall,
-Harbour, Forge), then Campaign background and existing starter gear.
-Add remaining interiors and other Aspect enemy families as their screens or
-chapters are implemented; later challenge backgrounds and the Lighthouse
-can wait until needed.
+Recommended order: Summoning Hall, Hero Hall, Harbour and Forge interiors;
+then Campaign world map and expedition chart; then starter gear atlas. Next
+dedicated Ultimate poses and reaction effects; other environments when their
+screens need them. Reuse existing combat arenas and the current banner until
+then. See sprite-audit.md for usage and existing art.
 Before generating, check current src/assets and saved artwork for duplicates.
 
 Additional resources to define before generating (not counted above):
@@ -581,8 +584,7 @@ Additional resources to define before generating (not counted above):
   batch of 25 hero fragment sprites is required.
 - Offline Campaign reward chest: optional closed/open sprite pair if the
   existing reward presentation needs distinctive artwork; one matched sheet.
-- Companion hatch egg/capsule or reveal art: only if a concrete hatch item
-  or visual reveal state is defined; reuse the completed companion artwork.
+- Companion unlock: no egg/capsule or hatching artwork is needed. Reuse existing companion images; unlock requirements are deferred.
 - Expedition/operation location thumbnails: optional for approved locations;
   prefer reuse of environment backgrounds before commissioning new art.
 - Optional building-specific decorative illustrations: only if CSS and

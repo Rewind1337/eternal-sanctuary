@@ -21,7 +21,8 @@ export function createPlaygroundScenario(scenario, now = Date.now()) {
     resources: Object.fromEntries(Object.keys(state.resources).map(key => [
       key, key === 'expeditionEnergyCap' ? state.resources[key] : 0,
     ])),
-    heroes: { ownedHeroIds: [], levels: {} },
+    acquiredResources: [],
+    heroes: { ownedHeroIds: [], levels: {}, experience: {} },
     teams: { ...state.teams, presets: Object.fromEntries(Object.keys(state.teams.presets).map(id => [id, Array(5).fill(null)])) },
     campaign: { ...state.campaign, clearedStages: [], maxUnlockedStage: 1 },
     mailbox: { readMessageIds: [], claimedMessageIds: [] },
@@ -45,7 +46,7 @@ export function playgroundReducer(state, action) {
       const ownedHeroIds = [...new Set([...state.heroes.ownedHeroIds, ...payload.heroIds])]
       const levels = { ...state.heroes.levels }
       for (const id of ownedHeroIds) levels[id] ??= 1
-      return { ...state, heroes: { ownedHeroIds, levels } }
+      return { ...state, heroes: { ...state.heroes, ownedHeroIds, levels } }
     }
     case 'playground/building-level': {
       const { buildingId, level } = payload

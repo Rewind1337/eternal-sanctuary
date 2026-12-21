@@ -46,6 +46,11 @@ export function createRosterEncounter({ roster, teamIds, stage, sandbox = false,
     used.add(id)
     return [{ id: 'ally:' + id, hero: heroById.get(id), position: FORMATION_ORDER[index] }]
   })
+  const waves = createEncounterWaves(stage, sandbox)
+  return createCombatSession({ allies, waves, seed })
+}
+
+export function createEncounterWaves(stage, sandbox = false) {
   const aspect = stage.chapter?.aspect
   const regulars = enemyRoster.filter(enemy => enemy.classification === 'Regular')
   const elites = enemyRoster.filter(enemy => enemy.classification === 'Elite')
@@ -56,12 +61,11 @@ export function createRosterEncounter({ roster, teamIds, stage, sandbox = false,
   if (!Number.isInteger(count) || count < 1 || count > 5 || !Number.isInteger(waveCount) || waveCount < 1 || opponents.length < count) {
     throw new Error('Encounter formation is not available.')
   }
-  const waves = Array.from({ length: waveCount }, (_, wave) => Array.from({ length: count }, (_, index) => {
+  return Array.from({ length: waveCount }, (_, wave) => Array.from({ length: count }, (_, index) => {
     const pool = !sandbox && stage.stage % 5 === 0 && wave === waveCount - 1 && index === 0 ? preferred(elites) : opponents
     const hero = pool[((stage.stage - 1 + wave) * count + index) % pool.length]
     return { id: 'enemy:' + wave + ':' + hero.id, hero, position: FORMATION_ORDER[index] }
   }))
-  return createCombatSession({ allies, waves, seed })
 }
 
 export function summarizeCombat(session) {
@@ -82,3 +86,4 @@ export function summarizeCombat(session) {
   }
   return { contributions, statuses, reactions, damage: contributions.reduce((sum, row) => sum + row.damage, 0), healing: contributions.reduce((sum, row) => sum + row.healing, 0) }
 }
+

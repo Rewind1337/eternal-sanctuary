@@ -37,8 +37,10 @@ export function createInitialGameState(now = Date.now()) {
       verdantEssence: 8,
       tidalEssence: 5,
     },
+    acquiredResources: ["aether","experienceWisp","experienceTome","experienceCodex","expeditionEnergy","temperingDust","remembranceSigil","heroShard","companionFeed","summonToken","verdantEssence","tidalEssence"],
     heroes: {
       ownedHeroIds: ['tessa', 'corin', 'dorian', 'serin', 'solenne'],
+      experience: {},
       levels: { tessa: 1, corin: 1, dorian: 1, serin: 1, solenne: 1 },
     },
     teams: {
@@ -58,6 +60,7 @@ export function createInitialGameState(now = Date.now()) {
     },
     campaign: {
       selectedChapter: 1,
+      heroUsage: {},
       clearedStages: [1],
       maxUnlockedStage: 2,
       idle: {

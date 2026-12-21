@@ -109,17 +109,17 @@ export const demoHarbourActivities = {
     },
     {
       "stage": 9,
-      "waves": null,
-      "enemiesPerWave": null,
+      "waves": 3,
+      "enemiesPerWave": 4,
       "boss": false,
-      "formationKnown": false
+      "formationKnown": true
     },
     {
       "stage": 10,
-      "waves": null,
-      "enemiesPerWave": null,
+      "waves": 3,
+      "enemiesPerWave": 4,
       "boss": true,
-      "formationKnown": false
+      "formationKnown": true
     }
   ],
   "towers": [

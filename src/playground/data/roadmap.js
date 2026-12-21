@@ -327,7 +327,7 @@ export const roadmapSections = [
       },
       {
         "id": "profile-avatar",
-        "label": "CSS avatar choices and change-avatar UI",
+        "label": "Owned hero avatars and matching border choices; mutually exclusive selectors",
         "done": true
       },
       {
@@ -342,7 +342,7 @@ export const roadmapSections = [
       },
       {
         "id": "events-widget",
-        "label": "Events shortcut button",
+        "label": "Independent town Events overview modal; Harbour Events remains separate",
         "done": true
       },
       {
@@ -466,7 +466,7 @@ export const roadmapSections = [
       },
       {
         "id": "inventory-preview",
-        "label": "Searchable sample inventory with sorting, item details and XP-use preview",
+        "label": "Search, sorting, item details and persistent XP-item consumption",
         "done": true
       },
       {
@@ -548,7 +548,7 @@ export const roadmapSections = [
       },
       {
         "id": "showcase-hero",
-        "label": "Showcase hero selection",
+        "label": "Owned-hero showcase moved to Profile with shared roster card and upgrade summary",
         "done": true
       },
       {
@@ -849,11 +849,11 @@ export const roadmapSections = [
   {
     "id": "harbour",
     "title": "Harbour",
-    "description": "The main adventure hub: Campaign, expeditions, missions and events.",
+    "description": "Campaign, expeditions, Endless Descent, Aspect Towers and events.",
     "items": [
       {
         "id": "expedition-board",
-        "label": "Expedition board, details and reward previews",
+        "label": "Compact destination list and side-by-side team assignment",
         "done": true
       },
       {
@@ -868,7 +868,7 @@ export const roadmapSections = [
       },
       {
         "id": "campaign-stage",
-        "label": "Chapter 1 stage selection, formation preview and sample enemy layouts",
+        "label": "Three selectable wave previews with actual combat creature sprites and formation slots",
         "done": true
       },
       {
@@ -879,11 +879,6 @@ export const roadmapSections = [
       {
         "id": "aspect-towers",
         "label": "Five Aspect Tower interfaces",
-        "done": true
-      },
-      {
-        "id": "harbour-missions",
-        "label": "Harbour missions / operations interface",
         "done": true
       },
       {
@@ -1054,7 +1049,7 @@ export const roadmapSections = [
       },
       {
         "id": "companion-hatch",
-        "label": "Companion hatching and discovery interaction preview",
+        "label": "Locked companion collection without hatching",
         "done": true
       },
       {
@@ -1079,7 +1074,7 @@ export const roadmapSections = [
       },
       {
         "id": "companion-hatching-rules",
-        "label": "Connect hatching costs, odds, duplicate outcomes and companion acquisition",
+        "label": "Define companion acquisition through future progression, potentially Aspect Towers; no hatching",
         "done": false
       },
       {
@@ -1513,8 +1508,8 @@ export const roadmapSections = [
       },
       {
         "id": "summon-art",
-        "label": "Summoning banner and reveal artwork",
-        "done": false
+        "label": "Existing banner and hero art used for summon reveal; optional unique chamber art tracked separately",
+        "done": true
       },
       {
         "id": "combat-art",
@@ -1543,8 +1538,8 @@ export const roadmapSections = [
       },
       {
         "id": "hero-selector",
-        "label": "Tall illustrated roster cards and persistent hero selector",
-        "done": false
+        "label": "Shared illustrated roster cards in Hero Hall and profile",
+        "done": true
       },
       {
         "id": "upgrade-gates",
@@ -1568,8 +1563,8 @@ export const roadmapSections = [
       },
       {
         "id": "summon-reveal",
-        "label": "Skippable animated reveals and multi-summon summary",
-        "done": false
+        "label": "Skippable fullscreen summon reveal and rank-coloured multi-pull summary",
+        "done": true
       },
       {
         "id": "building-layouts",
@@ -1787,8 +1782,8 @@ export const roadmapSections = [
       },
       {
         "id": "enemy-asset-integration",
-        "label": "Import supplied enemy sprites into the shared Asset Catalogue and validate scale / pose alignment",
-        "done": false
+        "label": "All 150 creature image files integrated; facing, scaling and browser visual QA tracked separately",
+        "done": true
       },
       {
         "id": "enemy-structured-data",
@@ -1802,8 +1797,8 @@ export const roadmapSections = [
       },
       {
         "id": "enemy-campaign-waves",
-        "label": "Author campaign creature waves and every fifth-stage milestone encounters",
-        "done": false
+        "label": "Canonical creature waves and final-wave Elites every fifth stage; prototype formations",
+        "done": true
       },
       {
         "id": "enemy-boss-mode",
@@ -1813,6 +1808,83 @@ export const roadmapSections = [
       {
         "id": "enemy-bestiary",
         "label": "Encounter-revealed Grand Archive Bestiary and dedicated larger Boss HUD visual QA",
+        "done": false
+      }
+    ]
+  },
+  {
+    "id": "refinement-dec21",
+    "title": "Interface refinement and progression connections",
+    "description": "Implementation progress; prototypes remain distinct from final rules and visual QA.",
+    "items": [
+      {
+        "id": "compact-quest-rewards",
+        "label": "Compact quest rows and fixed-size reward cards",
+        "done": true
+      },
+      {
+        "id": "inventory-discovery",
+        "label": "Persist resource discovery; hide never-owned items, preserve depleted discovered stacks",
+        "done": true
+      },
+      {
+        "id": "hero-xp-storage",
+        "label": "Atomic XP item consumption and saved hero XP from Inventory and Hero Hall",
+        "done": true
+      },
+      {
+        "id": "hero-usage",
+        "label": "Recorded first campaign clears per participating hero; profile uses shared roster cards",
+        "done": true
+      },
+      {
+        "id": "sprite-audit-20261221",
+        "label": "Repository-wide static asset inventory and remaining-art checklist",
+        "done": true
+      },
+      {
+        "id": "aspect-diagram",
+        "label": "Reuse existing Aspect advantage diagrams and enemy circle art in Archive",
+        "done": true
+      },
+      {
+        "id": "encounter-tuning",
+        "label": "Finalize campaign enemy levels, stage 9–10 formations and milestone tuning",
+        "done": false
+      },
+      {
+        "id": "hero-xp-curve",
+        "label": "Define XP thresholds, level stat gains, breakthroughs and apply them to combat",
+        "done": false
+      },
+      {
+        "id": "profile-stat-formula",
+        "label": "Derive real account power and sanctuary age; configure account XP progression",
+        "done": false
+      },
+      {
+        "id": "summon-reveal-qa",
+        "label": "Review fullscreen animation, rank colours and reduced-motion behavior in browser",
+        "done": false
+      },
+      {
+        "id": "expedition-qa",
+        "label": "Persist expedition timers, energy, slot limits and payout; browser layout QA",
+        "done": false
+      },
+      {
+        "id": "quest-real-tracking",
+        "label": "Connect real objectives, reset periods and final reward grants",
+        "done": false
+      },
+      {
+        "id": "events-live",
+        "label": "Define actual event schedules, effects, and optional Harbour deep links",
+        "done": false
+      },
+      {
+        "id": "remaining-art",
+        "label": "Generate only approved missing assets listed in prompting.txt",
         "done": false
       }
     ]

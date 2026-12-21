@@ -1,0 +1,5 @@
+.events-overview{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;}
+.events-overview__entry{display:flex;align-items:center;gap:14px;padding:14px;}
+.events-overview__entry h3{margin:0 0 6px;font-size:16px;}
+.events-overview__entry p{margin:0 0 8px;line-height:1.45;color:#aabbd0;}
+.events-overview__entry small{color:var(--accent-gold);}

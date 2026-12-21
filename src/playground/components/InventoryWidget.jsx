@@ -48,10 +48,10 @@ function InventoryWidget() {
   const selectedItem = visibleItems.find(item => item.id === selectedId) ?? visibleItems[0]
 
   function useExperienceItem() {
-    if (!selectedItem?.xp || selectedItem.amount < 1 || !targetHero) return
-    dispatch({ type: 'resource/consume', payload: { resource: selectedItem.resourceKey, amount: 1 } })
+    if (!selectedItem?.xp || selectedItem.amount < 1 || !targetHero || state.heroes.levels[targetHero.id] >= 100) return
+    dispatch({ type: 'hero/use-experience', payload: { heroId: targetHero.id, resource: selectedItem.resourceKey } })
     setXpUsed(value => value + selectedItem.xp)
-    addToast({ title: selectedItem.name + ' used', description: selectedItem.xp.toLocaleString() + ' example XP assigned to ' + targetHero.name + '. Hero progression is not connected to this inventory preview.' })
+    addToast({ title: selectedItem.name + ' used', description: selectedItem.xp.toLocaleString() + ' stored XP assigned to ' + targetHero.name + '. Automatic level conversion awaits the XP curve.' })
   }
 
   return (
@@ -82,11 +82,11 @@ function InventoryWidget() {
               {selectedItem.xp ? <>
                 <label className="building-field">Use on hero<select value={targetHero?.id ?? ''} disabled={!availableHeroes.length} onChange={event => setTargetHeroId(event.target.value)}>{availableHeroes.map(hero => <option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
                 <div className="inventory-detail__effect">Effect preview: +{selectedItem.xp.toLocaleString()} Hero XP</div>
-                <Button size="small" disabled={selectedItem.amount < 1 || !targetHero} onClick={useExperienceItem}>Use one item</Button>
+                <Button size="small" disabled={selectedItem.amount < 1 || !targetHero || state.heroes.levels[targetHero.id] >= 100} onClick={useExperienceItem}>Use one item</Button>
               </> : <p className="inventory-modal__note">No direct use action is defined for this item in the current preview.</p>}
             </Paper>}
           </div>
-          <p className="inventory-modal__note">All quantities are local example stacks. Using an Experience item records an XP preview only; it does not change a hero’s saved progression.</p>
+          <p className="inventory-modal__note">All quantities are local example stacks. Experience is saved on the chosen hero. Automatic levels and breakthrough gates await the final XP curve.</p>
           <div className="inventory-modal__footer"><span><Package size={14}/> Example XP used this session: {xpUsed.toLocaleString()}</span></div>
         </div>
       </Modal>
@@ -95,3 +95,4 @@ function InventoryWidget() {
 }
 
 export default InventoryWidget
+

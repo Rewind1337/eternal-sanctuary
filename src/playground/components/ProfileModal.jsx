@@ -7,13 +7,6 @@ import './ProfileModal.scss'
 
 const avatarOptions = ['Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant'].map(label => ({ id: label.toLowerCase(), label }))
 
-const mostUsedHeroes = [
-  { name: 'Tessa', aspect: 'Verdant', variant: 'verdant' },
-  { name: 'Maelis', aspect: 'Tidal', variant: 'tidal' },
-  { name: 'Dax', aspect: 'Machine', variant: 'machine' },
-  { name: 'Serin', aspect: 'Radiant', variant: 'radiant' },
-]
-
 function ProfileModal({
   displayName,
   avatar,
@@ -26,6 +19,7 @@ function ProfileModal({
   sanctuaryDays = 1,
   showcaseHero,
   ownedHeroes = [],
+  heroUsage = {},
   onShowcaseChange,
   onNameChange,
   onAvatarChange,
@@ -164,10 +158,11 @@ function ProfileModal({
       <section className="profile-modal__section">
         <div className="profile-modal__section-heading">
           <h3>Most used heroes</h3>
-          <span>Example roster activity</span>
+          <span>Recorded campaign clears</span>
         </div>
         <div className="profile-modal__heroes">
-          {mostUsedHeroes.flatMap(example=>ownedHeroes.filter(hero=>hero.name===example.name)).map(hero=><RosterHeroCard key={hero.id} hero={hero}/>)}
+          {ownedHeroes.filter(hero=>heroUsage[hero.id]>0).sort((a,b)=>heroUsage[b.id]-heroUsage[a.id]).slice(0,5).map(hero=><div key={hero.id}><RosterHeroCard hero={hero}/><small>{heroUsage[hero.id]} campaign clear(s)</small></div>)}
+          {!ownedHeroes.some(hero=>heroUsage[hero.id]>0) && <p>No recorded campaign clears yet.</p>}
         </div>
       </section>
     </div>
@@ -175,3 +170,4 @@ function ProfileModal({
 }
 
 export default ProfileModal
+

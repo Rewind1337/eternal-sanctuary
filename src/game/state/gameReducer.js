@@ -1,3 +1,4 @@
+import { resources } from '../../data/resources.js'
 import { playgroundReducer } from './playgroundTools.js'
 import { getTimestamp } from '../../utility/time.js'
 import { createInitialGameState } from './initialGameState.js'
@@ -69,6 +70,19 @@ function reduceGameState(state, action) {
           ownedHeroIds: [...state.heroes.ownedHeroIds, heroId],
           levels: { ...state.heroes.levels, [heroId]: state.heroes.levels[heroId] ?? 1 },
         },
+      }
+    }
+
+    case 'hero/use-experience': {
+      const { heroId, resource } = action.payload ?? {}
+      const item = resources.find(entry => entry.resourceKey === resource && entry.xp > 0)
+      if (!item || !state.heroes.ownedHeroIds.includes(heroId) || state.resources[resource] < 1 || state.heroes.levels[heroId] >= 100) return state
+      const experience = (state.heroes.experience?.[heroId] ?? 0) + item.xp
+      if (!Number.isSafeInteger(experience)) return state
+      return {
+        ...state,
+        resources: { ...state.resources, [resource]: state.resources[resource] - 1 },
+        heroes: { ...state.heroes, experience: { ...state.heroes.experience, [heroId]: experience } },
       }
     }
 
@@ -282,16 +296,19 @@ function reduceGameState(state, action) {
     }
 
     case 'campaign/clear-stage': {
-      const stage = action.payload
+      const stage = typeof action.payload === "object" ? action.payload?.stage : action.payload
       if (!Number.isInteger(stage) || stage < 1 || stage > 10 || stage > state.campaign.maxUnlockedStage) return state
-      const clearedStages = state.campaign.clearedStages.includes(stage)
-        ? state.campaign.clearedStages
-        : [...state.campaign.clearedStages, stage]
+      if (state.campaign.clearedStages.includes(stage)) return state
+      const clearedStages = [...state.campaign.clearedStages, stage]
+      const usage = { ...state.campaign.heroUsage }
+      const team = Array.isArray(action.payload?.teamIds) ? action.payload.teamIds : []
+      for (const id of new Set(team.filter(id => state.heroes.ownedHeroIds.includes(id)))) usage[id] = (usage[id] ?? 0) + 1
       return {
         ...state,
         campaign: {
           ...state.campaign,
           clearedStages,
+          heroUsage: usage,
           maxUnlockedStage: Math.max(state.campaign.maxUnlockedStage, Math.min(10, stage + 1)),
         },
       }
@@ -305,7 +322,8 @@ function reduceGameState(state, action) {
 function gameReducer(state, action) {
  const next=reduceGameState(state,action)
  if(next===state)return state
- const prior=action.type==='game/reset'||action.type==='game/replace'?[]:[...(state.acquiredResources??[]),...Object.keys(state.resources??{}).filter(key=>state.resources[key]>0)]
- return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...Object.keys(next.resources??{}).filter(key=>next.resources[key]>0)])]}
+ const prior=action.type==='game/reset'||action.type==='game/replace'?[]:[...(state.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>state.resources[key]>0)]
+ return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>next.resources[key]>0)])]}
 }
 export default gameReducer
+

@@ -1,16 +1,15 @@
-import Button from '../../components/Button.jsx'
+import EventsWidget from './EventsWidget.jsx'
 import CurrencyWidget from './CurrencyWidget.jsx'
 import InventoryWidget from './InventoryWidget.jsx'
 import MailboxWidget from './MailboxWidget.jsx'
 import ProfileWidget from './ProfileWidget.jsx'
 import QuestsWidget from './QuestsWidget.jsx'
 import SanctuaryWidget from './SanctuaryWidget.jsx'
-import { Sprite } from '../../data/spriteDatabase.jsx'
 import SettingsWidget from './SettingsWidget.jsx'
 import { useGame } from '../../game/state/GameContext.js'
 import './TownHud.scss'
 
-function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenEvents }) {
+function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
   const { state } = useGame()
   const currencies = [
     { id: 'aether', label: 'Aether', value: state.resources.aether.toLocaleString(), icon: 'aether' },
@@ -35,14 +34,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenEvents }) {
       <nav className="town-hud__actions" aria-label="Town shortcuts">
         <InventoryWidget />
         <MailboxWidget />
-        <Button
-          className="town-hud__shortcut"
-          variant="hud"
-          icon={<Sprite name="interface_rewards:calendar" size={25} />}
-          onClick={onOpenEvents}
-        >
-          Events
-        </Button>
+        <EventsWidget/>
       </nav>
 
       <div className="town-hud__bottom-widgets">

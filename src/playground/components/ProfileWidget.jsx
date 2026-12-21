@@ -26,7 +26,7 @@ function ProfileWidget() {
         <span className="profile-widget__copy">
           <span className="profile-widget__name">{displayName}</span>
           <span className="profile-widget__level">Account Level {state.account.level}</span>
-          <span className="profile-widget__progress"><span /></span>
+          <span className="profile-widget__progress" title="Account XP curve not yet configured"><span style={{width:0}} /></span>
         </span>
         <span className="profile-widget__chevron" aria-hidden="true">›</span>
       </button>
@@ -51,6 +51,7 @@ function ProfileWidget() {
           sanctuaryDays={state.account.stats.sanctuaryDays}
           showcaseHero={showcaseHero}
           ownedHeroes={ownedHeroes}
+          heroUsage={state.campaign.heroUsage}
           onShowcaseChange={value => dispatch({type:'profile/update',payload:{showcaseHeroId:value}})}
           onNameChange={value => dispatch({ type: 'profile/update', payload: { displayName: value } })}
           onAvatarChange={value => dispatch({ type: 'profile/update', payload: { avatar: value } })}
@@ -61,3 +62,4 @@ function ProfileWidget() {
 }
 
 export default ProfileWidget
+

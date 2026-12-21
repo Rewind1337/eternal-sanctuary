@@ -1,6 +1,10 @@
 import { RosterHeroCard } from './HeroPresentation.jsx'
+import SummonReveal from './SummonReveal.jsx'
+import { createEncounterWaves } from '../../game/combat/battleSession.js'
+import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
 import Modal from '../../components/Modal.jsx'
 import { resources } from '../../data/resources.js'
+import { findAssetUrl } from '../../data/assetIndex.js'
 import RewardItems from '../../components/RewardItems.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -18,7 +22,6 @@ import {
   Heart,
   Sprout,
   ShoppingBag,
-  ScrollText,
   Compass,
   Crown,
   Target,
@@ -112,7 +115,6 @@ function HeroHall({ tab }) {
   const [aspect, setAspect] = useState('All')
   const [sortBy, setSortBy] = useState('Name')
   const [trainingItem, setTrainingItem] = useState('Experience Tome')
-  const [trainingItemsUsed, setTrainingItemsUsed] = useState({})
   const teamPreset = gameState.teams.activePresetId
   const teams = gameState.teams.presets
   const [draggedHero, setDraggedHero] = useState(null)
@@ -122,6 +124,7 @@ function HeroHall({ tab }) {
   const selectedHero = {
     ...selectedHeroBase,
     level: gameState.heroes.levels[selectedHeroBase.id] ?? selectedHeroBase.level,
+    experience: gameState.heroes.experience?.[selectedHeroBase.id] ?? 0,
   }
   const ranks = ['All', 'C', 'B', 'A', 'S']
   const aspects = ['All', 'Verdant', 'Tidal', 'Machine', 'Hollow', 'Radiant']
@@ -129,7 +132,7 @@ function HeroHall({ tab }) {
     { name: 'Experience Wisp', value: 1, resource: 'experienceWisp' },
     { name: 'Experience Tome', value: 25, resource: 'experienceTome' },
     { name: 'Experience Codex', value: 625, resource: 'experienceCodex' },
-  ].map(item => ({ ...item, stock: Math.max(0, gameState.resources[item.resource] - (trainingItemsUsed[item.resource] ?? 0)) }))
+  ].map(item => ({ ...item, stock: gameState.resources[item.resource] }))
   const equipmentSlots = ['Weapon', 'Armour', 'Accessory', 'Relic']
 
   const filteredHeroes = useMemo(() => {
@@ -278,7 +281,7 @@ function HeroHall({ tab }) {
           <div className="training-controls">
             <label className="building-field">Experience item<select value={trainingItem} onChange={event => setTrainingItem(event.target.value)}>{experienceItems.map(entry => <option key={entry.name}>{entry.name}</option>)}</select></label>
             <div className="training-item-preview"><strong>+{item.value.toLocaleString()} XP</strong><small>Example item stock: {item.stock}</small></div>
-            <Button disabled={item.stock < 1} onClick={() => { setTrainingItemsUsed(current => ({...current, [item.resource]:(current[item.resource]??0)+1})); updateSelected(hero => ({ experience: hero.experience + item.value })); addToast({ title: item.name + ' used', description: selectedHero.name + ' received ' + item.value.toLocaleString() + ' example XP.' }) }}>Use {item.name}</Button>
+            <Button disabled={item.stock < 1 || selectedHero.level >= 100 || !ownedHeroIds.includes(selectedHero.id)} onClick={() => { dispatch({type:'hero/use-experience',payload:{heroId:selectedHero.id,resource:item.resource}}); addToast({ title: item.name + ' used', description: selectedHero.name + ' received ' + item.value.toLocaleString() + ' stored XP.' }) }}>Use {item.name}</Button>
           </div>
           <div className="training-controls">
             <div><span className="building-eyebrow">LEVEL PREVIEW</span><p className="building-note">The exact XP curve is still being finalized; this previews level progression.</p></div>
@@ -444,6 +447,7 @@ function SummoningHall({ tab }) {
   const duplicateCounts = gameState.gacha.duplicateCounts
   const history = gameState.gacha.history
   const [results, setResults] = useState([])
+  const [revealOpen, setRevealOpen] = useState(false)
   const [poolAspect, setPoolAspect] = useState('All')
   const [previewHeroId, setPreviewHeroId] = useState('solenne')
   const introductionActive = summons < 25
@@ -498,6 +502,7 @@ function SummoningHall({ tab }) {
       },
     })
     setResults(generated)
+    setRevealOpen(true)
     addToast({
       title: 'Summon preview complete',
       description: generated.length + ' result' + (generated.length === 1 ? '' : 's') + ' added. ' + generated.filter(result => result.isNew).length + ' new heroes acquired.',
@@ -579,6 +584,7 @@ function SummoningHall({ tab }) {
         <small>{Math.min(summons, 25)} / 25 introductory summons completed.</small>
       </Paper>
 
+      {revealOpen && <SummonReveal results={results} onClose={() => setRevealOpen(false)}/>}
       <div className="summon-pool">
         <SectionHeading title="Hero pool preview" detail="Browse the documented heroes before summoning. The final featured-hero selection mechanic is not decided." />
         <SegmentedControl value={poolAspect} onChange={setPoolAspect}
@@ -916,6 +922,7 @@ function Harbour({ tab }) {
   const addToast = useToast()
   const { now, readNow } = usePlaygroundClock()
   const [selectedStage, setSelectedStage] = useState(1)
+  const [selectedWave, setSelectedWave] = useState(0)
   const { state: gameState, dispatch } = useGame()
   const maxUnlockedStage = gameState.campaign.maxUnlockedStage
   const clearedStages = gameState.campaign.clearedStages
@@ -924,7 +931,6 @@ function Harbour({ tab }) {
   const [selectedExpeditionId, setSelectedExpeditionId] = useState(demoHarbourActivities.expeditions[0].id)
   const [assignedHeroes, setAssignedHeroes] = useState(() => ['tessa', 'corin'].filter(id => gameState.heroes.ownedHeroIds.includes(id)))
   const [activeExpeditions, setActiveExpeditions] = useState([])
-  const [activeOperations, setActiveOperations] = useState([])
   const [tower, setTower] = useState('Verdant')
   const [eventId, setEventId] = useState(demoHarbourActivities.events[0].id)
   const [eventProgress, setEventProgress] = useState(Object.fromEntries(demoHarbourActivities.events.map(event => [event.id, event.progress])))
@@ -971,48 +977,14 @@ function Harbour({ tab }) {
     setRewardReveal({name:expedition.name,rewards:resolveExpeditionRewardPreview(expedition),note:expedition.rewardPreview})
   }
 
-  function acceptOperation(operation) {
-    const accepted = { ...operation, instanceId: readNow(), readyAt: readNow() + operation.durationSeconds * 1000 }
-    setActiveOperations(current => [...current, accepted])
-    addToast({ title: 'Operation accepted', description: operation.name + ' has been added to your active operations.' })
-  }
-
-  function claimOperation(operation) {
-    if (now < operation.readyAt) return
-    setActiveOperations(current => current.filter(item => item.instanceId !== operation.instanceId))
-    addToast({ title: 'Operation completed', description: operation.name + ' is ready to claim. Reward values remain illustrative.' })
-  }
-
-  if (tab === 'Missions') {
-    return (
-      <div className="building-stack">
-        <SectionHeading title="Harbour operations" detail="Accept short field operations and collect their example rewards." />
-        <div className="expedition-list">{demoHarbourActivities.operations.map(operation => (
-          <Paper tone="soft" className="expedition-card" key={operation.id}>
-            <div><strong>{operation.name}</strong><small>{operation.description}</small><span className="building-note">Example duration: {operation.durationSeconds}s · {operation.rewardPreview}</span></div>
-            <Button size="small" onClick={() => acceptOperation(operation)}>Accept</Button>
-          </Paper>
-        ))}</div>
-        <SectionHeading title="Active operations" detail="Local timers continue while the Harbour interface remains open." />
-        {activeOperations.length ? activeOperations.map(operation => {
-          const ready = now >= operation.readyAt
-          return <Paper tone="soft" className="active-activity-row" key={operation.instanceId}>
-            <div><strong>{operation.name}</strong><small>{ready ? 'Ready to claim' : 'In progress · ' + formatRemaining(operation.readyAt - now)}</small></div>
-            <Button size="small" disabled={!ready} onClick={() => claimOperation(operation)}>Claim</Button>
-          </Paper>
-        }) : <EmptyState icon={<ScrollText size={20} />} title="No active operations" description="Accept an operation above to begin." size="compact" />}
-      </div>
-    )
-  }
-
   if (tab === 'Expeditions') {
     const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId) ?? demoHarbourActivities.expeditions[0]
     return (
-      <div className="building-stack">
+      <div className="building-stack expedition-board">
         <SectionHeading title="Expedition board" detail="Choose a destination and assign up to five heroes. Durations and rewards are sample values." />
-        <div className="expedition-list">{demoHarbourActivities.expeditions.map(item => (
+        <div className="expedition-board__layout"><div className="expedition-list">{demoHarbourActivities.expeditions.map(item => (
           <button type="button" className={selectedExpeditionId === item.id ? 'expedition-choice is-selected' : 'expedition-choice'} key={item.id} onClick={() => setSelectedExpeditionId(item.id)}>
-            <span className="building-eyebrow">{item.durationSeconds}s SAMPLE</span><strong>{item.name}</strong><small>{item.description}</small><RewardItems rewards={item.rewards} note={item.rewardPreview}/>
+            <span className="building-eyebrow">{item.durationSeconds}s SAMPLE</span><strong>{item.name}</strong><small>{item.description}</small><RewardItems rewards={item.rewards} note={item.rewardPreview} compact/>
           </button>
         ))}</div>
         <Paper tone="ornate" className="expedition-assignment">
@@ -1025,7 +997,7 @@ function Harbour({ tab }) {
             </label>
           ))}</div>
           <div className="expedition-selected-summary"><span><strong>{expedition.name}</strong><small>{expedition.durationSeconds}s example duration · {expedition.rewardPreview}</small></span><Button disabled={!assignedHeroes.length} onClick={dispatchExpedition}>Dispatch {assignedHeroes.length} hero(es)</Button></div>
-        </Paper>
+        </Paper></div>
         <SectionHeading title="Active expeditions" detail="Claim each return when its local countdown finishes." />
         {rewardReveal && <Modal isOpen onClose={()=>setRewardReveal(null)} title="Expedition returned" eyebrow="HARBOUR" accent="var(--building-harbour)" size="compact"><div className="expedition-reward-reveal"><Sprite name="interface_rewards:chest_silver" size={146}/><h3 className="font-accent">{rewardReveal.name}</h3><SectionHeading title="Guaranteed rewards"/><RewardItems rewards={rewardReveal.rewards.guaranteed} note={rewardReveal.note}/><SectionHeading title="Bonus materials"/>{rewardReveal.rewards.configured ? rewardReveal.rewards.bonus.length ? <RewardItems rewards={rewardReveal.rewards.bonus}/> : <p>No bonus this expedition.</p> : <p className="building-note">One shared bonus roll per expedition. Chance and material amounts are not yet authored.</p>}<p className="building-note">Reward illustration only. Final quantities and resource delivery are not connected.</p><Button onClick={()=>setRewardReveal(null)}>Continue</Button></div></Modal>}
         {activeExpeditions.length ? activeExpeditions.map(item => {
@@ -1096,19 +1068,20 @@ function Harbour({ tab }) {
   const idleElapsedMinutes = Math.floor(idleElapsedMs / 60000)
   const pendingIdleAether = idleElapsedMinutes * idleCampaign.aetherPerMinute
   const idleRewardReady = idleElapsedMinutes >= 15
-  const stageInfo = demoHarbourActivities.campaignStages.find(item => item.stage === selectedStage)
+  const stageInfo = { ...demoHarbourActivities.campaignStages.find(item => item.stage === selectedStage), chapter: demoHarbourActivities.chapter }
+  const waves = createEncounterWaves(stageInfo)
   const isBossStage = stageInfo.boss
   const canPreviewFormation = stageInfo.formationKnown
   if (battleOpen) {
     return <BattlePreview stage={stageInfo} teamIds={activeTeamIds.map(id => activeTeam.includes(id) ? id : null)} sandbox={battleOpen === "sandbox"} onExit={() => setBattleOpen(false)} onClear={() => {
-      dispatch({ type: 'campaign/clear-stage', payload: selectedStage })
+      dispatch({ type: 'campaign/clear-stage', payload: {stage:selectedStage,teamIds:activeTeam} })
       setBattleOpen(false)
       addToast({ title: 'Stage cleared', description: 'Stage ' + selectedStage + ' was won in prototype combat.' })
     }} />
   }
   return (
     <div className="building-stack">
-      <SectionHeading title="Campaign" detail="Chapter 1 · Ten authored stages · Wave counts shown where specified." />
+      <SectionHeading title="Campaign" detail="Chapter 1 · Ten stages · Three waves per stage." />
       <section className="campaign-idle-section">
         <SectionHeading title="Offline campaign rewards" detail="Your campaign continues to gather Aether while you are away." />
         <Paper tone="soft" className="campaign-idle-card">
@@ -1120,7 +1093,7 @@ function Harbour({ tab }) {
           <div className="campaign-idle-card__footer">
             <div className="campaign-idle-card__amount">
               <span>Uncollected Aether</span>
-              <RewardItems rewards={[{id:"aether",amount:pendingIdleAether}]}/>
+              <RewardItems rewards={[{id:"aether",amount:pendingIdleAether}]} compact/>
               <small>{idleElapsedMinutes} minute(s) accumulated</small>
             </div>
             {idleRewardReady ? (
@@ -1140,24 +1113,26 @@ function Harbour({ tab }) {
       </div>
       <div className="campaign-stages">{demoHarbourActivities.campaignStages.map(item => (
         <Button key={item.stage} size="small" variant={selectedStage === item.stage ? 'selected' : clearedStages.includes(item.stage) ? 'primary' : 'quiet'}
-          disabled={item.stage > maxUnlockedStage} onClick={() => setSelectedStage(item.stage)}>
+          disabled={item.stage > maxUnlockedStage} onClick={() => { setSelectedStage(item.stage); setSelectedWave(0) }}>
           {item.stage}{item.stage > maxUnlockedStage ? <Sprite name="interface_rewards:lock" size={18}/> : item.boss ? ' ★' : ''}
         </Button>
       ))}</div>
       <Paper tone="ornate" className="stage-preview" data-aspect={demoHarbourActivities.chapter.aspect.toLowerCase()}>
-        <span className="building-eyebrow">CHAPTER 1 · STAGE {selectedStage}{isBossStage ? ' · BOSS STAGE' : ''}</span>
-        <h3 className="font-accent">{isBossStage ? 'A Guardian at the Threshold' : 'Sanctuary Outskirts'}</h3>
+        <span className="building-eyebrow">CHAPTER 1 · STAGE {selectedStage}{isBossStage ? ' · ELITE MILESTONE' : ''}</span>
+        <h3 className="font-accent">{isBossStage ? 'Elite at the Threshold' : 'Sanctuary Outskirts'}</h3>
         <p>{stageInfo.waves ? stageInfo.waves + ' waves · ' : 'Wave count not yet specified · '}{canPreviewFormation ? stageInfo.enemiesPerWave + ' enemies per wave' : 'Enemy formation not yet specified'}</p>
-        <div className="stage-wave-preview">{stageInfo.waves ? Array.from({ length: stageInfo.waves }, (_, waveIndex) => (
-          <div className="stage-wave" key={waveIndex}><span>WAVE {waveIndex + 1}</span>
-            {canPreviewFormation ? <div className="stage-enemy-row">{Array.from({ length: stageInfo.enemiesPerWave }, (_, enemyIndex) => <span className={isBossStage && waveIndex === stageInfo.waves - 1 && enemyIndex === 0 ? 'stage-enemy is-boss' : 'stage-enemy'} key={enemyIndex}>{isBossStage && waveIndex === stageInfo.waves - 1 && enemyIndex === 0 ? 'Boss' : 'Enemy'}</span>)}</div> : <small>Formation to be authored</small>}
-          </div>
-        )) : <EmptyState icon={<CircleHelp size={18} />} title="Wave structure to be authored" description="The enemy count and number of waves for Stages 9–10 are still undecided." size="compact" />}</div>
+        <SegmentedControl value={String(selectedWave)} onChange={value => setSelectedWave(Number(value))} options={waves.map((wave,index) => ({value:String(index),label:'Wave '+(index+1)+' · '+wave.length}))}/>
+        <div className="stage-field" style={{'--stage-art': `url(${getSpriteUrl('battlefields',stageInfo.chapter.aspect)})`}}>
+          {[['Front row',FORMATION_ORDER.slice(0,2)],['Back row',FORMATION_ORDER.slice(2)]].map(([label,positions])=><section key={label}><h4>{label}</h4><div className="stage-field__slots">{positions.map(position=>{
+            const unit=waves[selectedWave].find(entry=>entry.position===position)
+            return <div key={position} className="stage-field__slot" data-aspect={unit?.hero.aspect.toLowerCase()} data-occupied={Boolean(unit)}>{unit ? <><Sprite name={'enemies:'+enemySpriteKey(unit.hero,'side')} size={100}/><strong>{unit.hero.name}</strong><small>{unit.hero.classification} · {unit.hero.aspect}</small></> : <small>Empty</small>}<span>{position}</span></div>
+          })}</div></section>)}
+        </div>
         <div className="stage-rewards"><span><Sprite name={"interface_rewards:chest_"+(isBossStage?"gold":"silver")} size={36}/> Reward preview</span><RewardItems rewards={[{id:"aether"},{id:"experience-wisp"},{id:"faint-verdant-shard"}]} note="Illustrative reward types; quantities TBD."/></div>
         <Button disabled={!canPreviewFormation || selectedStage > maxUnlockedStage || clearedStages.includes(selectedStage) || activeTeam.length === 0} onClick={() => setBattleOpen('campaign')}>{clearedStages.includes(selectedStage) ? 'Stage cleared' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle'}</Button>
         <Button variant="quiet" disabled={activeTeam.length === 0} onClick={() => setBattleOpen('sandbox')}>5-enemy combat sandbox</Button>
       </Paper>
-      <p className="building-note">Stages 1–8 follow the documented enemy ramp. Stages 9–10 have no finalized enemy counts; Stage 10 remains a Boss Stage. Rewards are examples, not final values. Combat runs with temporary roster opponents and base stats; the sandbox never advances campaign progress.</p>
+      <p className="building-note">All ten stages have three waves. Stages 9–10 use provisional four-enemy formations; every fifth stage features an Elite in the final wave. Enemy stats and rewards remain provisional. The sandbox never advances campaign progress.</p>
     </div>
   )
 }
@@ -1172,7 +1147,7 @@ function archiveArtwork(category, entry) {
   if (!entry.discovered) return 'interface_rewards:lock'
   switch (category) {
     case 'Heroes': return 'heroes:'+entry.id+'/'+entry.id+'_portrait'
-    case 'Enemies': return 'enemies:'+enemySpriteKey(entry,'portrait')
+    case 'Enemies': return 'enemies:'+enemySpriteKey(entry,'circle')
     case 'Buildings': return 'buildings:'+entry.id
     case 'Aspects': return 'aspects:'+entry.name
     case 'Statuses': return 'status-icons:'+entry.name
@@ -1252,6 +1227,7 @@ function Archive({ tab }) {
         <SegmentedControl value={activeCategory} onChange={setCategory} options={allowedCategories} size="small" />
         {tab === 'Discoveries' && <SegmentedControl value={filterMode} onChange={setFilterMode} options={['All', 'Discovered', 'Undiscovered']} size="small" />}
       </div>
+      {activeCategory === 'Aspects' && <Paper tone="soft" className="archive-aspect-diagram"><a href={findAssetUrl('aspect-advantages-768x512')} target="_blank" rel="noreferrer"><img src={findAssetUrl('aspect-advantages-256x171')} alt="Aspect advantage diagram · open full size"/></a><span>Aspect relationships · open the diagram for a larger view.</span></Paper>}
       <label className="building-search"><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder={'Search ' + activeCategory.toLowerCase()} /></label>
       <div className="archive-layout">
         <div className="archive-list">
@@ -1518,3 +1494,4 @@ function BuildingWorkspace({ building, initialTab }) {
 }
 
 export default BuildingWorkspace
+

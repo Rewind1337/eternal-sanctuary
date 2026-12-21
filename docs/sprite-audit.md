@@ -1,0 +1,46 @@
+# Sprite audit — 2026-12-21
+
+Source: recursive GitHub tree of main at 52abf22913827b793cd11d60ee3c3d4f08a4849d (567 bundled image files), plus static review of actual Sprite consumers, dynamic paths, CSS and combat event mapping. Catalogue-only visibility is not gameplay usage. This is a static inventory, not browser runtime screenshot QA.
+
+| Group | Files | Integration status |
+|---|---:|---|
+| Aspect diagrams | 2 | Previously unused; wired into Archive reference as thumbnail and full-size linked image |
+| Aspects | 5 | Hero/HUD, towers, skills, archive |
+| Attributes | 3 | Hero cards, skills and overview |
+| Avatar borders | 5 | Profile cosmetics |
+| Background | 6 | Town and five hero preview Aspect backgrounds |
+| Banners | 1 | Summoning banner |
+| Battlefields | 5 | Combat; campaign wave preview now shares selected chapter field |
+| Branding | 4 | App icon and favicon integrated; game-logo and title-banner reserved |
+| Breakthrough stars | 3 | Roster and hero progression |
+| Buildings | 11 | Town, modal and archive, including Quest Board |
+| Combat effects | 22 | Shared attack, hit, area, buff, debuff, shield and heal families; runtime frequency varies |
+| Companions | 20 | Five circle and five full illustrations used; portrait and side views reserved |
+| Enemies | 150 | 25 × six views: circle, portrait, full, side, attack, recoil. Circle newly used by Archive; portrait in Lab; full in Archive; side/attack/recoil combat |
+| Hero fragments | 10 | Five backgrounds and borders composed dynamically with hero art |
+| Heroes | 150 | 25 × six views used in roster, profile, summon, archive, overview and combat |
+| Interface rewards | 10 | Available in HUD, mail, quest/reward and lock states |
+| Plants | 16 | Four crop growth cycles; no additional crop art required |
+| Ranks | 4 | Hero cards, badges and summon reveal |
+| Resources | 50 | All canonical image families available; activity/reward visibility depends on acquisition and implemented systems |
+| Skills | 50 | Canonical hero skill artwork, 2 per hero |
+| Slots | 6 | Four gear slots; generic hero and pet slots reserved |
+| Stats | 7 | Hero overview / stats |
+| Status icons | 27 | Six base and 21 reaction icons; distinct animated reaction effects are separate and still missing |
+
+## Existing artwork not currently needed in active gameplay
+- companions/{verdant,tidal,machine,hollow,radiant}_portrait.webp (5): alternate art; circle sprites preferred.
+- companions/{verdant,tidal,machine,hollow,radiant}_side.webp (5): planned companion combat, not currently implemented.
+- branding/game-logo.webp, branding/title-banner.webp: reserved for future title/loading presentation.
+- slots/slot-hero.webp and slots/slot-pet.webp: generic slot graphics, not required by the current illustrated team layout.
+- Conditional content such as higher-rank resources, skill manuals, the special summoning scroll, five Bosses, later battle regions and reaction/status art may never appear during a normal early campaign session despite mappings or Lab/catalogue access. Reuse when gameplay becomes available rather than regenerate.
+- Generic hero-shard resource still lacks a distinct sprite by design: use the existing layered hero-specific fragment artwork once inventory supports per-hero shard stacks.
+
+## Missing generation checklist
+- 18 environment backgrounds (eight activity/world locations, ten building interiors; use existing town, battlefield and hero-preview backgrounds in the meantime).
+- 9 starter equipment illustrations (three weapons, two armour, two accessories, two relics).
+- 25 individual hero Ultimate poses. Existing hero attack poses remain valid fallbacks.
+- 21 named reaction effect sprites. Existing status icons and generic effects remain valid fallbacks.
+- Optional only after mechanics/art requirements are approved: unique event/banner images, dedicated Elite/Boss ultimate poses, location thumbnails, and new material or equipment designs. Do not generate any hatching imagery, generic UI, duplicate hero fragments, crop or enemy sheets.
+
+See prompting.txt for detailed prompts. Counts refer to files/output assets, not generator calls. Verify composition and facing in a browser before marking visual QA complete.

@@ -104,7 +104,6 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
         isQuestsOpen={isQuestsOpen}
         onOpenQuests={onOpenQuests}
         onCloseQuests={onCloseQuests}
-        onOpenEvents={() => openBuilding(buildings.find(building => building.id === 'harbour'), 'Events')}
       />
 
       <Modal
