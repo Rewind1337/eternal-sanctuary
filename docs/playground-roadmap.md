@@ -171,3 +171,7 @@ The in-app checklist now records 236 of 352 prototype tasks complete. All 21 rea
 4. Atomic summoning costs, hero-specific fragments, inventory and reward transactions.
 5. Persistent timed building production, expeditions, crops and offline collection; real quests and tutorial.
 6. Responsive/browser QA, build/lint regression, shared styles and remaining approved art. Deferred equipment, companion combat and online systems remain separate.
+
+## Gameplay integration pass
+
+Scroll-funded summons, first two guaranteed ranks, permanent pity persistence and fresh-scenario tutorial navigation are implemented. Campaign combat uses saved breakthrough and enhancement preview effects; paid upgrades, XP thresholds and level growth await approved numerical tables. Laboratory production selection and timer persist, collection credits inventory, and accumulation is capped at twelve hours. Existing example rates remain provisional. Workforce modifiers and overview collection are open. Campaign economy beyond first-clear Scrolls remains open. Automated regression, build and browser verification remain required; do not treat these implementations as fully validated.
