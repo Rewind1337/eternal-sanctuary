@@ -1,6 +1,6 @@
 import RewardItems from '../../components/RewardItems.jsx'
 import { useState } from 'react'
-import { ArrowLeft, Shield, Swords } from 'lucide-react'
+import { ArrowLeft, Shield } from 'lucide-react'
 import Badge from '../../components/Badge.jsx'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
@@ -29,16 +29,15 @@ const formation = {
   enemy: [[65.7,57.5],[66.3,73.7],[82.8,49.5],[83.6,64.4],[84.8,80]],
 }
 function BattleUnit({ unit, side, index }) {
-  const isHero = side === 'hero'
   const [x,y] = formation[side][index]
   return <div className={'battle-unit battle-unit--'+side} style={{left:x+'%',top:y+'%',zIndex:Math.round(y)}} aria-label={unit.name}>
     <div className="battle-unit__hud">
       <strong>{unit.name}</strong>
       <div className="battle-unit__statuses">{unit.statuses?.map(status=><span key={status} title={status+' · 1 turn'}><Sprite name={'status-icons:'+status.toLowerCase().replaceAll(' ','-')} size={20}/><small>1</small></span>)}</div>
       <meter className="battle-unit__health" min={0} max={unit.maxHealth} value={unit.health} aria-label="Health" title={unit.health+' / '+unit.maxHealth}/>
-      {isHero && <meter className="battle-unit__gauge" min={0} max={100} value={unit.gauge} aria-label="Ultimate gauge" title={unit.gauge+' / 100'}/>}
+      {<meter className="battle-unit__gauge" min={0} max={100} value={unit.gauge} aria-label="Ultimate gauge" title={unit.gauge+' / 100'}/>}
     </div>
-    <div className="battle-unit__art">{isHero ? <Sprite name={'heroes:'+unit.id+'/'+unit.id+'_side'} size="100%"/> : <div className="battle-unit__enemy-placeholder"><Swords size={36}/><small>{unit.isBoss?'Boss':'Enemy'}</small></div>}</div>
+    <div className="battle-unit__art"><Sprite name={'heroes:'+unit.id+'/'+unit.id+'_side'} size="100%"/></div>
   </div>
 }
 
@@ -60,18 +59,13 @@ function BattlePreview({ stage, teamIds = [], onExit, onClear }) {
       statuses: index === 1 ? ['Soaked'] : [],
     }]
   })
-  const enemies = Array.from({ length: stage.enemiesPerWave }, (_, index) => {
-    const isBoss = stage.boss && wave === stage.waves && index === 0
-    const health = isBoss ? 2400 : 900 + index * 100
-    return {
-      id: 'enemy-' + index,
-      name: isBoss ? 'Uncatalogued Boss' : 'Unknown Enemy #' + String(index + 1).padStart(2, '0'),
-      health,
-      maxHealth: health,
-      isBoss,
-      statuses: index === 0 ? ['Rooted'] : index === 1 ? ['Jammed'] : [],
-    }
-  })
+  // Playground visual stress test: five distinct opponents, independent of authored wave counts.
+  const enemies = demoHeroes.filter(hero => !teamIds.includes(hero.id)).slice(0, 5).map((hero, index) => ({
+    ...hero,
+    maxHealth: hero.health,
+    gauge: sampleGauge[index],
+    statuses: index === 0 ? ['Rooted'] : index === 1 ? ['Jammed'] : [],
+  }))
 
   if (showResults) {
     return (
@@ -102,7 +96,7 @@ function BattlePreview({ stage, teamIds = [], onExit, onClear }) {
     <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
       <div className="battle-preview__topbar">
         <Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Back to Campaign</Button>
-        <div><Badge>Battle UI preview</Badge><Badge>{speed} display speed</Badge></div>
+        <div><Badge>5-enemy visual test</Badge><Badge>{speed} display speed</Badge></div>
       </div>
       <div className="battle-preview__heading">
         <div><span className="building-eyebrow">CHAPTER 1 · STAGE {stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">The Sanctuary Outskirts</h2></div>
