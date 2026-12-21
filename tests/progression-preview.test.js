@@ -1,3 +1,4 @@
+import { applyExperience } from '../src/game/data/progression.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createInitialGameState } from '../src/game/state/initialGameState.js'
@@ -10,8 +11,9 @@ test('experience consumption saves a hero balance atomically', () => {
   const state=createInitialGameState()
   const next=gameReducer(state,{type:'hero/use-experience',payload:{heroId:'tessa',resource:'experienceTome'}})
   assert.equal(next.resources.experienceTome,state.resources.experienceTome-1)
-  assert.equal(next.heroes.experience.tessa,25)
-  assert.equal(normalizeGameState(next).heroes.experience.tessa,25)
+  assert.equal(next.heroes.levels.tessa,10)
+  assert.equal(next.heroes.experience.tessa,0)
+  assert.equal(normalizeGameState(next).heroes.levels.tessa,10)
   assert.equal(gameReducer(next,{type:'hero/use-experience',payload:{heroId:'invalid',resource:'experienceTome'}}),next)
 })
 test('campaign records owned participation only once per clear', () => {
