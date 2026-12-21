@@ -29,3 +29,5 @@
 
 /* Opt-in ornate surface for feature panels and reward details. */
 .paper--ornate {border-color:var(--ornate-border);background:radial-gradient(ellipse at top left,#a68a5518,transparent 55%),linear-gradient(145deg,var(--surface-raised),var(--surface-deep));box-shadow:inset 0 0 0 2px var(--surface-deep),var(--panel-shadow);}
+
+.ornate-separator {border:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent-gold),transparent);opacity:.45;margin:12px 0;}
