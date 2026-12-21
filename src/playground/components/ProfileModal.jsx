@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
+import { CompactHero } from './HeroPresentation.jsx'
 import AvatarOrb from './AvatarOrb.jsx'
 import './ProfileModal.scss'
 
@@ -24,6 +25,8 @@ function ProfileModal({
   totalPower = 0,
   sanctuaryDays = 1,
   showcaseHero,
+  ownedHeroes = [],
+  onShowcaseChange,
   onNameChange,
   onAvatarChange,
 }) {
@@ -108,7 +111,7 @@ function ProfileModal({
         <Paper className="profile-modal__avatar-options" tone="soft">
           <span className="profile-modal__section-label">CHOOSE AN AVATAR</span>
           <div className="profile-modal__avatar-grid">
-            {avatarOptions.map((option) => (
+            {[...avatarOptions,...ownedHeroes.map(hero=>({id:'hero:'+hero.id,label:hero.name}))].map((option) => (
               <button
                 className="profile-modal__avatar-choice"
                 type="button"
@@ -126,19 +129,20 @@ function ProfileModal({
         </Paper>
       )}
 
-      {showcaseHero && (
+      {ownedHeroes.length > 0 && (
         <section className="profile-modal__section">
           <div className="profile-modal__section-heading">
             <h3>Showcase hero</h3>
-            <span>Selected in the Hero Hall</span>
+            <span>Choose your featured hero</span>
           </div>
-          <div className="profile-modal__showcase">
+          <label className="building-field">Showcase hero<select value={showcaseHero?.id ?? ''} onChange={event=>onShowcaseChange(event.target.value)}><option value="" disabled>Choose a hero</option>{ownedHeroes.map(hero=><option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
+          {showcaseHero && <div className="profile-modal__showcase">
             <AvatarOrb variant={showcaseHero.aspect.toLowerCase()} size="large" label={showcaseHero.name} heroId={showcaseHero.id} />
             <div className="profile-modal__showcase-copy">
               <strong>{showcaseHero.name} — {showcaseHero.title}</strong>
               <span>{showcaseHero.aspect} · {showcaseHero.rank} Rank</span>
             </div>
-          </div>
+          </div>}
         </section>
       )}
 
@@ -163,20 +167,7 @@ function ProfileModal({
           <span>Example roster activity</span>
         </div>
         <div className="profile-modal__heroes">
-          {mostUsedHeroes.map((hero) => (
-            <div className="profile-hero" key={hero.name}>
-              <AvatarOrb
-                variant={hero.variant}
-                size="medium"
-                label={hero.name}
-                heroId={hero.name.toLowerCase()}
-              />
-              <span className="profile-hero__name hero-name">{hero.name}</span>
-              <span className="profile-hero__aspect aspect-name">
-                {hero.aspect}
-              </span>
-            </div>
-          ))}
+          {mostUsedHeroes.flatMap(example=>ownedHeroes.filter(hero=>hero.name===example.name)).map(hero=><CompactHero key={hero.id} hero={hero}/>)}
         </div>
       </section>
     </div>
