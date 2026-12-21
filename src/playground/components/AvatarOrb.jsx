@@ -3,6 +3,8 @@ import { getSpriteUrl } from '../../data/spriteDatabase.jsx'
 import './AvatarOrb.scss'
 
 function AvatarOrb({ variant = 'moon', size = 'medium', label, heroId, border }) {
+  heroId = heroId ?? (variant.startsWith('hero:') ? variant.slice(5) : undefined)
+  if (heroId && variant.startsWith('hero:')) variant = 'moon'
   const aspect = ({ moon: 'hollow', moss: 'verdant', ember: 'radiant', tide: 'tidal' })[variant] ?? variant
   const portrait = heroId && getSpriteUrl('heroes', heroId + '/' + heroId + '_circle')
   const frame = border && getSpriteUrl('avatar_borders',border)
