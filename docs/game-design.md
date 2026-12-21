@@ -1099,3 +1099,13 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Technology:** React + Vite + JavaScript; combat logic in a framework-independent pure JavaScript engine; definitions data-driven and local saves versioned.
 - **Current design priority:** (1) Town panorama, building unlocks and building resource loops; (2) screen structure, hero management and summoning; (3) resource economy, Account Level and task rewards; (4) campaign and activity interfaces; (5) combat edge cases and equipment; (6) future online/social features.
 - **Prototype order:** Establish the town panorama, one building-modal interaction, Hero Hall, Summoning Hall, team formation and a small Campaign battle loop first. Then connect the other building resource systems; online features are a much later phase.
+
+## Approved gameplay and presentation refinements
+
+- Each campaign Chapter has an Aspect affinity independent of its enemies' Aspects. Chapter affinity selects the regional battlefield artwork and is reserved for future mechanics.
+- Stage rewards are fixed, authored per stage. Aether (the general-purpose gold-equivalent currency) increases with chapter and stage progression; every fifth stage is a boss stage and additionally awards resources. Exact amounts and material tables remain open.
+- Expeditions grant guaranteed rewards plus a chance of bonus materials. Collection opens an illustrated reward summary; probabilities and amounts remain open.
+- Combat temporarily replaces the town in a dedicated screen. Rear-row characters are slightly smaller; Health and Ultimate bars remain visible, while names and exact values appear on hover or keyboard focus.
+- Duplicate summons retain hero artwork with a shard quantity overlay.
+- Item tooltips include name, tier, description, owned amount, sources and uses. Quantities use compact notation with exact values in tooltips.
+- Buildings share dark panel surfaces with individual accent colours and decorative motifs.
