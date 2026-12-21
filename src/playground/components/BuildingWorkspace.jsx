@@ -974,6 +974,7 @@ function Harbour({ tab }) {
       heroIds: [...assignedHeroes],
       readyAt: getTimestamp() + expedition.durationSeconds * 1000,
       rewardPreview: expedition.rewardPreview,
+      rewards: expedition.rewards,
     }
     setActiveExpeditions(current => [...current, dispatched])
     setAssignedHeroes([])
@@ -1536,8 +1537,8 @@ function BuildingWorkspace({ building, initialTab }) {
     default: content=<p>Building content is being prepared.</p>
     }
   }
-  return <div className="building-workspace">
-    <Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">SANCTUARY FACILITY</span><p>{descriptions[building.id] ?? building.description}</p></div></Paper>
+  return <div className="building-workspace" data-building={building.id}>
+    <Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow"><Sprite name={"buildings:"+building.id} size={22}/> SANCTUARY FACILITY</span><p>{descriptions[building.id] ?? building.description}</p></div></Paper>
     <hr className="ornate-separator" />
     <Tabs tabs={tabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
     <div className="building-workspace__content" role="tabpanel">{content}</div>
