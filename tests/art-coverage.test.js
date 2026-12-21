@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
+import { enemyRoster } from '../src/game/data/enemyRoster.js'
 import { demoHeroes } from '../src/playground/data/demoHeroes.js'
 import { demoCompanions } from '../src/playground/data/demoCompanions.js'
 const exists = path => existsSync(new URL('../src/assets/'+path+'.webp',import.meta.url))
@@ -24,4 +25,16 @@ test('all imported interface sprites and four distinct stages for each crop are 
   for(let plot=1;plot<=4;plot++) for(const stage of ['seed','sprout','growing','mature']) assert.ok(exists('plants/plant_'+plot+'_'+stage))
   for(const sprite of ['achievements','calendar','chest_bronze','chest_silver','chest_gold','chest_ornate','daily_quests','lock','mail_read','mail_unread']) assert.ok(exists('interface_rewards/'+sprite))
   for(const effect of ['physical_impact','physical_projectile','physical_slash','heal','shield','buff','debuff']) assert.ok(exists('combat-effects/'+effect))
+})
+
+test('all canonical enemies have six sprite views and hero skill icons use the new directory', () => {
+  assert.equal(enemyRoster.length,25)
+  for (const enemy of enemyRoster) {
+    const id = enemy.id.replaceAll('-', '_')
+    for (const pose of ['circle','portrait','full','side','side_attack','side_recoil']) assert.ok(exists('enemies/'+enemy.aspect.toLowerCase()+'/'+id+'/'+id+'_'+pose), enemy.id+' '+pose)
+  }
+  for (const hero of demoHeroes) for (const skill of [hero.basicSkill,hero.ultimateSkill]) {
+    const name = skill.name.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-')
+    assert.ok(exists('skills/heroes/'+hero.aspect.toLowerCase()+'/'+hero.id+'-'+name),hero.id+' '+name)
+  }
 })
