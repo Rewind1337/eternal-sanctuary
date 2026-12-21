@@ -587,124 +587,139 @@ companion sheets, reusable combat effects, fragment layers or the Aspect
 advantage diagrams. No new generic UI art.
 
 ===================================================================
-6. HERO ULTIMATE POSES — 25 NEW SPRITES (57–81)
+6. HERO ULTIMATE + DEFEAT — 25 SHEETS / 50 SPRITES (57–81)
 ===================================================================
 
-ULTIMATE POSE MASTER STYLESHEET — append to prompts 57–96
---------------------------------------------------------
-Create ONE isolated full-body combat keyframe of the exact existing unit.
-Supply its actual cropped _side.png as authoritative reference and
-_side_attack.png as secondary motion/style reference; _full.png may
-clarify obscured details but must not override the side-profile design.
-Do not generate from text alone if original references are unavailable.
-Match the existing right-facing lateral camera, proportions, line weight,
-dark outer contour, flat cel-shaded colours, hard-edged shadows, costume,
-face, hair, materials, equipment and anatomy exactly. Preserve original
-weapon/focus handedness, grip, sheath placement, limb count, mechanical
-joints and appendages. Never mirror the reference to solve a pose; runtime
-handles enemy mirroring. No front-facing portrait, alternate costume,
-chibi proportions, new weapons, accessories or limbs.
-Capture one distinctive peak Ultimate action or casting posture, more
-deliberate or expansive than Basic Attack, not a copy of idle/recoil/attack.
-Support-only skills must look protective or restorative, not offensive.
-Keep whole silhouette, feet, tails, wings, equipment and extremities
-inside canvas with generous transparent margins. Floating units retain
-natural hovering posture. Match apparent body scale and ground/hover
-anchor to idle reference; allow wider canvas for extended poses, no
-stretching or forced square crop. Keep all VFX separate: no projectiles,
-impact flashes, aura, motion trails, spell circles, floor, scenery, text,
-UI, cast shadows or other characters. True RGBA PNG, alpha=0 outside
-silhouette and in natural gaps. Append Global Negative Prompt; its
-three-view layout restrictions do not apply to this single pose.
-One source image per unit, one pose only. Export as
-<unit_id>_side_ultimate.png beside existing side/attack/recoil sprites,
-using existing folder conventions and six-pixel transparent safety margin.
-Preserve aspect ratio and original artwork resolution. Review against idle
-and attack before accepting, especially hands and equipment. All individual
-descriptions below are visual directions only; canonical skill mechanics
-remain in hero-roster.md and enemy-roster.md. Reference artwork takes
-precedence over any ambiguous equipment wording.
+ULTIMATE + DEFEAT COMBAT SHEET MASTER STYLESHEET — prompts 57–96
+----------------------------------------------------------------
+Create ONE transparent landscape combat sheet with TWO equally sized
+side-by-side cells: Ultimate on the LEFT, Defeat on the RIGHT. Match the
+existing Attack + Hit Recoil sheet layout and proportions. No visible
+dividers, labels, borders or backgrounds. Both complete silhouettes must
+fit independently inside their own half with generous transparent margins;
+no overlap, clipping or shared effects. Use the actual cropped idle
+_side sprite as authoritative reference and _side_attack as motion/style
+reference. Preserve right-facing lateral camera, original body scale,
+anatomy, costume, equipment, handedness, appendages, bold outlines,
+flat cel-shaded colours and hard-edged shadows. Never mirror the reference.
+Ultimate: distinctive peak action, protective/restorative where appropriate.
+Defeat: inactive, collapsed, exhausted or deactivated, non-graphic and
+potentially revivable; retain recognizable identity and equipment. Do not
+draw fading, translucency, dissolution, blood or dismemberment. Runtime
+applies partial opacity to defeated units. Keep all VFX separate, no floor,
+cast shadows, scenery, text or UI. True RGBA alpha=0 outside silhouettes
+and natural gaps. Append Global Negative Prompt, overriding its layout
+restrictions with this two-cell layout. Export each half separately using
+existing combat sprite cropping conventions, preserving scale and aspect
+ratio: <unit_id>_side_ultimate.webp and <unit_id>_side_defeat.webp.
+Retain six-pixel transparent safety margins. Reference artwork takes
+precedence over ambiguous equipment wording; descriptions are visual only.
 
 57. Tessa — Briarburst
 Prompt: Brace one foot forward and thrust the original seed-casting focus or casting hand toward a precise point, other hand steadying the release.
+Defeat: Kneel exhausted with seed focus lowered, head bowed.
 
 58. Garrick — Falling Branch
 Prompt: Plant both feet, draw the original recurved bow to full extension using the original grip and draw hands, aim directly right.
+Defeat: Sit slumped with bow lowered across legs, original grip relaxed.
 
 59. Elowen — Briar Verdict
 Prompt: Keep staff in LEFT hand, lean into a decisive forward staff-pointing verdict, right hand directing the spell.
+Defeat: Sink to one knee, left-hand staff resting low, head bowed.
 
 60. Moss — Old-Growth Bastion
 Prompt: Lower the massive bark body into a broad rooted stance, spread original heavy arms protectively while driving force forward.
+Defeat: Slump massive bark body onto bent limbs, branches drooping.
 
 61. Vaela — Worldroot Awakening
 Prompt: Rise into a commanding expansive casting posture, lift original focus if present and open free hand outward.
+Defeat: Kneel with original focus lowered and shoulders relaxed.
 
 62. Neri — Pocket Tide
 Prompt: Bend knees and sweep original shell or casting focus forward in a broad release; serious concentrated expression, no grin.
+Defeat: Sit exhausted with shell or focus resting low.
 
 63. Corin — Breaker Throw
 Prompt: Wind original spear back into a forceful throwing stance, front foot planted, free arm balancing protectively; retain weighted net as carried.
+Defeat: Drop to one knee with spear lowered and net retained.
 
 64. Maelis — Undertow Waltz
 Prompt: Sweeping dancer's lunge, torso turning slightly within lateral view, original focus and free arm tracing opposing arcs.
+Defeat: Sink into a seated exhausted posture, original focus lowered.
 
 65. Rook — Saltwind Execution
 Prompt: Deep forward duelist lunge, original hooked blade extended in decisive finishing slash, rear leg braced.
+Defeat: Collapse onto one bent knee, hooked blade resting low.
 
 66. Maren — Leviathan's Wake
 Prompt: Raise original oracle focus in commanding broad casting stance, free arm sweeping forward; no summoned creature.
+Defeat: Lower oracle focus while kneeling, head bowed.
 
 67. Pip — Springloaded Strike
 Prompt: Crouch into tense forward release stance operating original wrench or existing mechanism, shoulders compressed and one foot braced.
+Defeat: Sit slumped beside original wrench, mechanism inactive.
 
 68. Dax — Furnace Slam
 Prompt: End of powerful downward hammer swing, original hammer head low and forward, knees bent, torso leaning into impact.
+Defeat: Kneel heavily with hammer head resting low.
 
 69. Vexa — Copper Hound Barrage
 Prompt: Brace original targeting rig in stable firing posture, aim forward with existing controls, widen stance for spread of shots.
+Defeat: Slump seated with targeting rig lowered and inactive.
 
 70. Orla — Aegis Protocol
 Prompt: Wide immovable guard stance with original defensive arms or shield components raised protectively; no actual barrier.
+Defeat: Lower defensive arms and settle into inactive crouch.
 
 71. Axiom — Overclocked Judgment
 Prompt: Align original mechanical casting or firing components toward enemy line in deliberate maximum-extension posture; preserve joints, core and gears.
+Defeat: Settle into deactivated posture, original joints folded and core dim in colour.
 
 72. Nox — Lantern's End
 Prompt: Extend original lantern in RIGHT hand toward target, left hand directing pulse, solemn focused expression.
+Defeat: Kneel with right-hand lantern lowered, head bowed.
 
 73. Sable — Veil Crossing
 Prompt: Low decisive finishing lunge with original blade and sheath, preserving reference handedness and attachment; no shadow duplicates.
+Defeat: Slump on one knee with blade lowered, sheath retained.
 
 74. Ilyra — Unwritten Sentence
 Prompt: Raise original open book in reference hand, extend free hand in broad authoritative casting gesture; no floating letters.
+Defeat: Sit exhausted with original book lowered.
 
 75. Dorian — Empty Communion
 Prompt: Hold original vial in reference hand near chest, open free hand forward in deliberate receiving-and-releasing gesture.
+Defeat: Kneel with vial held safely low, free arm relaxed.
 
 76. Veyra — Last Silence
 Prompt: Hold original staff in reference hand at commanding diagonal, extend free hand in broad silencing gesture.
+Defeat: Sink to one knee with staff lowered.
 
 77. Lumi — Morning Bell
 Prompt: Raise existing shrine focus gently, free palm open upward in welcoming team-healing gesture; no invented bell.
+Defeat: Sit exhausted with shrine focus lowered.
 
 78. Aric — Dawnwall
 Prompt: Plant feet firmly, present original sun-marked shield toward right, sword lowered defensively in original hand; no attack swing.
+Defeat: Kneel behind lowered shield, sword resting low.
 
 79. Eira — Solar Verse
 Prompt: Hold original open book in corrected reference hand at chest height, extend free hand in decisive wide casting gesture.
+Defeat: Kneel with original book resting low, head bowed.
 
 80. Serin — Hands of Morning
 Prompt: Raise original healing focus in reference hand, open free palm in generous restorative gesture, retain healer's satchel.
+Defeat: Sit exhausted with healing focus lowered and satchel retained.
 
 81. Solenne — Daybreak Ascendant
 Prompt: Lift original staff in reference hand high on diagonal, extend free arm toward enemy line in majestic sunrise invocation.
+Defeat: Kneel with staff lowered, shoulders relaxed.
 
 ===================================================================
-7. ELITE AND BOSS ULTIMATE POSES — 15 NEW SPRITES (82–96)
+7. ELITE AND BOSS ULTIMATE + DEFEAT — 15 SHEETS / 30 SPRITES (82–96)
 ===================================================================
 
-Append Ultimate Pose Master Stylesheet and Global Negative Prompt to each.
+Append Ultimate + Defeat Combat Sheet Master Stylesheet and Global Negative Prompt to each.
 Use exact enemy idle and attack sprites; preserve non-humanoid anatomy,
 original scale, silhouette and materials. No new humanoid hands, weapons,
 armor or appendages. Regular enemies have no Ultimate; Boss passives do
@@ -712,48 +727,63 @@ not require separate poses.
 
 82. Briar Maw — Pitcher Devour
 Prompt: Lean giant pitcher forward with thorn-lined opening spread wide, walking roots braced and leaves drawn inward; no prey.
+Defeat: Pitcher droops sideways, walking roots folded beneath body.
 
 83. Rootcoil — Coiling Sweep
 Prompt: Compress original vine body into low coil, head and forward section sweeping right, tail counterbalancing in broad curve.
+Defeat: Vine body rests in loose low coil, head lowered.
 
 84. The Elder Wildwood — The Forest Reclaims
 Prompt: Raise antlered head and front root legs slightly in monumental forward surge, remaining legs braced beneath original canopy.
+Defeat: Root legs fold beneath canopy, antlered head lowered.
 
 85. Reefbreaker — Reef Shatter
 Prompt: Lower armored shell and thrust beaked head and front flippers forward in heavy crashing posture, rear flippers supporting body.
+Defeat: Shell rests low, flippers relaxed, beak lowered.
 
 86. Abyssfang — Abyssal Current
 Prompt: Pronounced S-curve with original eel body, head angled sharply forward, lure and fins aligned in rapid strike, entire tail visible.
+Defeat: Eel body lies in loose curve, fins relaxed, lure lowered.
 
 87. The Tidevault Kraken — Tidevault Deluge
 Prompt: Lift and fan original eight tentacles into broad forward-reaching surge, mantle tilted right; preserve shell crown.
+Defeat: Mantle rests low with eight relaxed tentacles spread compactly.
 
 88. Piston Ram — Pressure Crash
 Prompt: Compress hydraulic legs and lower wedge-shaped front plate into powerful forward impact stance, rear pads braced.
+Defeat: Hydraulic legs collapse into resting position, front plate lowered.
 
 89. Crucible Strider — Crucible Vent
 Prompt: Spread and brace all four original legs, tilt furnace body forward so existing exhaust flanges face target; no smoke.
+Defeat: Four legs fold into inactive crouch, furnace body lowered.
 
 90. The Iron Foundry — Pressure Vent
 Prompt: Angle original pressure chamber and exhaust structures into release posture, chassis low and treads planted; no new turrets.
+Defeat: Chassis settles low on treads, pressure structures inactive.
 
 91. Veilweaver — Scythe Tangle
 Prompt: Raise original forward scythe-shaped legs in compact strike-ready arrangement, remaining limbs supporting body; preserve limb count.
+Defeat: Original scythe legs fold beneath lowered body.
 
 92. The Hushbell — Hushwave
 Prompt: Tilt hollow bell forward and spread original tendrils outward from open rim, retain hovering posture and empty interior.
+Defeat: Bell tilts low with limp tendrils, intact empty interior.
 
 93. The Unbound Gate — Aperture Collapse
 Prompt: Angle existing arch plates inward around suspended pupil, tendrils drawn into braced hover; retain transparent aperture.
+Defeat: Arch plates settle into inactive low arrangement, pupil lowered, aperture intact.
 
 94. Prism Stag — Prismatic Cleave
 Prompt: Lower original crystal antlers into powerful lateral sweeping lunge, front legs braced, rear legs extended.
+Defeat: Stag rests on folded legs, crystal antlers lowered.
 
 95. Heliolith — Heliostat Renewal
 Prompt: Open original floating ivory plates outward around upright golden prism in calm restorative posture; no offensive beam.
+Defeat: Ivory plates fold inward around lowered prism, inactive hover.
 
 96. The Zenith Oculus — Crown of Daybreak
 Prompt: Fan all six original crystalline wings into commanding forward-reaching crown, core oriented right; preserve apertures and wing count.
+Defeat: Six crystalline wings fold downward around lowered core, apertures intact.
 
 ===================================================================
 8. REACTION COMBAT EFFECTS — 21 NEW SPRITES (97–117)
@@ -934,3 +964,5 @@ Master prompt routing: 01–08 Activity Environment; 09–18 Building Interior;
 Existing assets are reused for prototype Boss challenges, quests, reward chests,
 fragment overlays and production. No additional mandatory art is identified.
 Optional defeat/victory poses, expanded gear and new modes remain deferred.
+
+Revised art audit: 67 image generations remain, yielding 107 final assets (40 two-pose sheets = 80 sprites, 18 backgrounds, 9 equipment). Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until dedicated defeat art is commissioned.
