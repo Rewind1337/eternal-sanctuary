@@ -1310,6 +1310,16 @@ export const roadmapSections = [
         "id": "mandatory-tutorial-flow",
         "label": "Guide fresh scenario through C summon, stage 1 and B summon; browser QA pending",
         "done": true
+      },
+      {
+        "id": "approved-xp-curve",
+        "label": "Approved XP curve, experience items and automatic leveling with breakthrough gates",
+        "done": true
+      },
+      {
+        "id": "derived-hero-stats",
+        "label": "Shared level, breakthrough and enhancement derived stats",
+        "done": true
       }
     ]
   },
