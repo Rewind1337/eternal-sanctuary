@@ -1,3 +1,5 @@
+import ItemSlot from '../../components/ItemSlot.jsx'
+import { getResource } from '../../data/resources.js'
 import { useState } from 'react'
 import { useToast } from '../../components/ToastContext.js'
 import { useGame } from '../../game/state/GameContext.js'
@@ -17,7 +19,7 @@ const questGroups = {
       detail: 'Complete 3 campaign stages.',
       progress: 2,
       goal: 3,
-      reward: '120 Aether',
+      resource: 'aether', amount: 120, reward: '120 Aether',
     },
     {
       id: 'daily-level',
@@ -25,7 +27,7 @@ const questGroups = {
       detail: 'Use training items or upgrade equipment.',
       progress: 1,
       goal: 1,
-      reward: '2 Experience Tomes',
+      resource: 'experience-tome', amount: 2, reward: '2 Experience Tomes',
     },
     {
       id: 'daily-summon',
@@ -33,7 +35,7 @@ const questGroups = {
       detail: 'Perform 1 summon.',
       progress: 0,
       goal: 1,
-      reward: '1 Summon Token',
+      resource: 'summon-token', amount: 1, reward: '1 Summon Token',
     },
   ],
   weekly: [
@@ -43,7 +45,7 @@ const questGroups = {
       detail: 'Complete 5 expeditions.',
       progress: 2,
       goal: 5,
-      reward: '600 Aether',
+      resource: 'aether', amount: 600, reward: '600 Aether',
     },
     {
       id: 'weekly-descent',
@@ -155,7 +157,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
                       <h3>{quest.title}</h3>
                       <p>{quest.detail}</p>
                     </div>
-                    <span className="quest-card__reward">{quest.reward}</span>
+                    <div className="quest-card__reward">{quest.resource ? <ItemSlot view="list" item={{...getResource(quest.resource),amount:quest.amount}}/> : quest.reward}</div>
                   </div>
 
                   <div className="quest-card__progress">
