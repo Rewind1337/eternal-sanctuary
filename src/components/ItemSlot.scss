@@ -7,3 +7,5 @@
 .item-slot--list{grid-template-columns:64px minmax(0,1fr) auto;align-items:center;justify-items:start;padding:5px 10px;}
 .item-slot--list .item-slot__quantity{position:static;}
 .item-slot--list .item-slot__name{text-align:left;}
+
+.item-slot-tooltip {display:block;min-width:0;width:100%;} .item-slot-tooltip > .item-slot {width:100%;box-sizing:border-box;} .item-tooltip-detail {display:grid;gap:6px;min-width:140px;max-width:220px;white-space:normal;text-align:left;} .item-tooltip-detail small {color:var(--accent-gold);}
