@@ -344,6 +344,7 @@ function reduceGameState(state, action) {
       for (const id of new Set(team.filter(id => state.heroes.ownedHeroIds.includes(id)))) usage[id] = (usage[id] ?? 0) + 1
       return {
         ...state,
+        resources: { ...state.resources, summonToken: (state.resources.summonToken ?? 0) + 1 },
         campaign: {
           ...state.campaign,
           clearedStages,
