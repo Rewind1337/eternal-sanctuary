@@ -43,6 +43,7 @@ export function createInitialGameState(now = Date.now()) {
       ownedHeroIds: ['tessa', 'corin', 'dorian', 'serin', 'solenne'],
       experience: {},
       upgradePreviews: {},
+      fragments: {},
       levels: { tessa: 1, corin: 1, dorian: 1, serin: 1, solenne: 1 },
     },
     teams: {
