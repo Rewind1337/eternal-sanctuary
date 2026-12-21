@@ -1,3 +1,4 @@
+import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
 import { resources } from '../../data/resources.js'
 import { playgroundReducer } from './playgroundTools.js'
 import { getTimestamp } from '../../utility/time.js'
@@ -292,6 +293,24 @@ function reduceGameState(state, action) {
           readMessageIds: [...new Set([...state.mailbox.readMessageIds, messageId])],
         },
       }
+    }
+
+    case 'expedition/dispatch': {
+      const { expeditionId, heroIds, now } = action.payload ?? {}
+      const definition = demoHarbourActivities.expeditions.find(item=>item.id===expeditionId)
+      const active = state.expeditions ?? []
+      if (!definition || !Number.isSafeInteger(now) || now < 0 || !Array.isArray(heroIds) || heroIds.length < 1 || heroIds.length > 5 || new Set(heroIds).size !== heroIds.length) return state
+      const busy = new Set(active.flatMap(item=>item.heroIds))
+      if (heroIds.some(id=>!state.heroes.ownedHeroIds.includes(id) || busy.has(id))) return state
+      const id = expeditionId+':'+now+':'+heroIds.join(',')
+      if (active.some(item=>item.id===id)) return state
+      return { ...state, expeditions: [...active,{id,expeditionId,heroIds:[...heroIds],readyAt:now+definition.durationSeconds*1000}] }
+    }
+
+    case 'expedition/claim-preview': {
+      const { id, now } = action.payload ?? {}
+      if (!Number.isSafeInteger(now) || !(state.expeditions ?? []).some(item=>item.id===id && now>=item.readyAt)) return state
+      return { ...state, expeditions: state.expeditions.filter(item=>item.id!==id) }
     }
 
     case 'campaign/collect-idle': {

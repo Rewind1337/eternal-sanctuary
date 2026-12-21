@@ -903,13 +903,8 @@ export const roadmapSections = [
       },
       {
         "id": "expedition-state",
-        "label": "Persist expedition teams, dispatch times, completion state and rewards",
-        "done": false
-      },
-      {
-        "id": "mission-state",
-        "label": "Persist mission / operation objectives, timers, claims and reward delivery",
-        "done": false
+        "label": "Persist expedition teams, dispatch times and completion; actual resource payouts pending",
+        "done": true
       },
       {
         "id": "campaign-enemy-data",
@@ -1048,7 +1043,7 @@ export const roadmapSections = [
         "done": true
       },
       {
-        "id": "companion-hatch",
+        "id": "companion-locked-profiles",
         "label": "Locked companion collection without hatching",
         "done": true
       },
@@ -1073,7 +1068,7 @@ export const roadmapSections = [
         "done": false
       },
       {
-        "id": "companion-hatching-rules",
+        "id": "companion-acquisition-rules",
         "label": "Define companion acquisition through future progression, potentially Aspect Towers; no hatching",
         "done": false
       },
@@ -1863,8 +1858,13 @@ export const roadmapSections = [
         "done": true
       },
       {
+        "id": "account-age",
+        "label": "Derive sanctuary age from a saved creation date and migrate legacy day counts",
+        "done": true
+      },
+      {
         "id": "profile-stat-formula",
-        "label": "Derive real account power and sanctuary age; configure account XP progression",
+        "label": "Derive real account power; configure account XP progression",
         "done": false
       },
       {
@@ -1874,7 +1874,7 @@ export const roadmapSections = [
       },
       {
         "id": "expedition-qa",
-        "label": "Persist expedition timers, energy, slot limits and payout; browser layout QA",
+        "label": "Define expedition energy, slot limits and payout; browser layout QA",
         "done": false
       },
       {

@@ -42,3 +42,14 @@ test('upgrade previews persist and obey sequential level gates',()=>{
   state=gameReducer(state,{type:'hero/preview-breakthrough',payload:'tessa'})
   assert.deepEqual(normalizeGameState(state).heroes.upgradePreviews.tessa,{basicSkillUpgrades:[0,1],breakthroughs:1})
 })
+test('expedition teams and timers survive save; busy heroes and early claims are rejected',()=>{
+  let state=createInitialGameState(1000)
+  const action={type:'expedition/dispatch',payload:{expeditionId:'old-road-survey',heroIds:['tessa'],now:1000}}
+  state=gameReducer(state,action)
+  assert.equal(state.expeditions[0].readyAt,46000)
+  assert.deepEqual(normalizeGameState(state).expeditions,state.expeditions)
+  assert.equal(gameReducer(state,{...action,payload:{...action.payload,expeditionId:'tidal-caves'}}),state)
+  const claim={type:'expedition/claim-preview',payload:{id:state.expeditions[0].id,now:45000}}
+  assert.equal(gameReducer(state,claim),state)
+  assert.deepEqual(gameReducer(state,{...claim,payload:{...claim.payload,now:46000}}).expeditions,[])
+})

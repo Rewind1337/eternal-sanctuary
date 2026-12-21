@@ -1,3 +1,4 @@
+import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
 import { resources as resourceCatalogue } from '../../data/resources.js'
 import { MAX_CLOCK_OFFSET_MS } from '../../utility/time.js'
 import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from './initialGameState.js'
@@ -170,6 +171,16 @@ export function normalizeGameState(savedState) {
     return [resource, Number.isFinite(value) ? Math.max(0, value) : initial.resources[resource]]
   }))
 
+  const expeditions = []
+  const busyExpeditionHeroes = new Set()
+  for (const entry of Array.isArray(savedState.expeditions) ? savedState.expeditions : []) {
+    if (!isRecord(entry) || typeof entry.id !== 'string' || expeditions.some(item=>item.id===entry.id) || !demoHarbourActivities.expeditions.some(item=>item.id===entry.expeditionId) || !Number.isSafeInteger(entry.readyAt) || entry.readyAt < 0) continue
+    const heroIds = cleanStringIds(entry.heroIds, []).filter(id=>ownedHeroIds.includes(id))
+    if (heroIds.length < 1 || heroIds.length > 5 || heroIds.some(id=>busyExpeditionHeroes.has(id))) continue
+    heroIds.forEach(id=>busyExpeditionHeroes.add(id))
+    expeditions.push({id:entry.id,expeditionId:entry.expeditionId,heroIds,readyAt:entry.readyAt})
+  }
+
   const progress = isRecord(quests.progress)
     ? Object.fromEntries(Object.entries(quests.progress).filter(([, value]) => Number.isFinite(value) && value >= 0))
     : {}
@@ -190,6 +201,7 @@ export function normalizeGameState(savedState) {
       showcaseHeroId,
     },
     account: {
+      createdAt: Number.isSafeInteger(account.createdAt) && account.createdAt >= 0 ? Math.min(Date.now(), account.createdAt) : Math.max(0, Date.now() - (Math.max(1, Number.isInteger(accountStats.sanctuaryDays) ? accountStats.sanctuaryDays : 1)-1)*86400000),
       level: Number.isInteger(account.level) && account.level >= 1 ? account.level : initial.account.level,
       experience: Number.isFinite(account.experience) && account.experience >= 0
         ? account.experience
@@ -227,6 +239,7 @@ export function normalizeGameState(savedState) {
           : initial.campaign.idle.lastCollectedAt,
       },
     },
+    expeditions,
     sanctuary: { buildings: normalizedSanctuaryBuildings },
     mailbox: {
       readMessageIds: cleanStringIds(mailbox.readMessageIds, initial.mailbox.readMessageIds),

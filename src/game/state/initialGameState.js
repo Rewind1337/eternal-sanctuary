@@ -14,6 +14,7 @@ export function createInitialGameState(now = Date.now()) {
       showcaseHeroId: 'solenne',
     },
     account: {
+      createdAt: Math.max(0, now - 11 * 86400000),
       level: 1,
       experience: 0,
       stats: {
@@ -70,6 +71,7 @@ export function createInitialGameState(now = Date.now()) {
         lastCollectedAt: now,
       },
     },
+    expeditions: [],
     sanctuary: createInitialSanctuaryState(),
     mailbox: {
       readMessageIds: ['notice'],

@@ -27,7 +27,7 @@ function ProfileModal({
   const profileStats = [
     { label: 'Stages cleared', value: String(stagesCleared) },
     { label: 'Heroes collected', value: heroesCollected + ' / 25' },
-    { label: 'Total power', value: totalPower.toLocaleString() },
+    { label: 'Total power (preview)', value: totalPower.toLocaleString() },
     { label: 'Sanctuary days', value: String(sanctuaryDays) },
   ]
 

@@ -17,7 +17,7 @@ export function createPlaygroundScenario(scenario, now = Date.now()) {
     ...state,
     playground: { clockOffsetMs: 0, scenario: 'fresh' },
     profile: { ...state.profile, showcaseHeroId: null },
-    account: { ...state.account, stats: { totalPower: 0, sanctuaryDays: 1 } },
+    account: { ...state.account, createdAt: now, stats: { totalPower: 0, sanctuaryDays: 1 } },
     resources: Object.fromEntries(Object.keys(state.resources).map(key => [
       key, key === 'expeditionEnergyCap' ? state.resources[key] : 0,
     ])),
