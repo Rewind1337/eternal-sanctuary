@@ -7,11 +7,11 @@
   min-width: 0;
 }
 
-.hero-overview-screen.aspect-verdant { --hero-aspect: #a4c985; --hero-aspect-soft: rgba(139, 191, 111, 0.14); }
-.hero-overview-screen.aspect-tidal { --hero-aspect: #83c6da; --hero-aspect-soft: rgba(93, 177, 205, 0.14); }
-.hero-overview-screen.aspect-machine { --hero-aspect: #c3a17f; --hero-aspect-soft: rgba(168, 130, 95, 0.16); }
-.hero-overview-screen.aspect-hollow { --hero-aspect: #b19bd8; --hero-aspect-soft: rgba(153, 126, 202, 0.15); }
-.hero-overview-screen.aspect-radiant { --hero-aspect: #e7cd84; --hero-aspect-soft: rgba(216, 184, 99, 0.16); }
+.hero-overview-screen.aspect-verdant { --hero-aspect: var(--aspect-verdant); --hero-aspect-soft: color-mix(in srgb,var(--aspect-verdant) 15%,transparent); }
+.hero-overview-screen.aspect-tidal { --hero-aspect: var(--aspect-tidal); --hero-aspect-soft: color-mix(in srgb,var(--aspect-tidal) 15%,transparent); }
+.hero-overview-screen.aspect-machine { --hero-aspect: var(--aspect-machine); --hero-aspect-soft: color-mix(in srgb,var(--aspect-machine) 15%,transparent); }
+.hero-overview-screen.aspect-hollow { --hero-aspect: var(--aspect-hollow); --hero-aspect-soft: color-mix(in srgb,var(--aspect-hollow) 15%,transparent); }
+.hero-overview-screen.aspect-radiant { --hero-aspect: var(--aspect-radiant); --hero-aspect-soft: color-mix(in srgb,var(--aspect-radiant) 15%,transparent); }
 
 .hero-overview-identity,
 .hero-overview-data {
