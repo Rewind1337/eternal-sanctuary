@@ -6,7 +6,7 @@ function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0
 }
 
-function gameReducer(state, action) {
+function reduceGameState(state, action) {
   if (typeof action.type === 'string' && action.type.startsWith('playground/')) return playgroundReducer(state, action)
   switch (action.type) {
     case 'game/replace':
@@ -302,4 +302,10 @@ function gameReducer(state, action) {
   }
 }
 
+function gameReducer(state, action) {
+ const next=reduceGameState(state,action)
+ if(next===state)return state
+ const prior=action.type==='game/reset'||action.type==='game/replace'?[]:[...(state.acquiredResources??[]),...Object.keys(state.resources??{}).filter(key=>state.resources[key]>0)]
+ return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...Object.keys(next.resources??{}).filter(key=>next.resources[key]>0)])]}
+}
 export default gameReducer
