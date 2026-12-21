@@ -1380,64 +1380,24 @@ function Spirits({ tab }) {
 }
 
 function Shrine({ tab }) {
-  const addToast = useToast()
-  const { state: gameState } = useGame()
-  const [shardsDelta, setShardsDelta] = useState(0)
-  const [sigilsDelta, setSigilsDelta] = useState(0)
-  const shards = Math.max(0, gameState.resources.heroShard + shardsDelta)
-  const sigils = Math.max(0, gameState.resources.remembranceSigil + sigilsDelta)
-  const [quantity, setQuantity] = useState(10)
-  const [heroId, setHeroId] = useState(demoHeroes[0].id)
-  const [shardBalances, setShardBalances] = useState({})
-  const selectedHero = demoHeroes.find(hero => hero.id === heroId) ?? demoHeroes[0]
-  const sampleConversionRate = 10
-  const sampleShopCost = 5
-  const convertedSigils = Math.floor(quantity / sampleConversionRate)
-
-  if (tab === 'Shard Shop') {
-    return (
-      <div className="building-stack">
-        <SectionHeading title="Selected-hero shard shop" detail="Choose a hero and exchange Remembrance Sigils for their Hero Shards." />
-        <label className="building-field">Choose hero<select value={heroId} onChange={event => setHeroId(event.target.value)}>{demoHeroes.map(hero => <option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
-        <Paper tone="soft" className="shrine-hero-preview">
-          <span className={'hero-card__portrait aspect-' + selectedHero.aspect.toLowerCase()}><Sprite name={'heroes:' + (selectedHero.heroId ?? selectedHero.id ?? selectedHero.name.toLowerCase()) + '/' + (selectedHero.heroId ?? selectedHero.id ?? selectedHero.name.toLowerCase()) + '_portrait'} size="100%" /></span>
-          <div><strong>{selectedHero.name} — {selectedHero.title}</strong><small>{selectedHero.aspect} · {selectedHero.rank} Rank</small></div>
-          <HeroFragment hero={selectedHero} amount={shardBalances[heroId] ?? 0} size={64}/>
-        </Paper>
-        <Paper tone="soft" className="shrine-exchange-card">
-          <div className="building-stat-grid"><StatCard label="Remembrance Sigils" value={sigils} icon={<Sprite name="resources:remembrance-sigil" size={26}/>} /><StatCard label="Selected hero shards" value={shardBalances[heroId] ?? 0} icon={<Sparkles size={16} />} /></div>
-          <p>Example shop offer: 10 {selectedHero.name} Shards for 5 Remembrance Sigils.</p>
-          <Button disabled={sigils < sampleShopCost} onClick={() => {
-            setSigilsDelta(value => value - sampleShopCost)
-            setShardBalances(current => ({ ...current, [heroId]: (current[heroId] ?? 0) + 10 }))
-            addToast({ title: 'Hero Shards purchased', description: '10 shards for ' + selectedHero.name + ' were added to this preview.' })
-          }}>Purchase 10 shards · 5 Sigils</Button>
-        </Paper>
-        <p className="building-note">The shop price and exchange economy are illustrative placeholders. Final conversion ratios, shard prices and purchase limits remain undecided.</p>
-      </div>
-    )
-  }
-
-  return (
-    <div className="building-stack">
-      <SectionHeading title="Remembrance exchange" detail="Choose how many common Hero Shards to convert. The game never reserves shards automatically for Promotion." />
-      <div className="building-stat-grid"><StatCard label="Common Hero Shards" value={shards} icon={<Gem size={16} />} /><StatCard label="Remembrance Sigils" value={sigils} icon={<Sprite name="resources:remembrance-sigil" size={26}/>} /></div>
-      <Paper tone="soft" className="shrine-exchange-card">
-        <label className="building-field">Shards to convert<input type="number" min="10" max={shards} step="1" value={quantity} onChange={event => setQuantity(Math.max(10, Math.min(shards, Number(event.target.value) || 10)))} /></label>
-        <div className="shrine-conversion-preview"><strong>{quantity} Hero Shards</strong><span>→</span><strong>{convertedSigils} Remembrance Sigils</strong></div>
-        <p>Example conversion rate: {sampleConversionRate} Hero Shards → 1 Remembrance Sigil.</p>
-        <Button disabled={shards < quantity || quantity < sampleConversionRate} onClick={() => {
-          const amount = Math.floor(quantity / sampleConversionRate) * sampleConversionRate
-          const reward = amount / sampleConversionRate
-          setShardsDelta(value => value - amount)
-          setSigilsDelta(value => value + reward)
-          setQuantity(Math.max(10, Math.min(shards - amount, 10)))
-          addToast({ title: 'Hero Shards converted', description: amount + ' shards became ' + reward + ' Remembrance Sigils in this preview.' })
-        }}>Confirm exchange</Button>
-      </Paper>
-      <p className="building-note">The conversion ratio is a placeholder. Balances start from saved inventory; preview exchanges are session-local until shard ownership and conversion rules are finalized.</p>
-    </div>
-  )
+  const {state:gameState,dispatch}=useGame()
+  const [heroId,setHeroId]=useState(demoHeroes[0].id)
+  const [quantity,setQuantity]=useState(1)
+  const [confirm,setConfirm]=useState(false)
+  const hero=demoHeroes.find(h=>h.id===heroId)
+  const held=gameState.heroes.fragments?.[heroId]??0
+  const sigils=gameState.resources.remembranceSigil??0
+  const purchase=tab==='Shard Shop'
+  const valid=Number.isSafeInteger(quantity)&&quantity>0&&(purchase?sigils>=quantity*2:held>=quantity)
+  return <div className="building-stack">
+    <SectionHeading title={purchase?'Selected-hero shard shop':'Remembrance exchange'} detail="Hero-specific fragments. No automatic reservation."/>
+    <label className="building-field">Choose hero<select value={heroId} onChange={e=>{setHeroId(e.target.value);setConfirm(false)}}>{demoHeroes.map(h=><option key={h.id} value={h.id}>{h.name} — {h.title}</option>)}</select></label>
+    <Paper tone="soft" className="shrine-hero-preview"><HeroFragment hero={hero} amount={held} size={64}/><strong>{hero.name}</strong></Paper>
+    <div className="building-stat-grid"><StatCard label="Hero fragments" value={held}/><StatCard label="Remembrance Sigils" value={sigils}/></div>
+    <label className="building-field">Quantity<input type="number" min="1" step="1" value={quantity} onChange={e=>{setQuantity(Number(e.target.value));setConfirm(false)}}/></label>
+    <p>{purchase?quantity*2+' Sigils for '+quantity+' fragments':quantity+' fragments for '+quantity+' Sigils'}</p>
+    <Button disabled={!valid} onClick={()=>{if(!confirm){setConfirm(true);return}dispatch({type:purchase?'shrine/purchase':'shrine/exchange',payload:{heroId,quantity}});setConfirm(false)}}>{confirm?'Confirm transaction':purchase?'Purchase fragments':'Exchange fragments'}</Button>
+  </div>
 }
 
 function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutorialActive }) {
