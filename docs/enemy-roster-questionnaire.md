@@ -1,6 +1,6 @@
 # Enemy roster and Boss encounter questionnaire
 
-> Review [enemy-roster.md](enemy-roster.md) first. These questions are for the initial enemy design and future implementation. Recommended options are proposals, not accepted decisions. No need to decide exact numbers before Combat Lab testing.
+> **Answered on 2026-12-21.** All 21 decisions below have been confirmed by the player. Original questions are retained for context. Numerical balance, authored encounters, exact rewards, rotation cadence and art integration remain open.
 
 ## Already confirmed
 
@@ -8,6 +8,34 @@
 - Regular: one Basic Attack, no Ultimate or passive. Elite: one Basic Attack and one Ultimate. Boss: one Basic Attack, one Ultimate and one passive.
 - The five unique Bosses are likely separate challenge encounters, rather than ordinary chapter enemies.
 - The 25 hero kits remain unchanged. The enemy artwork will be supplied separately.
+
+## Confirmed questionnaire answers
+
+| # | Decision | Answer |
+|---:|---|---|
+| 1 | Individual abilities | Draft kits approved for testing. |
+| 2 | Relative strength | Regulars weaker than heroes; Elites comparable; Bosses significantly stronger. |
+| 3 | Stat progression | Level-based scaling with authored encounter modifiers. |
+| 4 | Ultimate gauge | Shared hero rules for Elites and Bosses; no gauge for Regulars. |
+| 5 | Statuses and reactions | All classes use existing shared systems. |
+| 6 | Boss resistance | Standard rules initially; balance through testing. |
+| 7 | Automatic targeting | Shared hero targeting and formation restrictions. |
+| 8 | Secondary stats | Hero baselines with individual tuning. |
+| 9 | Wave composition | Authored mixed Aspects, duplicate creatures and opposing heroes allowed. |
+| 10 | Every fifth campaign stage | Strengthened Elite in final Wave; separate from five Bosses. |
+| 11 | Elite introduction | Gradually after early Regular encounters. |
+| 12 | Boss composition | Large standalone Boss initially; escorts later if needed. |
+| 13 | Passives | Test all five distinct proposed passives. |
+| 14 | Action economy | Normal queue and one passive initially. |
+| 15 | Availability | Rotating Aspect challenges. |
+| 16 | Objective | Defeat Boss, unlock higher difficulty tiers. |
+| 17 | Difficulty | Fixed authored tiers unlocked through victories. |
+| 18 | Rewards | Aspect-specific progression materials and general resources. |
+| 19 | Ultimate poses | Reuse attack poses initially; dedicated poses later if needed. |
+| 20 | Battlefield presentation | Larger Boss sprite with dedicated Health and Ultimate HUD. |
+| 21 | Bestiary | Separate Grand Archive Bestiary, reveal enemies on encounter. |
+
+No additional decisions supplied. The actual skill numbers, level curve and encounter multipliers are still working balance values.
 
 ## A. Enemy kits, scaling and shared rules
 

@@ -1763,7 +1763,7 @@ export const roadmapSections = [
   {
     "id": "enemy-roster",
     "title": "Non-hero enemies and Boss encounters",
-    "description": "25 creature concepts across five Aspects; review and integrate the draft gameplay kits using the existing combat engine and shared artwork catalogue.",
+    "description": "25 creature concepts across five Aspects; test-approved kits in the shared combat engine, with art and authored content pending.",
     "items": [
       {
         "id": "enemy-identities",
@@ -1777,7 +1777,12 @@ export const roadmapSections = [
       },
       {
         "id": "enemy-roster-review",
-        "label": "Review enemy design questionnaire and balance proposed kits",
+        "label": "Record all 21 confirmed enemy design questionnaire decisions",
+        "done": true
+      },
+      {
+        "id": "enemy-balance",
+        "label": "Balance the provisional level curve, enemy stat budgets, skills and solo Boss passives",
         "done": false
       },
       {
@@ -1787,13 +1792,13 @@ export const roadmapSections = [
       },
       {
         "id": "enemy-structured-data",
-        "label": "Shared structured enemy definitions, Regular gauge omission and Boss passive triggers with regression tests",
-        "done": false
+        "label": "Shared structured enemy definitions, Regular gauge omission and five Boss passive triggers with regression tests",
+        "done": true
       },
       {
         "id": "enemy-combat-lab",
-        "label": "Creature squad and standalone Boss tests in Combat Lab",
-        "done": false
+        "label": "Creature selection, repeat creatures, level controls and standalone Boss presets in Combat Lab",
+        "done": true
       },
       {
         "id": "enemy-campaign-waves",
@@ -1802,12 +1807,12 @@ export const roadmapSections = [
       },
       {
         "id": "enemy-boss-mode",
-        "label": "Dedicated Boss encounters, difficulty, unlocks and rewards",
+        "label": "Rotating Aspect Boss challenges, victory-unlocked tiers and Aspect rewards",
         "done": false
       },
       {
         "id": "enemy-bestiary",
-        "label": "Enemy Bestiary / Archive integration and dedicated Boss HUD visual QA",
+        "label": "Encounter-revealed Grand Archive Bestiary and dedicated larger Boss HUD visual QA",
         "done": false
       }
     ]

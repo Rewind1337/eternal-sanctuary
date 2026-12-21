@@ -14,7 +14,7 @@
 .combat-lab__modifiers {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}
 .combat-lab__modifiers label span {display:flex;align-items:center;gap:3px;}
 .combat-lab__run,.combat-lab__results {display:grid;gap:12px;min-width:0;}
-.combat-lab__run-fields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.combat-lab__run-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;}
 .combat-lab__buttons {justify-content:flex-end;}
 .combat-lab__progress {display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:12px;}
 .combat-lab__error {color:#ffb1a9;margin:0;}

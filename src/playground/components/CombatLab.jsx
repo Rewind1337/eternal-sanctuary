@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
-import { FlaskConical, Play, RotateCcw, ArrowLeftRight } from 'lucide-react'
+import { FlaskConical, Play, RotateCcw, ArrowLeftRight, Skull } from 'lucide-react'
 import Modal from '../../components/Modal.jsx'
 import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
 import Badge from '../../components/Badge.jsx'
 import ProgressBar from '../../components/ProgressBar.jsx'
 import Tabs from '../../components/Tabs.jsx'
-import { Sprite } from '../../data/spriteDatabase.jsx'
+import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
 import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
-import { createLabConfig, LAB_DEFAULT_MODIFIERS, LAB_RUN_COUNTS, LAB_STAT_FIELDS, validateLabConfig } from '../../game/combat/combatLab.js'
+import { createLabConfig, LAB_DEFAULT_MODIFIERS, LAB_RUN_COUNTS, LAB_STAT_FIELDS, validateLabConfig, labRoster } from '../../game/combat/combatLab.js'
 import { demoHeroes } from '../data/demoHeroes.js'
+import { enemyRoster } from '../../game/data/enemyRoster.js'
 import './CombatLab.scss'
 
 const sideLabel = { ally: 'Allied team', enemy: 'Enemy team' }
@@ -17,7 +18,7 @@ const statLabel = { health: 'Health', offence: 'Power / Magic / Focus', defence:
 const outcomeLabel = { victory: 'Allied victories', defeat: 'Enemy victories', draw: 'Draws', timeout: 'Action limits' }
 const fmt = value => Number(value).toLocaleString(undefined, { maximumFractionDigits: 1 })
 const percent = value => fmt(value * 100) + '%'
-const heroById = new Map(demoHeroes.map(hero => [hero.id, hero]))
+const heroById = new Map(labRoster.map(unit => [unit.id, unit]))
 const PAGE_SIZE = 30
 
 function FormationEditor({ side, config, onChange, disabled }) {
@@ -26,16 +27,21 @@ function FormationEditor({ side, config, onChange, disabled }) {
   const setModifier = (field, value) => onChange(current => ({ ...current, modifiers: { ...current.modifiers, [side]: { ...current.modifiers[side], [field]: value === '' ? '' : Number(value) } } }))
   return <Paper tone="raised" className="combat-lab__formation" data-side={side}>
     <div className="combat-lab__section-heading"><h3>{sideLabel[side]}</h3><Badge>{slots.filter(Boolean).length}/5</Badge></div>
+    {side === 'enemy' && <label>Standalone Boss test<select disabled={disabled} value="" onChange={event => { if (event.target.value) onChange(current => ({...current, enemy: [event.target.value, null, null, null, null]})) }}><option value="">Choose one of five Bosses…</option>{enemyRoster.filter(unit => unit.classification === 'Boss').map(unit => <option key={unit.id} value={unit.id}>{unit.name} · {unit.aspect}</option>)}</select></label>}
     <div className="combat-lab__slots">
       {slots.map((id,index) => {
         const hero = heroById.get(id)
+        const group = hero?.classification ? 'enemies' : 'heroes'
+        const portrait = id+'/'+id+'_portrait'
+        const basic = hero?.skills?.basic ?? hero?.basicSkill
+        const ultimate = hero?.skills?.ultimate ?? hero?.ultimateSkill
         return <div key={FORMATION_ORDER[index]} className="combat-lab__slot">
-          <div className="combat-lab__portrait" data-aspect={hero?.aspect?.toLowerCase()}>{hero ? <Sprite name={'heroes:'+id+'/'+id+'_portrait'} size="100%"/> : <span>—</span>}</div>
+          <div className="combat-lab__portrait" data-aspect={hero?.aspect?.toLowerCase()}>{hero ? getSpriteUrl(group,portrait) ? <Sprite name={group+':'+portrait} size="100%"/> : <Skull size={20} aria-hidden="true"/> : <span>—</span>}</div>
           <label><span>{FORMATION_ORDER[index]} · {index < 2 ? 'Front' : 'Rear'}</span><select disabled={disabled} value={id ?? ''} onChange={event => setSlot(index,event.target.value)}>
             <option value="">Empty</option>
-            {demoHeroes.map(option => <option key={option.id} value={option.id} disabled={option.id !== id && slots.includes(option.id)}>{option.name} · {option.aspect} · {option.rank}</option>)}
+            <optgroup label="Heroes">{demoHeroes.map(option => <option key={option.id} value={option.id} disabled={option.id !== id && slots.includes(option.id)}>{option.name} · {option.aspect} · {option.rank}</option>)}</optgroup>{['Regular','Elite','Boss'].map(kind => <optgroup key={kind} label={kind+' enemies'}>{enemyRoster.filter(option => option.classification === kind).map(option => <option key={option.id} value={option.id}>{option.name} · {option.aspect}</option>)}</optgroup>)}
           </select></label>
-          {hero && <small title={'Basic: '+hero.basicSkill.name+' · Ultimate: '+hero.ultimateSkill.name}>{hero.rank} · {hero.aspect}</small>}
+          {hero && <small title={'Basic: '+basic?.name+(ultimate ? ' · Ultimate: '+ultimate.name : ' · No Ultimate')+(hero.passive ? ' · Passive: '+hero.passive.name : '')}>{hero.classification ?? hero.rank} · {hero.aspect}</small>}
         </div>
       })}
     </div>
@@ -52,7 +58,7 @@ function ResultSummary({ result, pinned }) {
     <div className="combat-lab__distribution" aria-label="Outcome distribution">{Object.entries(outcomes).map(([outcome,count]) => count > 0 && <span key={outcome} data-outcome={outcome} style={{width:(count/runs*100)+"%"}} title={outcomeLabel[outcome]+': '+count}/>)}</div>
     <div className="combat-lab__metrics"><div><small>Mean actions</small><strong>{fmt(result.meanActions)}</strong><span>{result.shortest}–{result.longest} range</span></div><div><small>Mean queue time (engine units)</small><strong>{fmt(result.meanTime)}</strong></div><div><small>Allied mean damage</small><strong>{fmt(sides.ally.damage)}</strong></div><div><small>Enemy mean damage</small><strong>{fmt(sides.enemy.damage)}</strong></div>{pinned && <div><small>Allied win rate vs pinned</small><strong>{difference > 0 ? '+' : ''}{fmt(difference)} pp</strong><span>Pinned {pinned.runs} runs · seed {pinned.config.seed}</span></div>}</div>
     <p className="combat-lab__note">Seed {result.config.seed} · {runs} runs · limit {result.config.maximumActions} actions per battle. Damage includes absorbed shields; unattributed damage (including turn-start DoT) averages {fmt(sides.ally.unattributed)} against enemies and {fmt(sides.enemy.unattributed)} against allies. Timeout is not a defeat or victory.</p>
-    {['ally','enemy'].map(side => <div key={side} className="combat-lab__table-block"><h3>{sideLabel[side]} · mean contribution per fight</h3><div className="combat-lab__table-scroll"><table><thead><tr>{['Hero / slot','Damage','HP damage','Shield damage','Received','Healing','Shielding','Basic','Ultimate','Crit hits','Reactions','Survival'].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>
+    {['ally','enemy'].map(side => <div key={side} className="combat-lab__table-block"><h3>{sideLabel[side]} · mean contribution per fight</h3><div className="combat-lab__table-scroll"><table><thead><tr>{['Combatant / slot','Damage','HP damage','Shield damage','Received','Healing','Shielding','Basic','Ultimate','Crit hits','Reactions','Survival'].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>
       {result.average.filter(row => row.side===side).map(row => <tr key={row.id}><th>{row.name} <small>{row.position}</small></th>{['damage','healthDamage','shieldDamage','received','healing','shielding','basics','ultimates'].map(key => <td key={key}>{fmt(row[key])}</td>)}<td>{percent(row.critRate)}</td><td>{fmt(row.reactions)}</td><td>{percent(row.survived)}</td></tr>)}
     </tbody></table></div></div>)}
   </>
@@ -136,7 +142,7 @@ export default function CombatLab({ onClose }) {
     <div className="combat-lab">
       <div className="combat-lab__formations"><FormationEditor side="ally" config={config} onChange={setConfig} disabled={running}/><FormationEditor side="enemy" config={config} onChange={setConfig} disabled={running}/></div>
       <Paper tone="ornate" className="combat-lab__run">
-        <div className="combat-lab__run-fields"><label>Trials<select disabled={running} value={config.runs} onChange={event => setField('runs',Number(event.target.value))}>{LAB_RUN_COUNTS.map(count => <option key={count} value={count}>{count}</option>)}</select></label><label>Random seed<input type="number" min={0} max={4294967295} disabled={running} value={config.seed} onChange={event => setField('seed',event.target.value === '' ? '' : Number(event.target.value))}/></label><label>Action limit<input type="number" min={1} max={1000} disabled={running} value={config.maximumActions} onChange={event => setField('maximumActions',event.target.value === '' ? '' : Number(event.target.value))}/></label></div>
+        <div className="combat-lab__run-fields"><label>Trials<select disabled={running} value={config.runs} onChange={event => setField('runs',Number(event.target.value))}>{LAB_RUN_COUNTS.map(count => <option key={count} value={count}>{count}</option>)}</select></label><label>Creature test level<input type="number" min={1} max={100} disabled={running} value={config.creatureLevel} onChange={event => setField('creatureLevel',event.target.value === '' ? '' : Number(event.target.value))}/></label><label>Random seed<input type="number" min={0} max={4294967295} disabled={running} value={config.seed} onChange={event => setField('seed',event.target.value === '' ? '' : Number(event.target.value))}/></label><label>Action limit<input type="number" min={1} max={1000} disabled={running} value={config.maximumActions} onChange={event => setField('maximumActions',event.target.value === '' ? '' : Number(event.target.value))}/></label></div>
         <div className="combat-lab__buttons"><Button size="small" disabled={running} icon={<ArrowLeftRight size={14}/>} onClick={swap}>Swap sides</Button><Button size="small" disabled={running} icon={<RotateCcw size={14}/>} onClick={() => setConfig(createLabConfig())}>Reset setup</Button>{running ? <Button onClick={cancel}>Cancel</Button> : <Button variant="primary" icon={<Play size={14}/>} onClick={start}>Run simulation</Button>}</div>
         {running && <div className="combat-lab__progress" role="status"><ProgressBar value={progress.completed} max={progress.total} label="Simulation progress"/><span>{progress.completed} / {progress.total} trials</span></div>}
         {error && <p role="alert" className="combat-lab__error">{error}</p>}
@@ -147,7 +153,7 @@ export default function CombatLab({ onClose }) {
         <Tabs tabs={['Overview','Event trace']} value={tab} onChange={setTab} ariaLabel="Combat lab results"/>
         {tab==='Overview' ? <ResultSummary result={result} pinned={pinned}/> : <EventTrace key={result.config.seed+':'+JSON.stringify(result.config)} result={result}/>}
       </Paper> : <Paper tone="soft" className="combat-lab__empty"><FlaskConical size={26}/><p>Run a simulation to see results and the first trial's detailed action log.</p></Paper>}
-      <p className="combat-lab__note">Uses roster base stats and the current prototype combat rules. Modifiers only affect this lab. Same seed and configuration reproduce the same results; trials use consecutive seeds. No upgrades, companions or final campaign enemy kits are simulated.</p>
+      <p className="combat-lab__note">Uses hero base stats and the enemy roster’s approved test kits. Creature levels use a provisional +3% base stat curve (not Speed). Modifiers only affect this lab. Same seed and configuration reproduce the same results. No upgrades, companions or final campaign rewards are simulated.</p>
     </div>
   </Modal>
 }

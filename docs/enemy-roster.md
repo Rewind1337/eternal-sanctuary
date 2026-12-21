@@ -1,17 +1,17 @@
 # First Enemy Roster
 
-> **Version 0.1 — Working design: 25 non-hero enemies**
+> **Version 0.2 — Test-approved roster: 25 non-hero enemies**
 >
-> This is the first gameplay draft for the 25 approved visual designs in [prompting.txt](prompting.txt), entries 32–56. Their names, Aspects, visual identities, classification and skill counts are established. **Every numerical stat, coefficient, effect chance, skill name and individual passive below is a provisional balancing/design proposal**, not an approved final value. No combat implementation, final encounter assignment or loot table is implied.
+> This is the test-approved gameplay roster for the 25 visual designs in [prompting.txt](prompting.txt), entries 32–56. The 21 questionnaire decisions are confirmed. **Individual kits and passive concepts are approved for testing, while numerical stats, coefficients and effect chances remain provisional.** All 25 definitions and five passives are implemented in the shared resolver and Combat Lab; final encounters and loot tables are not implemented.
 >
-> See [hero-roster.md](hero-roster.md) for the canonical hero roster and shared stat reference, [game-design.md](game-design.md) for combat rules, and [enemy-roster-questionnaire.md](enemy-roster-questionnaire.md) for remaining decisions.
+> See [hero-roster.md](hero-roster.md) for the canonical hero roster and shared stat reference, [game-design.md](game-design.md) for combat rules, and [enemy-roster-questionnaire.md](enemy-roster-questionnaire.md) for confirmed questionnaire answers and remaining numerical decisions.
 
 ## Current roster status
 
 - Five enemy families, one for each Aspect, each containing two Regular, two Elite and one Boss enemy.
 - All 25 established visual concepts are represented; sprite sheets and individual cropped animation poses are awaiting integration.
-- 25 Basic Attacks, 15 Ultimates and five Boss passives are proposed below: **45 individual abilities** in total.
-- Regular and Elite enemies are intended as authored encounters alongside or instead of opposing heroes. The five unique Bosses are intended primarily for separate challenge content, provisionally outside ordinary campaign chapters. Their exact mode remains open.
+- 25 Basic Attacks, 15 Ultimates and five Boss passives are approved for testing: **45 individual abilities** in total.
+- Regular and Elite enemies are intended as authored encounters alongside or instead of opposing heroes. The five unique Bosses belong to rotating Aspect challenges, initially separate from ordinary campaign chapters.
 - Stable enemy IDs are separate from hero IDs. Enemies are not collectible heroes, have no hero ranks, workplace assignments, promotions or player-owned enhancement tracks.
 
 ## 1. Roster rules
@@ -24,22 +24,30 @@
 | **Total** | **5** | **25** | **25** | **15** | **5** |
 
 - **Automation:** Enemies use the same continuous Speed-based action queue and automatic targeting framework as heroes. No additional active skills, selectable abilities or bespoke ability rotations are proposed.
-- **Ultimate gauge (proposed):** Elite and Boss enemies initially use the hero baseline: 100 capacity/threshold, +25 after a Basic Attack and +10 when hit; Jammed modifies gauge gain as usual. Regular enemies have no Ultimate, do not gain/spend gauge and do not display a gauge. Exact enemy thresholds and the applicability of gauge-focused effects to Regular enemies require confirmation.
+- **Ultimate gauge (confirmed):** Elite and Boss enemies initially use the hero baseline: 100 capacity/threshold, +25 after a Basic Attack and +10 when hit; Jammed modifies gauge gain as usual. Regular enemies have no Ultimate, do not gain/spend gauge and do not display a gauge. Gauge-only effects have no gauge to modify on Regular enemies; shared statuses and reactions still resolve.
 - **Aspects:** Verdant, Tidal, Machine, Hollow and Radiant represent the same fundamental affinities as on heroes. Chapter affinity determines the region and is independent of the enemies placed there.
-- **Targeting:** Enemy skills use the same patterns from the hero roster, interpreted relative to the acting enemy's team. Ordinary single/lowest-health/random attacks respect Front Row eligibility; AoE, secondary adjacency and later bounce targets follow the existing rules. No bypass flags are proposed in this first draft.
+- **Targeting:** Enemy skills use the same patterns from the hero roster, interpreted relative to the acting enemy's team. Ordinary single/lowest-health/random attacks respect Front Row eligibility; AoE, secondary adjacency and later bounce targets follow the existing rules. No enemy-specific bypass flags are introduced.
 - **Status and reactions:** The current game design permits enemy-applied statuses to trigger the same 21 reactions against the player's team. The proposed kits use existing statuses and 1-Turn durations, not new enemy-exclusive status systems. Status application is once per target per skill, not per hit. Bleed is guaranteed when explicitly listed; chance-based effects use Effect Accuracy and Resistance.
 - **Boss passives:** Each Boss has exactly one passive, with a specific trigger or condition. Passives are not extra turns or selectable skills; they do not consume Ultimate gauge. Direct-damage modifiers do not affect fixed True Damage or the prescribed Bleed tick calculation.
 - **Visual identity:** Regular foes should be compact and straightforward; Elites more imposing; Bosses distinctly monumental. Sprite appearance is not a mechanical targeting or hitbox rule. Visual effect family is independent from mechanical damage calculation and scaling attribute.
 
 ### Campaign Boss Stages versus unique Boss enemies
 
-Every fifth campaign Stage remains a milestone with extra authored rewards. A **Campaign Boss Stage** is an encounter designation, not another enemy classification. Proposed approach: keep the current campaign milestone concept, designate an Elite enemy on the final Wave and tune it with encounter-specific stats. The five named Boss-class creatures below would instead anchor dedicated encounters. This is a recommended distinction for review, not a finalized campaign placement rule.
+Every fifth campaign Stage remains a milestone with extra authored rewards. A **Campaign Boss Stage** is an encounter designation, not another enemy classification. Confirmed: designate a strengthened Elite on the final Wave, with authored encounter modifiers. Early stages introduce Regular enemies first, then Elites gradually. Authored waves may mix Aspects, contain duplicates of the same creature and include opposing heroes. The five named Boss-class creatures are reserved for the dedicated encounters below.
+
+### Dedicated Boss challenges
+
+- Rotating Aspect challenges, each centered on one large standalone Boss initially (optional escorts later).
+- Defeating a Boss unlocks higher fixed, authored difficulty tiers. Bosses use the ordinary Speed queue, Basic and Ultimate gauge rules, and exactly one distinct passive; no additional phases, actions or status immunities are assumed.
+- Rewards: Aspect-specific progression materials and general resources. Rotation cadence, access requirements, tier count, exact level/stat tables, claim rules, attempt limits and amounts still require tuning.
+- Dedicated Health and Ultimate HUD with the larger Boss sprite and shared status indicators. Elite and Boss Ultimates reuse attack poses initially; dedicated artwork can be added later.
+- Grand Archive includes a separate Bestiary, revealing creatures when encountered. This is a design decision, not an implemented unlock system.
 
 ## 2. First-pass stat framework
 
 ### Primary attribute budget and secondary-stat reference
 
-The numbers are **level-1 comparison fixtures**, on the same broad scale as the canonical hero roster. They are intended to make relative roles testable, not to determine starting campaign difficulty or final boss difficulty. Fixed encounter scaling, level curves, solo-boss balance and chapter-based stat multipliers are still open.
+The numbers are **level-1 comparison fixtures**, on the same broad scale as the canonical hero roster. They are intended to make relative roles testable, not to determine starting campaign difficulty or final boss difficulty. Confirmed progression uses authored enemy levels and encounter modifiers rather than scaling to player power. For current Lab tests, the provisional linear curve is base × (1 + 0.03 × (level − 1)) for Health, Power, Magic, Focus and Defence, rounded to integers. Speed and critical/status rates retain their baselines unless explicitly authored. Level 1–100 is a Lab input range, not a confirmed enemy cap. Final curves, modifiers and solo-Boss balancing remain open.
 
 | Classification | Suggested Power + Magic + Focus total | Health | Defence | Speed |
 |---|---:|---:|---:|---:|
@@ -53,14 +61,14 @@ For context, the hero starting-rank budgets are C 90, B 105, A 120 and S 140. En
 
 - Use Power, Magic and Focus; every skill explicitly selects its scaling attribute, with coefficients per hit/per target.
 - Use the existing unified damage calculation and per-target Aspect matchup, Defence, Critical Rate and modifier rules. Physical and Aspect effect families are visual metadata, not distinct mechanical damage types.
-- Proposed baseline: 10% Critical Rate, 150% Critical Damage, 0% Effect Accuracy and 0% Effect Resistance for every enemy unless its passive specifies a temporary modifier. No automatic boss control immunity, extra turns, resistance bonuses or unavoidable damage are assumed.
+- Shared hero baseline: 10% Critical Rate, 150% Critical Damage, 0% Effect Accuracy and 0% Effect Resistance for every enemy unless its passive specifies a temporary modifier. No automatic boss control immunity, extra turns, resistance bonuses or unavoidable damage are assumed.
 - Regular enemies introduce readable attacks and occasional statuses; Elite enemies employ more distinctive patterns, support and setup/payoff; Boss enemies have a unique passive and an identifiable challenge pattern. Higher difficulty should come primarily from authored encounter composition and measured stat tuning, not arbitrary rule exceptions.
 - Chance-based status application values below are suggested 35–60%; listed Bleed applications are guaranteed. All primary statuses last 1 Turn unless explicitly stated.
 - The enemy's skill targets and status duration refer to opposing or allied units relative to that enemy. Support values are explicitly tied to a scaling attribute or Max Health.
 
 ### Readability / artwork integration
 
-Each entry includes a sprite ID, original prompt number and delivery family. Use the existing enemy artwork for full art, idle side profile and head/core portrait, plus any supplied attack and hurt poses. Use the existing combat-effects library where possible. Elite and Boss Ultimates can initially reuse their attack pose; need for dedicated Ultimate artwork can be decided after visual review. Bosses may need larger sprites and dedicated HUD placement depending on the selected encounter format.
+Each entry includes a sprite ID, original prompt number and delivery family. Use the existing enemy artwork for full art, idle side profile and head/core portrait, plus any supplied attack and hurt poses. Use the existing combat-effects library where possible. Elite and Boss Ultimates reuse their attack pose initially; dedicated Ultimate artwork can be added after visual review. Bosses use a larger sprite and dedicated Health/Ultimate HUD in the planned challenge mode.
 
 # 3. Enemy roster
 
@@ -462,9 +470,23 @@ Each entry includes a sprite ID, original prompt number and delivery family. Use
 # 4. Implementation notes and open decisions
 
 - There are exactly 25 distinct enemies and five each per Aspect. Each Regular has one Basic Attack, each Elite has a Basic Attack and Ultimate, and each Boss has a Basic Attack, Ultimate and exactly one passive.
-- All numbers are suggested test fixtures until the questionnaire and Combat Lab results are reviewed. The Boss stats and passives are especially provisional. No final spawn rates, chapter enemy compositions, progression curves, reward tables or unlock rules are specified.
-- Boss passives will require an explicit event/condition interface in the resolver. Do not model them as extra Basics, Ultimates or additional actions. Tests must cover one-time and repeated triggers, status exceptions, no revival on lethal damage and deterministic outcomes.
+- All numerical values are approved only as test fixtures until Combat Lab results are reviewed. The Boss stats and passives are especially provisional. No final spawn rates, chapter enemy compositions, progression curves, reward tables or unlock rules are specified.
+- Boss passives now use explicit conditions and event triggers in the shared resolver. They do not consume actions or gauge. Regression tests cover one-time triggers, per-hit mitigation, fixed True Damage, no revival on lethal hits, Ultimate recovery, and deterministic outcomes.
 - The documented hero roster remains canonical and untouched; use shared combat skills, scaling, targeting and status definitions rather than duplicating the resolver or altering the 25 hero kits.
-- Implementation order: confirm enemy structure and tuning direction → import supplied sprite variants with stable IDs → create structured enemy definitions and tests → add non-hero squads to Combat Lab → author campaign waves and dedicated Boss encounter previews. Use existing Asset Catalogue, Sprite, BattlePreview and Archive components.
-- [Enemy roster questionnaire](enemy-roster-questionnaire.md) captures the remaining decisions. Once answered, update this document before integrating finalized kits.
+- Implementation status: the structured test definitions in src/game/data/enemyRoster.js, shared resolver and Combat Lab selection are connected. Remaining: import supplied sprites via the existing Asset Catalogue, balance stats and passives, author campaign waves and implement rotating Boss challenges, dedicated HUDs and Bestiary using existing components.
+- [Enemy roster questionnaire](enemy-roster-questionnaire.md) records all 21 confirmed answers. Numerical and content-authoring choices remain open as noted.
 
+
+## 5. Initial Combat Lab baseline
+
+50 deterministic battles per Boss (seed 42 through 91, maximum 500 actions), at level 1 with all team modifiers at 100%. The fixed player lineup is Tessa, Neri, Pip, Nox and Lumi (one C-rank hero from each Aspect in formation order). These are isolated matchups with no upgrades, equipment, companions or escorts; they are not final difficulty tiers.
+
+| Standalone Boss | Player victories | Player defeats | Mean actions |
+|---|---:|---:|---:|
+| The Elder Wildwood | 50/50 | 0/50 | 149.1 |
+| The Tidevault Kraken | 23/50 | 27/50 | 155.5 |
+| The Iron Foundry | 50/50 | 0/50 | 138.0 |
+| The Unbound Gate | 50/50 | 0/50 | 116.3 |
+| The Zenith Oculus | 3/50 | 47/50 | 169.0 |
+
+No draws or action limits. The same test lineup clears three Bosses consistently, but struggles particularly against Zenith Oculus. This highlights the need for tuning across multiple player Aspects, formation compositions and levels; it does not establish a universal difficulty ranking. Keep kit values unchanged until broader balancing.

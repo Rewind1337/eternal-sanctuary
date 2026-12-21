@@ -95,6 +95,7 @@ function statusEffects(unit) {
 
 export function getEffectiveStats(unit) {
   const effects = statusEffects(unit)
+  const passiveResistance = unit.passive?.type === 'effect-resistance' && unit.health <= unit.maxHealth * unit.passive.healthAtOrBelowPercent / 100 ? unit.passive.bonus : 0
   const speed = unit.stats.speed
     * (hasStatus(unit, 'Rooted') ? 0.9 : 1)
     * (effects.speedMultiplier ?? 1)
@@ -109,7 +110,7 @@ export function getEffectiveStats(unit) {
     effectAccuracy: unit.stats.effectAccuracy + (effects.effectAccuracyBonus ?? 0),
     effectResistance: unit.stats.effectResistance
       - (hasStatus(unit, 'Unravelled') ? 20 : 0)
-      + (effects.effectResistanceModifier ?? 0),
+      + (effects.effectResistanceModifier ?? 0) + passiveResistance,
     damageDealtMultiplier: effects.damageDealtMultiplier ?? 1,
     damageTakenMultiplier: effects.damageTakenMultiplier ?? 1,
     damageToShieldRatio: effects.damageToShieldRatio ?? 0,
@@ -138,8 +139,15 @@ function normalizeUnit(entry, side, index, baseActionInterval) {
   const basicSkill = suppliedSkills?.basic ?? (hero.basicSkill ? getHeroSkillDefinition(hero, 'basic') : null)
   const ultimateSkill = suppliedSkills?.ultimate ?? (hero.ultimateSkill ? getHeroSkillDefinition(hero, 'ultimate') : null)
   const position = entry.position ?? FORMATION_ORDER[index % FORMATION_ORDER.length]
+  const classification = entry.classification ?? hero.classification ?? null
+  const hasUltimateGauge = classification !== 'Regular' && (entry.hasUltimateGauge ?? hero.hasUltimateGauge ?? true)
   return {
     id: String(entry.id ?? hero.id ?? side + '-' + index),
+    definitionId: entry.definitionId ?? hero.id ?? null,
+    classification,
+    hasUltimateGauge,
+    passive: entry.passive ?? hero.passive ?? null,
+    passiveTriggered: false,
     name: entry.name ?? hero.name ?? 'Unknown unit',
     side,
     position,
@@ -150,7 +158,7 @@ function normalizeUnit(entry, side, index, baseActionInterval) {
     maxHealth,
     health: clamp(Number(entry.currentHealth ?? maxHealth), 0, maxHealth),
     shield: Math.max(0, Number(entry.shield ?? 0)),
-    gauge: clamp(Number(entry.gauge ?? 0), 0, 100),
+    gauge: hasUltimateGauge ? clamp(Number(entry.gauge ?? 0), 0, 100) : 0,
     ultimateThreshold: clamp(Number(entry.ultimateThreshold ?? 100), 1, 100),
     statuses: (entry.statuses ?? []).map(status => ({
       ...status,
@@ -160,7 +168,7 @@ function normalizeUnit(entry, side, index, baseActionInterval) {
       effects: status.effects ? { ...status.effects } : undefined,
     })),
     basicSkill,
-    ultimateSkill,
+    ultimateSkill: hasUltimateGauge ? ultimateSkill : null,
     nextActionAt: baseActionInterval / stats.speed,
   }
 }
@@ -254,6 +262,7 @@ function applyDamage(state, source, target, amount, options = {}) {
   if (!isAlive(target) || amount <= 0) return { totalDamage: 0, shieldDamage: 0, healthDamage: 0, critical: false }
   const actual = Math.max(0, Math.round(amount))
   if (actual === 0) return { totalDamage: 0, shieldDamage: 0, healthDamage: 0, critical: false }
+  const previousHealth = target.health
   const bypassShield = Boolean(options.bypassShield)
   const shieldDamage = bypassShield ? 0 : Math.min(target.shield, actual)
   if (!bypassShield) target.shield -= shieldDamage
@@ -271,6 +280,14 @@ function applyDamage(state, source, target, amount, options = {}) {
     critical: Boolean(options.critical),
     ...(options.calculation ? { calculation: options.calculation } : {}),
   })
+  const passive = target.passive
+  if (passive?.type === 'shield-on-health-crossing' && !target.passiveTriggered && isAlive(target)
+      && previousHealth > target.maxHealth * passive.thresholdPercent / 100
+      && target.health <= target.maxHealth * passive.thresholdPercent / 100) {
+    target.passiveTriggered = true
+    appendEvent(state, { type: 'passive', sourceId: target.id, targetId: target.id, reason: passive.name })
+    addShield(state, target, target, target.maxHealth * passive.maxHealthPercent / 100, passive.name)
+  }
   return { totalDamage, shieldDamage, healthDamage, critical: Boolean(options.critical) }
 }
 
@@ -282,7 +299,13 @@ function calculateDamage(source, target, coefficient, options, rng) {
   const aspectMultiplier = options.ignoreAspect ? 1 : getAspectMultiplier(source?.aspect, target.aspect)
   const sourceEffects = source ? getEffectiveStats(source) : { damageDealtMultiplier: 1 }
   const targetEffects = getEffectiveStats(target)
-  const modifier = (sourceEffects.damageDealtMultiplier ?? 1)
+  const dealtPassive = source?.passive
+  const takenPassive = target.passive
+  const outgoing = options.direct && dealtPassive?.type === 'direct-damage-dealt'
+    && hasStatus(target, dealtPassive.targetStatus) ? dealtPassive.multiplier : 1
+  const incoming = options.direct && takenPassive?.type === 'direct-damage-taken'
+    && target.health > target.maxHealth * takenPassive.healthAbovePercent / 100 ? takenPassive.multiplier : 1
+  const modifier = outgoing * incoming * (sourceEffects.damageDealtMultiplier ?? 1)
     * (targetEffects.damageTakenMultiplier ?? 1)
     * (options.bonusMultiplier ?? 1)
   const raw = options.rawAmount ?? scalingValue * (coefficient / 100)
@@ -312,7 +335,7 @@ function addShield(state, source, target, amount, reason = 'shield') {
 }
 
 function grantGauge(state, unit, amount, reason) {
-  if (!isAlive(unit) || amount <= 0) return 0
+  if (!unit.hasUltimateGauge || !isAlive(unit) || amount <= 0) return 0
   const adjusted = amount * (hasStatus(unit, 'Jammed') ? 0.5 : 1)
   const gained = Math.min(100 - unit.gauge, adjusted)
   unit.gauge += gained
@@ -446,8 +469,11 @@ function resolveReaction(state, actor, target, skill, firstStatus, secondStatus,
       })
       break
     case 'Shatterpoint':
-      target.gauge = Math.max(0, target.gauge - 30)
-      appendEvent(state, { type: 'gauge-loss', sourceId: actor.id, targetId: target.id, amount: 30, reason: 'Shatterpoint' })
+      if (target.hasUltimateGauge) {
+        const lost = Math.min(30, target.gauge)
+        target.gauge -= lost
+        if (lost > 0) appendEvent(state, { type: 'gauge-loss', sourceId: actor.id, targetId: target.id, amount: lost, reason: 'Shatterpoint' })
+      }
       break
     case 'Nullstrike':
       addTemporaryStatus(state, target, 'Nullstrike', 'debuff', 1, { buffBlocked: true })
@@ -644,6 +670,7 @@ function resolveSkill(state, actor, skill, slot, rng) {
     const calculated = calculateDamage(actor, target, coefficient, {
       scaling: skill.scaling,
       bonusMultiplier,
+      direct: true,
     }, rng)
     const applied = applyDamage(state, actor, target, calculated.amount, {
       critical: calculated.critical,
@@ -831,6 +858,11 @@ export function advanceBattle(previousState, options = {}) {
   if (isUltimate) actor.gauge = 0
   resolveSkill(state, actor, skill, isUltimate ? 'ultimate' : 'basic', rng)
   if (!isUltimate) grantGauge(state, actor, 25, 'Basic Attack')
+  if (isUltimate && actor.passive?.type === 'heal-after-ultimate' && isAlive(actor)) {
+    const passive = actor.passive
+    appendEvent(state, { type: 'passive', sourceId: actor.id, targetId: actor.id, reason: passive.name })
+    healUnit(state, actor, actor, actor.maxHealth * passive.maxHealthPercent / 100, passive.name)
+  }
 
   decrementTurnStatuses(actor, actionId)
   actor.nextActionAt = state.currentTime + state.config.baseActionInterval / Math.max(1, getEffectiveStats(actor).speed)

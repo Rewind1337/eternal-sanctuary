@@ -37,11 +37,12 @@ export const skillPresentation = {
 }
 
 const families = new Set(['physical', 'verdant', 'tidal', 'machine', 'hollow', 'radiant'])
-export const rosterSpriteId = unit => unit.id.split(':').at(-1)
+export const rosterSpriteId = unit => unit.definitionId ?? unit.id.split(':').at(-1)
 
 export function resolveSkillPresentation(unit, slot) {
   const family = unit?.aspect?.toLowerCase()
-  return skillPresentation[unit && rosterSpriteId(unit)]?.[slot] ?? cast(families.has(family) ? family : 'physical')
+  const skill = slot === 'ultimate' ? unit?.ultimateSkill : unit?.basicSkill
+  return skill?.presentation ?? skillPresentation[unit && rosterSpriteId(unit)]?.[slot] ?? cast(families.has(family) ? family : 'physical')
 }
 
 export function impactEffect(profile, area = false) {
