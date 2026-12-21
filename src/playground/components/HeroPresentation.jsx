@@ -44,3 +44,9 @@ export function HeroFragment({hero,amount,size=64}) {
     {amount!==undefined && <span className="hero-fragment__amount">{amount.toLocaleString()}</span>}
   </span>
 }
+
+export function RosterHeroCard({hero, selected=false, onClick, onDragStart, onDragEnd}) {
+ const Tag=onClick?'button':'div'
+ return <Tag className={'hero-card'+(selected?' is-selected':'')} {...(onClick?{type:'button',onClick,draggable:!!onDragStart,onDragStart,onDragEnd,'aria-pressed':selected}:{})}>
+ <span className="hero-card__art" style={{'--preview-art':`url(${getSpriteUrl('background','hero-preview/'+hero.aspect.toLowerCase())})`}}><span className={'hero-card__portrait aspect-'+hero.aspect.toLowerCase()}><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size="100%"/></span><HeroOrb group="aspects" value={hero.aspect} position="aspect"/><HeroOrb group="attributes" value={hero.primary} position="primary"/><HeroOrb group="ranks" value={hero.rank} position="rank"/></span><strong>{hero.name}</strong><small className="hero-card__title">{hero.title}</small><BreakthroughStars count={hero.breakthroughs}/><small>Lv. {hero.level ?? 1}</small></Tag>
+}
