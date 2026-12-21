@@ -977,6 +977,16 @@ export const roadmapSections = [
         "id": "archive-completeness",
         "label": "Validate Archive coverage against the live hero, equipment, companion and resource definitions",
         "done": false
+      },
+      {
+        "id": "bestiary-encounter-persistence",
+        "label": "Dedicated Bestiary with persistent first-encounter discovery",
+        "done": true
+      },
+      {
+        "id": "prototype-regression-execution",
+        "label": "Run regression suite and verify all five tutorial starters",
+        "done": false
       }
     ]
   },
