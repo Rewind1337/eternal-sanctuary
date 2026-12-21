@@ -1,3 +1,4 @@
+import { enemyRoster } from '../data/enemyRoster.js'
 import { applyExperience, progression, upgradeLevels } from '../data/progression.js'
 import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
 import { demoAlchemyData } from '../../playground/data/demoAlchemyData.js'
@@ -371,6 +372,15 @@ function reduceGameState(state, action) {
         resources: resource ? { ...state.resources, [resource.resourceKey]: balance } : state.resources,
         sanctuary: { ...state.sanctuary, alchemy: { outputId: next.id, startedAt: current?.id === next.id ? now - elapsed % (current.rateSeconds * 1000) : now } },
       }
+    }
+
+    case 'bestiary/discover': {
+      if (!Array.isArray(action.payload)) return state
+      const valid = new Set(enemyRoster.map(enemy => enemy.id))
+      const previous = state.campaign.discoveredEnemyIds ?? []
+      const discoveredEnemyIds = [...new Set([...previous, ...action.payload.filter(id => valid.has(id))])]
+      if (discoveredEnemyIds.length === previous.length) return state
+      return { ...state, campaign: { ...state.campaign, discoveredEnemyIds } }
     }
 
     case 'campaign/clear-stage': {
