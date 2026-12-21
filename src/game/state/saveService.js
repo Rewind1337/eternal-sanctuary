@@ -1,3 +1,4 @@
+import { progression, upgradeLevels } from '../data/progression.js'
 import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
 import { resources as resourceCatalogue } from '../../data/resources.js'
 import { MAX_CLOCK_OFFSET_MS } from '../../utility/time.js'
@@ -38,7 +39,7 @@ export function normalizeGameState(savedState) {
   const savedLevels = isRecord(heroes.levels) ? heroes.levels : {}
   const levels = Object.fromEntries(ownedHeroIds.map(heroId => {
     const candidate = savedLevels[heroId] ?? initial.heroes.levels[heroId] ?? 1
-    const level = Number.isInteger(candidate) ? Math.max(1, Math.min(100, candidate)) : 1
+    const level = Number.isInteger(candidate) ? Math.max(1, Math.min(progression.levelCap, candidate)) : 1
     return [heroId, level]
   }))
 
@@ -47,12 +48,12 @@ export function normalizeGameState(savedState) {
     const source = heroes.upgradePreviews?.[id]
     if (!isRecord(source)) continue
     const entry = {}
-    if (Number.isInteger(source.breakthroughs) && source.breakthroughs > 0) entry.breakthroughs = Math.min(10, Math.floor(levels[id] / 10), source.breakthroughs)
+    if (Number.isInteger(source.breakthroughs) && source.breakthroughs > 0) entry.breakthroughs = Math.min(progression.levelCap / 10, Math.floor(levels[id] / 10), source.breakthroughs)
     for (const track of ['enhancements','basicSkillUpgrades','ultimateSkillUpgrades']) {
       if (!Array.isArray(source[track])) continue
       const nodes=[]
       for(let index=0;index<8;index++) {
-        if (!source[track].includes(index) || levels[id] < [40,40,60,60,80,80,100,100][index]) break
+        if (!source[track].includes(index) || levels[id] < upgradeLevels[index]) break
         nodes.push(index)
       }
       if(nodes.length) entry[track]=nodes
