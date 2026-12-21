@@ -13,6 +13,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   const { state } = useGame()
   const tutorialActive = state.playground.scenario === 'fresh' && state.gacha.totalSummons < 2
   const tutorialBuilding = state.gacha.totalSummons === 1 && !state.campaign.clearedStages.includes(1) ? 'harbour' : 'summoning-hall'
+  const [summonRevealPending, setSummonRevealPending] = useState(false)
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
   const [selectedBuilding, setSelectedBuilding] = useState(null)
   const [selectedBuildingTab, setSelectedBuildingTab] = useState(null)
@@ -50,10 +51,10 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   }, [])
 
   useEffect(() => {
-    if (!tutorialActive) return
+    if (!tutorialActive || summonRevealPending) return
     setSelectedBuilding(buildings.find(building => building.id === tutorialBuilding))
     setSelectedBuildingTab(tutorialBuilding === 'harbour' ? 'Campaign' : null)
-  }, [tutorialActive, tutorialBuilding])
+  }, [tutorialActive, tutorialBuilding, summonRevealPending])
 
   function openBuilding(building, initialTab = null) {
     if (building.unlocked && (!tutorialActive || building.id === tutorialBuilding)) {
@@ -127,7 +128,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
         icon={selectedBuilding ? "buildings:"+selectedBuilding.id : undefined}
         size={["hero-hall","summoning-hall","forge","harbour","lighthouse"].includes(selectedBuilding?.id) ? "screen" : "wide"}
       >
-        {selectedBuilding && <BuildingWorkspace key={selectedBuilding.id} building={selectedBuilding} initialTab={selectedBuildingTab} />}
+        {selectedBuilding && <BuildingWorkspace key={selectedBuilding.id} building={selectedBuilding} initialTab={selectedBuildingTab} onSummonRevealChange={setSummonRevealPending} tutorialActive={tutorialActive} />}
       </Modal>
     </section>
   )
