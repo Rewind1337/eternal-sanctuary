@@ -36,5 +36,5 @@
 .battle-unit__health::-moz-meter-bar {background:#65d384;}
 .battle-unit__gauge::-webkit-meter-optimum-value {background:#e5bc59;}
 .battle-unit__gauge::-moz-meter-bar {background:#e5bc59;}
-.battle-unit__enemy-placeholder {display:grid;place-items:center;align-content:center;width:65%;height:75%;border:1px dashed #e2b9a2;border-radius:45%;background:#291d23bb;color:#f2d5bf;}
+.battle-unit--enemy .battle-unit__art img {transform:scaleX(-1);}
 @media (max-width:460px) {.battle-result__stats{grid-template-columns:1fr}}
