@@ -220,7 +220,7 @@ export function normalizeGameState(savedState) {
     },
     resources: resourceState,
     acquiredResources: [...new Set([...(Array.isArray(savedState.acquiredResources)?savedState.acquiredResources.filter(key=>resourceCatalogue.some(item=>item.resourceKey===key)):[]),...resourceCatalogue.map(item=>item.resourceKey).filter(key=>resourceState[key]>0)])],
-    heroes: { ownedHeroIds, levels, upgradePreviews, experience: Object.fromEntries(ownedHeroIds.filter(id=>Number.isSafeInteger(heroes.experience?.[id]) && heroes.experience[id]>=0).map(id=>[id,heroes.experience[id]])) },
+    heroes: { ownedHeroIds, levels, upgradePreviews, fragments:Object.fromEntries(Object.entries(heroes.fragments??{}).filter(([id,n])=>demoHeroes.some(h=>h.id===id)&&Number.isSafeInteger(n)&&n>=0)), experience: Object.fromEntries(ownedHeroIds.filter(id=>Number.isSafeInteger(heroes.experience?.[id]) && heroes.experience[id]>=0).map(id=>[id,heroes.experience[id]])) },
     teams: { activePresetId, presets: normalizedTeamPresets },
     gacha: normalizedGacha,
     campaign: {
