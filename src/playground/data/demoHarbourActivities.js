@@ -4,6 +4,7 @@ export const demoHarbourActivities = {
       "id": "old-road-survey",
       "name": "Old Road Survey",
       "durationSeconds": 45,
+      "rewards": [{"id":"aether"},{"id":"faint-verdant-shard"}],
       "rewardPreview": "Aether and Verdant materials",
       "description": "Map a quiet trail beyond the old sanctuary wall."
     },
@@ -11,6 +12,7 @@ export const demoHarbourActivities = {
       "id": "ruined-observatory",
       "name": "Ruined Observatory",
       "durationSeconds": 90,
+      "rewards": [{"id":"experience-wisp"}],
       "rewardPreview": "Experience items and Archive fragments",
       "description": "Recover notes and instruments from a collapsed observatory."
     },
@@ -18,6 +20,7 @@ export const demoHarbourActivities = {
       "id": "tidal-caves",
       "name": "Tidal Caves",
       "durationSeconds": 60,
+      "rewards": [{"id":"faint-tidal-shard"}],
       "rewardPreview": "Tidal materials",
       "description": "Explore the caves while the tide is low."
     }
@@ -34,6 +37,7 @@ export const demoHarbourActivities = {
       "id": "mistbound-shore",
       "name": "Investigate the mistbound shore",
       "durationSeconds": 75,
+      "rewards": [{"id":"faint-tidal-shard"}],
       "rewardPreview": "Tidal materials",
       "description": "Follow strange lights along the coastline."
     },
