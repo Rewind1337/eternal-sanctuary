@@ -1,3 +1,4 @@
+import { applyExperience } from '../data/progression.js'
 import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
 import { demoAlchemyData } from '../../playground/data/demoAlchemyData.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
@@ -80,12 +81,14 @@ function reduceGameState(state, action) {
       const { heroId, resource } = action.payload ?? {}
       const item = resources.find(entry => entry.resourceKey === resource && entry.xp > 0)
       if (!item || !state.heroes.ownedHeroIds.includes(heroId) || state.resources[resource] < 1 || state.heroes.levels[heroId] >= 100) return state
-      const experience = (state.heroes.experience?.[heroId] ?? 0) + item.xp
-      if (!Number.isSafeInteger(experience)) return state
+      const level = state.heroes.levels[heroId] ?? 1
+      const breakthroughs = state.heroes.upgradePreviews?.[heroId]?.breakthroughs ?? 0
+      if (level >= Math.min(100,(breakthroughs+1)*10)) return state
+      const result = applyExperience(level,state.heroes.experience?.[heroId] ?? 0,item.xp,breakthroughs)
       return {
         ...state,
         resources: { ...state.resources, [resource]: state.resources[resource] - 1 },
-        heroes: { ...state.heroes, experience: { ...state.heroes.experience, [heroId]: experience } },
+        heroes: { ...state.heroes, levels: { ...state.heroes.levels, [heroId]: result.level }, experience: { ...state.heroes.experience, [heroId]: result.experience } },
       }
     }
 
