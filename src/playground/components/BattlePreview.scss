@@ -89,3 +89,7 @@
 .battle-unit--overlay:focus-visible { outline:none; }
 .battle-unit--overlay:focus-visible .battle-unit__hud { outline:1px solid var(--aspect-radiant); }
 .battle-unit--overlay[data-defeated="true"] .battle-unit__hud { pointer-events:none; }
+
+/* Area artwork is anchored to the platform, not the unit's chest. */
+.battle-unit__effect--ground {inset:auto -25% -12%;height:65%;transform-origin:50% 80%;}
+.battle-unit__effect--ground img {width:100%;height:100%;object-fit:contain;object-position:center bottom;}
