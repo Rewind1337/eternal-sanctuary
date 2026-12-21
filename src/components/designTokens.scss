@@ -6,3 +6,24 @@
   --aspect-verdant-dark:#47704d; --aspect-tidal-dark:#477f99; --aspect-machine-dark:#715c4c; --aspect-hollow-dark:#594a75; --aspect-radiant-dark:#9a7e4c;
   --surface-deep:#101b29; --surface-raised:#223448; --accent-gold:#e8c77d; --ornate-border:#a68a5577; --panel-shadow:0 8px 24px #0003;
 }
+
+/* Building identity is independent from combat Aspect. */
+:root {
+  --building-hero-hall:#d7a94f; --building-summoning-hall:#b59be8;
+  --building-harbour:#72b9c9; --building-lighthouse:#e8d39b;
+  --building-forge:#d77f62; --building-grand-archive:#c4b77a;
+  --building-conservatory:#83b77f; --building-spirit-sanctuary:#91b7d8;
+  --building-alchemical-laboratory:#bd8bc9; --building-shrine:#e6d49b;
+  --building-quest-board:#e5c27b;
+  --status-positive:#91cfa0; --status-negative:#e49488; --status-physical:#ff9696;
+  --text-muted:#a6b8ca; --text-primary:#e8dfcb;
+}
+[data-aspect="verdant"],.aspect-verdant {--aspect-color:var(--aspect-verdant);--aspect-dark:var(--aspect-verdant-dark);}
+[data-aspect="tidal"],.aspect-tidal {--aspect-color:var(--aspect-tidal);--aspect-dark:var(--aspect-tidal-dark);}
+[data-aspect="machine"],.aspect-machine {--aspect-color:var(--aspect-machine);--aspect-dark:var(--aspect-machine-dark);}
+[data-aspect="hollow"],.aspect-hollow {--aspect-color:var(--aspect-hollow);--aspect-dark:var(--aspect-hollow-dark);}
+[data-aspect="radiant"],.aspect-radiant {--aspect-color:var(--aspect-radiant);--aspect-dark:var(--aspect-radiant-dark);}
+[data-rank="C"] {--rank-color:var(--rank-c);}
+[data-rank="B"] {--rank-color:var(--rank-b);}
+[data-rank="A"] {--rank-color:var(--rank-a);}
+[data-rank="S"] {--rank-color:var(--rank-s);}

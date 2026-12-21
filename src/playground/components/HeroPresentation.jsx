@@ -33,3 +33,14 @@ export function CompactHero({hero}) {
 export function HeroOrb({group,value,position}) {
  return <IconOrb name={group+':'+value} tone={value} className={'hero-orb hero-orb--'+position} label={group==='ranks'?value+' Rank':value}/>
 }
+
+export function HeroFragment({hero,amount,size=64}) {
+  if (!hero) return null
+  const aspect=hero.aspect.toLowerCase()
+  return <span className="hero-fragment" data-aspect={aspect} role="img" aria-label={hero.name+' fragment'+(amount!==undefined?' · '+amount:'')} style={{width:size,height:size}}>
+    <Sprite name={'hero-fragments:fragment_background_'+aspect} size="100%" className="hero-fragment__layer"/>
+    <Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size="68%" className="hero-fragment__portrait"/>
+    <Sprite name={'hero-fragments:fragment_border_'+aspect} size="100%" className="hero-fragment__layer"/>
+    {amount!==undefined && <span className="hero-fragment__amount">{amount.toLocaleString()}</span>}
+  </span>
+}

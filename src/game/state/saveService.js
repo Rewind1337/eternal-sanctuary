@@ -161,6 +161,7 @@ export function normalizeGameState(savedState) {
       avatar: typeof profile.avatar === 'string' && profile.avatar.trim()
         ? profile.avatar
         : initial.profile.avatar,
+      avatarBorder: ['verdant','tidal','machine','hollow','radiant'].includes(profile.avatarBorder) ? profile.avatarBorder : null,
       showcaseHeroId,
     },
     account: {

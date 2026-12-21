@@ -183,3 +183,9 @@
 .ui-modal__content {overscroll-behavior:contain;}
 
 .ui-modal__heading {display:flex;align-items:center;gap:14px;min-width:0;}
+
+.ui-modal {--dialog-accent:var(--accent-gold);}
+.ui-modal:has(.building-workspace) {border-color:color-mix(in srgb,var(--dialog-accent) 70%,var(--surface-deep));}
+.ui-modal .ui-modal__header {background:linear-gradient(110deg,color-mix(in srgb,var(--dialog-accent) 12%,transparent),transparent 65%);border-bottom-color:color-mix(in srgb,var(--dialog-accent) 35%,transparent);}
+.ui-modal .ui-modal__header::after {background:linear-gradient(90deg,var(--dialog-accent),transparent);}
+.ui-modal .ui-modal__title,.ui-modal .ui-modal__eyebrow {color:var(--dialog-accent);}

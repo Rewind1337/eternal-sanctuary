@@ -106,3 +106,4 @@
 .quest-card__reward { color: #e1ca91; }
 .quest-card__progress > span { color: #98abc0; }
 .quests-modal__note { color: #879bb2; }
+.quest-card__reward {display:flex;align-items:center;gap:8px;flex-wrap:wrap;}

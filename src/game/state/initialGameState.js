@@ -8,6 +8,7 @@ export function createInitialGameState() {
     profile: {
       displayName: 'Sanctuary Keeper',
       avatar: 'moon',
+      avatarBorder: null,
       showcaseHeroId: 'solenne',
     },
     account: {

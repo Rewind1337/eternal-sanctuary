@@ -210,3 +210,6 @@
     font-size: 8px;
   }
 }
+.sanctuary-overview__building {border-top:2px solid var(--facility-accent,var(--accent-gold));}
+.sanctuary-overview__building-header strong {color:var(--facility-accent,var(--accent-gold));}
+.sanctuary-overview__icon {width:44px;height:44px;}

@@ -803,9 +803,43 @@
 .hero-card__portrait img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 .building-workspace {--facility-accent:var(--aspect-radiant);}
-.building-workspace[data-building="harbour"],.building-workspace[data-building="lighthouse"] {--facility-accent:var(--aspect-tidal);}
-.building-workspace[data-building="forge"],.building-workspace[data-building="alchemical-laboratory"] {--facility-accent:var(--aspect-machine);}
-.building-workspace[data-building="conservatory"],.building-workspace[data-building="spirit-sanctuary"] {--facility-accent:var(--aspect-verdant);}
-.building-workspace[data-building="shrine"],.building-workspace[data-building="summoning-hall"] {--facility-accent:var(--aspect-hollow);}
 .building-workspace .building-workspace__intro {border-color:color-mix(in srgb,var(--facility-accent) 35%,transparent);background-image:linear-gradient(110deg,color-mix(in srgb,var(--facility-accent) 9%,transparent),transparent 65%);}
 .building-workspace__intro .building-eyebrow {display:flex;align-items:center;gap:8px;color:var(--facility-accent);}
+
+/* Facility and Aspect accents; dark shared surfaces remain the visual baseline. */
+.building-workspace .building-workspace__intro {position:relative;overflow:hidden;min-height:84px;justify-content:space-between;gap:14px;}
+.building-workspace__intro > div {position:relative;z-index:1;flex:1;}
+.building-workspace__decoration {flex:0 0 auto;filter:drop-shadow(0 5px 8px #0007);}
+.building-workspace .ui-tabs--underline .ui-tabs__tab[aria-selected="true"] {border-bottom-color:var(--facility-accent);color:var(--facility-accent);background:linear-gradient(180deg,color-mix(in srgb,var(--facility-accent) 14%,transparent),transparent);}
+.building-workspace .building-stat__icon,.building-workspace .building-eyebrow {color:var(--facility-accent);}
+.building-workspace .is-selected {border-color:var(--aspect-color,var(--facility-accent));}
+.building-workspace .paper--ornate {border-color:color-mix(in srgb,var(--aspect-color,var(--facility-accent)) 45%,transparent);}
+.building-workspace [data-aspect] .building-eyebrow {color:var(--aspect-color,var(--facility-accent));}
+.building-workspace .tower-preview,.building-workspace .stage-preview,.building-workspace .companion-development-panel,.building-workspace .companion-hatch-preview {border-color:color-mix(in srgb,var(--aspect-color,var(--facility-accent)) 42%,transparent);}
+.tower-preview {background:linear-gradient(105deg,#101b29f5,#101b29b8),var(--tower-art) center/cover;}
+.tower-week-schedule [data-aspect] strong {color:var(--aspect-color);}
+.tower-week-schedule [data-aspect] {border-top:2px solid var(--aspect-color);}
+.campaign-header .building-eyebrow,.stage-rewards > span,.event-preview .building-eyebrow,.tower-preview .building-eyebrow {display:flex;align-items:center;gap:7px;}
+.campaign-idle-card__overview {position:relative;padding-left:100px;min-height:92px;justify-content:center;}
+.campaign-idle-card__chest {position:absolute;left:0;top:50%;transform:translateY(-50%);}
+.garden-plant-card .garden-plant-icon {width:84px;height:84px;border-radius:8px;}
+.garden-plot .garden-plot__icon {width:94px;height:94px;border-radius:10px;}
+.garden-selected-plant {position:relative;padding-left:128px!important;min-height:124px;}
+.garden-selected-plant > img {position:absolute;left:10px;top:50%;transform:translateY(-50%);}
+.garden-stock-row .garden-plant-icon {width:44px;height:44px;}
+.alchemy-output .alchemy-output__icon {width:52px;height:52px;}
+.companion-card__orb {width:84px;height:84px;overflow:hidden;border-color:var(--aspect-color);}
+.companion-hatch-preview .companion-card__orb {width:180px;height:180px;border-radius:14px;background:radial-gradient(circle,color-mix(in srgb,var(--aspect-color) 25%,transparent),transparent 72%);}
+.companion-showcase {display:flex;align-items:center;gap:14px;min-height:150px;padding:8px;background:radial-gradient(circle at 75px 50%,color-mix(in srgb,var(--aspect-color) 20%,transparent),transparent 50%);border-radius:8px;}
+.companion-showcase img {flex:0 0 auto;}
+.archive-entry__icon {width:42px;height:42px;}
+.archive-entry {grid-template-columns:42px minmax(0,1fr) auto;}
+.archive-detail__art {display:grid;place-items:center;min-height:140px;border:1px solid color-mix(in srgb,var(--aspect-color,var(--facility-accent)) 25%,transparent);border-radius:9px;background:radial-gradient(ellipse,color-mix(in srgb,var(--aspect-color,var(--facility-accent)) 18%,transparent),transparent 65%);}
+.summon-result-card[data-rank] {border-color:color-mix(in srgb,var(--rank-color) 60%,transparent);background:linear-gradient(150deg,color-mix(in srgb,var(--aspect-color) 12%,var(--surface-deep)),var(--surface-deep));}
+.summon-result-card .hero-card__portrait {width:84px;height:84px;border-color:var(--aspect-color);}
+.summon-result-card__fragment {display:grid;justify-items:center;gap:4px;}
+@media (max-width:560px) {.building-workspace__decoration{max-width:64px}.garden-selected-plant{padding-left:14px!important}.garden-selected-plant>img{position:static;transform:none}.companion-showcase{flex-direction:column;align-items:flex-start}}
+
+.expedition-reward-reveal {display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:12px;}
+.expedition-reward-reveal .reward-items {justify-content:center;}
+.expedition-reward-reveal h3 {margin:0;color:var(--building-harbour);font-size:20px;}

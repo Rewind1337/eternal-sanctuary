@@ -103,12 +103,13 @@ function SanctuaryWidget() {
                 {buildingSummaries.map(({ building, buildingState, slots }) => (
                   <button
                     className="sanctuary-overview__building"
+                    style={{'--facility-accent':building.color}}
                     type="button"
                     key={building.id}
                     onClick={() => setActiveTab(building.id)}
                   >
                     <div className="sanctuary-overview__building-header">
-                      <span className="sanctuary-overview__icon"><Sprite name={'buildings:' + building.id} size={19} /></span>
+                      <span className="sanctuary-overview__icon"><Sprite name={'buildings:' + building.id} size={40} /></span>
                       <strong>{building.name}</strong>
                       <span className="sanctuary-overview__level">Lv. {buildingState?.level ?? 1}</span>
                     </div>

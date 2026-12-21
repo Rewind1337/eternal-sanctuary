@@ -16,6 +16,8 @@ const mostUsedHeroes = [
 function ProfileModal({
   displayName,
   avatar,
+  avatarBorder,
+  onBorderChange,
   accountLevel = 1,
   stagesCleared = 0,
   heroesCollected = 0,
@@ -52,7 +54,7 @@ function ProfileModal({
     <div className="profile-modal">
       <div className="profile-modal__identity">
         <div className="profile-modal__avatar-block">
-          <AvatarOrb variant={avatar} size="large" label={displayName} />
+          <AvatarOrb variant={avatar} border={avatarBorder} size="large" label={displayName} />
           <Button
             variant="secondary"
             size="small"
@@ -101,7 +103,7 @@ function ProfileModal({
         </div>
       </div>
 
-      {showBorders && <Paper tone="soft"><strong>Avatar border</strong><p>None equipped · No borders available yet.</p></Paper>}
+      {showBorders && <Paper tone="soft" className="profile-modal__avatar-options"><span className="profile-modal__section-label">CHOOSE AN AVATAR BORDER</span><div className="profile-modal__avatar-grid">{[{id:null,label:'None'},...avatarOptions].map(option=><button type="button" className={'profile-modal__avatar-choice'+(avatarBorder===option.id?' is-selected':'')} key={option.id??'none'} onClick={()=>onBorderChange(option.id)} aria-pressed={avatarBorder===option.id}><AvatarOrb variant={avatar} border={option.id} size="large"/><span>{option.label}</span></button>)}</div><small>These five cosmetic borders are available for Playground testing; unlock rules are not finalized.</small></Paper>}
       {showAvatarOptions && (
         <Paper className="profile-modal__avatar-options" tone="soft">
           <span className="profile-modal__section-label">CHOOSE AN AVATAR</span>

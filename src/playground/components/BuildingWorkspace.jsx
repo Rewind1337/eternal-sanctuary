@@ -1,3 +1,5 @@
+import Modal from '../../components/Modal.jsx'
+import { resources } from '../../data/resources.js'
 import RewardItems from '../../components/RewardItems.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
@@ -43,7 +45,7 @@ import { getTimestamp } from '../../utility/time.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import HeroOverviewPanel from './HeroOverviewPanel.jsx'
 import SkillUpgradeTrack from './SkillUpgradeTrack.jsx'
-import { CompactHero, BreakthroughStars, SkillDescription, SkillArtwork, HeroOrb } from './HeroPresentation.jsx'
+import { CompactHero, BreakthroughStars, SkillDescription, SkillArtwork, HeroOrb, HeroFragment } from './HeroPresentation.jsx'
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
@@ -621,12 +623,12 @@ function SummoningHall({ tab }) {
           <SectionHeading title="Latest results" detail="A first summon grants the complete hero. Later copies become Hero Shards." />
           <div className="summon-results__grid">
             {results.map(result => (
-              <Paper tone="soft" key={result.id} className="summon-result-card">
+              <Paper tone="soft" key={result.id} className="summon-result-card" data-aspect={result.aspect.toLowerCase()} data-rank={result.rank}>
                 <span className={'hero-card__portrait aspect-' + result.aspect.toLowerCase()}><Sprite name={'heroes:' + (result.heroId ?? result.id ?? result.name.toLowerCase()) + '/' + (result.heroId ?? result.id ?? result.name.toLowerCase()) + '_portrait'} size="100%" /></span>
                 <Badge variant={result.rank === 'S' ? 'gold' : 'neutral'}>{result.rank} Rank</Badge>
                 <strong>{result.name}</strong><small>{result.title}</small>
                 <span className="summon-result-card__status">{result.isNew ? 'Hero acquired' : 'Duplicate · Hero Shards'}</span>
-                {!result.isNew && <RewardItems rewards={[{id:"hero-shard"}]} note="Hero-specific shard quantity TBD."/>}
+                {!result.isNew && <div className="summon-result-card__fragment"><HeroFragment hero={demoHeroes.find(hero => hero.id === result.heroId)} amount="TBD" size={58}/></div>}
               </Paper>
             ))}
           </div>
@@ -777,6 +779,16 @@ function Forge({ tab }) {
   )
 }
 
+const plantSpriteIds = { moonleaf: 1, 'glass-orchid': 2, sunroot: 3, 'tide-reed': 4 }
+function plantStage(plant, readyAt, now) {
+  const ratio = 1 - Math.max(0, readyAt - now) / (plant.growthSeconds * 1000)
+  return ratio >= 1 ? 'mature' : ratio >= 2/3 ? 'growing' : ratio >= 1/3 ? 'sprout' : 'seed'
+}
+function PlantArt({plant,stage='mature',size=48}) {
+  const id = plantSpriteIds[plant.id]
+  return id ? <Sprite name={'plants:plant_'+id+'_'+stage} size={size}/> : <Leaf size={size}/>
+}
+
 function Conservatory({ tab }) {
   const addToast = useToast()
   const [plots, setPlots] = useState([
@@ -864,7 +876,7 @@ function Conservatory({ tab }) {
         </div>
         <div className="garden-stock-list">
           {demoPlants.map(plant => <Paper tone="soft" key={plant.id} className="garden-stock-row">
-            <span className="garden-plant-icon"><Leaf size={18} /></span>
+            <span className="garden-plant-icon"><PlantArt plant={plant} stage="mature" size={42}/></span>
             <div><strong>{plant.name}</strong><small>{plant.rewardType} · {plant.baseValue} base value</small></div>
             <Badge>{stock[plant.id] ?? 0} in stock</Badge>
           </Paper>)}
@@ -884,7 +896,7 @@ function Conservatory({ tab }) {
           const factor = marketFactors[plant.id] ?? 1
           const unitValue = Math.round(plant.baseValue * factor)
           return <Paper tone="soft" className="market-row market-row--garden" key={plant.id}>
-            <div className="market-row__info"><strong>{plant.name}</strong><small>{amount} in stock · {plant.rewardType}</small><Badge variant={factor >= 1.5 ? 'gold' : 'neutral'}>{Math.round(factor * 100)}% of base</Badge><span>{unitValue} {plant.rewardType} per item</span></div>
+            <div className="market-row__info"><PlantArt plant={plant} stage="mature" size={54}/><strong>{plant.name}</strong><small>{amount} in stock · {plant.rewardType}</small><Badge variant={factor >= 1.5 ? 'gold' : 'neutral'}>{Math.round(factor * 100)}% of base</Badge><span>{unitValue} {plant.rewardType} per item</span></div>
             <div className="market-row__sell"><label className="building-field">Quantity<input type="number" min="1" max={amount} value={sellQuantities[plant.id] ?? 1} onChange={event => setSellQuantities(current => ({ ...current, [plant.id]: event.target.value }))} /></label><Button size="small" onClick={() => sellStock(plant)}>Sell stock</Button></div>
           </Paper>
         }) : <EmptyState icon={<ShoppingBag size={20} />} title="Nothing to sell yet" description="Harvest crops in the Garden tab and they will appear here." size="compact" />}
@@ -898,11 +910,11 @@ function Conservatory({ tab }) {
       <SectionHeading title="Garden plots" detail="Choose a crop for an empty plot, watch its growth timer and harvest it when ready." />
       <div className="garden-plant-catalogue">
         {demoPlants.map(plant => <button type="button" key={plant.id} className={selectedPlantId === plant.id ? 'garden-plant-card is-selected' : 'garden-plant-card'} onClick={() => setSelectedPlantId(plant.id)}>
-          <span className="garden-plant-icon"><Leaf size={20} /></span><strong>{plant.name}</strong><small>{plant.rewardType}</small><span>{plant.growthSeconds}s sample growth</span>
+          <span className="garden-plant-icon"><PlantArt plant={plant} stage="mature" size={78}/></span><strong>{plant.name}</strong><small>{plant.rewardType}</small><span>{plant.growthSeconds}s sample growth</span>
         </button>)}
       </div>
       <Paper tone="soft" className="garden-selected-plant">
-        <span className="building-eyebrow">SELECTED CROP</span><h3 className="font-accent">{selectedPlant.name}</h3>
+        <PlantArt plant={selectedPlant} stage="mature" size={110}/><span className="building-eyebrow">SELECTED CROP</span><h3 className="font-accent">{selectedPlant.name}</h3>
         <p>{selectedPlant.description}</p><small>Example yield: {selectedPlant.yield} · Reward type: {selectedPlant.rewardType} · Base value: {selectedPlant.baseValue}</small>
       </Paper>
       <div className="garden-plots">
@@ -910,7 +922,7 @@ function Conservatory({ tab }) {
           const plant = demoPlants.find(item => item.id === plot.plantId)
           const ready = plant && now >= plot.readyAt
           return <Paper tone="soft" className="garden-plot" key={plot.id}>
-            <span className="garden-plot__icon"><Sprout size={22} /></span><strong>Plot {plot.id}</strong>
+            <span className="garden-plot__icon">{plant ? <PlantArt plant={plant} stage={plantStage(plant,plot.readyAt,now)} size={88}/> : <Sprout size={36}/>}</span><strong>Plot {plot.id}</strong>
             <span>{plant?.name ?? 'Empty plot'}</span>
             {plant ? <><small>{ready ? 'Ready to harvest' : 'Growing · ' + formatRemaining(plot.readyAt - now)}</small>
               {ready ? <Button size="small" onClick={() => harvest(plot)}>Harvest · +{plant.yield}</Button> : <ProgressBar value={plant.growthSeconds * 1000 - Math.max(0, plot.readyAt - now)} max={plant.growthSeconds * 1000} />}
@@ -946,6 +958,7 @@ function Harbour({ tab }) {
   const [depth, setDepth] = useState(1)
   const [bestDepth, setBestDepth] = useState(1)
   const [battleOpen, setBattleOpen] = useState(false)
+  const [rewardReveal,setRewardReveal] = useState(null)
 
   useEffect(() => {
     const timer = window.setInterval(() => setNow(getTimestamp()), 1000)
@@ -984,7 +997,7 @@ function Harbour({ tab }) {
   function claimExpedition(expedition) {
     if (now < expedition.readyAt) return
     setActiveExpeditions(current => current.filter(item => item.id !== expedition.id))
-    addToast({ title: 'Expedition complete', description: expedition.name + ' returned. Rewards are preview-only until the resource system is connected.' })
+    setRewardReveal({name:expedition.name,rewards:expedition.rewards,note:expedition.rewardPreview})
   }
 
   function acceptOperation(operation) {
@@ -1043,10 +1056,11 @@ function Harbour({ tab }) {
           <div className="expedition-selected-summary"><span><strong>{expedition.name}</strong><small>{expedition.durationSeconds}s example duration · {expedition.rewardPreview}</small></span><Button disabled={!assignedHeroes.length} onClick={dispatchExpedition}>Dispatch {assignedHeroes.length} hero(es)</Button></div>
         </Paper>
         <SectionHeading title="Active expeditions" detail="Claim each return when its local countdown finishes." />
+        {rewardReveal && <Modal isOpen onClose={()=>setRewardReveal(null)} title="Expedition returned" eyebrow="HARBOUR" accent="var(--building-harbour)" size="compact"><div className="expedition-reward-reveal"><Sprite name="interface_rewards:chest_silver" size={146}/><h3 className="font-accent">{rewardReveal.name}</h3><RewardItems rewards={rewardReveal.rewards} note={rewardReveal.note}/><p className="building-note">Reward illustration only. Final quantities, bonus material rolls and resource delivery are not connected.</p><Button onClick={()=>setRewardReveal(null)}>Continue</Button></div></Modal>}
         {activeExpeditions.length ? activeExpeditions.map(item => {
           const ready = now >= item.readyAt
           return <Paper tone="soft" className="active-activity-row" key={item.id}>
-            <div><strong>{item.name}</strong><small>{item.heroIds.map(id => demoHeroes.find(hero => hero.id === id)?.name).join(', ')}</small><small>{ready ? 'Ready to claim' : 'Returning in ' + formatRemaining(item.readyAt - now)}</small></div>
+            <div><strong><Sprite name="interface_rewards:chest_silver" size={28}/> {item.name}</strong><small>{item.heroIds.map(id => demoHeroes.find(hero => hero.id === id)?.name).join(', ')}</small><small>{ready ? 'Ready to claim' : 'Returning in ' + formatRemaining(item.readyAt - now)}</small></div>
             <Button size="small" disabled={!ready} onClick={() => claimExpedition(item)}>Claim</Button>
           </Paper>
         }) : <EmptyState icon={<Compass size={20} />} title="No active expeditions" description="Choose a destination and dispatch a team to get started." size="compact" />}
@@ -1076,13 +1090,13 @@ function Harbour({ tab }) {
       <div className="building-stack">
         <SectionHeading title="Aspect Towers" detail="Only heroes matching the tower's Aspect may enter. One tower is featured per weekday; all five open on weekends." />
         <SegmentedControl value={tower} onChange={setTower} options={demoHarbourActivities.towers.map(item => item.aspect)} />
-        <Paper tone="soft" className="tower-preview">
-          <span className="building-eyebrow">{tower.toUpperCase()} TOWER</span><h3 className="font-accent">Trial of {tower}</h3>
+        <Paper tone="soft" className="tower-preview" data-aspect={tower.toLowerCase()} style={{'--tower-art':`url(${getSpriteUrl('background','hero-preview/'+tower.toLowerCase())})`}}>
+          <span className="building-eyebrow"><Sprite name={"aspects:"+tower} size={38}/> {tower.toUpperCase()} TOWER</span><h3 className="font-accent">Trial of {tower}</h3>
           <p>{schedule.day} rotation · Weekend availability: all towers</p>
           <div className="tower-hero-grid">{towerHeroes.map(hero => <span key={hero.id} className="tower-hero-chip"><span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '/' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '_portrait'} size="100%" /></span><strong>{hero.name}</strong><small>{hero.rank} Rank</small></span>)}</div>
           <Button onClick={() => addToast({ title: tower + ' Tower selected', description: 'Only these five ' + tower + ' heroes are eligible for this tower preview.' })}>Preview eligible team</Button>
         </Paper>
-        <div className="tower-week-schedule">{demoHarbourActivities.towers.map(item => <div key={item.aspect}><span>{item.day.slice(0, 3)}</span><strong>{item.aspect}</strong></div>)}<div><span>Sat / Sun</span><strong>All towers</strong></div></div>
+        <div className="tower-week-schedule">{demoHarbourActivities.towers.map(item => <div key={item.aspect} data-aspect={item.aspect.toLowerCase()}><Sprite name={"aspects:"+item.aspect} size={30}/><span>{item.day.slice(0, 3)}</span><strong>{item.aspect}</strong></div>)}<div><span>Sat / Sun</span><strong>All towers</strong></div></div>
         <p className="building-note">Floor structure, weekly reset behaviour, attempt limits and rewards remain open design decisions.</p>
       </div>
     )
@@ -1096,7 +1110,7 @@ function Harbour({ tab }) {
         <SectionHeading title="Sanctuary events" detail="Limited-time activities and event stories. These are sample event cards, not live scheduled events." />
         <SegmentedControl value={eventId} onChange={setEventId} options={demoHarbourActivities.events.map(item => ({ value: item.id, label: item.name }))} />
         <Paper tone="soft" className="event-preview">
-          <span className="building-eyebrow">EVENT PREVIEW</span><h3 className="font-accent">{event.name}</h3><p>{event.description}</p>
+          <span className="building-eyebrow"><Sprite name="interface_rewards:calendar" size={30}/> EVENT PREVIEW</span><h3 className="font-accent">{event.name}</h3><p>{event.description}</p>
           <div className="event-progress-heading"><span>Milestone progress</span><strong>{progress} / {event.milestones}</strong></div>
           <ProgressBar value={progress} max={event.milestones} />
           <p className="building-note">Reward preview: {event.rewardPreview}</p>
@@ -1127,7 +1141,7 @@ function Harbour({ tab }) {
       <section className="campaign-idle-section">
         <SectionHeading title="Offline campaign rewards" detail="Your campaign continues to gather Aether while you are away." />
         <Paper tone="soft" className="campaign-idle-card">
-          <div className="campaign-idle-card__overview">
+          <div className="campaign-idle-card__overview"><Sprite name="interface_rewards:chest_bronze" size={84} className="campaign-idle-card__chest"/>
             <span className="building-eyebrow">ONGOING CAMPAIGN</span>
             <h3 className="font-accent">Chapter {idleCampaign.chapter}</h3>
             <p>Currently idling in Chapter {idleCampaign.chapter}, earning <strong>{idleCampaign.aetherPerMinute.toLocaleString()} Aether / minute</strong>.</p>
@@ -1149,17 +1163,17 @@ function Harbour({ tab }) {
           </div>
         </Paper>
       </section>
-      <div className="campaign-header">
-        <div><span className="building-eyebrow">CURRENT CHAPTER</span><h3 className="font-accent">Chapter 1 — The Quiet Outskirts</h3></div>
+      <div className="campaign-header" data-aspect={demoHarbourActivities.chapter.aspect.toLowerCase()}>
+        <div><span className="building-eyebrow"><Sprite name={"aspects:"+demoHarbourActivities.chapter.aspect} size={26}/> CURRENT CHAPTER</span><h3 className="font-accent">Chapter 1 — The Quiet Outskirts</h3></div>
         <Badge>{clearedStages.length} / 10 cleared</Badge>
       </div>
       <div className="campaign-stages">{demoHarbourActivities.campaignStages.map(item => (
         <Button key={item.stage} size="small" variant={selectedStage === item.stage ? 'selected' : clearedStages.includes(item.stage) ? 'primary' : 'quiet'}
           disabled={item.stage > maxUnlockedStage} onClick={() => setSelectedStage(item.stage)}>
-          {item.stage}{item.boss ? ' ★' : ''}
+          {item.stage}{item.stage > maxUnlockedStage ? <Sprite name="interface_rewards:lock" size={18}/> : item.boss ? ' ★' : ''}
         </Button>
       ))}</div>
-      <Paper tone="ornate" className="stage-preview">
+      <Paper tone="ornate" className="stage-preview" data-aspect={demoHarbourActivities.chapter.aspect.toLowerCase()}>
         <span className="building-eyebrow">CHAPTER 1 · STAGE {selectedStage}{isBossStage ? ' · BOSS STAGE' : ''}</span>
         <h3 className="font-accent">{isBossStage ? 'A Guardian at the Threshold' : 'Sanctuary Outskirts'}</h3>
         <p>{stageInfo.waves ? stageInfo.waves + ' waves · ' : 'Wave count not yet specified · '}{canPreviewFormation ? stageInfo.enemiesPerWave + ' enemies per wave' : 'Enemy formation not yet specified'}</p>
@@ -1168,7 +1182,7 @@ function Harbour({ tab }) {
             {canPreviewFormation ? <div className="stage-enemy-row">{Array.from({ length: stageInfo.enemiesPerWave }, (_, enemyIndex) => <span className={isBossStage && waveIndex === stageInfo.waves - 1 && enemyIndex === 0 ? 'stage-enemy is-boss' : 'stage-enemy'} key={enemyIndex}>{isBossStage && waveIndex === stageInfo.waves - 1 && enemyIndex === 0 ? 'Boss' : 'Enemy'}</span>)}</div> : <small>Formation to be authored</small>}
           </div>
         )) : <EmptyState icon={<CircleHelp size={18} />} title="Wave structure to be authored" description="The enemy count and number of waves for Stages 9–10 are still undecided." size="compact" />}</div>
-        <div className="stage-rewards"><span>Reward preview</span><RewardItems rewards={[{id:"aether"},{id:"experience-wisp"},{id:"faint-verdant-shard"}]} note="Illustrative reward types; quantities TBD."/></div>
+        <div className="stage-rewards"><span><Sprite name={"interface_rewards:chest_"+(isBossStage?"gold":"silver")} size={36}/> Reward preview</span><RewardItems rewards={[{id:"aether"},{id:"experience-wisp"},{id:"faint-verdant-shard"}]} note="Illustrative reward types; quantities TBD."/></div>
         <Button disabled={!canPreviewFormation || clearedStages.includes(selectedStage) || activeTeam.length === 0} onClick={() => setBattleOpen('campaign')}>{clearedStages.includes(selectedStage) ? 'Stage cleared' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle'}</Button>
         <Button variant="quiet" disabled={activeTeam.length === 0} onClick={() => setBattleOpen('sandbox')}>5-enemy combat sandbox</Button>
       </Paper>
@@ -1183,7 +1197,27 @@ function Lighthouse({ tab }) {
 
 function BadgeLike({label}) { return <span className="building-badge">{label}</span> }
 
+function archiveArtwork(category, entry) {
+  if (!entry.discovered) return 'interface_rewards:lock'
+  switch (category) {
+    case 'Heroes': return 'heroes:'+entry.id+'/'+entry.id+'_portrait'
+    case 'Buildings': return 'buildings:'+entry.id
+    case 'Aspects': return 'aspects:'+entry.name
+    case 'Statuses': return 'status-icons:'+entry.name
+    case 'Materials': return entry.sprite ?? 'resources:'+entry.id.replace(/^material-/,'')
+    case 'Equipment': return 'slots:slot-'+entry.metadata.split(' · ')[0].toLowerCase()
+    case 'Companions': return 'companions:'+entry.aspect?.toLowerCase()+'_circle'
+    default: return null
+  }
+}
+function ArchiveArt({category,entry,size=42}) {
+  const sprite = archiveArtwork(category,entry)
+  if (!sprite) return <BookOpen size={size}/>
+  const [group,key] = sprite.split(':')
+  return getSpriteUrl(group,key) ? <Sprite name={sprite} size={size}/> : <BookOpen size={size}/>
+}
 function Archive({ tab }) {
+  const {state:gameState} = useGame()
   const [category, setCategory] = useState('Heroes')
   const [filterMode, setFilterMode] = useState('All')
   const [query, setQuery] = useState('')
@@ -1197,12 +1231,13 @@ function Archive({ tab }) {
   const categories = {
     Heroes: demoHeroes.map(hero => ({
       id: hero.id,
+      aspect: hero.aspect,
       name: hero.name + ' — ' + hero.title,
       description: hero.role,
       metadata: hero.aspect + ' · ' + hero.rank + ' Rank · ' + hero.primary,
       details: 'Power ' + hero.power + ' · Magic ' + hero.magic + ' · Focus ' + hero.focus + ' · Health ' + hero.health + ' · Defence ' + hero.defence + ' · Speed ' + hero.speed,
       skills: hero.basicSkill.name + ' · ' + hero.ultimateSkill.name,
-      discovered: true,
+      discovered: tab !== 'Discoveries' || gameState.heroes.ownedHeroIds.includes(hero.id),
     })),
     Enemies: demoArchiveEntries.enemies,
     Equipment: demoEquipment.map(item => ({
@@ -1213,10 +1248,10 @@ function Archive({ tab }) {
       details: item.mainStat + ' +' + item.mainValue + ' · ' + item.secondary.map(stat => stat.stat + ' +' + stat.value).join(' · '),
       discovered: true,
     })),
-    Companions: demoArchiveEntries.companions,
+    Companions: demoCompanions.map(companion=>({...companion,metadata:companion.aspect+' · '+companion.role,discovered:tab!=='Discoveries'})),
     Aspects: demoArchiveEntries.aspects,
     Statuses: demoArchiveEntries.statuses,
-    Materials: demoArchiveEntries.materials,
+    Materials: resources.map(resource=>({id:'material-'+resource.id,name:resource.name,description:resource.description,metadata:resource.category,details:[resource.sources && 'Sources: '+resource.sources,resource.uses && 'Uses: '+resource.uses].filter(Boolean).join(' · '),sprite:resource.sprite,discovered:true})),
     Buildings: buildings.map(building => ({
       id: building.id,
       name: building.name,
@@ -1229,7 +1264,7 @@ function Archive({ tab }) {
 
   const entries = (categories[activeCategory] ?? []).filter(entry =>
     (filterMode === 'All' || (filterMode === 'Discovered' ? entry.discovered : !entry.discovered)) &&
-    (entry.name + ' ' + (entry.metadata ?? '')).toLowerCase().includes(query.toLowerCase())
+    (entry.discovered ? entry.name + ' ' + (entry.metadata ?? '') : 'Undiscovered entry').toLowerCase().includes(query.toLowerCase())
   )
   const selectedEntry = entries.find(entry => entry.id === selectedId) ?? entries[0]
   const detail = tab === 'Discoveries'
@@ -1242,7 +1277,7 @@ function Archive({ tab }) {
     <div className="building-stack">
       <SectionHeading title={tab === 'Discoveries' ? 'Discoveries' : tab === 'Reference' ? 'Field reference' : 'World catalogue'} detail={detail} />
       <div className="archive-toolbar">
-        <SegmentedControl value={category} onChange={setCategory} options={allowedCategories} size="small" />
+        <SegmentedControl value={activeCategory} onChange={setCategory} options={allowedCategories} size="small" />
         {tab === 'Discoveries' && <SegmentedControl value={filterMode} onChange={setFilterMode} options={['All', 'Discovered', 'Undiscovered']} size="small" />}
       </div>
       <label className="building-search"><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder={'Search ' + activeCategory.toLowerCase()} /></label>
@@ -1250,22 +1285,22 @@ function Archive({ tab }) {
         <div className="archive-list">
           {entries.length ? entries.map(entry => (
             <button type="button" className={selectedEntry?.id === entry.id ? 'archive-entry is-selected' : 'archive-entry'} key={entry.id} onClick={() => setSelectedId(entry.id)}>
-              <span className="archive-entry__icon">{entry.discovered ? <BookOpen size={16} /> : <CircleHelp size={16} />}</span>
-              <span><strong>{entry.name}</strong><small>{entry.metadata}</small></span>
+              <span className="archive-entry__icon"><ArchiveArt entry={entry} category={activeCategory} size={38}/></span>
+              <span><strong>{entry.discovered ? entry.name : "Undiscovered entry"}</strong><small>{entry.discovered ? entry.metadata : "Unknown"}</small></span>
               <Badge variant={entry.discovered ? 'neutral' : 'gold'}>{entry.discovered ? 'Recorded' : 'Unknown'}</Badge>
             </button>
           )) : <EmptyState icon={<Search size={18} />} title="No entries found" description="Try another search or category filter." size="compact" />}
         </div>
-        {selectedEntry && <Paper tone="soft" className="archive-detail">
+        {selectedEntry && <Paper tone="soft" className="archive-detail" data-aspect={selectedEntry.discovered?(selectedEntry.aspect??(activeCategory==="Aspects"?selectedEntry.name:undefined))?.toLowerCase():undefined}>
           <div className="archive-detail__header">
             <span className="building-eyebrow">{activeCategory.toUpperCase()}</span>
             <Badge variant={selectedEntry.discovered ? 'neutral' : 'gold'}>{selectedEntry.discovered ? 'Recorded' : 'Undiscovered'}</Badge>
           </div>
-          <h3 className="font-accent">{selectedEntry.discovered ? selectedEntry.name : 'Undiscovered silhouette'}</h3>
-          <p>{selectedEntry.description}</p>
-          {selectedEntry.metadata && <small>{selectedEntry.metadata}</small>}
-          {selectedEntry.details && <div className="archive-detail__facts">{selectedEntry.details}</div>}
-          {selectedEntry.skills && <div className="archive-detail__facts"><strong>Skills</strong>{selectedEntry.skills}</div>}
+          <div className="archive-detail__art"><ArchiveArt entry={selectedEntry} category={activeCategory} size={128}/></div><h3 className="font-accent">{selectedEntry.discovered ? selectedEntry.name : 'Undiscovered silhouette'}</h3>
+          <p>{selectedEntry.discovered ? selectedEntry.description : "Discover this entry to reveal its information."}</p>
+          {selectedEntry.discovered && selectedEntry.metadata && <small>{selectedEntry.metadata}</small>}
+          {selectedEntry.discovered && selectedEntry.details && <div className="archive-detail__facts">{selectedEntry.details}</div>}
+          {selectedEntry.discovered && selectedEntry.skills && <div className="archive-detail__facts"><strong>Skills</strong>{selectedEntry.skills}</div>}
           {!selectedEntry.discovered && <p className="building-note">This entry will reveal its full details when the player discovers it in the game.</p>}
         </Paper>}
       </div>
@@ -1349,7 +1384,7 @@ function Alchemy({ tab }) {
         <button type="button" key={output.id} disabled={!output.unlocked}
           className={selectedOutputId === output.id ? 'alchemy-output is-selected' : 'alchemy-output'}
           onClick={() => selectOutput(output.id)}>
-          <span className="alchemy-output__icon"><Sprite name={output.id === 'aether' ? 'resources:aether' : 'actions:alchemy'} size={18} /></span>
+          <span className="alchemy-output__icon"><Sprite name={'resources:'+output.id} size={46} /></span>
           <strong>{output.name}</strong><small>{output.unlocked ? output.rateLabel : 'Unlock later'}</small>
           <Badge variant={output.unlocked ? 'neutral' : 'gold'}>{output.unlocked ? 'Available' : 'Locked'}</Badge>
           <span className="alchemy-output__stored">Stored: {(stored[output.id] ?? 0).toLocaleString()}</span>
@@ -1363,7 +1398,7 @@ function Alchemy({ tab }) {
         <small>Next unit in {formatDuration(nextUnitRemaining)}</small>
         <Button disabled={!produced} onClick={collectProduction}>Collect {produced} {selectedOutput.name}</Button>
       </Paper>
-      <div className="building-stat-grid">{demoAlchemyData.outputs.filter(output => output.unlocked).map(output => <StatCard key={output.id} label={output.name} value={(stored[output.id] ?? 0).toLocaleString()} icon={<Gem size={16} />} />)}</div>
+      <div className="building-stat-grid">{demoAlchemyData.outputs.filter(output => output.unlocked).map(output => <StatCard key={output.id} label={output.name} value={(stored[output.id] ?? 0).toLocaleString()} icon={<Sprite name={'resources:'+output.id} size={24}/>} />)}</div>
       <p className="building-note">Production rates shown here are example values for the local prototype. Actual rates, unlock conditions, storage behaviour and offline accumulation rules remain undecided.</p>
     </div>
   )
@@ -1402,9 +1437,9 @@ function Spirits({ tab }) {
     return (
       <div className="building-stack">
         <SectionHeading title="Discover a companion" detail="Choose an Aspect-aligned sample egg and preview the companion it contains. Hatch rates and duplicate rules remain undecided." />
-        <SegmentedControl value={selectedAspect} onChange={setSelectedAspect} options={['Verdant', 'Tidal', 'Machine']} />
-        {hatchPreview ? <Paper tone="raised" className="companion-hatch-preview">
-          <span className={'companion-card__orb aspect-' + hatchPreview.aspect.toLowerCase()}><PawPrint size={30} /></span>
+        <SegmentedControl value={selectedAspect} onChange={setSelectedAspect} options={demoCompanions.map(companion => companion.aspect)} />
+        {hatchPreview ? <Paper tone="raised" className="companion-hatch-preview" data-aspect={hatchPreview.aspect.toLowerCase()}>
+          <span className={'companion-card__orb aspect-' + hatchPreview.aspect.toLowerCase()}><Sprite name={"companions:"+hatchPreview.aspect.toLowerCase()+"_full"} size="100%"/></span>
           <span className="building-eyebrow">{hatchPreview.aspect.toUpperCase()} COMPANION</span>
           <h3 className="font-accent">{hatchPreview.name}</h3>
           <p>{hatchPreview.description}</p>
@@ -1422,17 +1457,17 @@ function Spirits({ tab }) {
         <SectionHeading title="Companion development" detail="Companions can be developed with Companion Feed. They do not have hunger or maintenance timers." />
         <div className="companion-grid">{owned.map(companion => (
           <button type="button" key={companion.id} className={selectedId === companion.id ? 'companion-card is-selected' : 'companion-card'} onClick={() => setSelectedId(companion.id)}>
-            <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><PawPrint /></span><strong>{companion.name}</strong><small>{companion.aspect} · Lv. {levels[companion.id] ?? 1}</small>
+            <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><Sprite name={"companions:"+companion.aspect.toLowerCase()+"_circle"} size="100%"/></span><strong>{companion.name}</strong><small>{companion.aspect} · Lv. {levels[companion.id] ?? 1}</small>
           </button>
         ))}</div>
-        <Paper tone="soft" className="companion-development-panel">
+        <Paper tone="soft" className="companion-development-panel" data-aspect={selected.aspect.toLowerCase()}>
           <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selected.aspect.toUpperCase()} · {selected.role.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3></div><Badge variant="gold">Lv. {levels[selected.id] ?? 1}</Badge></div>
-          <p>{selected.description}</p>
-          <StatCard label="Companion Feed" value={feed.toLocaleString()} icon={<Heart size={16} />} />
+          <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={150}/><p>{selected.description}</p></div>
+          <StatCard label="Companion Feed" value={feed.toLocaleString()} icon={<Sprite name="resources:companion-feed" size={26}/>} />
           <Button disabled={feed < 25} onClick={levelUp}>Preview level up · 25 Feed</Button>
           <div className="companion-abilities">
             <SectionHeading title="Abilities" detail="Ability management structure; final companion abilities are not designed yet." />
-            {selected.abilities.map((ability,index) => <Paper tone="raised" key={ability.name} className="companion-ability-row"><span>{index+1}</span><div><strong>{ability.name}</strong><small>{ability.description}</small></div><Badge>Preview</Badge></Paper>)}
+            {!selected.abilities.length && <span className="building-note">Ability details are not defined yet.</span>}{selected.abilities.map((ability,index) => <Paper tone="raised" key={ability.name} className="companion-ability-row"><span>{index+1}</span><div><strong>{ability.name}</strong><small>{ability.description}</small></div><Badge>Preview</Badge></Paper>)}
           </div>
         </Paper>
         <p className="building-note">The Feed cost and level progression are illustrative. Companion attributes, level caps, ability unlocks and upgrade rules remain open.</p>
@@ -1445,12 +1480,12 @@ function Spirits({ tab }) {
       <SectionHeading title="Companion collection" detail={owned.length + ' discovered · select a companion to inspect its current profile.'} />
       {owned.length ? <div className="companion-grid">{owned.map(companion => (
         <button type="button" key={companion.id} className={selectedId === companion.id ? 'companion-card is-selected' : 'companion-card'} onClick={() => setSelectedId(companion.id)}>
-          <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><PawPrint /></span><strong>{companion.name}</strong><small>{companion.aspect} · Lv. {levels[companion.id] ?? 1}</small>
+          <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><Sprite name={"companions:"+companion.aspect.toLowerCase()+"_circle"} size="100%"/></span><strong>{companion.name}</strong><small>{companion.aspect} · Lv. {levels[companion.id] ?? 1}</small>
         </button>
       ))}</div> : <EmptyState icon={<PawPrint size={20} />} title="No companions discovered" description="Visit the Hatching section to discover your first companion." />}
-      <Paper tone="soft" className="companion-development-panel">
-        <span className="building-eyebrow">SELECTED COMPANION</span><div className="companion-profile-heading"><span className={'companion-card__orb aspect-' + selected.aspect.toLowerCase()}><PawPrint size={26} /></span><div><h3 className="font-accent">{selected.name}</h3><small>{selected.aspect} · {selected.role}</small></div></div>
-        <p>{selected.description}</p>
+      <Paper tone="soft" className="companion-development-panel" data-aspect={selected.aspect.toLowerCase()}>
+        <span className="building-eyebrow">SELECTED COMPANION</span><div className="companion-profile-heading"><span className={'companion-card__orb aspect-' + selected.aspect.toLowerCase()}><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_portrait"} size="100%"/></span><div><h3 className="font-accent">{selected.name}</h3><small>{selected.aspect} · {selected.role}</small></div></div>
+        <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={150}/><p>{selected.description}</p></div>
         <StatCard label="Current level" value={levels[selected.id] ?? 1} icon={<Sparkles size={16} />} />
         <p className="building-note">Companions are collection and development units. No hunger or upkeep mechanic is planned.</p>
       </Paper>
@@ -1478,10 +1513,10 @@ function Shrine({ tab }) {
         <Paper tone="soft" className="shrine-hero-preview">
           <span className={'hero-card__portrait aspect-' + selectedHero.aspect.toLowerCase()}><Sprite name={'heroes:' + (selectedHero.heroId ?? selectedHero.id ?? selectedHero.name.toLowerCase()) + '/' + (selectedHero.heroId ?? selectedHero.id ?? selectedHero.name.toLowerCase()) + '_portrait'} size="100%" /></span>
           <div><strong>{selectedHero.name} — {selectedHero.title}</strong><small>{selectedHero.aspect} · {selectedHero.rank} Rank</small></div>
-          <Badge>{shardBalances[heroId] ?? 0} owned</Badge>
+          <HeroFragment hero={selectedHero} amount={shardBalances[heroId] ?? 0} size={64}/>
         </Paper>
         <Paper tone="soft" className="shrine-exchange-card">
-          <div className="building-stat-grid"><StatCard label="Remembrance Sigils" value={sigils} icon={<Gem size={16} />} /><StatCard label="Selected hero shards" value={shardBalances[heroId] ?? 0} icon={<Sparkles size={16} />} /></div>
+          <div className="building-stat-grid"><StatCard label="Remembrance Sigils" value={sigils} icon={<Sprite name="resources:remembrance-sigil" size={26}/>} /><StatCard label="Selected hero shards" value={shardBalances[heroId] ?? 0} icon={<Sparkles size={16} />} /></div>
           <p>Example shop offer: 10 {selectedHero.name} Shards for 5 Remembrance Sigils.</p>
           <Button disabled={sigils < sampleShopCost} onClick={() => {
             setSigils(value => value - sampleShopCost)
@@ -1497,7 +1532,7 @@ function Shrine({ tab }) {
   return (
     <div className="building-stack">
       <SectionHeading title="Remembrance exchange" detail="Choose how many common Hero Shards to convert. The game never reserves shards automatically for Promotion." />
-      <div className="building-stat-grid"><StatCard label="Common Hero Shards" value={shards} icon={<Gem size={16} />} /><StatCard label="Remembrance Sigils" value={sigils} icon={<Sparkles size={16} />} /></div>
+      <div className="building-stat-grid"><StatCard label="Common Hero Shards" value={shards} icon={<Gem size={16} />} /><StatCard label="Remembrance Sigils" value={sigils} icon={<Sprite name="resources:remembrance-sigil" size={26}/>} /></div>
       <Paper tone="soft" className="shrine-exchange-card">
         <label className="building-field">Shards to convert<input type="number" min="10" max={shards} step="1" value={quantity} onChange={event => setQuantity(Math.max(10, Math.min(shards, Number(event.target.value) || 10)))} /></label>
         <div className="shrine-conversion-preview"><strong>{quantity} Hero Shards</strong><span>→</span><strong>{convertedSigils} Remembrance Sigils</strong></div>
@@ -1538,8 +1573,8 @@ function BuildingWorkspace({ building, initialTab }) {
     default: content=<p>Building content is being prepared.</p>
     }
   }
-  return <div className="building-workspace" data-building={building.id}>
-    <Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow"><Sprite name={"buildings:"+building.id} size={22}/> SANCTUARY FACILITY</span><p>{descriptions[building.id] ?? building.description}</p></div></Paper>
+  return <div className="building-workspace" data-building={building.id} style={{'--facility-accent':building.color}}>
+    <Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
     <hr className="ornate-separator" />
     <Tabs tabs={tabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
     <div className="building-workspace__content" role="tabpanel">{content}</div>

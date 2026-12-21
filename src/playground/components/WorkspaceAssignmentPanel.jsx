@@ -1,4 +1,5 @@
 import Button from '../../components/Button.jsx'
+import AvatarOrb from './AvatarOrb.jsx'
 import Paper from '../../components/Paper.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { useGame } from '../../game/state/GameContext.js'
@@ -75,7 +76,7 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
 
       {assignedHero && (
         <div className="workspace-assignment__worker">
-          <span className="workspace-assignment__worker-avatar">{assignedHero.name.slice(0, 1)}</span>
+          <AvatarOrb heroId={assignedHero.id} variant={assignedHero.aspect.toLowerCase()} label={assignedHero.name}/>
           <div>
             <strong>{assignedHero.name}</strong>
             <span>{assignedHero.title} · {assignedHero.rank}-Rank · Level {state.heroes.levels[assignedHero.id] ?? 1}</span>

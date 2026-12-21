@@ -72,7 +72,7 @@ function MailboxWidget() {
       <Button
         variant="hud"
         size="medium"
-        icon={<Sprite name="actions:mailbox" size={17} />}
+        icon={<Sprite name={"interface_rewards:mail_"+(unreadCount?"unread":"read")} size={25} />}
         trailingIcon={unreadCount ? String(unreadCount) : undefined}
         onClick={() => setIsOpen(true)}
         aria-haspopup="dialog"
@@ -114,7 +114,7 @@ function MailboxWidget() {
                 tone="soft"
                 key={message.id}
               >
-                <div className="mail-message__heading">
+                <div className="mail-message__heading"><Sprite name={"interface_rewards:mail_"+(message.unread?"unread":"read")} size={38}/>
                   <div>
                     <span className="mail-message__sender">{message.sender}</span>
                     <h3>{message.title}</h3>

@@ -656,3 +656,17 @@ test('summoning guarantees reject an invalid fixed-rank pull and incorrect banne
   assert.equal(valid.gacha.totalSummons,10)
   assert.equal(valid.gacha.history.at(-1).rank,'A')
 })
+
+test('all five avatar borders can be preview-equipped, saved and removed; invalid IDs are rejected', () => {
+  const initial=createInitialGameState()
+  assert.equal(initial.profile.avatarBorder,null)
+  for(const border of ['verdant','tidal','machine','hollow','radiant']) {
+    const next=gameReducer(initial,{type:'profile/set-avatar-border',payload:border})
+    assert.equal(next.profile.avatarBorder,border)
+    assert.equal(parseGameSave(serializeGameSave(next)).profile.avatarBorder,border)
+    assert.equal(gameReducer(next,{type:'profile/set-avatar-border',payload:null}).profile.avatarBorder,null)
+  }
+  assert.equal(gameReducer(initial,{type:'profile/set-avatar-border',payload:'other'}),initial)
+  assert.equal(normalizeGameState({profile:{avatarBorder:'other'}}).profile.avatarBorder,null)
+  assert.equal(normalizeGameState({profile:{avatar:'moon'}}).profile.avatarBorder,null)
+})

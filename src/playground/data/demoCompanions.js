@@ -49,5 +49,21 @@ export const demoCompanions = [
         "description": "Ability details to be designed."
       }
     ]
+  },
+  {
+    "id": "veilwing",
+    "name": "Veilwing",
+    "aspect": "Hollow",
+    "role": "Spectral moth",
+    "description": "A violet moth spirit with luminous markings and delicate wings.",
+    "abilities": []
+  },
+  {
+    "id": "dawncrest",
+    "name": "Dawncrest",
+    "aspect": "Radiant",
+    "role": "Golden griffin",
+    "description": "A small golden-winged griffin companion with a bright, watchful expression.",
+    "abilities": []
   }
 ]

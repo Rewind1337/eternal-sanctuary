@@ -38,7 +38,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenEvents }) {
         <Button
           className="town-hud__shortcut"
           variant="hud"
-          icon={<Sprite name="actions:events" size={17} />}
+          icon={<Sprite name="interface_rewards:calendar" size={25} />}
           onClick={onOpenEvents}
         >
           Events

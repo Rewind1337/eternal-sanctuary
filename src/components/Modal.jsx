@@ -1,4 +1,4 @@
-import { useEffect, useId } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../utility/cx.js'
 import IconOrb from './IconOrb.jsx'
@@ -13,14 +13,16 @@ function Modal({
   description,
   children,
   size = 'medium',
+  accent,
 }) {
   const titleId = useId()
+  const layerRef = useRef(null)
 
   useEffect(() => {
     if (!isOpen) return undefined
 
     function handleKeyDown(event) {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && document.querySelectorAll('.ui-modal-layer')[document.querySelectorAll('.ui-modal-layer').length - 1] === layerRef.current) onClose()
     }
 
     window.addEventListener('keydown', handleKeyDown)
@@ -30,7 +32,7 @@ function Modal({
   if (!isOpen) return null
 
   return createPortal(
-    <div className="ui-modal-layer" data-town-ui>
+    <div ref={layerRef} className="ui-modal-layer" data-town-ui>
       <button
         className="ui-modal-backdrop"
         type="button"
@@ -40,6 +42,7 @@ function Modal({
 
       <section
         className={cx('ui-modal', 'ui-modal--' + size)}
+        style={accent ? { '--dialog-accent': accent } : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}

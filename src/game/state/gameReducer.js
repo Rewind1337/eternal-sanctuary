@@ -20,6 +20,13 @@ function gameReducer(state, action) {
       }
     }
 
+    case 'profile/set-avatar-border': {
+      const border = action.payload
+      if (border !== null && !['verdant','tidal','machine','hollow','radiant'].includes(border)) return state
+      if (state.profile.avatarBorder === border) return state
+      return { ...state, profile: { ...state.profile, avatarBorder: border } }
+    }
+
     case 'account/update-stats': {
       const stats = action.payload
       if (!stats || typeof stats !== 'object' || Array.isArray(stats)) return state

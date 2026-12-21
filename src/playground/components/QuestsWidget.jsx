@@ -77,9 +77,9 @@ const questGroups = {
 }
 
 const tabs = [
-  { id: 'daily', label: 'Daily' },
-  { id: 'weekly', label: 'Weekly' },
-  { id: 'achievements', label: 'Achievements' },
+  { id: 'daily', label: 'Daily', icon:<Sprite name="interface_rewards:daily_quests" size={22}/> },
+  { id: 'weekly', label: 'Weekly', icon:<Sprite name="interface_rewards:calendar" size={22}/> },
+  { id: 'achievements', label: 'Achievements', icon:<Sprite name="interface_rewards:achievements" size={22}/> },
 ]
 
 function QuestsWidget({ isOpen, onOpen, onClose }) {
@@ -108,7 +108,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
       <Button
         className="quests-widget"
         variant="hud"
-        icon={<Sprite name="actions:quests" size={17} />}
+        icon={<Sprite name="interface_rewards:daily_quests" size={26} />}
         trailingIcon="›"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -157,7 +157,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
                       <h3>{quest.title}</h3>
                       <p>{quest.detail}</p>
                     </div>
-                    <div className="quest-card__reward">{quest.resource ? <ItemSlot view="list" item={{...getResource(quest.resource),amount:quest.amount}}/> : quest.reward}</div>
+                    <div className="quest-card__reward"><Sprite name={"interface_rewards:chest_"+(activeTab==="achievements"?"ornate":activeTab==="weekly"?"silver":"bronze")} size={42}/>{quest.resource ? <ItemSlot view="list" item={{...getResource(quest.resource),amount:quest.amount}}/> : quest.reward}</div>
                   </div>
 
                   <div className="quest-card__progress">

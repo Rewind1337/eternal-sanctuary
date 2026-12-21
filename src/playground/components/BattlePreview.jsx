@@ -28,11 +28,24 @@ const formation = {
 const format = value => Math.round(value).toLocaleString()
 const spriteId = unit => unit.id.split(':').at(-1)
 
-function BattleUnit({ unit, events, actionKey }) {
+function effectForEvent(event, units, skill) {
+  if (event.type === 'healing') return 'heal'
+  if (event.type === 'shield') return 'shield'
+  if (event.type === 'status') return event.category === 'buff' ? 'buff' : 'debuff'
+  if (event.type !== 'damage') return null
+  const source = units.find(unit => unit.id === event.sourceId)
+  const aspect = source?.aspect?.toLowerCase()
+  if (!aspect || aspect === 'neutral' || ['bleed','true-dot'].includes(event.damageKind)) return 'physical_impact'
+  const isArea = skill?.sourceId === event.sourceId && skill.targetIds.length >= 3
+  return aspect + (isArea ? '_area' : '_impact')
+}
+function BattleUnit({ unit, events, units, actionKey }) {
   const side = unit.side === 'ally' ? 'hero' : 'enemy'
   const index = FORMATION_ORDER.indexOf(unit.position)
   const [x,y] = formation[side][index]
   const feedback = events.filter(event => event.targetId === unit.id && ['damage','healing','shield'].includes(event.type) && event.amount > 0)
+  const skill = events.findLast(event => event.type === 'skill')
+  const effect = [...feedback,...events.filter(event => event.type==='status' && event.targetId===unit.id)].map(event => effectForEvent(event,units,skill)).filter(Boolean)[0]
   const hit = feedback.some(event => event.type === 'damage')
   const acting = events.some(event => event.type === 'skill' && event.sourceId === unit.id)
   const id = spriteId(unit)
@@ -41,7 +54,7 @@ function BattleUnit({ unit, events, actionKey }) {
   const art = (hit || acting) && getSpriteUrl('heroes', pose) ? pose : idle
   const healthTitle = 'Health ' + format(unit.health) + ' / ' + format(unit.maxHealth) + ' · Shield ' + format(unit.shield)
   const gaugeTitle = 'Ultimate ' + unit.gauge + ' / 100'
-  return <div className={'battle-unit battle-unit--'+side} style={{left:x+'%',top:y+'%',zIndex:Math.round(y)}} tabIndex={0} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle} data-row={index < 2 ? 'front' : 'rear'} data-defeated={unit.health <= 0}>
+  return <div className={'battle-unit battle-unit--'+side} style={{left:x+'%',top:y+'%',zIndex:Math.round(y)}} tabIndex={0} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle} data-aspect={unit.aspect.toLowerCase()} data-row={index < 2 ? 'front' : 'rear'} data-defeated={unit.health <= 0}>
     <div className="battle-unit__hud">
       <strong className="battle-unit__name">{unit.name}</strong>
       <meter className="battle-unit__health" min={0} max={unit.maxHealth} value={unit.health} aria-label="Health" title={healthTitle}/>
@@ -49,6 +62,7 @@ function BattleUnit({ unit, events, actionKey }) {
       <div className="battle-unit__statuses">{unit.statuses.map(({id: status, turnsRemaining}) => <span key={status} title={status+' · '+turnsRemaining+' turn(s)'} aria-label={status+' · '+turnsRemaining+' turn(s)'}>{getSpriteUrl('status-icons',status) ? <Sprite name={'status-icons:'+status} size={20}/> : <b className="battle-status-letter">{status.slice(0,2)}</b>}<small>{turnsRemaining}</small></span>)}</div>
     </div>
     <div key={actionKey + ':' + (hit ? 'hit' : acting ? 'act' : 'idle')} className="battle-unit__art" data-hit={hit} data-acting={acting}><Sprite name={'heroes:'+art} size="100%"/></div>
+    {effect && <div key={actionKey+":effect"} className="battle-unit__effect"><Sprite name={"combat-effects:"+effect} size="100%"/></div>}
     {feedback.length > 0 && <div key={actionKey} className="battle-unit__numbers" aria-hidden="true">{feedback.map((event,i) => <strong key={i} data-kind={event.type} data-critical={event.critical || false}>{event.type === 'damage' ? '−' : '+'}{format(event.amount)}{event.critical ? '!' : ''}</strong>)}</div>}
   </div>
 }
@@ -80,7 +94,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
     return <div className="battle-preview" data-speed={speed} data-reduced-motion={preferences.reducedMotion}>
       <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Back to Campaign</Button><Badge variant="gold">{sandbox ? 'Combat sandbox' : 'Prototype campaign'}</Badge></div>
       <Paper tone="raised" className="battle-result">
-        <span className="battle-result__crest"><Shield size={30}/></span>
+        <span className="battle-result__crest">{status==="victory"? <Sprite name="interface_rewards:chest_ornate" size={90}/>:<Shield size={30}/>}</span>
         <span className="building-eyebrow">CHAPTER {chapter.number} · STAGE {stage.stage}</span>
         <h2 className="font-accent">{{victory:'Victory',defeat:'Defeat',draw:'Draw',timeout:'Action limit reached'}[status]}</h2>
         <p>Wave {waveIndex+1} / {session.waves.length} · Actual combat results. Reward grants and permanent hero progression are not connected.</p>
@@ -98,7 +112,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
         <div className="battle-preview__controls"><Badge>Wave {waveIndex+1} / {session.waves.length}</Badge><SegmentedControl value={speed} onChange={setSpeed} options={['1×','2×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setSession(advanceCombatSession)}>Step</Button></div>
       </div>
     </Paper>
-    <div className="battlefield"><img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+' battlefield'}/>{battle.units.map(unit => <BattleUnit key={unit.id} unit={unit} events={latestEvents} actionKey={waveIndex+':'+battle.actionCount}/>)}</div>
+    <div className="battlefield"><img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+' battlefield'}/>{battle.units.map(unit => <BattleUnit key={unit.id} unit={unit} units={battle.units} events={latestEvents} actionKey={waveIndex+':'+battle.actionCount}/>)}</div>
     <Paper as="footer" tone="ornate" className="battle-preview__footer">
       <div className="battle-preview__action-log"><div><span className="building-eyebrow">ACTION {battle.actionCount} · WAVE {waveIndex+1}</span><p>{finished ? 'Battle ended · '+status : actionText}</p></div><Button disabled={!finished} onClick={() => setShowResults(true)}>Battle results</Button></div>
       <p className="building-note">Prototype opponents use roster base stats and skills. Enemy priority, encounter tuning and stage rewards are not final.</p>

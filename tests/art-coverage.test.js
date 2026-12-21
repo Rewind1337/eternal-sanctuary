@@ -1,0 +1,27 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { demoHeroes } from '../src/playground/data/demoHeroes.js'
+import { demoCompanions } from '../src/playground/data/demoCompanions.js'
+const exists = path => existsSync(new URL('../src/assets/'+path+'.webp',import.meta.url))
+const aspects = ['verdant','tidal','machine','hollow','radiant']
+
+test('all twenty-five canonical roster IDs have recovered attack and hit pose art',() => {
+  for (const hero of demoHeroes) for (const pose of ['attack','hurt']) {
+    assert.ok(exists('heroes/'+hero.id+'/'+hero.id+'_side_'+pose),hero.id+' '+pose)
+  }
+})
+test('companion views, fragment layers and avatar borders cover all five Aspects',() => {
+  assert.deepEqual(demoCompanions.map(hero=>hero.aspect.toLowerCase()).sort(),[...aspects].sort())
+  for(const aspect of aspects) {
+    for(const pose of ['circle','portrait','full','side']) assert.ok(exists('companions/'+aspect+'_'+pose))
+    for(const layer of ['background','border']) assert.ok(exists('hero-fragments/fragment_'+layer+'_'+aspect))
+    assert.ok(exists('avatar_borders/'+aspect))
+    for(const effect of ['impact','area','projectile']) assert.ok(exists('combat-effects/'+aspect+'_'+effect))
+  }
+})
+test('all imported interface sprites and four distinct stages for each crop are bundled',() => {
+  for(let plot=1;plot<=4;plot++) for(const stage of ['seed','sprout','growing','mature']) assert.ok(exists('plants/plant_'+plot+'_'+stage))
+  for(const sprite of ['achievements','calendar','chest_bronze','chest_silver','chest_gold','chest_ornate','daily_quests','lock','mail_read','mail_unread']) assert.ok(exists('interface_rewards/'+sprite))
+  for(const effect of ['physical_impact','physical_projectile','physical_slash','heal','shield','buff','debuff']) assert.ok(exists('combat-effects/'+effect))
+})

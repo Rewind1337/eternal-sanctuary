@@ -1183,7 +1183,7 @@ export const roadmapSections = [
       },
       {
         "id": "combat-feedback",
-        "label": "Real damage, critical, heal and shield numbers; status durations and idle-art animation fallback",
+        "label": "Real damage, critical, heal and shield numbers; status durations and event-driven combat artwork",
         "done": true
       },
       {
@@ -1203,7 +1203,7 @@ export const roadmapSections = [
       },
       {
         "id": "combat-visual-qa",
-        "label": "Integrate actual combat poses and reusable effects; visually test live battlefield",
+        "label": "Visually test live battlefield with imported attack, hit and effect sprites",
         "done": false
       },
       {
@@ -1443,8 +1443,8 @@ export const roadmapSections = [
       },
       {
         "id": "combat-art",
-        "label": "Combat side sprites, battlefields and status icons",
-        "done": false
+        "label": "Combat side sprites, attack / hit poses, battlefield and status artwork integrated",
+        "done": true
       },
       {
         "id": "inventory-art",
@@ -1503,8 +1503,8 @@ export const roadmapSections = [
       },
       {
         "id": "building-accents",
-        "label": "Shared ornate frames and building-specific accents",
-        "done": false
+        "label": "Shared ornate frames, centralized building colors and themed modal headers",
+        "done": true
       },
       {
         "id": "town-camera",
@@ -1514,6 +1514,56 @@ export const roadmapSections = [
       {
         "id": "asset-catalogue",
         "label": "Searchable bundled asset catalogue with categories, previews and hero pose coverage",
+        "done": true
+      },
+      {
+        "id": "asset-packs-imported",
+        "label": "Recover and catalogue 133 existing artwork files",
+        "done": true
+      },
+      {
+        "id": "combat-event-art",
+        "label": "Animate existing attack / hurt poses and target impact, area and support effects from engine events",
+        "done": true
+      },
+      {
+        "id": "combat-travel-art",
+        "label": "Connect projectile and melee travel effects to skill-aware combat events",
+        "done": false
+      },
+      {
+        "id": "garden-growth-art",
+        "label": "Show four crop growth stages in Conservatory plots and market",
+        "done": true
+      },
+      {
+        "id": "avatar-border",
+        "label": "Select five illustrated avatar borders and persist cosmetic selection",
+        "done": true
+      },
+      {
+        "id": "companion-views",
+        "label": "Show all five companion artwork sets in collection / hatch previews and Archive",
+        "done": true
+      },
+      {
+        "id": "companion-combat-art",
+        "label": "Connect companion battlefield sprites to final companion combat rules",
+        "done": false
+      },
+      {
+        "id": "archive-reference-art",
+        "label": "Illustrate Archive hero, companion, resource, Aspect and building entries",
+        "done": true
+      },
+      {
+        "id": "hud-reward-art",
+        "label": "Connect existing chest, lock, event, mail and quest artwork to shared presentation",
+        "done": true
+      },
+      {
+        "id": "fragment-art",
+        "label": "Compose hero-specific fragment artwork from hero portraits and Aspect layers",
         "done": true
       },
       {
@@ -1610,13 +1660,13 @@ export const roadmapSections = [
       },
       {
         "id": "expedition-popup",
-        "label": "Illustrated expedition collection popup",
-        "done": false
+        "label": "Illustrated expedition collection popup (presentation preview)",
+        "done": true
       },
       {
         "id": "duplicate-overlay",
-        "label": "Duplicate summon shard overlay",
-        "done": false
+        "label": "Hero portrait and fragment overlay for duplicate summons (final amounts pending)",
+        "done": true
       },
       {
         "id": "compact-quantities",
@@ -1630,8 +1680,8 @@ export const roadmapSections = [
       },
       {
         "id": "facility-decoration",
-        "label": "Building-specific decorative accents and motifs",
-        "done": false
+        "label": "First-pass building-specific decorative accents and existing artwork motifs",
+        "done": true
       }
     ]
   }

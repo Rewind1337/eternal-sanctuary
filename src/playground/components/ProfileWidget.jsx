@@ -9,7 +9,7 @@ import './ProfileWidget.scss'
 function ProfileWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
-  const { displayName, avatar } = state.profile
+  const { displayName, avatar, avatarBorder } = state.profile
   const showcaseHero = demoHeroes.find(hero => hero.id === state.profile.showcaseHeroId) ?? null
 
   return (
@@ -21,7 +21,7 @@ function ProfileWidget() {
         aria-expanded={isOpen}
         onClick={() => setIsOpen(true)}
       >
-        <AvatarOrb variant={avatar} size="medium" label={displayName} />
+        <AvatarOrb variant={avatar} border={avatarBorder} size="medium" label={displayName} />
         <span className="profile-widget__copy">
           <span className="profile-widget__name">{displayName}</span>
           <span className="profile-widget__level">Account Level {state.account.level}</span>
@@ -41,6 +41,8 @@ function ProfileWidget() {
         <ProfileModal
           displayName={displayName}
           avatar={avatar}
+          avatarBorder={avatarBorder}
+          onBorderChange={value => dispatch({type:"profile/set-avatar-border",payload:value})}
           accountLevel={state.account.level}
           stagesCleared={state.campaign.clearedStages.length}
           heroesCollected={state.heroes.ownedHeroIds.length}

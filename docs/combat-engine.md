@@ -145,7 +145,7 @@ These choices make the engine runnable while preserving open design decisions:
 
 `battleSession.js` wraps the existing resolver without depending on React. It creates deterministic seeded action streams and advances a series of waves. It exposes the latest events and aggregates actual damage (Health plus shield damage, capped at what was absorbed), healing, shielding and reaction counts for the initial ally roster. It terminates a stalled wave after 500 actions without granting victory.
 
-Harbour launches known stage formations with distinct temporary roster opponents and the player's saved owned formation, preserving empty formation slots. The five-opponent sandbox uses a single wave and never clears a campaign stage. Only confirming victory after all campaign waves saves a stage clear. BattlePreview plays resolver events with 1× / 2×, pause and single-step controls. Visual damage/critical/healing/shield numbers, status durations and the real contribution summary replace mock values. Sprite lookup supports optional side attack/hurt art, falling back to idle art with short CSS motion.
+Harbour launches known stage formations with distinct temporary roster opponents and the player's saved owned formation, preserving empty formation slots. The five-opponent sandbox uses a single wave and never clears a campaign stage. Only confirming victory after all campaign waves saves a stage clear. BattlePreview plays resolver events with 1× / 2×, pause and single-step controls. Visual damage/critical/healing/shield numbers, status durations and the real contribution summary replace mock values. Sprite lookup uses the imported attack and hurt poses for all 25 heroes, falling back to idle art with short CSS motion when missing. Event-driven target impact / area and support effects reuse the bundled effects; projectile travel and skill-specific visual selection remain open.
 
 Provisional transition: surviving heroes carry Health and Ultimate gauge; shields, statuses and action timing reset, and defeated allies stay defeated. All participants use canonical roster baseline stats, not level/equipment adjustments. Enemy encounters rotate through other heroes; boss slots do not yet have authored boss mechanics. The fixed seed makes test runs reproducible. Timing controls affect playback rather than mechanics.
 
@@ -155,7 +155,7 @@ Provisional transition: surviving heroes carry Health and Ultimate gauge; shield
 - Final Speed curve and wave shield / status carryover rules.
 - Hero progression, companions, equipment and purchased enhancement / skill node effects.
 - Fixed stage rewards, boss bonuses, hero experience and persistent battle history.
-- Actual new pose / effect sprites and browser visual testing.
+- Browser visual testing of the imported poses and event effects; projectile travel, exact skill-specific and reaction animations.
 
 `hero-roster.md` remains the canonical hero roster; this integration does not modify it.
 
