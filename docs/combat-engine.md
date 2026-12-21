@@ -141,18 +141,23 @@ These choices make the engine runnable while preserving open design decisions:
 7. Equal-time queue ties follow stable unit insertion order.
 8. The engine is offline-only and does not yet include companion actions, team resonance, equipment-derived stats, promotion / skill upgrades, player target override or enemy-specific AI rules.
 
+## Playable prototype integration
+
+`battleSession.js` wraps the existing resolver without depending on React. It creates deterministic seeded action streams and advances a series of waves. It exposes the latest events and aggregates actual damage (Health plus shield damage, capped at what was absorbed), healing, shielding and reaction counts for the initial ally roster. It terminates a stalled wave after 500 actions without granting victory.
+
+Harbour launches known stage formations with distinct temporary roster opponents and the player's saved owned formation, preserving empty formation slots. The five-opponent sandbox uses a single wave and never clears a campaign stage. Only confirming victory after all campaign waves saves a stage clear. BattlePreview plays resolver events with 1× / 2×, pause and single-step controls. Visual damage/critical/healing/shield numbers, status durations and the real contribution summary replace mock values. Sprite lookup supports optional side attack/hurt art, falling back to idle art with short CSS motion.
+
+Provisional transition: surviving heroes carry Health and Ultimate gauge; shields, statuses and action timing reset, and defeated allies stay defeated. All participants use canonical roster baseline stats, not level/equipment adjustments. Enemy encounters rotate through other heroes; boss slots do not yet have authored boss mechanics. The fixed seed makes test runs reproducible. Timing controls affect playback rather than mechanics.
+
 ## Not connected yet
 
-The current Harbour and BattlePreview screens remain presentation-only. The pure engine is not yet wired into:
+- Final enemy encounters, Basic Attack-only regular monsters, boss kits, campaign balance, role-based targeting and any manual target override.
+- Final Speed curve and wave shield / status carryover rules.
+- Hero progression, companions, equipment and purchased enhancement / skill node effects.
+- Fixed stage rewards, boss bonuses, hero experience and persistent battle history.
+- Actual new pose / effect sprites and browser visual testing.
 
-- Campaign stage wave / enemy definitions.
-- Real enemy stats, enemy Basic Attacks, enemy Ultimates or enemy status kits.
-- A player's saved five-hero formation and persistent hero stats / equipment.
-- Battle speed UI controls, animation events, wave progression and manual enemy target override.
-- Victory / defeat rewards, stage-clear validation and persistent result handling.
-
-These are deliberately separate integration tasks. The exact action-delay formula and enemy decision priorities should be reviewed before the combat core becomes the live campaign battle system.
-
+`hero-roster.md` remains the canonical hero roster; this integration does not modify it.
 
 ## Balance comparison
 

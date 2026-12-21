@@ -809,6 +809,7 @@ export function advanceBattle(previousState, options = {}) {
   state.actionCount = actionId
   applyTurnStartDamage(state, actor)
   if (!isAlive(actor)) {
+    actor.defeatLogged = true
     appendEvent(state, { type: 'unit-defeated', unitId: actor.id, cause: 'damage-over-time' })
     checkBattleEnd(state)
     return state

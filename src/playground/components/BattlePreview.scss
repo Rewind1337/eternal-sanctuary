@@ -60,3 +60,24 @@
 .battle-unit__statuses span {display:grid;place-items:center;width:clamp(14px,1.8cqw,27px);aspect-ratio:1;background:#101b29;border:1px solid #bba16b88;border-radius:4px;}
 .battle-unit__statuses img {width:100%;height:100%;object-fit:contain;}
 .battle-unit__statuses small {bottom:-2px;right:-3px;background:#101b29;border-radius:3px;padding:0 2px;color:white;font-weight:800;font-size:clamp(8px,0.8cqw,12px);}
+
+.battle-unit[data-defeated="true"] { pointer-events:none; }
+.battle-unit[data-defeated="true"] .battle-unit__art,
+.battle-unit[data-defeated="true"] .battle-unit__hud { opacity:.3; }
+.battle-unit__numbers {position:absolute;top:15%;left:50%;z-index:5;display:flex;flex-direction:column;align-items:center;gap:0;pointer-events:none;white-space:nowrap;transform:translateX(-50%);animation:battle-float .65s ease-out both;}
+.battle-unit__numbers strong {color:#ffd4b9;font-size:clamp(12px,1.8cqw,26px);font-weight:900;text-shadow:0 2px 3px #000,1px 0 #000,-1px 0 #000;}
+.battle-unit__numbers [data-critical="true"] {color:#ffd363;}
+.battle-unit__numbers [data-kind="healing"] {color:#8cf5a1;}
+.battle-unit__numbers [data-kind="shield"] {color:#a7dfff;}
+.battle-unit__art[data-hit="true"] {animation:battle-hit .3s ease-out;}
+.battle-unit__art[data-acting="true"][data-hit="false"] {animation:battle-attack .32s ease-out;}
+.battle-unit--enemy {--attack-direction:-1;}
+.battle-unit__statuses .battle-status-letter {border:0;background:none;font-size:9px;}
+@keyframes battle-float {from {opacity:1;transform:translate(-50%,0)} to {opacity:.75;transform:translate(-50%,-22px)}}
+@keyframes battle-hit {25% {transform:translateX(-5%);filter:brightness(1.7) drop-shadow(0 3px 4px #0008)} 65% {transform:translateX(3%)}}
+@keyframes battle-attack {35% {transform:translateX(calc(12% * var(--attack-direction,1)))}}
+.battle-preview[data-speed="2×"] .battle-unit__numbers {animation-duration:.325s;}
+.battle-preview[data-speed="2×"] .battle-unit__art {animation-duration:.16s;}
+.battle-preview[data-reduced-motion="true"] .battle-unit__numbers,
+.battle-preview[data-reduced-motion="true"] .battle-unit__art {animation:none;}
+@media (prefers-reduced-motion:reduce) {.battle-unit__numbers,.battle-unit__art{animation:none!important;}}

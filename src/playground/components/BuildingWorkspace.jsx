@@ -934,7 +934,7 @@ function Harbour({ tab }) {
   const maxUnlockedStage = gameState.campaign.maxUnlockedStage
   const clearedStages = gameState.campaign.clearedStages
   const activeTeamIds = gameState.teams.presets[gameState.teams.activePresetId] ?? []
-  const activeTeam = activeTeamIds.filter(Boolean)
+  const activeTeam = activeTeamIds.filter(id => id && gameState.heroes.ownedHeroIds.includes(id))
   const [selectedExpeditionId, setSelectedExpeditionId] = useState(demoHarbourActivities.expeditions[0].id)
   const [assignedHeroes, setAssignedHeroes] = useState(['tessa', 'corin'])
   const [activeExpeditions, setActiveExpeditions] = useState([])
@@ -1115,10 +1115,10 @@ function Harbour({ tab }) {
   const isBossStage = stageInfo.boss
   const canPreviewFormation = stageInfo.formationKnown
   if (battleOpen) {
-    return <BattlePreview stage={stageInfo} teamIds={activeTeamIds} onExit={() => setBattleOpen(false)} onClear={() => {
+    return <BattlePreview stage={stageInfo} teamIds={activeTeamIds.map(id => activeTeam.includes(id) ? id : null)} sandbox={battleOpen === "sandbox"} onExit={() => setBattleOpen(false)} onClear={() => {
       dispatch({ type: 'campaign/clear-stage', payload: selectedStage })
       setBattleOpen(false)
-      addToast({ title: 'Stage preview cleared', description: 'Stage ' + selectedStage + ' was marked complete. No battle was simulated.' })
+      addToast({ title: 'Stage cleared', description: 'Stage ' + selectedStage + ' was won in prototype combat.' })
     }} />
   }
   return (
@@ -1169,9 +1169,10 @@ function Harbour({ tab }) {
           </div>
         )) : <EmptyState icon={<CircleHelp size={18} />} title="Wave structure to be authored" description="The enemy count and number of waves for Stages 9–10 are still undecided." size="compact" />}</div>
         <div className="stage-rewards"><span>Reward preview</span><RewardItems rewards={[{id:"aether"},{id:"experience-wisp"},{id:"faint-verdant-shard"}]} note="Illustrative reward types; quantities TBD."/></div>
-        <Button disabled={!canPreviewFormation || clearedStages.includes(selectedStage) || activeTeam.length === 0} onClick={() => setBattleOpen(true)}>{clearedStages.includes(selectedStage) ? 'Stage cleared' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle preview'}</Button>
+        <Button disabled={!canPreviewFormation || clearedStages.includes(selectedStage) || activeTeam.length === 0} onClick={() => setBattleOpen('campaign')}>{clearedStages.includes(selectedStage) ? 'Stage cleared' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle'}</Button>
+        <Button variant="quiet" disabled={activeTeam.length === 0} onClick={() => setBattleOpen('sandbox')}>5-enemy combat sandbox</Button>
       </Paper>
-      <p className="building-note">Stages 1–8 follow the documented enemy ramp. Stages 9–10 have no finalized enemy counts; Stage 10 remains a Boss Stage. Rewards are examples, not final values. This screen does not start combat.</p>
+      <p className="building-note">Stages 1–8 follow the documented enemy ramp. Stages 9–10 have no finalized enemy counts; Stage 10 remains a Boss Stage. Rewards are examples, not final values. Combat runs with temporary roster opponents and base stats; the sandbox never advances campaign progress.</p>
     </div>
   )
 }

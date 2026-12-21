@@ -1153,17 +1153,17 @@ export const roadmapSections = [
       },
       {
         "id": "battle-speed",
-        "label": "Battle speed controls",
+        "label": "Live 1× / 2× playback speed controls",
         "done": true
       },
       {
         "id": "battle-results",
-        "label": "Battle result screen and reward summary presentation preview",
+        "label": "Resolved victory, defeat, draw and action-limit result screen",
         "done": true
       },
       {
         "id": "battle-stats",
-        "label": "Example damage / healing breakdown layout",
+        "label": "Actual damage, healing, shields and reaction contribution summary",
         "done": true
       },
       {
@@ -1173,7 +1173,37 @@ export const roadmapSections = [
       },
       {
         "id": "battle-engine",
-        "label": "Connect the tested combat core to campaign enemy data, wave progression, BattlePreview and persistent battle results",
+        "label": "Finalize authored enemy data, persistent battle history and progression integration",
+        "done": false
+      },
+      {
+        "id": "combat-session",
+        "label": "Deterministic headless multi-wave session with Health / gauge carryover and terminal outcomes",
+        "done": true
+      },
+      {
+        "id": "combat-feedback",
+        "label": "Real damage, critical, heal and shield numbers; status durations and idle-art animation fallback",
+        "done": true
+      },
+      {
+        "id": "combat-sandbox",
+        "label": "Five distinct roster opponents in separate non-progressing sandbox",
+        "done": true
+      },
+      {
+        "id": "combat-stage-victory",
+        "label": "Require resolved campaign victory before saving a stage clear",
+        "done": true
+      },
+      {
+        "id": "combat-ai-priorities",
+        "label": "Finalize role-based enemy selection and optional manual target override",
+        "done": false
+      },
+      {
+        "id": "combat-visual-qa",
+        "label": "Integrate actual combat poses and reusable effects; visually test live battlefield",
         "done": false
       },
       {
@@ -1183,22 +1213,22 @@ export const roadmapSections = [
       },
       {
         "id": "combat-real-rewards",
-        "label": "Replace example result stats and rewards with data from the actual combat resolver",
+        "label": "Grant fixed campaign rewards and hero experience from resolved combat",
         "done": false
       },
       {
         "id": "combat-wave-progression",
-        "label": "Resolve multiple authored waves and preserve unit / status state correctly between waves",
+        "label": "Finalize authored enemy waves and shield / status carryover rules",
         "done": false
       },
       {
         "id": "combat-autoplay-controls",
-        "label": "Connect battle speed, pause / resume and optional enemy target override to the combat flow",
-        "done": false
+        "label": "Live automatic targeting, pause / resume and single-action stepping",
+        "done": true
       },
       {
         "id": "combat-team-validity",
-        "label": "Validate team availability and team changes before entering combat",
+        "label": "Validate owned formation at entry; finalize worker / expedition availability and progression stats",
         "done": false
       }
     ]
@@ -1458,8 +1488,8 @@ export const roadmapSections = [
       },
       {
         "id": "asset-catalogue",
-        "label": "Developer asset catalogue",
-        "done": false
+        "label": "Searchable bundled asset catalogue with categories, previews and hero pose coverage",
+        "done": true
       },
       {
         "id": "responsive-qa",

@@ -1,0 +1,78 @@
+import { advanceBattle, createBattleState, FORMATION_ORDER } from './combatEngine.js'
+
+// One deterministic random stream per action: safe to replay and to use in React state updaters.
+function actionRng(seed, wave, action) {
+  let value = (seed ^ Math.imul(wave + 1, 0x9e3779b9) ^ Math.imul(action + 1, 0x85ebca6b)) >>> 0
+  return () => {
+    value = (value + 0x6d2b79f5) >>> 0
+    let x = Math.imul(value ^ (value >>> 15), value | 1)
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61)
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export function createCombatSession({ allies, waves, seed = 42, maximumActions = 500 }) {
+  if (!waves?.length || waves.some(wave => !wave.length)) throw new Error('Combat requires nonempty waves.')
+  const battle = createBattleState({ allies, enemies: waves[0] })
+  return { battle, waves, seed, maximumActions, waveIndex: 0, status: 'ongoing', completedLogs: [], latestEvents: [], allies: battle.units.filter(unit => unit.side === 'ally') }
+}
+
+export function advanceCombatSession(session) {
+  if (session.status !== 'ongoing') return session
+  const { battle, waves, waveIndex } = session
+  if (battle.status === 'victory') {
+    // Prototype transition: HP and gauge carry; shields/statuses reset; fallen heroes stay down.
+    const allies = battle.units.filter(unit => unit.side === 'ally' && unit.health > 0).map(unit => ({
+      ...unit, currentHealth: unit.health, shield: 0, statuses: [],
+      skills: { basic: unit.basicSkill, ultimate: unit.ultimateSkill },
+    }))
+    return { ...session, battle: createBattleState({ allies, enemies: waves[waveIndex + 1] }), waveIndex: waveIndex + 1,
+      completedLogs: [...session.completedLogs, battle.log], latestEvents: [] }
+  }
+  const next = advanceBattle(battle, { rng: actionRng(session.seed, waveIndex, battle.actionCount) })
+  let status = next.status
+  if (status === 'victory' && waveIndex + 1 < waves.length) status = 'ongoing'
+  if (next.status === 'ongoing' && next.actionCount >= session.maximumActions) status = 'timeout'
+  return { ...session, battle: next, status, latestEvents: next.log.slice(battle.log.length) }
+}
+
+// Temporary opponents use the roster's real base kits, not final authored campaign monster data.
+export function createRosterEncounter({ roster, teamIds, stage, sandbox = false, seed = 42 }) {
+  const heroById = new Map(roster.map(hero => [hero.id, hero]))
+  const used = new Set()
+  const allies = teamIds.slice(0, 5).flatMap((id, index) => {
+    if (!heroById.has(id) || used.has(id)) return []
+    used.add(id)
+    return [{ id: 'ally:' + id, hero: heroById.get(id), position: FORMATION_ORDER[index] }]
+  })
+  const opponents = roster.filter(hero => !used.has(hero.id))
+  const count = sandbox ? 5 : stage.enemiesPerWave
+  const waveCount = sandbox ? 1 : stage.waves
+  if (!Number.isInteger(count) || count < 1 || count > 5 || !Number.isInteger(waveCount) || waveCount < 1 || opponents.length < count) {
+    throw new Error('Encounter formation is not available.')
+  }
+  const waves = Array.from({ length: waveCount }, (_, wave) => Array.from({ length: count }, (_, index) => {
+    const hero = opponents[((stage.stage - 1 + wave) * count + index) % opponents.length]
+    return { id: 'enemy:' + wave + ':' + hero.id, hero, position: FORMATION_ORDER[index] }
+  }))
+  return createCombatSession({ allies, waves, seed })
+}
+
+export function summarizeCombat(session) {
+  const contributions = session.allies.map(unit => ({ id: unit.id, name: unit.name, damage: 0, healing: 0, shielding: 0 }))
+  const byId = new Map(contributions.map(row => [row.id, row]))
+  let statuses = 0
+  let reactions = 0
+  for (const log of [...session.completedLogs, session.battle.log]) {
+    for (const event of log) {
+      const row = byId.get(event.sourceId)
+      if (!row) continue
+      if (event.type === 'damage') row.damage += event.amount
+      if (event.type === 'healing') row.healing += event.amount
+      if (event.type === 'shield') row.shielding += event.amount
+      if (event.type === 'status') statuses++
+      if (event.type === 'reaction') reactions++
+    }
+  }
+  return { contributions, statuses, reactions, damage: contributions.reduce((sum, row) => sum + row.damage, 0), healing: contributions.reduce((sum, row) => sum + row.healing, 0) }
+}

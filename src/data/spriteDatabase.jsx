@@ -1,10 +1,6 @@
 import { sprites } from './sprites.js'
 
-const images = import.meta.glob('../assets/**/*.webp', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-})
+import { findAssetUrl } from './assetIndex.js'
 
 const aliases = {
   'buildings:forge': 'forge-armory',
@@ -15,7 +11,7 @@ const aliases = {
 export function getSpriteUrl(group, key) {
   const normalized = key.toLowerCase().replace(/['’]/g, '').replace(/\s+/g, '-')
   const filename = aliases[group + ':' + normalized] ?? normalized
-  return images['../assets/' + group + '/' + filename + '.webp']
+  return findAssetUrl(group + '/' + filename)
 }
 
 export function Sprite({ name, size = 24, ...props }) {
