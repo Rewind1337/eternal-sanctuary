@@ -35,7 +35,7 @@ function BattleUnit({ unit, side, index }) {
   return <div className={'battle-unit battle-unit--'+side} style={{left:x+'%',top:y+'%',zIndex:Math.round(y)}} tabIndex={0} aria-label={unit.name+' · Health '+unit.health+' / '+unit.maxHealth+' · Ultimate '+unit.gauge+' / 100'} data-row={index < 2 ? 'front' : 'rear'}>
     <div className="battle-unit__hud">
       <strong className="battle-unit__name">{unit.name}</strong>
-      <div className="battle-unit__statuses">{unit.statuses?.map(status=><span key={status} title={status+' · 1 turn'}><Sprite name={'status-icons:'+status.toLowerCase().replaceAll(' ','-')} size={20}/><small>1</small></span>)}</div>
+      <div className="battle-unit__statuses">{unit.statuses?.map(({name, turns})=><span key={name} title={name+' · '+turns+' turn(s)'} aria-label={name+' · '+turns+' turn(s)'}><Sprite name={'status-icons:'+name.toLowerCase().replaceAll(' ','-')} size={20}/><small>{turns}</small></span>)}</div>
       <meter className="battle-unit__health" min={0} max={unit.maxHealth} value={unit.health} aria-label="Health" title={unit.health+' / '+unit.maxHealth}/>
       <meter className="battle-unit__gauge" min={0} max={100} value={unit.gauge} aria-label="Ultimate gauge" title={unit.gauge+' / 100'}/>
     </div>
@@ -60,7 +60,7 @@ function BattleContent({ stage, teamIds = [], onExit, onClear }) {
       health: hero.health,
       maxHealth: hero.health,
       gauge: sampleGauge[index] ?? 0,
-      statuses: index === 1 ? ['Soaked'] : [],
+      statuses: index === 1 ? [{name:'Soaked',turns:2},{name:'Bleed',turns:1}] : index === 4 ? [{name:'Rising Tide',turns:1}] : [],
     }]
   })
   // Playground visual stress test: five distinct opponents, independent of authored wave counts.
@@ -68,7 +68,7 @@ function BattleContent({ stage, teamIds = [], onExit, onClear }) {
     ...hero,
     maxHealth: hero.health,
     gauge: sampleGauge[index],
-    statuses: index === 0 ? ['Rooted'] : index === 1 ? ['Jammed'] : [],
+    statuses: index === 0 ? [{name:'Rooted',turns:2}] : index === 1 ? [{name:'Jammed',turns:1},{name:'Unravelled',turns:3}] : index === 3 ? [{name:'Hemorrhage',turns:1}] : [],
   }))
 
   if (showResults) {
@@ -98,6 +98,7 @@ function BattleContent({ stage, teamIds = [], onExit, onClear }) {
 
   return (
     <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
+      <Paper as="header" tone="ornate" className="battle-preview__header">
       <div className="battle-preview__topbar">
         <Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Back to Campaign</Button>
         <div><Badge>5-enemy visual test</Badge><Badge>{speed} display speed</Badge></div>
@@ -106,16 +107,19 @@ function BattleContent({ stage, teamIds = [], onExit, onClear }) {
         <div><span className="building-eyebrow">CHAPTER {chapter.number} · STAGE {stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
         <div className="battle-preview__controls"><SegmentedControl value={speed} onChange={setSpeed} options={['1×', '2×']} size="small"/><SegmentedControl value={wave} onChange={setWave} options={Array.from({ length: stage.waves }, (_, index) => ({ value: index + 1, label: 'Wave ' + (index + 1) }))} size="small"/></div>
       </div>
+      </Paper>
       <div className="battlefield">
         <img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+" battlefield"}/>
         {team.map(hero => <BattleUnit key={hero.id} unit={hero} side="hero" index={['F1','F2','B1','B2','B3'].indexOf(hero.position)}/>)}
         {enemies.slice(0,5).map((enemy,index) => <BattleUnit key={enemy.id} unit={enemy} side="enemy" index={index}/>)}
       </div>
-      <Paper tone="soft" className="battle-preview__action-log">
+      <Paper as="footer" tone="ornate" className="battle-preview__footer">
+      <div className="battle-preview__action-log">
         <div><span className="building-eyebrow">ACTION QUEUE PREVIEW</span><p>Speed determines turn order in the continuous action queue. Ultimate gauges fill from actions and incoming hits.</p></div>
         <Button onClick={() => setShowResults(true)}>Open result preview</Button>
-      </Paper>
+      </div>
       <p className="building-note">This screen establishes battlefield layout, five-position formations, Health, Ultimate gauges, status indicators and speed controls. It does not execute combat; the real action queue, damage, healing, reactions and rewards will be implemented in the separate combat engine.</p>
+      </Paper>
     </div>
   )
 }
