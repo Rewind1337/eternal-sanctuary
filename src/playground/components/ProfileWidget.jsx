@@ -10,7 +10,8 @@ function ProfileWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
   const { displayName, avatar, avatarBorder } = state.profile
-  const showcaseHero = demoHeroes.find(hero => hero.id === state.profile.showcaseHeroId) ?? null
+  const ownedHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id)).map(hero=>({...hero,level:state.heroes.levels[hero.id]??1}))
+  const showcaseHero = ownedHeroes.find(hero => hero.id === state.profile.showcaseHeroId) ?? null
 
   return (
     <>
@@ -49,7 +50,7 @@ function ProfileWidget() {
           totalPower={state.account.stats.totalPower}
           sanctuaryDays={state.account.stats.sanctuaryDays}
           showcaseHero={showcaseHero}
-          ownedHeroes={demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))}
+          ownedHeroes={ownedHeroes}
           onShowcaseChange={value => dispatch({type:'profile/update',payload:{showcaseHeroId:value}})}
           onNameChange={value => dispatch({ type: 'profile/update', payload: { displayName: value } })}
           onAvatarChange={value => dispatch({ type: 'profile/update', payload: { avatar: value } })}
