@@ -609,7 +609,7 @@ export const roadmapSections = [
       {
         "id": "hero-art-integration",
         "label": "Display generated portrait, bust and full-body hero assets when each is ready",
-        "done": false
+        "done": true
       }
     ]
   },
@@ -631,12 +631,12 @@ export const roadmapSections = [
       {
         "id": "hero-portrait-assets",
         "label": "Integrate generated portraits as they are produced for the 25 working-roster heroes",
-        "done": false
+        "done": true
       },
       {
         "id": "hero-full-body-assets",
         "label": "Integrate full-body hero sprites for the roster and battle screens",
-        "done": false
+        "done": true
       },
       {
         "id": "hero-art-consistency",
@@ -646,12 +646,12 @@ export const roadmapSections = [
       {
         "id": "building-art-assets",
         "label": "Integrate custom building sprites when building art is available",
-        "done": false
+        "done": true
       },
       {
         "id": "town-panorama-art",
         "label": "Integrate the final town panorama when the background asset is ready",
-        "done": false
+        "done": true
       }
     ]
   },
@@ -908,13 +908,13 @@ export const roadmapSections = [
       },
       {
         "id": "campaign-enemy-data",
-        "label": "Author the remaining Chapter 1 enemy formations, bosses and wave data",
-        "done": false
+        "label": "Chapter 1 prototype creature formations and Elite milestone waves",
+        "done": true
       },
       {
         "id": "campaign-battle-flow",
-        "label": "Launch Campaign battles with authored waves and the saved five-hero team",
-        "done": false
+        "label": "Launch playable campaign battles with saved team and prototype creature waves",
+        "done": true
       },
       {
         "id": "campaign-results",
@@ -1265,6 +1265,16 @@ export const roadmapSections = [
         "id": "combat-team-validity",
         "label": "Validate owned formation at entry; finalize worker / expedition availability and progression stats",
         "done": false
+      },
+      {
+        "id": "ground-area-effects",
+        "label": "Ground-anchor all _area combat effect sprites",
+        "done": true
+      },
+      {
+        "id": "reaction-vfx-qa",
+        "label": "Verify all reaction effects and ground anchors in live combat",
+        "done": false
       }
     ]
   },
@@ -1539,17 +1549,17 @@ export const roadmapSections = [
       {
         "id": "upgrade-gates",
         "label": "Four paired skill upgrade groups with level gates",
-        "done": false
+        "done": true
       },
       {
         "id": "battle-regions",
         "label": "Region-selected battlefield backgrounds and floating combat HUD",
-        "done": false
+        "done": true
       },
       {
         "id": "reaction-visuals",
-        "label": "Integrate 21 dedicated reaction effects (generic effects and reaction labels already working)",
-        "done": false
+        "label": "All 21 dedicated reaction sprites mapped to combat events; browser QA separate",
+        "done": true
       },
       {
         "id": "inventory-views",
@@ -1802,7 +1812,12 @@ export const roadmapSections = [
       },
       {
         "id": "enemy-bestiary",
-        "label": "Encounter-revealed Grand Archive Bestiary and dedicated larger Boss HUD visual QA",
+        "label": "Persist encounter discovery and reveal creatures in Grand Archive Bestiary",
+        "done": false
+      },
+      {
+        "id": "boss-hud",
+        "label": "Standalone Boss battlefield layout, enlarged sprite and dedicated HUD",
         "done": false
       }
     ]
