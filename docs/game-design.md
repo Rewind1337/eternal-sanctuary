@@ -135,12 +135,8 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 
 **Decided structure: one shared eight-node path applied to every hero.**
 - Every hero has the same eight sequential enhancement nodes. There are no branches, alternate paths or individually authored node effects for each hero in the current design.
-- The path is purchased in order. The player cannot skip a node, even after reaching the level required for a later pair.
-- The proposed hero-level gates are:
-  - Hero level 40 unlocks nodes 1 and 2.
-  - Level 60 unlocks nodes 3 and 4.
-  - Level 80 unlocks nodes 5 and 6.
-  - Level 100 unlocks nodes 7 and 8.
+- The path is purchased in order. The player cannot skip a node, even after reaching the level required for a later node.
+- The hero-level gates are 20, 40, 60, 80, 100, 120, 140 and 160 for nodes 1–8 respectively. One node unlocks per milestone.
 - The shared node template is:
 
 | Node | Shared effect | Notes |
@@ -192,11 +188,7 @@ A skill that says **200% Focus damage** deals twice the acting hero's Focus as i
 **Decided structure: each Basic Attack and Ultimate has its own shared eight-node track.**
 - Every hero's Basic Attack and Ultimate are upgraded independently. Each skill has its own node progress from 1–8.
 - Every skill uses the same eight node positions, and nodes must be purchased in order. Reaching a later level gate does not allow the player to skip an earlier node.
-- The proposed hero-level gates are:
-  - Hero level 40 unlocks nodes 1 and 2.
-  - Level 60 unlocks nodes 3 and 4.
-  - Level 80 unlocks nodes 5 and 6.
-  - Level 100 unlocks nodes 7 and 8.
+- The hero-level gates are 20, 40, 60, 80, 100, 120, 140 and 160 for nodes 1–8 respectively. One node unlocks per milestone.
 - The shared node template is:
 
 | Node | Shared effect | Basic Attack behaviour | Ultimate behaviour |
@@ -1171,4 +1163,6 @@ Implementation status: first-clear Scroll grant and wave state carryover impleme
 
 ## Approved numerical progression values
 
-XP to next level = round(100 × 1.05^(level−1)). Wisp/Tome/Codex grant 100/2500/62500 XP. Automatic leveling stops at breakthrough gates and discards excess item XP at the gate. Linear per-level growth: Power/Magic/Focus 2%, Health 3%, Defence 2%, Speed 0%; each breakthrough multiplies accumulated growing stats and future gains by 1.1. Shared derived stats are connected to Hero Hall and campaign combat. Repeat campaign reward multiplier 0.25 and unstaffed productivity 0.5 are approved configuration values; reward tables and workforce production integration remain pending. Prototype cap 100. Paid breakthrough and enhancement costs remain undefined. Regression/build/browser QA pending.
+XP to next level = round(100 × 1.05^(level−1)). Wisp/Tome/Codex grant 100/2500/62500 XP. Automatic leveling stops at breakthrough gates and discards excess item XP at the gate. Linear per-level growth: Power/Magic/Focus 2%, Health 3%, Defence 2%, Speed 0%; each breakthrough multiplies accumulated growing stats and future gains by 1.1. Shared derived stats are connected to Hero Hall and campaign combat. Repeat campaign reward multiplier 0.25 and unstaffed productivity 0.5 are approved configuration values; reward tables and workforce production integration remain pending. Prototype cap 180 (not a permanent ceiling). Paid breakthrough and enhancement costs remain undefined. Regression/build/browser QA pending.
+
+Upgrade gate revision: all three eight-node tracks use one node per 20 levels. Existing effects and costs are unchanged. Prototype hero ceiling raised to 180 to match existing breakthrough art and permit all nodes to be reached.
