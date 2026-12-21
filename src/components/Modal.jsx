@@ -1,12 +1,14 @@
 import { useEffect, useId } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '../utility/cx.js'
+import IconOrb from './IconOrb.jsx'
 import './Modal.scss'
 
 function Modal({
   isOpen,
   onClose,
   eyebrow,
+  icon,
   title,
   description,
   children,
@@ -43,7 +45,9 @@ function Modal({
         aria-labelledby={titleId}
       >
         <header className="ui-modal__header">
-          <div>
+          <div className="ui-modal__heading">
+            {icon && <IconOrb name={icon} tone="gold" size={48} iconSize={34}/>}
+            <div>
             {eyebrow && <span className="ui-modal__eyebrow">{eyebrow}</span>}
             <h2 className="ui-modal__title" id={titleId}>
               {title}
@@ -51,6 +55,7 @@ function Modal({
             {description && (
               <p className="ui-modal__description">{description}</p>
             )}
+            </div>
           </div>
 
           <button
