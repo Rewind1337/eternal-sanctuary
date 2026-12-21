@@ -1,4 +1,4 @@
-import { applyExperience } from '../data/progression.js'
+import { applyExperience, progression, upgradeLevels } from '../data/progression.js'
 import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
 import { demoAlchemyData } from '../../playground/data/demoAlchemyData.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
@@ -83,7 +83,7 @@ function reduceGameState(state, action) {
       if (!item || !state.heroes.ownedHeroIds.includes(heroId) || state.resources[resource] < 1 || state.heroes.levels[heroId] >= 100) return state
       const level = state.heroes.levels[heroId] ?? 1
       const breakthroughs = state.heroes.upgradePreviews?.[heroId]?.breakthroughs ?? 0
-      if (level >= Math.min(100,(breakthroughs+1)*10)) return state
+      if (level >= Math.min(progression.levelCap,(breakthroughs+1)*10)) return state
       const result = applyExperience(level,state.heroes.experience?.[heroId] ?? 0,item.xp,breakthroughs)
       return {
         ...state,
@@ -98,7 +98,7 @@ function reduceGameState(state, action) {
       if (!state.heroes.ownedHeroIds.includes(heroId) || !allowed.includes(track) || !Number.isInteger(index) || index < 0 || index >= 8) return state
       const previous = state.heroes.upgradePreviews?.[heroId] ?? {}
       const nodes = previous[track] ?? []
-      if (nodes.length !== index || state.heroes.levels[heroId] < [40,40,60,60,80,80,100,100][index]) return state
+      if (nodes.length !== index || state.heroes.levels[heroId] < upgradeLevels[index]) return state
       return { ...state, heroes: { ...state.heroes, upgradePreviews: { ...state.heroes.upgradePreviews, [heroId]: { ...previous, [track]: [...nodes,index] } } } }
     }
 
@@ -117,7 +117,7 @@ function reduceGameState(state, action) {
       if (!state.heroes.ownedHeroIds.includes(heroId) || !Number.isInteger(level)) return state
       return {
         ...state,
-        heroes: { ...state.heroes, levels: { ...state.heroes.levels, [heroId]: Math.max(1, Math.min(100, level)) } },
+        heroes: { ...state.heroes, levels: { ...state.heroes.levels, [heroId]: Math.max(1, Math.min(progression.levelCap, level)) } },
       }
     }
 
