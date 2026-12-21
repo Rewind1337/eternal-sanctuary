@@ -1,6 +1,6 @@
 # Combat presentation and remaining integration questions
 
-These are open choices, not approved gameplay changes. The existing headless resolver and canonical hero roster remain independent from visual timing. Existing generated sprites should be reused.
+The questionnaire was answered on 2026-12-21. The original questions are retained for context; see the approved answers below. The existing headless resolver and canonical hero roster remain independent from visual timing. Existing generated sprites should be reused.
 
 ## Skill-specific animation
 1. Melee attacks: short lunge toward target, travel fully to the target, or stay in formation (slash only)?
@@ -22,3 +22,22 @@ These are open choices, not approved gameplay changes. The existing headless res
 15. Confirm current companion artwork labels in game-design.md, or supply the already-approved proper names if they exist outside the document. Do not invent replacements.
 
 No new artwork or roster changes are needed to begin implementation of the presentation sequencing. All options can be changed independently of the deterministic combat resolver.
+
+## Approved answers — 2026-12-21
+
+1. Short melee lunge towards the target.
+2. Ranged projectile travels from attacker to target.
+3. Individual AoE effects on each affected target.
+4. Simultaneous AoE impacts, sequential bounces.
+5. Separate hit effects and damage numbers per hit.
+6. Dedicated Ultimate pose artwork later.
+7. Choose the visual effect family by the skill's physical / Aspect / support presentation, with individual skill overrides. This is presentation metadata: the approved damage calculation has no Physical/Elemental type.
+8. Health, damage numbers and hurt pose update on impact.
+9. Dedicated effects for every reaction later.
+10. Scale timings with battle speed; simplify reduced-motion playback.
+11. Defer companion combat until its rules are designed.
+12. Keep existing Aspect borders, backgrounds and hero portraits for fragments.
+13. One bonus roll per expedition.
+14. Duplicate fragment counts based on original hero rank.
+
+No other decisions were supplied. Companion proper names beyond the documented art labels, exact reward amounts, expedition bonus chances/package contents, and per-rank shard quantities remain open.

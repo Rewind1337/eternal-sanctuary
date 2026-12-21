@@ -1202,8 +1202,53 @@ export const roadmapSections = [
         "done": false
       },
       {
+        "id": "combat-skill-presentation",
+        "label": "Map all 50 roster skills to explicit visual families and delivery profiles independent of mechanical damage",
+        "done": true
+      },
+      {
+        "id": "combat-impact-timeline",
+        "label": "Separate deterministic resolver actions from impact-timed Health, shield, damage and hurt presentation",
+        "done": true
+      },
+      {
+        "id": "combat-target-choreography",
+        "label": "Simultaneous AoE and distinct random hits, sequential bounces and multiple-hit beats",
+        "done": true
+      },
+      {
+        "id": "combat-playback-clock",
+        "label": "Scale, pause and step presentation clock; remove travel/lunge for reduced motion",
+        "done": true
+      },
+      {
+        "id": "combat-playback-tests",
+        "label": "Verify skill profiles, impact timing, bounce order, multi-hit, final outcome and seeded speed invariance",
+        "done": true
+      },
+      {
+        "id": "ultimate-pose-art",
+        "label": "Generate and integrate one dedicated Ultimate pose per hero (25, deferred)",
+        "done": false
+      },
+      {
+        "id": "questionnaire-answers",
+        "label": "Record approved combat presentation, companion, fragment and reward decisions",
+        "done": true
+      },
+      {
+        "id": "expedition-bonus-policy",
+        "label": "Single bonus roll per expedition with a configurable bonus package; separate reward preview groups",
+        "done": true
+      },
+      {
+        "id": "duplicate-shard-policy",
+        "label": "Lookup fragment payout by original canonical C/B/A/S rank; author numeric table later",
+        "done": true
+      },
+      {
         "id": "combat-visual-qa",
-        "label": "Visually test live battlefield with imported attack, hit and effect sprites",
+        "label": "Visually test attack poses, travel routes, simultaneous and sequential impacts, speed and reduced motion",
         "done": false
       },
       {
@@ -1513,7 +1558,7 @@ export const roadmapSections = [
       },
       {
         "id": "reaction-visuals",
-        "label": "Timed status icons and floating reaction animations",
+        "label": "Integrate 21 dedicated reaction effects (generic effects and reaction labels already working)",
         "done": false
       },
       {
@@ -1558,8 +1603,8 @@ export const roadmapSections = [
       },
       {
         "id": "combat-travel-art",
-        "label": "Connect projectile and melee travel effects to skill-aware combat events",
-        "done": false
+        "label": "Connect travelling projectile and short melee lunge playback to resolved skill targets",
+        "done": true
       },
       {
         "id": "garden-growth-art",
@@ -1578,7 +1623,7 @@ export const roadmapSections = [
       },
       {
         "id": "companion-combat-art",
-        "label": "Connect companion battlefield sprites to final companion combat rules",
+        "label": "Deferred: connect companion battlefield sprites after companion combat rules are decided",
         "done": false
       },
       {
@@ -1593,7 +1638,7 @@ export const roadmapSections = [
       },
       {
         "id": "fragment-art",
-        "label": "Compose hero-specific fragment artwork from hero portraits and Aspect layers",
+        "label": "Approved final fragment composition from hero portraits and matching Aspect layers",
         "done": true
       },
       {
@@ -1685,7 +1730,7 @@ export const roadmapSections = [
       },
       {
         "id": "expedition-bonus",
-        "label": "Guaranteed expedition rewards and bonus roll",
+        "label": "Author expedition bonus probabilities, packages, amounts and persistent payout (single-roll policy implemented)",
         "done": false
       },
       {
@@ -1695,7 +1740,7 @@ export const roadmapSections = [
       },
       {
         "id": "duplicate-overlay",
-        "label": "Hero portrait and fragment overlay for duplicate summons (final amounts pending)",
+        "label": "Hero portrait and fragment overlay for duplicate summons; original rank amount policy (numeric values pending)",
         "done": true
       },
       {

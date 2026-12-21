@@ -561,8 +561,21 @@ Additional resources to define before generating (not counted above):
   expanding beyond entries 19–27.
 - Companion progression materials: reuse existing companion feed initially.
 - Special summon banners and event artwork: one per approved event/banner.
-- Optional distinct HERO Ultimate poses: 25 images if the shared hero attack
-  poses prove insufficient. Enemies do not use Ultimates.
+- Deferred distinct HERO Ultimate poses: 25 images (one per canonical hero;
+  matching the existing attack and recoil style, with skill-specific casting
+  silhouettes). Approved for later generation, not part of the current
+  implementation. Enemies do not use Ultimates.
+- Deferred reusable reaction effects: 21 separate effect sprites, one for each
+  reaction listed in game-design.md: Mirebloom, Rootbreaker, Nightbloom,
+  Soulbloom, Corrosion, Black Tide, Soultide, Overdrive, Soulforge, Eclipse,
+  Splinterburst, Breaker Wave, Shatterpoint, Nullstrike, Last Rite, Verdant
+  Renewal, Rising Tide, Reinforced Circuit, Veil Alignment, Dawn's Favor,
+  Hemorrhage. Reuse the combat-effects stylesheet and global negative prompt;
+  each sprite must have a distinct silhouette and readable Aspect identity.
+  Individual prompt descriptions and generation remain deferred.
+- The existing five Aspect fragment backgrounds and foreground borders plus
+  hero portraits are the approved final fragment presentation; no separate
+  batch of 25 hero fragment sprites is required.
 - Offline Campaign reward chest: optional closed/open sprite pair if the
   existing reward presentation needs distinctive artwork; one matched sheet.
 - Companion hatch egg/capsule or reveal art: only if a concrete hatch item

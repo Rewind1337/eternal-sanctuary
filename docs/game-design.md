@@ -688,7 +688,7 @@ Every fifth Stage (5, 10, 15, and so on) is intended to be a **Boss Stage**:
 ### Expeditions
 
 - Expeditions are separate timed activities dispatched from the Harbour.
-- The player assigns heroes to an expedition and receives focused resources when it completes.
+- The player assigns heroes to an expedition and receives focused resources when it completes. Guaranteed rewards are joined by one shared bonus roll for the entire expedition, not separate independent rolls per material.
 - Expeditions are an intended source of specialized progression materials, including resources that may be needed for hero breakthroughs and other upgrade systems.
 - Exact expedition duration, assignment limits, hero effectiveness, failure rules and reward tables remain open.
 
@@ -777,7 +777,7 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 - The permanent banner contains **all heroes currently in the roster** at the time it becomes available, across C, B, A and S ranks.
 - Future heroes should be added to the permanent pool as they join the roster, subject to the eventual banner policy.
 - Permanent featured selection, summon currency / costs, pity reset behaviour outside the fixed introduction milestones and duplicate shard quantities remain open.
-- The first successful summon of a hero grants the complete hero. Each subsequent summon of that same hero grants a balance-tuned quantity of that hero's Hero Shards. Hero Shards can be used for Promotion, and gameplay routes should prevent duplicate summons from being mandatory for completion.
+- The first successful summon of a hero grants the complete hero. Each subsequent summon of that same hero grants a balance-tuned quantity of that hero's Hero Shards based on their original rank (C/B/A/S), independent of later promotion. Hero Shards can be used for Promotion, and gameplay routes should prevent duplicate summons from being mandatory for completion.
 
 
 
@@ -1118,8 +1118,25 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 
 - Each campaign Chapter has an Aspect affinity independent of its enemies' Aspects. Chapter affinity selects the regional battlefield artwork and is reserved for future mechanics.
 - Stage rewards are fixed, authored per stage. Aether (the general-purpose gold-equivalent currency) increases with chapter and stage progression; every fifth stage is a boss stage and additionally awards resources. Exact amounts and material tables remain open.
-- Expeditions grant guaranteed rewards plus a chance of bonus materials. Collection opens an illustrated reward summary; probabilities and amounts remain open.
+- Expeditions grant guaranteed rewards plus one bonus roll per expedition (a successful roll grants the authored bonus package). Collection opens an illustrated reward summary separating guaranteed and bonus materials; probabilities and amounts remain open.
 - Combat temporarily replaces the town in a dedicated screen. Rear-row characters are slightly smaller; Health and Ultimate bars remain visible, while names and exact values appear on hover or keyboard focus.
-- Duplicate summons retain hero artwork with a shard quantity overlay.
+- Duplicate summons retain hero artwork with a shard quantity overlay. Duplicate quantities depend on the hero's original C/B/A/S rank, not their current promoted rank. Exact quantities remain open.
 - Item tooltips include name, tier, description, owned amount, sources and uses. Quantities use compact notation with exact values in tooltips.
 - Buildings share dark panel surfaces with individual accent colours and decorative motifs.
+
+## Approved combat animation and reward questionnaire decisions (2026-12-21)
+
+These decisions refine presentation without revising the mechanically unified damage model, canonical hero roster or balance coefficients.
+
+- Melee attacks use a short lunge toward the selected target and return to formation; the Health and Ultimate bars remain anchored. Ranged attacks use moving source-to-target projectile sprites.
+- Area-of-effect attacks show an individual effect on every affected target. AoE and non-bouncing multiple-target effects land together; bounce attacks travel sequentially from the initial attacker to the first target and then between the actual resolved targets.
+- Multi-hit attacks display separate impact effects, damage numbers and Health changes for each actual hit. Future multi-hit AoE attacks show the same hit index simultaneously across affected targets.
+- Health and shield values, damage numbers and hit-recoil poses update at the visual impact, not at action start. Turn-start damage precedes the cast. Playback consumes resolved events; no RNG, targeting, damage, actions, reward eligibility or final battle outcome may depend on animation timing.
+- The roster explicitly uses one common mechanical damage calculation. Physical / Aspect / support are **visual effect families**, selected per skill independently of scaling stat or the acting hero's Aspect, with individual overrides. The first-pass visual map for the 50 current skills is presentation data only.
+- Existing attack and casting poses are used now. Dedicated Ultimate poses for all 25 heroes are planned later; regular non-hero enemies do not have Ultimates. Dedicated reusable effects for all 21 named reactions are also planned later. Existing effects and reaction labels provide interim feedback.
+- Battle playback timings scale with selected battle speed; reduced-motion mode removes travelling effects and lunges, simplifies feedback and keeps actual impact values. Pause and phase-step controls support inspection.
+- Companion battlefield participation is explicitly deferred until companion combat roles and rules are designed. The five documented companion artwork identities are retained.
+- Hero fragments use the existing five Aspect backgrounds, five matching foreground borders and hero portraits; no individual fragment artwork is required.
+- The expedition bonus uses one roll per expedition; duplicate summon fragment quantity is determined by the hero's original rank. Actual guaranteed quantities, bonus package/chances and C/B/A/S duplicate amounts remain undecided. The UI must not imply real reward delivery until those tables and persistent claim rules exist.
+
+See [Combat presentation questionnaire](combat-presentation-questionnaire.md) and [Combat Engine Implementation](combat-engine.md).

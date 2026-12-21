@@ -7,7 +7,9 @@ import Paper from '../../components/Paper.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
 import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
 import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
-import { advanceCombatSession, createRosterEncounter, summarizeCombat } from '../../game/combat/battleSession.js'
+import { createRosterEncounter, summarizeCombat } from '../../game/combat/battleSession.js'
+import { advancePlaybackPhase, createPlaybackState, currentPlaybackFrame, playbackDuration, tickPlayback, visualEffectForEvent } from '../combat/combatPlayback.js'
+import { rosterSpriteId } from '../combat/skillPresentation.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
 import './BattlePreview.scss'
@@ -15,9 +17,9 @@ import './BattlePreview.scss'
 function readBattlePreferences() {
   try {
     const settings = JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings') ?? '{}')
-    return { speed: settings.battleSpeed === '2×' ? '2×' : '1×', reducedMotion: Boolean(settings.reducedMotion) }
+    return { speed: settings.battleSpeed === '2×' ? '2×' : '1×', reducedMotion: Boolean(settings.reducedMotion) || window.matchMedia('(prefers-reduced-motion: reduce)').matches }
   } catch {
-    return { speed: '1×', reducedMotion: false }
+    return { speed: '1×', reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches }
   }
 }
 
@@ -26,44 +28,70 @@ const formation = {
   enemy: [[65.7,57.5],[66.3,73.7],[82.8,49.5],[83.6,64.4],[84.8,80]],
 }
 const format = value => Math.round(value).toLocaleString()
-const spriteId = unit => unit.id.split(':').at(-1)
-
-function effectForEvent(event, units, skill) {
-  if (event.type === 'healing') return 'heal'
-  if (event.type === 'shield') return 'shield'
-  if (event.type === 'status') return event.category === 'buff' ? 'buff' : 'debuff'
-  if (event.type !== 'damage') return null
-  const source = units.find(unit => unit.id === event.sourceId)
-  const aspect = source?.aspect?.toLowerCase()
-  if (!aspect || aspect === 'neutral' || ['bleed','true-dot'].includes(event.damageKind)) return 'physical_impact'
-  const isArea = skill?.sourceId === event.sourceId && skill.targetIds.length >= 3
-  return aspect + (isArea ? '_area' : '_impact')
+const pointFor = unit => {
+  const side = unit.side === 'ally' ? 'hero' : 'enemy'
+  return formation[side][FORMATION_ORDER.indexOf(unit.position)]
 }
-function BattleUnit({ unit, events, units, actionKey }) {
+const clampProgress = value => Math.max(0, Math.min(1, value))
+const chestPoint = (unit, ratio) => {
+  const [x,y] = pointFor(unit)
+  const height = FORMATION_ORDER.indexOf(unit.position) < 2 ? 13 : 11.5
+  return [x, y - height * .47 / ratio]
+}
+
+function BattleProjectile({ travel, units, progress, ratio }) {
+  const from = units.find(unit => unit.id === travel.fromId)
+  const to = units.find(unit => unit.id === travel.toId)
+  if (!from || !to) return null
+  const [sx,sy] = chestPoint(from,ratio)
+  const [tx,ty] = chestPoint(to,ratio)
+  const angle = Math.atan2((ty-sy)*ratio,tx-sx)*180/Math.PI
+  return <div className="battle-projectile" style={{left:(sx+(tx-sx)*progress)+'%',top:(sy+(ty-sy)*progress)+'%',transform:'translate(-50%,-50%) rotate('+angle+'deg)'}}>
+    <Sprite name={'combat-effects:'+travel.sprite} size="100%"/>
+  </div>
+}
+
+function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
   const side = unit.side === 'ally' ? 'hero' : 'enemy'
   const index = FORMATION_ORDER.indexOf(unit.position)
-  const [x,y] = formation[side][index]
+  const [x,y] = pointFor(unit)
+  const events = frame?.events ?? []
   const feedback = events.filter(event => event.targetId === unit.id && ['damage','healing','shield'].includes(event.type) && event.amount > 0)
-  const skill = events.findLast(event => event.type === 'skill')
-  const effect = [...feedback,...events.filter(event => event.type==='status' && event.targetId===unit.id)].map(event => effectForEvent(event,units,skill)).filter(Boolean)[0]
+  const reactions = events.filter(event => event.targetId === unit.id && event.type === 'reaction')
   const hit = feedback.some(event => event.type === 'damage')
-  const acting = events.some(event => event.type === 'skill' && event.sourceId === unit.id)
-  const id = spriteId(unit)
+  const acting = frame?.skill?.sourceId === unit.id
+  const target = acting && frame.lungeTargetId ? units.find(entry => entry.id === frame.lungeTargetId) : null
+  const [tx,ty] = target ? pointFor(target) : [x,y]
+  // Move only artwork, never the platform or combat HUD. The attack stops well
+  // short of the target; a retreat uses the same vector during the impact beat.
+  const lunge = reducedMotion || !target ? 0 : frame.kind === 'approach' ? progress : Math.max(0, 1-progress*1.6)
+  const distance = Math.hypot(tx-x,(ty-y)*ratio)
+  const fraction = distance ? Math.min(.13,5/distance)*lunge : 0
+  const recoil = hit && !reducedMotion ? Math.sin(progress * Math.PI) * (side === 'hero' ? -.9 : .9) : 0
+  const moveX = (tx-x)*fraction+recoil
+  const moveY = (ty-y)*ratio*fraction
+  const id = rosterSpriteId(unit)
   const idle = id + '/' + id + '_side'
-  const pose = idle + (hit ? '_hurt' : '_attack')
-  const art = (hit || acting) && getSpriteUrl('heroes', pose) ? pose : idle
+  const ultimate = idle+'_ultimate'
+  const pose = hit ? idle+'_hurt' : acting && frame.skill.skillSlot === 'ultimate' && getSpriteUrl('heroes',ultimate) ? ultimate : idle+'_attack'
+  const art = (hit || acting) && getSpriteUrl('heroes',pose) ? pose : idle
+  const effects = [...new Set(events.filter(event => event.targetId === unit.id).map(event => visualEffectForEvent(event,frame.profile,frame.area)).filter(Boolean))]
+  const effectOpacity = reducedMotion ? .65 : Math.max(.18,Math.sin(Math.PI * progress))
   const healthTitle = 'Health ' + format(unit.health) + ' / ' + format(unit.maxHealth) + ' · Shield ' + format(unit.shield)
   const gaugeTitle = 'Ultimate ' + unit.gauge + ' / 100'
-  return <div className={'battle-unit battle-unit--'+side} style={{left:x+'%',top:y+'%',zIndex:Math.round(y)}} tabIndex={0} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle} data-aspect={unit.aspect.toLowerCase()} data-row={index < 2 ? 'front' : 'rear'} data-defeated={unit.health <= 0}>
+  return <div className={'battle-unit battle-unit--'+side} style={{left:x+'%',top:y+'%',zIndex:Math.round(y)}} tabIndex={0} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle} data-aspect={unit.aspect.toLowerCase()} data-row={index < 2 ? 'front' : 'rear'} data-defeated={unit.health <= 0} data-hit={hit}>
     <div className="battle-unit__hud">
       <strong className="battle-unit__name">{unit.name}</strong>
       <meter className="battle-unit__health" min={0} max={unit.maxHealth} value={unit.health} aria-label="Health" title={healthTitle}/>
       <meter className="battle-unit__gauge" min={0} max={100} value={unit.gauge} aria-label="Ultimate gauge" title={gaugeTitle}/>
       <div className="battle-unit__statuses">{unit.statuses.map(({id: status, turnsRemaining}) => <span key={status} title={status+' · '+turnsRemaining+' turn(s)'} aria-label={status+' · '+turnsRemaining+' turn(s)'}>{getSpriteUrl('status-icons',status) ? <Sprite name={'status-icons:'+status} size={20}/> : <b className="battle-status-letter">{status.slice(0,2)}</b>}<small>{turnsRemaining}</small></span>)}</div>
     </div>
-    <div key={actionKey + ':' + (hit ? 'hit' : acting ? 'act' : 'idle')} className="battle-unit__art" data-hit={hit} data-acting={acting}><Sprite name={'heroes:'+art} size="100%"/></div>
-    {effect && <div key={actionKey+":effect"} className="battle-unit__effect"><Sprite name={"combat-effects:"+effect} size="100%"/></div>}
-    {feedback.length > 0 && <div key={actionKey} className="battle-unit__numbers" aria-hidden="true">{feedback.map((event,i) => <strong key={i} data-kind={event.type} data-critical={event.critical || false}>{event.type === 'damage' ? '−' : '+'}{format(event.amount)}{event.critical ? '!' : ''}</strong>)}</div>}
+    <div className="battle-unit__art" style={{transform:'translate('+moveX+'cqw,'+moveY+'cqw)'}} data-acting={acting}><Sprite name={'heroes:'+art} size="100%"/></div>
+    {effects.map((effect,i) => <div key={effect} className="battle-unit__effect" style={{opacity:effectOpacity*(i ? .75 : 1),transform:'scale('+(reducedMotion ? 1 : .85+progress*.25)+')'}}><Sprite name={"combat-effects:"+effect} size="100%"/></div>)}
+    {(feedback.length > 0 || reactions.length > 0) && <div className="battle-unit__numbers" style={{transform:'translate(-50%,'+(reducedMotion ? 0 : -progress*22)+'px)'}} aria-hidden="true">
+      {reactions.map((event,i) => <span className="battle-unit__reaction" key={'reaction-'+i}>{event.reaction}</span>)}
+      {feedback.map((event,i) => <strong key={i} data-kind={event.type} data-critical={event.critical || false}>{event.type === 'damage' ? '−' : '+'}{format(event.amount)}{event.critical ? '!' : ''}</strong>)}
+    </div>}
   </div>
 }
 
@@ -73,25 +101,41 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
   const [preferences] = useState(readBattlePreferences)
   const [speed, setSpeed] = useState(preferences.speed)
   const [paused, setPaused] = useState(false)
-  const [session, setSession] = useState(() => createRosterEncounter({ roster: demoHeroes, teamIds, stage, sandbox }))
+  const [playback,setPlayback] = useState(() => createPlaybackState(createRosterEncounter({ roster: demoHeroes, teamIds, stage, sandbox })))
   const [showResults, setShowResults] = useState(false)
-  const { battle, latestEvents, waveIndex, status } = session
-  const finished = status !== 'ongoing'
-  const waveWon = battle.status === 'victory' && !finished
+  const [ratio,setRatio] = useState(.5625)
+  const { session } = playback
+  const { battle, waveIndex, status } = session
+  const frame = currentPlaybackFrame(playback)
+  const progress = clampProgress(playback.elapsed / playbackDuration(playback))
+  const units = frame?.units ?? battle.units
+  const finished = !playback.plan && status !== 'ongoing'
+  const waveWon = !playback.plan && battle.status === 'victory' && !finished
+  const reducedMotion = preferences.reducedMotion
   useEffect(() => {
     if (paused || finished) return
-    const delay = (waveWon ? 1000 : 650) / (speed === '2×' ? 2 : 1)
-    const timer = window.setTimeout(() => setSession(advanceCombatSession), delay)
-    return () => window.clearTimeout(timer)
-  }, [paused, finished, speed, session, waveWon])
+    let previous = null
+    let handle
+    function animate(timestamp) {
+      if (previous !== null) {
+        const elapsed = Math.min(100, Math.max(0, timestamp - previous)) * (speed === '2×' ? 2 : 1)
+        setPlayback(current => tickPlayback(current, elapsed, { reducedMotion }))
+      }
+      previous = timestamp
+      handle = window.requestAnimationFrame(animate)
+    }
+    handle = window.requestAnimationFrame(animate)
+    return () => window.cancelAnimationFrame(handle)
+  }, [paused, finished, speed, reducedMotion])
 
   const summary = finished ? summarizeCombat(session) : null
-  const skill = latestEvents.findLast(event => event.type === 'skill')
-  const unitName = id => battle.units.find(unit => unit.id === id)?.name ?? 'Unknown'
-  const actionText = waveWon ? 'Wave cleared · next wave incoming' : skill ? unitName(skill.sourceId) + ' used ' + skill.skillName + (skill.targetIds.length ? ' → ' + skill.targetIds.map(unitName).join(', ') : '') : latestEvents.some(event => event.type === 'dot') ? 'Damage over time resolved' : 'Waiting for the next action…'
+  const skill = frame?.skill ?? session.latestEvents.findLast(event => event.type === 'skill')
+  const unitName = id => units.find(unit => unit.id === id)?.name ?? 'Unknown'
+  const actionText = waveWon ? 'Wave cleared · next wave incoming' : frame?.events.some(event => event.type === 'dot') ? 'Damage over time resolved' : skill ? unitName(skill.sourceId) + ' used ' + skill.skillName + (skill.targetIds.length ? ' → ' + skill.targetIds.map(unitName).join(', ') : '') : 'Waiting for the next action…'
+  const displayedActionCount = playback.plan?.next.battle.actionCount ?? battle.actionCount
 
   if (showResults && finished) {
-    return <div className="battle-preview" data-speed={speed} data-reduced-motion={preferences.reducedMotion}>
+    return <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
       <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Back to Campaign</Button><Badge variant="gold">{sandbox ? 'Combat sandbox' : 'Prototype campaign'}</Badge></div>
       <Paper tone="raised" className="battle-result">
         <span className="battle-result__crest">{status==="victory"? <Sprite name="interface_rewards:chest_ornate" size={90}/>:<Shield size={30}/>}</span>
@@ -105,16 +149,16 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
     </div>
   }
 
-  return <div className="battle-preview" data-speed={speed} data-reduced-motion={preferences.reducedMotion}>
+  return <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
     <Paper as="header" tone="ornate" className="battle-preview__header">
       <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button><div><Badge>{sandbox ? '5-enemy sandbox' : 'Prototype campaign'}</Badge><Badge>{finished ? status : paused ? 'Paused' : 'Auto battle'}</Badge></div></div>
       <div className="battle-preview__heading"><div><span className="building-eyebrow">CHAPTER {chapter.number} · STAGE {stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
-        <div className="battle-preview__controls"><Badge>Wave {waveIndex+1} / {session.waves.length}</Badge><SegmentedControl value={speed} onChange={setSpeed} options={['1×','2×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setSession(advanceCombatSession)}>Step</Button></div>
+        <div className="battle-preview__controls"><Badge>Wave {waveIndex+1} / {session.waves.length}</Badge><SegmentedControl value={speed} onChange={setSpeed} options={['1×','2×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion}))}>Step phase</Button></div>
       </div>
     </Paper>
-    <div className="battlefield"><img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+' battlefield'}/>{battle.units.map(unit => <BattleUnit key={unit.id} unit={unit} units={battle.units} events={latestEvents} actionKey={waveIndex+':'+battle.actionCount}/>)}</div>
+    <div className="battlefield"><img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+' battlefield'} onLoad={event=>setRatio(event.currentTarget.naturalHeight/event.currentTarget.naturalWidth)}/>{units.map(unit => <BattleUnit key={unit.id} unit={unit} units={units} frame={frame} progress={progress} ratio={ratio} reducedMotion={reducedMotion}/>)}{frame?.travels.map((travel,index) => <BattleProjectile key={index} travel={travel} units={units} progress={progress} ratio={ratio}/>)}</div>
     <Paper as="footer" tone="ornate" className="battle-preview__footer">
-      <div className="battle-preview__action-log"><div><span className="building-eyebrow">ACTION {battle.actionCount} · WAVE {waveIndex+1}</span><p>{finished ? 'Battle ended · '+status : actionText}</p></div><Button disabled={!finished} onClick={() => setShowResults(true)}>Battle results</Button></div>
+      <div className="battle-preview__action-log"><div><span className="building-eyebrow">ACTION {displayedActionCount} · WAVE {waveIndex+1}</span><p>{finished ? 'Battle ended · '+status : actionText}</p></div><Button disabled={!finished} onClick={() => setShowResults(true)}>Battle results</Button></div>
       <p className="building-note">Prototype opponents use roster base stats and skills. Enemy priority, encounter tuning and stage rewards are not final.</p>
     </Paper>
   </div>

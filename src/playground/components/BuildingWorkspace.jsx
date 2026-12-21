@@ -41,6 +41,7 @@ import BattlePreview from './BattlePreview.jsx'
 import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastContext.js'
+import { duplicateShardAmount, resolveExpeditionRewardPreview } from '../../game/data/rewardPolicies.js'
 import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import HeroOverviewPanel from './HeroOverviewPanel.jsx'
@@ -594,7 +595,7 @@ function SummoningHall({ tab }) {
           <Button onClick={() => summon(1)}>Summon ×1</Button>
           <Button disabled={introductionActive && remainingIntro < 10} onClick={() => summon(10)}>Summon ×10</Button>
         </div>
-        <p className="building-note">Summon resource and costs remain undecided. Non-guaranteed pulls use the 45% C / 35% B / 19% A / 1% S rarity rates; hero selection is random within the rolled tier.</p>
+        <p className="building-note">Summon resource and costs remain undecided. Duplicate fragment quantities depend on the hero’s original rank; exact C/B/A/S amounts remain open. Non-guaranteed pulls use the 45% C / 35% B / 19% A / 1% S rarity rates; hero selection is random within the rolled tier.</p>
         <small>{Math.min(summons, 25)} / 25 introductory summons completed.</small>
       </Paper>
 
@@ -631,7 +632,7 @@ function SummoningHall({ tab }) {
                 <Badge variant={result.rank === 'S' ? 'gold' : 'neutral'}>{result.rank} Rank</Badge>
                 <strong>{result.name}</strong><small>{result.title}</small>
                 <span className="summon-result-card__status">{result.isNew ? 'Hero acquired' : 'Duplicate · Hero Shards'}</span>
-                {!result.isNew && <div className="summon-result-card__fragment"><HeroFragment hero={demoHeroes.find(hero => hero.id === result.heroId)} amount="TBD" size={58}/></div>}
+                {!result.isNew && <div className="summon-result-card__fragment"><HeroFragment hero={demoHeroes.find(hero => hero.id === result.heroId)} amount={duplicateShardAmount(result.heroId) ?? 'TBD'} size={58}/></div>}
               </Paper>
             ))}
           </div>
@@ -977,6 +978,7 @@ function Harbour({ tab }) {
       readyAt: readNow() + expedition.durationSeconds * 1000,
       rewardPreview: expedition.rewardPreview,
       rewards: expedition.rewards,
+      bonus: expedition.bonus,
     }
     setActiveExpeditions(current => [...current, dispatched])
     setAssignedHeroes([])
@@ -986,7 +988,7 @@ function Harbour({ tab }) {
   function claimExpedition(expedition) {
     if (now < expedition.readyAt) return
     setActiveExpeditions(current => current.filter(item => item.id !== expedition.id))
-    setRewardReveal({name:expedition.name,rewards:expedition.rewards,note:expedition.rewardPreview})
+    setRewardReveal({name:expedition.name,rewards:resolveExpeditionRewardPreview(expedition),note:expedition.rewardPreview})
   }
 
   function acceptOperation(operation) {
@@ -1045,7 +1047,7 @@ function Harbour({ tab }) {
           <div className="expedition-selected-summary"><span><strong>{expedition.name}</strong><small>{expedition.durationSeconds}s example duration · {expedition.rewardPreview}</small></span><Button disabled={!assignedHeroes.length} onClick={dispatchExpedition}>Dispatch {assignedHeroes.length} hero(es)</Button></div>
         </Paper>
         <SectionHeading title="Active expeditions" detail="Claim each return when its local countdown finishes." />
-        {rewardReveal && <Modal isOpen onClose={()=>setRewardReveal(null)} title="Expedition returned" eyebrow="HARBOUR" accent="var(--building-harbour)" size="compact"><div className="expedition-reward-reveal"><Sprite name="interface_rewards:chest_silver" size={146}/><h3 className="font-accent">{rewardReveal.name}</h3><RewardItems rewards={rewardReveal.rewards} note={rewardReveal.note}/><p className="building-note">Reward illustration only. Final quantities, bonus material rolls and resource delivery are not connected.</p><Button onClick={()=>setRewardReveal(null)}>Continue</Button></div></Modal>}
+        {rewardReveal && <Modal isOpen onClose={()=>setRewardReveal(null)} title="Expedition returned" eyebrow="HARBOUR" accent="var(--building-harbour)" size="compact"><div className="expedition-reward-reveal"><Sprite name="interface_rewards:chest_silver" size={146}/><h3 className="font-accent">{rewardReveal.name}</h3><SectionHeading title="Guaranteed rewards"/><RewardItems rewards={rewardReveal.rewards.guaranteed} note={rewardReveal.note}/><SectionHeading title="Bonus materials"/>{rewardReveal.rewards.configured ? rewardReveal.rewards.bonus.length ? <RewardItems rewards={rewardReveal.rewards.bonus}/> : <p>No bonus this expedition.</p> : <p className="building-note">One shared bonus roll per expedition. Chance and material amounts are not yet authored.</p>}<p className="building-note">Reward illustration only. Final quantities and resource delivery are not connected.</p><Button onClick={()=>setRewardReveal(null)}>Continue</Button></div></Modal>}
         {activeExpeditions.length ? activeExpeditions.map(item => {
           const ready = now >= item.readyAt
           return <Paper tone="soft" className="active-activity-row" key={item.id}>
