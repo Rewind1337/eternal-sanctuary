@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
-import { CompactHero } from './HeroPresentation.jsx'
+import { RosterHeroCard } from './HeroPresentation.jsx'
 import AvatarOrb from './AvatarOrb.jsx'
 import './ProfileModal.scss'
 
@@ -61,11 +61,11 @@ function ProfileModal({
           <Button
             variant="secondary"
             size="small"
-            onClick={() => setShowAvatarOptions((show) => !show)}
+            onClick={() => { setShowBorders(false); setShowAvatarOptions(show => !show) }}
           >
             Change avatar
           </Button>
-          <Button variant="secondary" size="small" onClick={() => setShowBorders(show => !show)}>Avatar border</Button>
+          <Button variant="secondary" size="small" onClick={() => { setShowAvatarOptions(false); setShowBorders(show => !show) }}>Avatar border</Button>
         </div>
 
         <div className="profile-modal__name-block">
@@ -106,7 +106,7 @@ function ProfileModal({
         </div>
       </div>
 
-      {showBorders && <Paper tone="soft" className="profile-modal__avatar-options"><span className="profile-modal__section-label">CHOOSE AN AVATAR BORDER</span><div className="profile-modal__avatar-grid">{[{id:null,label:'None'},...avatarOptions].map(option=><button type="button" className={'profile-modal__avatar-choice'+(avatarBorder===option.id?' is-selected':'')} key={option.id??'none'} onClick={()=>onBorderChange(option.id)} aria-pressed={avatarBorder===option.id}><AvatarOrb variant={avatar} border={option.id} size="large"/><span>{option.label}</span></button>)}</div><small>These five cosmetic borders are available for Playground testing; unlock rules are not finalized.</small></Paper>}
+      {showBorders && <Paper tone="soft" className="profile-modal__avatar-options"><span className="profile-modal__section-label">CHOOSE AN AVATAR BORDER</span><div className="profile-modal__avatar-grid">{[{id:null,label:'None'},...avatarOptions].map(option=><button type="button" className={'profile-modal__avatar-choice'+(avatarBorder===option.id?' is-selected':'')} key={option.id??'none'} onClick={()=>onBorderChange(option.id)} aria-pressed={avatarBorder===option.id}><AvatarOrb variant={avatar} border={option.id} size="medium"/><span>{option.label}</span></button>)}</div><small>These five cosmetic borders are available for Playground testing; unlock rules are not finalized.</small></Paper>}
       {showAvatarOptions && (
         <Paper className="profile-modal__avatar-options" tone="soft">
           <span className="profile-modal__section-label">CHOOSE AN AVATAR</span>
@@ -137,10 +137,10 @@ function ProfileModal({
           </div>
           <label className="building-field">Showcase hero<select value={showcaseHero?.id ?? ''} onChange={event=>onShowcaseChange(event.target.value)}><option value="" disabled>Choose a hero</option>{ownedHeroes.map(hero=><option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
           {showcaseHero && <div className="profile-modal__showcase">
-            <AvatarOrb variant={showcaseHero.aspect.toLowerCase()} size="large" label={showcaseHero.name} heroId={showcaseHero.id} />
+            <RosterHeroCard hero={showcaseHero}/>
             <div className="profile-modal__showcase-copy">
               <strong>{showcaseHero.name} — {showcaseHero.title}</strong>
-              <span>{showcaseHero.aspect} · {showcaseHero.rank} Rank</span>
+              <span>{showcaseHero.aspect} · {showcaseHero.rank} Rank</span>{[["Basic skill",showcaseHero.basicSkillUpgrades],["Ultimate",showcaseHero.ultimateSkillUpgrades],["Hero enhancement",showcaseHero.enhancements]].map(([label,nodes])=><div key={label} className="profile-upgrade"><span>{label} · {nodes?.length ?? 0}/8</span><progress max={8} value={nodes?.length ?? 0}/></div>)}
             </div>
           </div>}
         </section>
@@ -167,7 +167,7 @@ function ProfileModal({
           <span>Example roster activity</span>
         </div>
         <div className="profile-modal__heroes">
-          {mostUsedHeroes.flatMap(example=>ownedHeroes.filter(hero=>hero.name===example.name)).map(hero=><CompactHero key={hero.id} hero={hero}/>)}
+          {mostUsedHeroes.flatMap(example=>ownedHeroes.filter(hero=>hero.name===example.name)).map(hero=><RosterHeroCard key={hero.id} hero={hero}/>)}
         </div>
       </section>
     </div>
