@@ -9,6 +9,7 @@ import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastContext.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { useGame } from '../../game/state/GameContext.js'
+import ItemSlot from '../../components/ItemSlot.jsx'
 import './InventoryWidget.scss'
 
 
@@ -46,14 +47,6 @@ const filters = [
   { value: 'aspects', label: 'Aspects' },
 ]
 
-export function ItemSlot({item,selected=false,onClick,view='grid'}) {
-  const tier = item.tier ?? ({'experience-tome':2,'experience-codex':3,'summon-token':3,'remembrance-sigil':3}[item.id] ?? 1)
-  return <button type="button" className={'item-slot item-slot--'+view+' item-slot--tier-'+tier+(selected?' is-selected':'')} aria-pressed={selected} title={item.name+' · '+item.amount.toLocaleString()+' owned\n'+item.description} onClick={onClick}>
-    <span className="item-slot__art"><Sprite name={item.sprite} size={56}/></span>
-    <span className="item-slot__name">{item.name}</span>
-    <strong className="item-slot__quantity">{item.amount.toLocaleString()}</strong>
-  </button>
-}
 
 function InventoryWidget() {
   const [isOpen, setIsOpen] = useState(false)
@@ -102,7 +95,7 @@ function InventoryWidget() {
                 <ItemSlot key={item.id} item={item} selected={selectedItem?.id === item.id} onClick={()=>setSelectedId(item.id)} view={view}/>
               )) : <EmptyState icon={<Search size={18}/>} title="No items found" description="Try another search or category." size="compact"/>}
             </div>
-            {selectedItem && <Paper tone="soft" className="inventory-detail">
+            {selectedItem && <Paper tone="ornate" className="inventory-detail">
               <span className="building-eyebrow">{selectedItem.category.toUpperCase()}</span>
               <span className="inventory-detail__icon"><Sprite name={selectedItem.sprite} size={76}/></span>
               <h3 className="font-accent">{selectedItem.name}</h3>
