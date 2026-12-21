@@ -441,9 +441,12 @@ function SummoningHall({ tab }) {
   const filteredPool = demoHeroes.filter(hero => poolAspect === 'All' || hero.aspect === poolAspect)
   const previewHero = demoHeroes.find(hero => hero.id === previewHeroId) ?? demoHeroes[0]
   const remainingIntro = Math.max(0, 25 - summons)
+  const scrolls = gameState.resources.summonToken ?? 0
+  const tutorialBlocked = gameState.playground.scenario === 'fresh' && summons === 1 && !gameState.campaign.clearedStages.includes(1)
 
   function summon(requestedCount) {
-    if (introductionActive && requestedCount === 10 && remainingIntro < 10) return
+    if (tutorialBlocked || scrolls < requestedCount || (requestedCount === 10 && (summons < 2 || (introductionActive && remainingIntro < 10)))) return
+    let pity = gameState.gacha.permanentPity ?? 0
     const count = requestedCount
     let nextAPlus = hasAPlus
     let nextS = hasS
@@ -453,12 +456,13 @@ function SummoningHall({ tab }) {
     for (let index = 0; index < count; index += 1) {
       const pullNumber = summons + index + 1
       const introPull = pullNumber <= 25
-      const guaranteedRank = pullNumber === 10 || pullNumber === 20
+      const guaranteedRank = pullNumber === 1 ? 'C' : pullNumber === 2 ? 'B' : pullNumber > 25 && pity >= 99 ? 'S' : pullNumber === 10 || pullNumber === 20
         ? 'A'
         : pullNumber === 25 ? 'S' : null
       const rarityRoll = Math.random() * 100
       const rolledRank = rarityRoll < 45 ? 'C' : rarityRoll < 80 ? 'B' : rarityRoll < 99 ? 'A' : 'S'
       const selectedRank = guaranteedRank ?? rolledRank
+      if (!introPull) pity = selectedRank === 'S' ? 0 : pity + 1
       const pool = demoHeroes.filter(hero => hero.rank === selectedRank)
       const hero = pool[Math.floor(Math.random() * pool.length)] ?? demoHeroes[0]
       const isNew = !nextOwned.includes(hero.id)
@@ -564,11 +568,11 @@ function SummoningHall({ tab }) {
           <StatCard label="S-rank" value="Pull 25" icon={<Sparkles size={16} />} />
         </div>
         <div className="summon-actions">
-          <Button onClick={() => summon(1)}>Summon ×1</Button>
-          <Button disabled={introductionActive && remainingIntro < 10} onClick={() => summon(10)}>Summon ×10</Button>
+          <Button disabled={tutorialBlocked || scrolls < 1} onClick={() => summon(1)}>Summon ×1</Button>
+          <Button disabled={tutorialBlocked || scrolls < 10 || summons < 2 || (introductionActive && remainingIntro < 10)} onClick={() => summon(10)}>Summon ×10</Button>
         </div>
-        <p className="building-note">Summon resource and costs remain undecided. Duplicate fragment quantities depend on the hero’s original rank; exact C/B/A/S amounts remain open. Non-guaranteed pulls use the 45% C / 35% B / 19% A / 1% S rarity rates; hero selection is random within the rolled tier.</p>
-        <small>{Math.min(summons, 25)} / 25 introductory summons completed.</small>
+        <p className="building-note">Each pull costs one Summoning Scroll. Premium currency exchange is pending. Duplicate fragment quantities depend on the hero’s original rank; exact C/B/A/S amounts remain open. Non-guaranteed pulls use the 45% C / 35% B / 19% A / 1% S rarity rates; hero selection is random within the rolled tier.</p>
+        <small>{scrolls} Scrolls available · {Math.min(summons, 25)} / 25 introductory summons completed. {tutorialBlocked ? 'Clear Chapter 1 Stage 1 before your second summon.' : !introductionActive ? 'S-rank pity: '+(gameState.gacha.permanentPity ?? 0)+'/100' : ''}</small>
       </Paper>
 
       {revealOpen && <SummonReveal results={results} onClose={() => setRevealOpen(false)}/>}
