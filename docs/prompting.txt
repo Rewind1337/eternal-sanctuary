@@ -914,3 +914,23 @@ Reuse the ten generated layers; do not generate 25 individual fragment icons.
 Use Lucide, CSS, SVG or React for UI icons and all interface structures.
 Only generate bespoke artwork for actual characters, buildings, environments,
 resources, equipment or other subjects that benefit from unique illustration.
+
+===================================================================
+CURRENT REPOSITORY ART AUDIT — 2026-12-21
+===================================================================
+Outstanding: 67 files: 01–18, 19–27, 57–96. All 21 reaction effects
+97–117 are present; do not regenerate. Ultimate poses absent in main.
+
+ACTIVITY ENVIRONMENT MASTER STYLESHEET — append to prompts 01–08
+Create one opaque 16:9 landscape illustration matching the existing Eternal
+Sanctuary cel-shaded comic-book fantasy environments. Use bold clean contours,
+large readable shapes, flat colours, restrained hard-edged shadows, atmospheric
+depth and quiet negative space for React UI. No characters, text, interface,
+labels or watermarks. Apply the Global Negative Prompt environment exception.
+For towers preserve identical architectural composition across all five Aspects.
+
+Master prompt routing: 01–08 Activity Environment; 09–18 Building Interior;
+19–27 Equipment; 57–96 Ultimate Pose. Append Global Negative Prompt to each.
+Existing assets are reused for prototype Boss challenges, quests, reward chests,
+fragment overlays and production. No additional mandatory art is identified.
+Optional defeat/victory poses, expanded gear and new modes remain deferred.
