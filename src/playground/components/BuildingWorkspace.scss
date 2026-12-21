@@ -801,3 +801,11 @@
 
 .summon-banner { background: linear-gradient(90deg, #101b29ee 0%, #101b29b8 45%, #101b2933 100%), url('../../assets/banners/first-banner.webp') center / cover no-repeat; border-color: #b89a62; }
 .hero-card__portrait img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.building-workspace {--facility-accent:var(--aspect-radiant);}
+.building-workspace[data-building="harbour"],.building-workspace[data-building="lighthouse"] {--facility-accent:var(--aspect-tidal);}
+.building-workspace[data-building="forge"],.building-workspace[data-building="alchemical-laboratory"] {--facility-accent:var(--aspect-machine);}
+.building-workspace[data-building="conservatory"],.building-workspace[data-building="spirit-sanctuary"] {--facility-accent:var(--aspect-verdant);}
+.building-workspace[data-building="shrine"],.building-workspace[data-building="summoning-hall"] {--facility-accent:var(--aspect-hollow);}
+.building-workspace .building-workspace__intro {border-color:color-mix(in srgb,var(--facility-accent) 35%,transparent);background-image:linear-gradient(110deg,color-mix(in srgb,var(--facility-accent) 9%,transparent),transparent 65%);}
+.building-workspace__intro .building-eyebrow {display:flex;align-items:center;gap:8px;color:var(--facility-accent);}
