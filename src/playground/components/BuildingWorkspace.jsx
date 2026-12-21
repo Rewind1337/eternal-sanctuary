@@ -62,7 +62,7 @@ const tabDefinitions = {
   conservatory: ['Garden', 'Market', 'Stock'],
   harbour: ['Campaign', 'Expeditions', 'Endless Descent', 'Aspect Towers', 'Events'],
   lighthouse: ['Beacon', 'Records'],
-  'grand-archive': ['Catalogue', 'Discoveries', 'Reference'],
+  'grand-archive': ['Catalogue', 'Bestiary', 'Discoveries', 'Reference'],
   'alchemical-laboratory': ['Conversion', 'Production'],
   'spirit-sanctuary': ['Companions', 'Development'],
   shrine: ['Exchange', 'Shard Shop'],
@@ -1139,7 +1139,7 @@ function Archive({ tab }) {
   const [filterMode, setFilterMode] = useState('All')
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState('tessa')
-  const allowedCategories = tab === 'Reference'
+  const allowedCategories = tab === 'Bestiary' ? ['Enemies'] : tab === 'Reference'
     ? ['Aspects', 'Statuses', 'Materials']
     : ['Heroes', 'Enemies', 'Equipment', 'Companions', 'Aspects', 'Statuses', 'Materials', 'Buildings']
 
@@ -1156,7 +1156,7 @@ function Archive({ tab }) {
       skills: hero.basicSkill.name + ' · ' + hero.ultimateSkill.name,
       discovered: tab !== 'Discoveries' || gameState.heroes.ownedHeroIds.includes(hero.id),
     })),
-    Enemies: enemyRoster.map(enemy => ({...enemy, description: enemy.role, metadata: enemy.aspect+' · '+enemy.classification, details: 'Power '+enemy.power+' · Magic '+enemy.magic+' · Focus '+enemy.focus+' · Health '+enemy.health+' · Defence '+enemy.defence+' · Speed '+enemy.speed, skills: [enemy.skills.basic?.name, enemy.skills.ultimate?.name, enemy.passive?.name].filter(Boolean).join(' · '), discovered: tab !== 'Discoveries'})),
+    Enemies: enemyRoster.map(enemy => ({...enemy, description: enemy.role, metadata: enemy.aspect+' · '+enemy.classification, details: 'Power '+enemy.power+' · Magic '+enemy.magic+' · Focus '+enemy.focus+' · Health '+enemy.health+' · Defence '+enemy.defence+' · Speed '+enemy.speed, skills: [enemy.skills.basic?.name, enemy.skills.ultimate?.name, enemy.passive?.name].filter(Boolean).join(' · '), discovered: (gameState.campaign.discoveredEnemyIds ?? []).includes(enemy.id)})),
     Equipment: demoEquipment.map(item => ({
       id: item.id,
       name: item.name,
@@ -1184,7 +1184,7 @@ function Archive({ tab }) {
     (entry.discovered ? entry.name + ' ' + (entry.metadata ?? '') : 'Undiscovered entry').toLowerCase().includes(query.toLowerCase())
   )
   const selectedEntry = entries.find(entry => entry.id === selectedId) ?? entries[0]
-  const detail = tab === 'Discoveries'
+  const detail = tab === 'Bestiary' ? 'Encounter creatures in combat to reveal their complete entries.' : tab === 'Discoveries'
     ? 'Browse recorded entries and silhouettes that have not yet been discovered.'
     : tab === 'Reference'
       ? 'A quick reference for Aspects, status effects and important materials.'
@@ -1192,7 +1192,7 @@ function Archive({ tab }) {
 
   return (
     <div className="building-stack">
-      <SectionHeading title={tab === 'Discoveries' ? 'Discoveries' : tab === 'Reference' ? 'Field reference' : 'World catalogue'} detail={detail} />
+      <SectionHeading title={tab === 'Bestiary' ? 'Bestiary' : tab === 'Discoveries' ? 'Discoveries' : tab === 'Reference' ? 'Field reference' : 'World catalogue'} detail={detail} />
       <div className="archive-toolbar">
         <SegmentedControl value={activeCategory} onChange={setCategory} options={allowedCategories} size="small" />
         {tab === 'Discoveries' && <SegmentedControl value={filterMode} onChange={setFilterMode} options={['All', 'Discovered', 'Undiscovered']} size="small" />}
