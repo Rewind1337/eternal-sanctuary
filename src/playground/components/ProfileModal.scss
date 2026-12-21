@@ -260,3 +260,5 @@
 .profile-modal__avatar-options .profile-modal__avatar-choice.is-selected {border-color:var(--accent-gold);background:color-mix(in srgb,var(--accent-gold) 12%,transparent);}
 .profile-modal__avatar-options .profile-modal__avatar-choice {min-width:100px;}
 .profile-modal__avatar-options small {color:var(--text-muted);font-size:11px;}
+
+.profile-modal__showcase>.hero-card{flex:0 0 145px;max-width:145px}.profile-modal__showcase-copy{flex:1}.profile-upgrade{display:grid;gap:4px;margin-top:8px}.profile-upgrade progress{width:100%;accent-color:var(--accent-gold)}
