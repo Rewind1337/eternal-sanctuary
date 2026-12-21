@@ -1,4 +1,5 @@
 import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
+import IconOrb from '../../components/IconOrb.jsx'
 import './HeroPresentation.scss'
 
 const effects = {
@@ -30,5 +31,5 @@ export function CompactHero({hero}) {
 }
 
 export function HeroOrb({group,value,position}) {
- return <span className={'hero-orb hero-orb--'+position+' orb-'+value.toLowerCase()} title={group==='ranks'?value+' Rank':value}><Sprite name={group+':'+value} size={26}/></span>
+ return <IconOrb name={group+':'+value} tone={value} className={'hero-orb hero-orb--'+position} label={group==='ranks'?value+' Rank':value}/>
 }
