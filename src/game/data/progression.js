@@ -6,13 +6,15 @@ export function applyExperience(level, experience, amount, breakthroughs=0) {
   while (level < cap && xp >= xpRequired(level)) { xp -= xpRequired(level); level++ }
   return { level, experience: level >= cap ? 0 : xp }
 }
-export function deriveHeroStats(hero, level=1, preview={}) {
+export const rankBudgets=Object.freeze({C:90,B:105,A:120,S:140})
+export function deriveHeroStats(hero, level=1, preview={}, rank=hero.rank) {
+  const ratio=(rankBudgets[rank]??rankBudgets[hero.rank])/rankBudgets[hero.rank]
   const nodes=preview.enhancements ?? []
   const count=Math.min(Math.floor(level/10),preview.breakthroughs ?? 0)
   const primary=hero.primary.toLowerCase()
-  const result={...hero}
+  const result={...hero,rank,originalRank:hero.rank,skillUpgradeNodes:{basic:preview.basicSkillUpgrades??[],ultimate:preview.ultimateSkillUpgrades??[]}}
   for(const [key,rate] of Object.entries({power:0.02,magic:0.02,focus:0.02,health:0.03,defence:0.02})) {
-    let value=hero[key], gain=hero[key]*rate
+    let value=hero[key]*ratio, gain=value*rate
     for(let l=1;l<=level;l++) {
       if(l>1)value+=gain
       if(l%10===0 && l/10<=count){value*=1.1;gain*=1.1}
