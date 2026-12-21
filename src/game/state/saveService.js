@@ -241,7 +241,7 @@ export function normalizeGameState(savedState) {
       },
     },
     expeditions,
-    sanctuary: { buildings: normalizedSanctuaryBuildings },
+    sanctuary: { buildings: normalizedSanctuaryBuildings, alchemy: isRecord(sanctuary.alchemy) && typeof sanctuary.alchemy.outputId === 'string' && Number.isSafeInteger(sanctuary.alchemy.startedAt) && sanctuary.alchemy.startedAt >= 0 ? { outputId: sanctuary.alchemy.outputId, startedAt: sanctuary.alchemy.startedAt } : null },
     mailbox: {
       readMessageIds: cleanStringIds(mailbox.readMessageIds, initial.mailbox.readMessageIds),
       claimedMessageIds: cleanStringIds(mailbox.claimedMessageIds, initial.mailbox.claimedMessageIds),
