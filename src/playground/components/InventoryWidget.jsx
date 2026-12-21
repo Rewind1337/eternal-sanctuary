@@ -15,12 +15,12 @@ import './InventoryWidget.scss'
 
 
 const filters = [
-  { value: 'manuals', label: 'Manuals' },
   { value: 'all', label: 'All' },
   { value: 'currency', label: 'Currency' },
+  { value: 'summoning', label: 'Summoning' },
+  { value: 'manuals', label: 'Manuals' },
   { value: 'growth', label: 'Growth' },
   { value: 'equipment', label: 'Equipment' },
-  { value: 'summoning', label: 'Summoning' },
   { value: 'activity', label: 'Activity' },
   { value: 'aspects', label: 'Aspects' },
 ]
@@ -42,9 +42,9 @@ function InventoryWidget() {
   const addToast = useToast()
 
   const visibleItems = useMemo(() => items
-    .filter(item => (activeFilter === 'all' || item.category === activeFilter) && item.name.toLowerCase().includes(search.toLowerCase()))
+    .filter(item => (item.amount > 0 || state.acquiredResources?.includes(item.resourceKey)) && (activeFilter === 'all' || item.category === activeFilter) && item.name.toLowerCase().includes(search.toLowerCase()))
     .sort((a, b) => sortBy === 'Quantity' ? b.amount - a.amount : a.name.localeCompare(b.name)),
-  [items, activeFilter, search, sortBy])
+  [items, activeFilter, search, sortBy, state.acquiredResources])
   const selectedItem = visibleItems.find(item => item.id === selectedId) ?? visibleItems[0]
 
   function useExperienceItem() {
