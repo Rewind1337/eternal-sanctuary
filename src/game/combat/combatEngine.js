@@ -146,6 +146,8 @@ function normalizeUnit(entry, side, index, baseActionInterval) {
     definitionId: entry.definitionId ?? hero.id ?? null,
     classification,
     hasUltimateGauge,
+    gaugeMultiplier: entry.gaugeMultiplier ?? hero.gaugeMultiplier ?? 1,
+    statusDurationBonus: entry.statusDurationBonus ?? hero.statusDurationBonus ?? 0,
     passive: entry.passive ?? hero.passive ?? null,
     passiveTriggered: false,
     name: entry.name ?? hero.name ?? 'Unknown unit',
@@ -336,7 +338,7 @@ function addShield(state, source, target, amount, reason = 'shield') {
 
 function grantGauge(state, unit, amount, reason) {
   if (!unit.hasUltimateGauge || !isAlive(unit) || amount <= 0) return 0
-  const adjusted = amount * (hasStatus(unit, 'Jammed') ? 0.5 : 1)
+  const adjusted = amount * (unit.gaugeMultiplier ?? 1) * (hasStatus(unit, 'Jammed') ? 0.5 : 1)
   const gained = Math.min(100 - unit.gauge, adjusted)
   unit.gauge += gained
   if (gained > 0) appendEvent(state, { type: 'gauge', unitId: unit.id, amount: gained, reason })
@@ -507,6 +509,7 @@ function resolveReaction(state, actor, target, skill, firstStatus, secondStatus,
 }
 
 function applyPrimaryStatus(state, actor, target, incoming, skill, rng) {
+  incoming = { ...incoming, turnsRemaining: (incoming.turnsRemaining ?? 1) + (actor.statusDurationBonus ?? 0) }
   if (!isAlive(target)) return false
   const chance = incoming.id === 'Bleed'
     ? 100
