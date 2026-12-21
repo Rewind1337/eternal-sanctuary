@@ -5,7 +5,7 @@ import Badge from '../../components/Badge.jsx'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
-import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
+import { Sprite, getSpriteUrl, enemySpriteKey } from '../../data/spriteDatabase.jsx'
 import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
 import { createRosterEncounter, summarizeCombat } from '../../game/combat/battleSession.js'
 import { advancePlaybackPhase, createPlaybackState, currentPlaybackFrame, playbackDuration, tickPlayback, visualEffectForEvent } from '../combat/combatPlayback.js'
@@ -72,9 +72,9 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
   const moveY = (ty-y)*ratio*fraction
   const id = rosterSpriteId(unit)
   const group = unit.classification ? 'enemies' : 'heroes'
-  const idle = id + '/' + id + '_side'
+  const idle = unit.classification ? enemySpriteKey(unit, 'side') : id + '/' + id + '_side'
   const ultimate = idle+'_ultimate'
-  const pose = hit ? idle+'_hurt' : acting && frame.skill.skillSlot === 'ultimate' && getSpriteUrl(group,ultimate) ? ultimate : idle+'_attack'
+  const pose = hit ? idle+(unit.classification ? '_recoil' : '_hurt') : acting && frame.skill.skillSlot === 'ultimate' && getSpriteUrl(group,ultimate) ? ultimate : idle+'_attack'
   const art = (hit || acting) && getSpriteUrl(group,pose) ? pose : idle
   const effects = [...new Set(events.filter(event => event.targetId === unit.id).map(event => visualEffectForEvent(event,frame.profile,frame.area)).filter(Boolean))]
   const effectOpacity = reducedMotion ? .65 : Math.max(.18,Math.sin(Math.PI * progress))
