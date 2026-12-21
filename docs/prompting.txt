@@ -6,7 +6,8 @@ PURPOSE
 
 This is the outstanding and historical visual-asset checklist for Eternal Sanctuary.
 The numbered checklist covers environments, existing Playground equipment,
-and completed crop and enemy designs retained for reference.
+new Ultimate poses and reaction VFX, and completed crop and enemy designs
+retained for reference.
 Enemy art is planned independently of combat-stat and encounter design.
 This document is a backlog, not an instruction to start generation immediately.
 
@@ -529,7 +530,7 @@ Prompt:
 5. ADDITIONAL RESOURCE NEEDS AND GENERATION ORDER
 ===================================================================
 
-Numbered checklist: 56 distinct asset design entries:
+Numbered checklist: 117 distinct asset design entries:
 - 18 environment backgrounds (01–18): all ten building interiors plus eight
   activity/world backgrounds, including five separate Aspect towers.
 - 9 starter equipment sprites (19–27): existing Playground item concepts.
@@ -537,19 +538,19 @@ Numbered checklist: 56 distinct asset design entries:
   by the completed 16-sprite growth-stage atlas; do not generate again.
 - 25 non-hero enemy sheets (32–56): two Regular enemies, two Elites,
   and one Boss per Aspect; see enemy-roster.md for draft gameplay kits.
-Current outstanding numbered designs: 27 (18 environments + 9 starter
-equipment sprites). All 25 enemy designs and four crop designs are completed;
-retain their prompts only as reference. No need to regenerate them.
-Additional approved deferred assets: 25 unique hero Ultimate poses and 21
-named reaction effects. Total known missing final assets: 73, including the
-lower-priority Lighthouse interior. This is a count of final outputs, not
-generation requests; compatible items may share an atlas.
+- 25 hero Ultimate poses (57–81), 15 Elite/Boss Ultimate poses (82–96),
+  and 21 reaction combat effects (97–117): individual prompts ready.
+Current outstanding numbered designs: 88 (18 environments + 9 starter
+gear + 40 Ultimate poses + 21 reaction effects). All 25 enemy base designs
+and four crop designs are completed; retain their prompts for reference.
+This counts final outputs, not generation requests. No new art has been
+generated for entries 57–117. Optional additional poses are not counted.
 
-Recommended order: Summoning Hall, Hero Hall, Harbour and Forge interiors;
-then Campaign world map and expedition chart; then starter gear atlas. Next
-dedicated Ultimate poses and reaction effects; other environments when their
-screens need them. Reuse existing combat arenas and the current banner until
-then. See sprite-audit.md for usage and existing art.
+Prompt-writing priority completed: hero Ultimate poses, enemy Ultimate
+poses and reaction effects. For future generation, prioritize hero Ultimate
+poses and reaction effects, then Elite/Boss Ultimate poses. Opening building
+interiors, Campaign map, expedition chart and starter gear remain ready.
+Generate only on explicit request. See sprite-audit.md for existing art.
 Before generating, check current src/assets and saved artwork for duplicates.
 
 Additional resources to define before generating (not counted above):
@@ -565,20 +566,9 @@ Additional resources to define before generating (not counted above):
   expanding beyond entries 19–27.
 - Companion progression materials: reuse existing companion feed initially.
 - Special summon banners and event artwork: one per approved event/banner.
-- Deferred distinct HERO Ultimate poses: 25 images (one per canonical hero;
-  matching the existing attack and recoil style, with skill-specific casting
-  silhouettes). Approved for later generation, not part of the current
-  implementation. The 15 Elite/Boss enemies also have Ultimates; reusing
-  their attack poses is proposed initially. Dedicated enemy Ultimate poses
-  are a later, optional art task pending visual review.
-- Deferred reusable reaction effects: 21 separate effect sprites, one for each
-  reaction listed in game-design.md: Mirebloom, Rootbreaker, Nightbloom,
-  Soulbloom, Corrosion, Black Tide, Soultide, Overdrive, Soulforge, Eclipse,
-  Splinterburst, Breaker Wave, Shatterpoint, Nullstrike, Last Rite, Verdant
-  Renewal, Rising Tide, Reinforced Circuit, Veil Alignment, Dawn's Favor,
-  Hemorrhage. Reuse the combat-effects stylesheet and global negative prompt;
-  each sprite must have a distinct silhouette and readable Aspect identity.
-  Individual prompt descriptions and generation remain deferred.
+- Hero and Elite/Boss Ultimate poses and reaction effects: individual
+  prompts are defined in sections 6–8; generation remains pending.
+  Existing attack poses remain valid runtime fallbacks until integration.
 - The existing five Aspect fragment backgrounds and foreground borders plus
   hero portraits are the approved final fragment presentation; no separate
   batch of 25 hero fragment sprites is required.
@@ -595,6 +585,307 @@ Aspect icons, resource icons, town panorama, battlefield backgrounds,
 hero-preview backgrounds, existing banner artwork, basic combat pose sheets,
 companion sheets, reusable combat effects, fragment layers or the Aspect
 advantage diagrams. No new generic UI art.
+
+===================================================================
+6. HERO ULTIMATE POSES — 25 NEW SPRITES (57–81)
+===================================================================
+
+ULTIMATE POSE MASTER STYLESHEET — append to prompts 57–96
+--------------------------------------------------------
+Create ONE isolated full-body combat keyframe of the exact existing unit.
+Supply its actual cropped _side.png as authoritative reference and
+_side_attack.png as secondary motion/style reference; _full.png may
+clarify obscured details but must not override the side-profile design.
+Do not generate from text alone if original references are unavailable.
+Match the existing right-facing lateral camera, proportions, line weight,
+dark outer contour, flat cel-shaded colours, hard-edged shadows, costume,
+face, hair, materials, equipment and anatomy exactly. Preserve original
+weapon/focus handedness, grip, sheath placement, limb count, mechanical
+joints and appendages. Never mirror the reference to solve a pose; runtime
+handles enemy mirroring. No front-facing portrait, alternate costume,
+chibi proportions, new weapons, accessories or limbs.
+Capture one distinctive peak Ultimate action or casting posture, more
+deliberate or expansive than Basic Attack, not a copy of idle/recoil/attack.
+Support-only skills must look protective or restorative, not offensive.
+Keep whole silhouette, feet, tails, wings, equipment and extremities
+inside canvas with generous transparent margins. Floating units retain
+natural hovering posture. Match apparent body scale and ground/hover
+anchor to idle reference; allow wider canvas for extended poses, no
+stretching or forced square crop. Keep all VFX separate: no projectiles,
+impact flashes, aura, motion trails, spell circles, floor, scenery, text,
+UI, cast shadows or other characters. True RGBA PNG, alpha=0 outside
+silhouette and in natural gaps. Append Global Negative Prompt; its
+three-view layout restrictions do not apply to this single pose.
+One source image per unit, one pose only. Export as
+<unit_id>_side_ultimate.png beside existing side/attack/recoil sprites,
+using existing folder conventions and six-pixel transparent safety margin.
+Preserve aspect ratio and original artwork resolution. Review against idle
+and attack before accepting, especially hands and equipment. All individual
+descriptions below are visual directions only; canonical skill mechanics
+remain in hero-roster.md and enemy-roster.md. Reference artwork takes
+precedence over any ambiguous equipment wording.
+
+57. Tessa — Briarburst
+Prompt: Brace one foot forward and thrust the original seed-casting focus or casting hand toward a precise point, other hand steadying the release.
+
+58. Garrick — Falling Branch
+Prompt: Plant both feet, draw the original recurved bow to full extension using the original grip and draw hands, aim directly right.
+
+59. Elowen — Briar Verdict
+Prompt: Keep staff in LEFT hand, lean into a decisive forward staff-pointing verdict, right hand directing the spell.
+
+60. Moss — Old-Growth Bastion
+Prompt: Lower the massive bark body into a broad rooted stance, spread original heavy arms protectively while driving force forward.
+
+61. Vaela — Worldroot Awakening
+Prompt: Rise into a commanding expansive casting posture, lift original focus if present and open free hand outward.
+
+62. Neri — Pocket Tide
+Prompt: Bend knees and sweep original shell or casting focus forward in a broad release; serious concentrated expression, no grin.
+
+63. Corin — Breaker Throw
+Prompt: Wind original spear back into a forceful throwing stance, front foot planted, free arm balancing protectively; retain weighted net as carried.
+
+64. Maelis — Undertow Waltz
+Prompt: Sweeping dancer's lunge, torso turning slightly within lateral view, original focus and free arm tracing opposing arcs.
+
+65. Rook — Saltwind Execution
+Prompt: Deep forward duelist lunge, original hooked blade extended in decisive finishing slash, rear leg braced.
+
+66. Maren — Leviathan's Wake
+Prompt: Raise original oracle focus in commanding broad casting stance, free arm sweeping forward; no summoned creature.
+
+67. Pip — Springloaded Strike
+Prompt: Crouch into tense forward release stance operating original wrench or existing mechanism, shoulders compressed and one foot braced.
+
+68. Dax — Furnace Slam
+Prompt: End of powerful downward hammer swing, original hammer head low and forward, knees bent, torso leaning into impact.
+
+69. Vexa — Copper Hound Barrage
+Prompt: Brace original targeting rig in stable firing posture, aim forward with existing controls, widen stance for spread of shots.
+
+70. Orla — Aegis Protocol
+Prompt: Wide immovable guard stance with original defensive arms or shield components raised protectively; no actual barrier.
+
+71. Axiom — Overclocked Judgment
+Prompt: Align original mechanical casting or firing components toward enemy line in deliberate maximum-extension posture; preserve joints, core and gears.
+
+72. Nox — Lantern's End
+Prompt: Extend original lantern in RIGHT hand toward target, left hand directing pulse, solemn focused expression.
+
+73. Sable — Veil Crossing
+Prompt: Low decisive finishing lunge with original blade and sheath, preserving reference handedness and attachment; no shadow duplicates.
+
+74. Ilyra — Unwritten Sentence
+Prompt: Raise original open book in reference hand, extend free hand in broad authoritative casting gesture; no floating letters.
+
+75. Dorian — Empty Communion
+Prompt: Hold original vial in reference hand near chest, open free hand forward in deliberate receiving-and-releasing gesture.
+
+76. Veyra — Last Silence
+Prompt: Hold original staff in reference hand at commanding diagonal, extend free hand in broad silencing gesture.
+
+77. Lumi — Morning Bell
+Prompt: Raise existing shrine focus gently, free palm open upward in welcoming team-healing gesture; no invented bell.
+
+78. Aric — Dawnwall
+Prompt: Plant feet firmly, present original sun-marked shield toward right, sword lowered defensively in original hand; no attack swing.
+
+79. Eira — Solar Verse
+Prompt: Hold original open book in corrected reference hand at chest height, extend free hand in decisive wide casting gesture.
+
+80. Serin — Hands of Morning
+Prompt: Raise original healing focus in reference hand, open free palm in generous restorative gesture, retain healer's satchel.
+
+81. Solenne — Daybreak Ascendant
+Prompt: Lift original staff in reference hand high on diagonal, extend free arm toward enemy line in majestic sunrise invocation.
+
+===================================================================
+7. ELITE AND BOSS ULTIMATE POSES — 15 NEW SPRITES (82–96)
+===================================================================
+
+Append Ultimate Pose Master Stylesheet and Global Negative Prompt to each.
+Use exact enemy idle and attack sprites; preserve non-humanoid anatomy,
+original scale, silhouette and materials. No new humanoid hands, weapons,
+armor or appendages. Regular enemies have no Ultimate; Boss passives do
+not require separate poses.
+
+82. Briar Maw — Pitcher Devour
+Prompt: Lean giant pitcher forward with thorn-lined opening spread wide, walking roots braced and leaves drawn inward; no prey.
+
+83. Rootcoil — Coiling Sweep
+Prompt: Compress original vine body into low coil, head and forward section sweeping right, tail counterbalancing in broad curve.
+
+84. The Elder Wildwood — The Forest Reclaims
+Prompt: Raise antlered head and front root legs slightly in monumental forward surge, remaining legs braced beneath original canopy.
+
+85. Reefbreaker — Reef Shatter
+Prompt: Lower armored shell and thrust beaked head and front flippers forward in heavy crashing posture, rear flippers supporting body.
+
+86. Abyssfang — Abyssal Current
+Prompt: Pronounced S-curve with original eel body, head angled sharply forward, lure and fins aligned in rapid strike, entire tail visible.
+
+87. The Tidevault Kraken — Tidevault Deluge
+Prompt: Lift and fan original eight tentacles into broad forward-reaching surge, mantle tilted right; preserve shell crown.
+
+88. Piston Ram — Pressure Crash
+Prompt: Compress hydraulic legs and lower wedge-shaped front plate into powerful forward impact stance, rear pads braced.
+
+89. Crucible Strider — Crucible Vent
+Prompt: Spread and brace all four original legs, tilt furnace body forward so existing exhaust flanges face target; no smoke.
+
+90. The Iron Foundry — Pressure Vent
+Prompt: Angle original pressure chamber and exhaust structures into release posture, chassis low and treads planted; no new turrets.
+
+91. Veilweaver — Scythe Tangle
+Prompt: Raise original forward scythe-shaped legs in compact strike-ready arrangement, remaining limbs supporting body; preserve limb count.
+
+92. The Hushbell — Hushwave
+Prompt: Tilt hollow bell forward and spread original tendrils outward from open rim, retain hovering posture and empty interior.
+
+93. The Unbound Gate — Aperture Collapse
+Prompt: Angle existing arch plates inward around suspended pupil, tendrils drawn into braced hover; retain transparent aperture.
+
+94. Prism Stag — Prismatic Cleave
+Prompt: Lower original crystal antlers into powerful lateral sweeping lunge, front legs braced, rear legs extended.
+
+95. Heliolith — Heliostat Renewal
+Prompt: Open original floating ivory plates outward around upright golden prism in calm restorative posture; no offensive beam.
+
+96. The Zenith Oculus — Crown of Daybreak
+Prompt: Fan all six original crystalline wings into commanding forward-reaching crown, core oriented right; preserve apertures and wing count.
+
+===================================================================
+8. REACTION COMBAT EFFECTS — 21 NEW SPRITES (97–117)
+===================================================================
+
+REACTION EFFECT MASTER STYLESHEET
+--------------------------------
+Create isolated reusable battlefield VFX matching the existing 22-effect
+combat atlas (supply it as visual reference): stylized 2D fantasy comic-book
+cel shading, clean bold contours, flat vivid colours, one or two hard-edged
+shadow/highlight tones, crisp readable shapes, restrained glow, minimal
+texture. These are transient battlefield effects, NOT status icons, UI
+badges, inventory items or full-screen illustrations.
+Use both contributing colours visibly: Verdant green, Tidal aqua/blue,
+Machine copper/brass and amber, Hollow void violet, Radiant bright
+gold/ivory; Physical Bleed uses crimson red. Same-Aspect reactions use
+their own palette. Each effect must have a distinct silhouette that
+communicates its actual outcome. Transparent negative space, compact
+readable shape, no opaque backdrop, characters, ground, text, letters,
+numbers, UI, icon frames, realistic blood or wounds. True RGBA alpha,
+including internal gaps. Append Global Negative Prompt, except intentional
+isolated effect shapes and compact highlights are permitted.
+One final 256x256 PNG per reaction. Prefer one 5x5 atlas at 1280x1280
+(256x256 equal cells), row-major order 97–117, last four cells fully
+transparent. Generous gutters, no grid lines, labels or overlaps. If
+batching compromises cell placement or alpha, split into smaller atlases
+and normalize exports without stretching. Use reaction names as stable
+asset identifiers. Placement notes describe runtime recipients, not
+characters to draw. See game-design.md for exact timing and mechanics.
+
+97. Mirebloom (Rooted + Soaked)
+Placement: affected target.
+Prompt: Explosive emerald leaves and teal droplets, curling roots meeting sharp aqua splash at center.
+
+98. Rootbreaker (Rooted + Jammed)
+Placement: affected target.
+Prompt: Fractured brass energy shield split by thick green roots, copper fragments separating from break.
+
+99. Nightbloom (Rooted + Unravelled)
+Placement: affected target.
+Prompt: Dark violet flower folding inward around green thorn petals, dimmed central glint suggesting reduced precision.
+
+100. Soulbloom (Rooted + Soulmarked)
+Placement: triggering hero.
+Prompt: Opening emerald lotus with gold light lifting a small dark fleck away; upward cleansing motion.
+
+101. Corrosion (Soaked + Jammed)
+Placement: affected target.
+Prompt: Teal liquid ribbon dissolving copper gear-shaped energy fragment, softened amber sparks and downward droplets.
+
+102. Black Tide (Soaked + Unravelled)
+Placement: affected target.
+Prompt: Violet and teal curling wave sweeping a pale luminous fragment away, hollow center and sharp crest.
+
+103. Soultide (Soaked + Soulmarked)
+Placement: triggering hero.
+Prompt: Aqua current gathering into thin golden protective crescent, open center, flowing droplets; shield conversion.
+
+104. Overdrive (Jammed + Unravelled)
+Placement: triggering hero.
+Prompt: Ascending angular amber energy chevrons around violet rotating core, sparse copper sparks; gauge gain without UI meter.
+
+105. Soulforge (Jammed + Soulmarked)
+Placement: triggering hero.
+Prompt: Interlocking brass and sun-gold hexagonal energy plates forming compact protective crest; defence reinforcement.
+
+106. Eclipse (Unravelled + Soulmarked)
+Placement: triggering hero.
+Prompt: Offset violet and gold crescent discs with smaller mirrored fragment separating from overlap; copied power.
+
+107. Splinterburst (Bleed + Rooted)
+Placement: affected target.
+Prompt: Sharp crimson impact star pierced by jagged emerald wood splinters, angular outward silhouette.
+
+108. Breaker Wave (Bleed + Soaked)
+Placement: all enemies.
+Prompt: Wide low teal breaking wave with crimson cutting streaks along crest; horizontal sweep.
+
+109. Shatterpoint (Bleed + Jammed)
+Placement: affected target.
+Prompt: Concentrated crimson crack through brass energy core, amber shards falling downward; gauge loss without meter.
+
+110. Nullstrike (Bleed + Unravelled)
+Placement: affected target.
+Prompt: Violet angular void seal crossed by short crimson slashes enclosing fading pale spark; buff prevention.
+
+111. Last Rite (Bleed + Soulmarked)
+Placement: lowest-health ally.
+Prompt: Golden upward restorative flare wrapped in narrow crimson ribbon resolving into ivory light.
+
+112. Verdant Renewal (Rooted + Rooted)
+Placement: triggering hero.
+Prompt: Upward spiral of emerald leaves and pale green buds opening around bright green center; healing.
+
+113. Rising Tide (Soaked + Soaked)
+Placement: triggering hero.
+Prompt: Three ascending aqua wave ribbons and pointed droplets, forward-flowing acceleration silhouette.
+
+114. Reinforced Circuit (Jammed + Jammed)
+Placement: triggering hero.
+Prompt: Curved lattice of interlocking copper and amber hexagonal energy segments, transparent center, sturdy shield outline.
+
+115. Veil Alignment (Unravelled + Unravelled)
+Placement: triggering hero.
+Prompt: Three aligned violet obsidian-like energy facets converging on small luminous point; symmetric focusing silhouette.
+
+116. Dawn's Favor (Soulmarked + Soulmarked)
+Placement: triggering hero.
+Prompt: Gold sunburst with inward-curving ivory-gold ribbons returning to center; life-leech absorption motif.
+
+117. Hemorrhage (Bleed + Bleed)
+Placement: affected target.
+Prompt: Deep crimson angular rupture with bright red center and sharp outward energy shards, stronger than ordinary Bleed; reuse for tick and reapplication burst.
+
+===================================================================
+9. OPTIONAL ADDITIONAL POSES — NOT APPROVED FOR GENERATION
+===================================================================
+
+Defeat: initially reuse recoil with a short fade/scale or dissolve.
+If dedicated artwork is approved, prioritize five bosses, then review
+heroes and other enemies. One isolated right-facing full-body defeated
+keyframe per unit matching idle reference and Ultimate Pose Master
+Stylesheet identity, scale and transparency rules. Grounded units slump
+or collapse naturally; floating constructs lose stable orientation.
+No gore, wounds, scenery, new debris or resurrection imagery.
+Victory: optional hero results-screen artwork; existing full illustrations
+are sufficient initially. If needed, use relaxed triumphant stance with
+original equipment and identity, no combat VFX; no enemy victory batch.
+Movement, guarding, healing, casting and status reactions: reuse existing
+idle/attack/Ultimate/recoil sprites with CSS transforms and separate VFX
+first. Do not generate extra per-unit poses until visual testing identifies
+a specific need. Optional poses are not included in the outstanding count.
 
 IMPLEMENTATION NOTE
 -------------------
