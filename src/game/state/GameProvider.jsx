@@ -25,6 +25,8 @@ function GameProvider({ children }) {
     })
   }, [state])
 
+  useEffect(()=>{dispatch({type:'energy/tick'});const timer=setInterval(()=>dispatch({type:'energy/tick'}),15000);return ()=>clearInterval(timer)},[])
+
   const resetGame = useCallback(() => dispatch({ type: 'game/reset' }), [])
   const value = useMemo(() => ({
     state,
