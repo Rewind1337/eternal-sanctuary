@@ -741,11 +741,11 @@ function Harbour({ tab, tutorialActive=false }) {
     return (
       <div className="building-stack expedition-board environment-scene" style={environmentStyle("activity/harbour-expedition-chart")}>
         <SectionHeading title="Expedition board" detail="Choose a reward package and duration. Every dispatch costs 1 Energy." />
-        <div className="expedition-board__layout"><div className="expedition-list">{demoHarbourActivities.expeditions.map(item => (
-          <button type="button" className={selectedExpeditionId === item.id ? 'expedition-choice is-selected' : 'expedition-choice'} key={item.id} onClick={() => setSelectedExpeditionId(item.id)}>
-            <span className="building-eyebrow">{item.durationSeconds/60} min</span><strong>{item.name}</strong><small>{item.description}</small><RewardItems rewards={item.rewards} note={item.rewardPreview} compact/>
-          </button>
-        ))}</div>
+        <div className="expedition-board__layout"><div className="expedition-list">
+          <label>Duration<select value={expedition.durationSeconds} onChange={e=>setSelectedExpeditionId(e.target.value/60+'-'+expedition.rewards[0].id)}>{[15,30,60,120,240,480].map(minutes=><option key={minutes} value={minutes*60}>{minutes<60?minutes+' min':minutes/60+' h'}</option>)}</select></label>
+          <label>Resource<select value={expedition.id} onChange={e=>setSelectedExpeditionId(e.target.value)}>{demoHarbourActivities.expeditions.filter(item=>item.durationSeconds===expedition.durationSeconds).map(item=><option key={item.id} value={item.id}>{item.rewardPreview}</option>)}</select></label>
+          <RewardItems rewards={expedition.rewards} compact/>
+        </div>
         <Paper tone="ornate" className="expedition-assignment">
           <SectionHeading title="Assign expedition team" detail={assignedHeroes.length + ' / '+expedition.maxHeroes+' selected · minimum '+expedition.minHeroes} />
           <div className="expedition-hero-list">{ownedHeroes.map(hero => (
