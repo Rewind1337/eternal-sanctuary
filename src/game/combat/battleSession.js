@@ -60,7 +60,7 @@ export function createEncounterWaves(stage, sandbox = false) {
   if(stage.bossChallenge){
     const hero=enemyRoster.find(enemy=>enemy.id===stage.bossId&&enemy.classification==='Boss')
     if(!hero)throw Error('Boss encounter unavailable.')
-    return [[{id:'enemy:boss:'+hero.id,hero,stats:scaleEnemyStats(hero,stage.encounterLevel),position:FORMATION_ORDER[0]}]]
+    return [[{id:'enemy:boss:'+hero.id,hero,level:stage.encounterLevel,stats:scaleEnemyStats(hero,stage.encounterLevel),position:FORMATION_ORDER[0]}]]
   }
   const aspect = stage.chapter?.aspect
   const regulars = enemyRoster.filter(enemy => enemy.classification === 'Regular')
@@ -76,8 +76,9 @@ export function createEncounterWaves(stage, sandbox = false) {
     const pool = !sandbox && stage.stage % 5 === 0 && wave === waveCount - 1 && index === 0 ? preferred(elites) : opponents
     const hero = pool[((stage.stage - 1 + wave) * count + index) % pool.length]
     // Campaign enemies use four-ninths of their base combat stats; sandbox remains unmodified.
-    const stats = sandbox ? undefined : scaleEnemyStats(hero, 1, { health: 4/9, power: 4/9, magic: 4/9, focus: 4/9, defence: 4/9 })
-    return { id: 'enemy:' + wave + ':' + hero.id, hero, ...(stats ? { stats } : {}), position: FORMATION_ORDER[index] }
+    const level = sandbox ? 1 : Math.min(100, ((stage.chapter?.number ?? 1)-1)*5 + Math.ceil(stage.stage*5/(stage.chapter?.stages?.length ?? 10)))
+    const stats = sandbox ? undefined : scaleEnemyStats(hero, level, { health: 4/9, power: 4/9, magic: 4/9, focus: 4/9, defence: 4/9 })
+    return { id: 'enemy:' + wave + ':' + hero.id, hero, level, ...(stats ? { stats } : {}), position: FORMATION_ORDER[index] }
   }))
 }
 
