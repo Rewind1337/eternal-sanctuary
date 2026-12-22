@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "node --test",
+    "simulate:campaign": "node scripts/campaign-progression-simulation.js",
     "simulate:combat": "node scripts/combat-balance-simulation.js"
   },
   "dependencies": {
