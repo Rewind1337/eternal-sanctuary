@@ -53,10 +53,10 @@ test('expedition teams and timers survive save; busy heroes and early claims are
   let state=createInitialGameState(1000)
   const action={type:'expedition/dispatch',payload:{expeditionId:'old-road-survey',heroIds:['tessa'],now:1000}}
   state=gameReducer(state,action)
-  assert.equal(state.expeditions[0].readyAt,46000)
+  assert.equal(state.expeditions[0].readyAt,901000)
   assert.deepEqual(normalizeGameState(state).expeditions,state.expeditions)
   assert.equal(gameReducer(state,{...action,payload:{...action.payload,expeditionId:'tidal-caves'}}),state)
-  const claim={type:'expedition/claim-preview',payload:{id:state.expeditions[0].id,now:45000}}
+  const claim={type:'expedition/claim-preview',payload:{id:state.expeditions[0].id,now:900000}}
   assert.equal(gameReducer(state,claim),state)
-  assert.deepEqual(gameReducer(state,{...claim,payload:{...claim.payload,now:46000}}).expeditions,[])
+  assert.deepEqual(gameReducer(state,{...claim,payload:{...claim.payload,now:901000}}).expeditions,[])
 })
