@@ -6,6 +6,8 @@ import ProgressBar from '../../components/ProgressBar.jsx'
 import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
 import './HeroOverviewPanel.scss'
 
+const formatNumber = value => Number(value??0).toLocaleString(undefined,{maximumFractionDigits:2})
+
 const aspectLabels = {
   Verdant: 'Growth · resilience · living craft',
   Tidal: 'Adaptation · flow · precision',
@@ -28,13 +30,13 @@ function HeroOverviewPanel({
   ]
   const combatStats = [
     {label:"Life Leech",value:statValue("lifeLeech",hero.lifeLeech??0)},
-    { label: 'Health', value: hero.health.toLocaleString(), icon: null },
+    { label: 'Health', value: formatNumber(hero.health), icon: null },
     { label: 'Defence', value: hero.defence, icon: null },
     { label: 'Speed', value: hero.speed, icon: null },
-    { label: 'Critical Rate', value: (hero.criticalRate ?? 10) + '%', icon: null },
-    { label: 'Critical Damage', value: (hero.criticalDamage ?? 150) + '%', icon: null },
-    { label: 'Effect Accuracy', value: (hero.effectAccuracy ?? 0) + '%', icon: null },
-    { label: 'Effect Resistance', value: (hero.effectResistance ?? 0) + '%', icon: null },
+    { label: 'Critical Rate', value: formatNumber(hero.criticalRate ?? 10) + '%', icon: null },
+    { label: 'Critical Damage', value: formatNumber(hero.criticalDamage ?? 150) + '%', icon: null },
+    { label: 'Effect Accuracy', value: formatNumber(hero.effectAccuracy ?? 0) + '%', icon: null },
+    { label: 'Effect Resistance', value: formatNumber(hero.effectResistance ?? 0) + '%', icon: null },
   ]
 
   return (
@@ -49,8 +51,8 @@ function HeroOverviewPanel({
 
         <div className="hero-overview-identity__copy">
           <div className="hero-overview-tags">
-            <Badge variant="gold"><Sprite name={'ranks:' + hero.rank} size={24} /> {hero.rank} RANK</Badge>
-            <span className="hero-overview-aspect"><Sprite name={'aspects:' + hero.aspect} size={15} /> {hero.aspect}</span>
+            <Badge variant="gold"><Sprite name={'ranks:' + hero.rank} size={32} /> {hero.rank} RANK</Badge>
+            <span className="hero-overview-aspect"><Sprite name={'aspects:' + hero.aspect} size={24} /> {hero.aspect}</span><span className="hero-overview-attribute"><Sprite name={'attributes:'+hero.primary.toLowerCase()} size={24}/> {hero.primary}</span>
             <span className="hero-overview-roster-count">{ownedCount} / {totalCount} owned</span>
           </div>
           <h3 className="font-accent">{hero.name}</h3>
@@ -61,7 +63,7 @@ function HeroOverviewPanel({
             <ProgressBar value={hero.level} max={180} label={'Hero level ' + hero.level + ' of 180'} />
           </div>
           <div className="hero-overview-affinity">
-            <span className="hero-overview-affinity__symbol"><Sprite name={'aspects:' + hero.aspect} size={18} /></span>
+            <span className="hero-overview-affinity__symbol"><Sprite name={'aspects:' + hero.aspect} size={26} /></span>
             <div><span>ASPECT AFFINITY</span><strong>{hero.aspect}</strong><small>{aspectLabels[hero.aspect]}</small></div>
           </div>
           <div className="hero-overview-workplace">
@@ -79,7 +81,7 @@ function HeroOverviewPanel({
         <div className="hero-overview-primary-stats">
           {primaryStats.map(stat => (
             <Paper tone="soft" className={'hero-overview-stat hero-overview-stat--primary hero-overview-stat--' + stat.label.toLowerCase()} key={stat.label}>
-              <span><Sprite name={'attributes:' + stat.label.toLowerCase()} size={24} /></span><small>{stat.label.toUpperCase()}</small><strong>{stat.value}</strong>
+              <span><Sprite name={'attributes:' + stat.label.toLowerCase()} size={32} /></span><small>{stat.label.toUpperCase()}</small><strong>{typeof stat.value==='number'?formatNumber(stat.value):stat.value}</strong>
               {stat.label === hero.primary && <em>PRIMARY</em>}
             </Paper>
           ))}
@@ -87,13 +89,13 @@ function HeroOverviewPanel({
         <div className="hero-overview-secondary-stats">
           {combatStats.map(stat => (
             <Paper tone="soft" className="hero-overview-stat" key={stat.label}>
-              <span><Sprite name={'stats:' + stat.label.toLowerCase().replaceAll(' ', '-')} size={24} /></span><small>{stat.label}</small><strong>{stat.value}</strong>
+              <span><Sprite name={'stats:' + stat.label.toLowerCase().replaceAll(' ', '-')} size={32} /></span><small>{stat.label}</small><strong>{typeof stat.value==='number'?formatNumber(stat.value):stat.value}</strong>
             </Paper>
           ))}
         </div>
 
         <div className="hero-overview-section-heading"><div><h4>Aspect bonuses and resistance</h4></div></div>
-        <div className="hero-overview-secondary-stats">{aspectStatKeys.map(key=><Paper tone="soft" className="hero-overview-stat" key={key}><span><Sprite name={statSprite(key)} size={24}/></span><small>{statLabel(key)}</small><strong>{statValue(key,hero[key]??0)}</strong></Paper>)}</div>
+        <div className="hero-overview-secondary-stats">{aspectStatKeys.map(key=><Paper tone="soft" className="hero-overview-stat" key={key}><span><Sprite name={statSprite(key)} size={32}/></span><small>{statLabel(key)}</small><strong>{statValue(key,hero[key]??0)}</strong></Paper>)}</div>
         <div className="hero-overview-section-heading hero-overview-section-heading--skills">
           <div><span>AUTOMATED COMBAT KIT</span><h4>Skills</h4></div>
           <small>Used automatically in battle</small>
