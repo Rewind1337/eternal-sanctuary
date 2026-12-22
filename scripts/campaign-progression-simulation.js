@@ -18,6 +18,7 @@ export const profiles=[['active',2,30],['moderate',6,15],['balanced',12,10],['id
 const ranks=['C','B','A','S']
 function random(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
 export function simulateProgression(start,profile,seed=1,days=14,variant='baseline'){
+ const experimental=variant==='level-curve'
  const multiplier=chapter=>variant==='ramp'?1+0.1*(chapter-1):1
  const rng=random(seed),[name,hours,budget]=profile,epoch=Date.now()
  let state=createPlaygroundScenario('fresh',epoch),chapter=1,stage=1,attempts=0,wins=0
@@ -26,7 +27,7 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
  function fight(c,stage,teamIds){
   const roster=demoHeroes.map(h=>({...deriveOwnedHeroStats(h,state),level:state.heroes.levels[h.id]??1}))
   const allies=teamIds.flatMap((id,index)=>id?[{id:'ally:'+id,hero:roster.find(h=>h.id===id),position:['F1','F2','B1','B2','B3'][index]}]:[])
-  const waves=createEncounterWaves({...c.stages[stage-1],chapter:c}).map(w=>w.map(e=>({...e,stats:Object.fromEntries(Object.entries(e.stats).map(([k,v])=>[k,['health','power','magic','focus','defence'].includes(k)?v*multiplier(c.number)*(variant==='ramp'&&c.number===1&&stage===1&&['power','magic','focus'].includes(k)?0.85:1):v]))})))
+  const waves=createEncounterWaves({...c.stages[stage-1],chapter:c}).map(w=>w.map(e=>({...e,stats:Object.fromEntries(Object.entries(e.stats).map(([k,v])=>[k,['health','power','magic','focus','defence'].includes(k)?v*(experimental?(1.10**(e.level-1))/(1+0.03*(e.level-1)):multiplier(c.number))*((experimental||variant==='ramp')&&c.number===1&&stage===1&&['power','magic','focus'].includes(k)?0.85:1):v]))})))
   let battle=createCombatSession({allies,waves,seed:Math.floor(rng()*4294967296)})
   let duration=0
   while(battle.status==='ongoing'){const old=battle;battle=advanceCombatSession(battle);if(old.waveIndex!==battle.waveIndex)duration+=old.battle.currentTime}
@@ -34,7 +35,14 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
   if(seed===1&&traces.length<2)traces.push({chapter:c.number,stage,status:battle.status,duration,logs:[...battle.completedLogs,battle.battle.log]})
   return battle
  }
- const dispatch=(type,payload)=>{state=gameReducer(state,{type,payload})}
+ const dispatch=(type,payload)=>{
+  const before=state
+  const repeat=type==='campaign/clear-stage'&&(state.campaign.clearedByChapter?.[payload.chapter]??(payload.chapter===1?state.campaign.clearedStages:[])).includes(payload.stage)
+  state=gameReducer(state,{type,payload})
+  if(!experimental||state===before)return
+  if(type==='campaign/collect-idle')state={...state,resources:{...state.resources,aether:state.resources.aether+Math.round((state.resources.aether-before.resources.aether)*0.25)}}
+  if(repeat){const resources={...state.resources};for(const key of ['aether','experienceWisp','faintVerdantShard','faintTidalShard','faintMachineShard','faintHollowShard','faintRadiantShard'])resources[key]-=Math.floor(Math.max(0,resources[key]-before.resources[key])*0.2);state={...state,resources};if(state.equipment.instances.length>before.equipment.instances.length&&((payload.seed>>>8)&1)===0)state={...state,equipment:{...state.equipment,instances:state.equipment.instances.filter(i=>before.equipment.instances.some(old=>old.id===i.id))}}}
+ }
  function summon(){
   while(state.resources.summonToken>0){
    const n=state.gacha.totalSummons+1
