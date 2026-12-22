@@ -1,3 +1,4 @@
+import { collectPassive, settlePassiveChanges } from '../data/passiveProduction.js'
 import {claimQuest,recordQuestProgress} from '../data/quests.js'
 import {grantBossVictory} from '../data/bossChallenges.js'
 import {buildingAccess} from '../data/buildingWorkspaces.js'
@@ -54,6 +55,7 @@ function reduceGameState(state, action) {
       const level=building.level+1, workspaces=Array.from({length:economy.workforceLevels.filter(n=>n<=level).length},(_,i)=>building.workspaces[i]??{id:id+'-workspace-'+(i+1),assignedHeroId:null})
       return {...state,resources:{...state.resources,aether:state.resources.aether-cost.aether,buildingSupplies:state.resources.buildingSupplies-cost.buildingSupplies},account:grantAccountXp(state.account,economy.accountBuildingXp),sanctuary:{...state.sanctuary,buildings:state.sanctuary.buildings.map(b=>b===building?{...b,level,workspaces}:b)}}
     }
+    case 'production/collect-passive': return collectPassive(state,action.payload,getTimestamp(state.playground.clockOffsetMs))
     case 'production/collect-forge': return collectForgeDust(state,getTimestamp(state.playground.clockOffsetMs))
     case 'game/replace':
       return action.payload
@@ -466,6 +468,7 @@ function gameReducer(state, action) {
  if(next===state)return state
  next=recordQuestProgress(state,next,action,getTimestamp(state.playground.clockOffsetMs))
  if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type)&&next.forgeProduction===state.forgeProduction&&forgeDustRate(next)!==forgeDustRate(state))next={...next,forgeProduction:accruedForgeDust(state,getTimestamp(state.playground.clockOffsetMs))}
+ if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type))next=settlePassiveChanges(state,next,getTimestamp(state.playground.clockOffsetMs))
  const prior=['game/reset','game/replace','playground/load-scenario'].includes(action.type)?[]:[...(state.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>state.resources[key]>0)]
  return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>next.resources[key]>0)])]}
 }
