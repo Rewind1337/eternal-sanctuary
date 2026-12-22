@@ -956,7 +956,7 @@ function Harbour({ tab }) {
   if (tab === 'Expeditions') {
     const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId) ?? demoHarbourActivities.expeditions[0]
     return (
-      <div className="building-stack expedition-board">
+      <div className="building-stack expedition-board environment-scene" style={environmentStyle("activity/harbour-expedition-chart")}>
         <SectionHeading title="Expedition board" detail="Choose a destination and assign up to five heroes. Durations and rewards are sample values." />
         <div className="expedition-board__layout"><div className="expedition-list">{demoHarbourActivities.expeditions.map(item => (
           <button type="button" className={selectedExpeditionId === item.id ? 'expedition-choice is-selected' : 'expedition-choice'} key={item.id} onClick={() => setSelectedExpeditionId(item.id)}>
@@ -992,7 +992,7 @@ function Harbour({ tab }) {
       <div className="building-stack">
         <SectionHeading title="The Endless Descent" detail="A permanent, repeatable depth challenge. Each depth is intended to be more difficult than the last." />
         <div className="building-stat-grid"><StatCard label="Current depth" value={depth} icon={<ArrowUpRight size={16} />} /><StatCard label="Best depth" value={bestDepth} icon={<Crown size={16} />} /></div>
-        <Paper tone="raised" className="descent-preview">
+        <Paper tone="raised" className="descent-preview environment-scene" style={environmentStyle("activity/endless-descent")}>
           <span className="building-eyebrow">CURRENT CHALLENGE</span><h3 className="font-accent">Depth {depth}</h3>
           <p>Prepare your current five-hero team for the next encounter. Enemy scaling and reward checkpoints remain to be designed.</p>
           <Button onClick={() => { setDepth(value => value + 1); setBestDepth(value => Math.max(value, depth + 1)); addToast({ title: 'Depth preview advanced', description: 'You reached Depth ' + (depth + 1) + ' in the local preview.' }) }}>Preview next depth</Button>
@@ -1009,7 +1009,7 @@ function Harbour({ tab }) {
       <div className="building-stack">
         <SectionHeading title="Aspect Towers" detail="Only heroes matching the tower's Aspect may enter. One tower is featured per weekday; all five open on weekends." />
         <SegmentedControl value={tower} onChange={setTower} options={demoHarbourActivities.towers.map(item => item.aspect)} />
-        <Paper tone="soft" className="tower-preview" data-aspect={tower.toLowerCase()} style={{'--tower-art':`url(${getSpriteUrl('background','hero-preview/'+tower.toLowerCase())})`}}>
+        <Paper tone="soft" className="tower-preview environment-scene" data-aspect={tower.toLowerCase()} style={environmentStyle('towers/'+tower.toLowerCase()+'-tower',getSpriteUrl('background','hero-preview/'+tower.toLowerCase()))}>
           <span className="building-eyebrow"><Sprite name={"aspects:"+tower} size={38}/> {tower.toUpperCase()} TOWER</span><h3 className="font-accent">Trial of {tower}</h3>
           <p>{schedule.day} rotation · Weekend availability: all towers</p>
           <div className="tower-hero-grid">{towerHeroes.map(hero => <span key={hero.id} className="tower-hero-chip"><span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '/' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '_portrait'} size="100%" /></span><strong>{hero.name}</strong><small>{hero.rank} Rank</small></span>)}</div>
@@ -1083,7 +1083,7 @@ function Harbour({ tab }) {
           </div>
         </Paper>
       </section>
-      <div className="campaign-header" data-aspect={demoHarbourActivities.chapter.aspect.toLowerCase()}>
+      <div className="campaign-header environment-scene" style={environmentStyle("activity/campaign-world")} data-aspect={demoHarbourActivities.chapter.aspect.toLowerCase()}>
         <div><span className="building-eyebrow"><Sprite name={"aspects:"+demoHarbourActivities.chapter.aspect} size={26}/> CURRENT CHAPTER</span><h3 className="font-accent">Chapter 1 — The Quiet Outskirts</h3></div>
         <Badge>{clearedStages.length} / 10 cleared</Badge>
       </div>
@@ -1400,6 +1400,11 @@ function Shrine({ tab }) {
   </div>
 }
 
+function environmentStyle(path, fallback) {
+  const url = findAssetUrl('background/environments/' + path) ?? fallback
+  return url ? {'--environment-art': `url("${url}")`} : {}
+}
+
 function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutorialActive }) {
   const tabs = tutorialActive && building.id === 'harbour' ? ['Campaign'] : tutorialActive && building.id === 'summoning-hall' ? ['Banners'] : [...(tabDefinitions[building.id] ?? ['Overview']), 'Workspaces']
   const [activeTab,setActiveTab]=useState(() => initialTab ?? tabs[0])
@@ -1422,7 +1427,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     default: content=<p>Building content is being prepared.</p>
     }
   }
-  return <div className="building-workspace" data-building={building.id} style={{'--facility-accent':building.color}}>
+  return <div className="building-workspace" data-building={building.id} style={{'--facility-accent':building.color,...environmentStyle('buildings/'+(building.id==='forge'?'forge-armory':building.id))}}>
     <Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
     <hr className="ornate-separator" />
     <Tabs tabs={tabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
