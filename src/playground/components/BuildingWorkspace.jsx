@@ -612,7 +612,7 @@ function Conservatory({ tab }) {
             <div className="market-row__sell"><label className="building-field">Quantity<input type="number" min="1" max={amount} value={sellQuantities[plant.id] ?? 1} onChange={event => setSellQuantities(current => ({ ...current, [plant.id]: event.target.value }))} /></label><Button size="small" onClick={() => sellStock(plant)}>Sell stock</Button></div>
           </Paper>
         }) : <EmptyState icon={<ShoppingBag size={20} />} title="Nothing to sell yet" description="Harvest crops in the Garden tab and they will appear here." size="compact" />}
-        <p className="building-note">Prices use sample base values and a local preview market. The 50–200% range and hourly update cadence follow the current design; crop values and price behaviour still need balancing.</p>
+        <p className="building-note">Prices rotate hourly between 50% and 200% of base value. Sales credit your inventory. Base crop values remain provisional.</p>
       </div>
     )
   }
@@ -622,12 +622,12 @@ function Conservatory({ tab }) {
       <SectionHeading title="Garden plots" detail="Choose a crop for an empty plot, watch its growth timer and harvest it when ready." />
       <div className="garden-plant-catalogue">
         {demoPlants.map(plant => <button type="button" key={plant.id} className={selectedPlantId === plant.id ? 'garden-plant-card is-selected' : 'garden-plant-card'} onClick={() => setSelectedPlantId(plant.id)}>
-          <span className="garden-plant-icon"><PlantArt plant={plant} stage="mature" size={78}/></span><strong>{plant.name}</strong><small>{plant.rewardType}</small><span>{plant.growthSeconds}s sample growth</span>
+          <span className="garden-plant-icon"><PlantArt plant={plant} stage="mature" size={78}/></span><strong>{plant.name}</strong><small>{plant.rewardType}</small><span>{plant.growthSeconds}s base growth</span>
         </button>)}
       </div>
       <Paper tone="soft" className="garden-selected-plant">
         <PlantArt plant={selectedPlant} stage="mature" size={110}/><span className="building-eyebrow">SELECTED CROP</span><h3 className="font-accent">{selectedPlant.name}</h3>
-        <p>{selectedPlant.description}</p><small>Example yield: {selectedPlant.yield} · Reward type: {selectedPlant.rewardType} · Base value: {selectedPlant.baseValue}</small>
+        <p>{selectedPlant.description}</p><small>Yield: {selectedPlant.yield} · Reward type: {selectedPlant.rewardType} · Base value: {selectedPlant.baseValue}</small>
       </Paper>
       <div className="garden-plots">
         {plots.map(plot => {
