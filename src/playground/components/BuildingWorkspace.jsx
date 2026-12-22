@@ -825,7 +825,7 @@ function Harbour({ tab }) {
       dispatch({ type: 'campaign/clear-stage', payload: {stage:selectedStage,chapter:chapterNumber,teamIds:activeTeam,seed} })
       if(next && selectedStage < chapter.stages.length) setSelectedStage(selectedStage + 1)
       else setBattleOpen(false)
-      addToast({ title: 'Stage cleared', description: 'Stage ' + selectedStage + ' was won in prototype combat.' })
+      addToast({ title: chapterNumber===1&&selectedStage===2&&!gameState.campaign.clearedStages.includes(2)?'Tutorial: Check your mailbox':'Stage cleared', description: chapterNumber===1&&selectedStage===2&&!gameState.campaign.clearedStages.includes(2)?'The Sanctuary Keepers have sent you a welcome gift. Claim it from your mailbox.':'Stage '+selectedStage+' cleared.' })
     }} />
   }
   return (
