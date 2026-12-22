@@ -28,3 +28,10 @@ test('energy regenerates to cap and cannot bank excess time',()=>{
  assert.equal(next.resources.expeditionEnergy,5)
  assert.equal(next.energyUpdatedAt,interval*20)
 })
+
+test('locked Forge cannot collect stored dust but preserves it',()=>{
+ const state=createInitialGameState(0)
+ state.playground={...state.playground,scenario:'fresh'}
+ state.forgeProduction={lastUpdatedAt:0,pending:20}
+ assert.equal(collectForgeDust(state,hour),state)
+})
