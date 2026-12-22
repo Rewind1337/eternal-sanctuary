@@ -1,3 +1,4 @@
+import { regenerateEnergy, energyInterval } from '../data/expeditionEnergy.js'
 import { collectPassive, settlePassiveChanges } from '../data/passiveProduction.js'
 import {claimQuest,recordQuestProgress} from '../data/quests.js'
 import {grantBossVictory} from '../data/bossChallenges.js'
@@ -362,6 +363,7 @@ function reduceGameState(state, action) {
     }
 
     case 'expedition/dispatch': {
+      if(state.resources.expeditionEnergy<1)return state
       const { expeditionId, heroIds, now } = action.payload ?? {}
       const definition = demoHarbourActivities.expeditions.find(item=>item.id===expeditionId)
       const active = state.expeditions ?? []
@@ -370,7 +372,7 @@ function reduceGameState(state, action) {
       if (heroIds.some(id=>!state.heroes.ownedHeroIds.includes(id) || busy.has(id))) return state
       const id = expeditionId+':'+now+':'+heroIds.join(',')
       if (active.some(item=>item.id===id)) return state
-      return { ...state, expeditions: [...active,{id,expeditionId,heroIds:[...heroIds],readyAt:now+definition.durationSeconds*1000}] }
+      return { ...state, resources:{...state.resources,expeditionEnergy:state.resources.expeditionEnergy-1}, expeditions: [...active,{id,expeditionId,heroIds:[...heroIds],readyAt:now+definition.durationSeconds*1000}] }
     }
 
     case 'expedition/claim-preview': {
@@ -464,11 +466,16 @@ function reduceGameState(state, action) {
 }
 
 function gameReducer(state, action) {
+ const now=getTimestamp(state.playground.clockOffsetMs)
+ const replacing=['game/replace','game/reset','playground/load-scenario'].includes(action.type)
+ if(!replacing)state=regenerateEnergy(state,now)
+ if(action.type==='energy/tick')return state
  let next=reduceGameState(state,action)
  if(next===state)return state
  next=recordQuestProgress(state,next,action,getTimestamp(state.playground.clockOffsetMs))
  if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type)&&next.forgeProduction===state.forgeProduction&&forgeDustRate(next)!==forgeDustRate(state))next={...next,forgeProduction:accruedForgeDust(state,getTimestamp(state.playground.clockOffsetMs))}
  if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type))next=settlePassiveChanges(state,next,getTimestamp(state.playground.clockOffsetMs))
+ if(!replacing&&energyInterval(next)!==energyInterval(state))next={...next,energyUpdatedAt:now-Math.max(0,now-state.energyUpdatedAt)/energyInterval(state)*energyInterval(next)}
  const prior=['game/reset','game/replace','playground/load-scenario'].includes(action.type)?[]:[...(state.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>state.resources[key]>0)]
  return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>next.resources[key]>0)])]}
 }
