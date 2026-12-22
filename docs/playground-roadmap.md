@@ -341,3 +341,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - CI #84: 191 tests passed, build and lint passed. Removed obsolete expedition aliases, Laboratory reducer and save field; updated current expedition test IDs and crop descriptions. Added midnight and settled crop growth tests. Follow-up CI pending; full repository compatibility and economy audit not complete.
 
 - Quality checks run #84 passed. Current expedition identifiers and selectable Laboratory reducer replace obsolete compatibility paths. Current-version saves remain validated. Production collection rejects unsafe balances and backwards timestamps; visible Laboratory persistence/delivery tasks marked complete. Economy QA remains ongoing.
+
+- CI #94 verified: 193/193 tests, build and lint passed. Reviewed ten workforce definitions and production/reducer paths; corrected stale descriptions, guarded passive balance overflow, added actual assignment reducer crop regression. Follow-up CI and full browser/economy audit remain open.
