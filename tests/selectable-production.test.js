@@ -23,3 +23,16 @@ test('shrine collection ceiling is shared across targets',()=>{
  const next=reduceSelectable(s,'shrine',0,null,true)
  assert.equal(next.heroes.fragments[id],s.heroes.fragments[id])
 })
+
+test('Shrine generation allowance resets at UTC midnight without resetting stored fragments',()=>{
+ const midnight=86400000
+ let s=createInitialGameState(0)
+ const id=productionOptions(s,'shrine')[0].id
+ s=reduceSelectable(s,'shrine',midnight-hour,id)
+ s.selectableProduction.shrine.generated=100
+ s=reduceSelectable(s,'shrine',midnight+hour,id)
+ assert.ok(s.selectableProduction.shrine.generated>0)
+ assert.equal(s.selectableProduction.shrine.bank[id],s.selectableProduction.shrine.generated)
+ assert.equal(s.selectableProduction.shrine.day,'1970-01-02')
+ assert.equal(reduceSelectable(s,'shrine',midnight+hour,'invalid'),s)
+})
