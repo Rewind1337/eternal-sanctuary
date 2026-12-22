@@ -239,6 +239,7 @@ export function normalizeGameState(savedState) {
         ? campaign.selectedChapter
         : initial.campaign.selectedChapter,
       clearedStages,
+      clearedByChapter:Object.fromEntries(Array.from({length:9},(_,i)=>i+2).map(n=>[n,[...new Set((Array.isArray(campaign.clearedByChapter?.[n])?campaign.clearedByChapter[n]:[]).filter(x=>Number.isInteger(x)&&x>=1&&x<=(n<=5?10:15)))]])),
       heroUsage: Object.fromEntries(ownedHeroIds.filter(id=>Number.isSafeInteger(campaign.heroUsage?.[id]) && campaign.heroUsage[id]>0).map(id=>[id,campaign.heroUsage[id]])),
       maxUnlockedStage: Math.max(storedMaxUnlocked, nextAfterCleared),
       idle: {
