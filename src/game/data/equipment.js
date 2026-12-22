@@ -12,7 +12,14 @@ export const statSprite = key => 'stats:'+key.replace(/[A-Z]/g,c=>'-'+c.toLowerC
 export const emptyEquipment = () => ({instances:[],nextId:1,discoveredDefinitionIds:[]})
 export const materialFor = definition => ['Weapon','Armour'].includes(definition.slot)?'equipmentAlloy':'enchantedFibre'
 export const dustKey = tier => tier===1?'temperingDust':'temperingDust'+tier
-export const levelCap = state => Math.max(1,...(state.campaign?.clearedStages??[]))
+export const campaignItemLevelCap = state => Math.min(180,Math.max(1,...(state.campaign?.clearedStages??[])))
+export const forgeItemLevelCaps = Object.freeze([5,10,20,35,55,80,105,130,155,180])
+export const forgeItemLevelCap = state => forgeItemLevelCaps[Math.min(10,Math.max(1,state.sanctuary?.buildings?.find(b=>b.buildingId==='forge')?.level??1))-1] ?? 5
+export const levelCap = state => Math.min(campaignItemLevelCap(state),forgeItemLevelCap(state))
+export const equipmentDropRules=Object.freeze({
+ campaign:Object.freeze({chance:.2,namedChance:.1}),
+ boss:Object.freeze({chance:.5,namedChance:.4}),
+})
 export function seededRandom(seed=1) {
   let n=Number(seed)>>>0
   return ()=> { n=(n+0x6D2B79F5)>>>0; let x=Math.imul(n^(n>>>15),1|n); x^=x+Math.imul(x^(x>>>7),61|x); return ((x^(x>>>14))>>>0)/4294967296 }
@@ -89,6 +96,16 @@ export function salvageReward(item) {
   for(let i=0;i<4;i++){const value=Math.floor((item.dustSpent[i]??0)/2)+(i===0?Math.ceil(2*l*r):0);if(value)result[dustKey(i+1)]=value}
   return result
 }
+export const isSalvageEligible = item => Boolean(item&&!item.locked&&!item.equippedHeroId)
+export function bulkSalvagePreview(state,ids) {
+  if(!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length)return null
+  const byId=new Map((state.equipment?.instances??[]).map(item=>[item.id,item]))
+  const items=ids.map(id=>byId.get(id))
+  if(items.some(item=>!isSalvageEligible(item)))return null
+  const rewards={}
+  for(const item of items)for(const [key,n] of Object.entries(salvageReward(item)))rewards[key]=(rewards[key]??0)+n
+  return {items,rewards}
+}
 export const canAfford=(resources,cost)=>!!cost&&Object.entries(cost).every(([key,n])=>(resources[key]??0)>=n)
 function addItem(state,definitionId,level,rarity,rng) {
   const gear=state.equipment??emptyEquipment()
@@ -107,6 +124,12 @@ export function reduceEquipment(state,action) {
     const cost=craftingCost(d,level), dev=action.type.startsWith('playground')
     if(!dev&&!canAfford(state.resources,cost))return state
     return addItem(dev?state:changeResources(state,cost,-1),d.id,level,dev?p.rarity??d.baseRarity:d.baseRarity,rng)
+  }
+  if(action.type==='equipment/salvage-bulk'){
+    const preview=bulkSalvagePreview(state,p.ids)
+    if(!preview)return state
+    const removed=new Set(p.ids)
+    return changeResources({...state,equipment:{...gear,instances:gear.instances.filter(i=>!removed.has(i.id))}},preview.rewards,1)
   }
   if(!item)return state
   const d=equipmentById[item.definitionId]
@@ -153,12 +176,13 @@ export function demoEquipmentState() {
   for(const id of ['militia-greatsword','apprentice-staff','hunters-bow','recruits-cuirass','copper-amulet','trail-talisman','ironwake','astral-conduit','windpiercer'])state=addItem(state,id,1,equipmentById[id].baseRarity,seededRandom(state.equipment.nextId))
   return state.equipment
 }
-export function grantEquipmentRewards(state,level,seed,mode='campaign') {
+export function grantEquipmentRewards(state,level,seed,mode='campaign',difficulty=level) {
   const rng=seededRandom(seed),boss=mode==='boss'
-  const tier=boss?Math.max(1,Math.min(4,Math.ceil(level/3))):level<=3?1:level<=6?2:level<=8?3:4
+  const tier=boss?Math.max(1,Math.min(4,Math.ceil(difficulty/3))):level<=3?1:level<=6?2:level<=8?3:4
   let next=changeResources(state,{[rng()<0.5?'equipmentAlloy':'enchantedFibre']:boss?5:1,[dustKey(tier)]:boss?5:1},1)
-  if(rng()<(boss?0.5:0.1)){
-    const family=rng()<(boss?0.4:0.12)?'named':'starter',pool=equipmentRoster.filter(d=>d.family===family),d=pool[Math.floor(rng()*pool.length)]
+  const policy=equipmentDropRules[boss?'boss':'campaign']
+  if(rng()<policy.chance){
+    const family=rng()<policy.namedChance?'named':'starter',pool=equipmentRoster.filter(d=>d.family===family),d=pool[Math.floor(rng()*pool.length)]
     next=addItem(next,d.id,Math.max(1,Math.min(180,level)),d.baseRarity,rng)
   }
   return next

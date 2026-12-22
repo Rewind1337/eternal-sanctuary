@@ -804,8 +804,8 @@ export const roadmapSections = [
       },
       {
         "id": "equipment-boss-claims",
-        "label": "Connect reusable Boss equipment reward policy to rotating Boss mode and claim limits",
-        "done": false
+        "label": "Boss first-clear rewards and limited daily farming connected to inventory",
+        "done": true
       },
       {
         "id": "equipment-material-art",
@@ -816,6 +816,16 @@ export const roadmapSections = [
         "id": "equipment-browser-balance",
         "label": "Browser QA and numerical tuning; 28 new runtime regression tests pass",
         "done": false
+      },
+      {
+        "id": "equipment-bulk-salvage",
+        "label": "Rarity-filtered bulk dismantling, aggregate returns, explicit confirmation and atomic validation",
+        "done": true
+      },
+      {
+        "id": "equipment-progression-cap",
+        "label": "Campaign 20% gear drop with 90/10 family split; paid Forge upgrade and combined crafting level cap",
+        "done": true
       },
       {
         "id": "equipment-runtime-qa",
@@ -1917,8 +1927,8 @@ export const roadmapSections = [
       },
       {
         "id": "enemy-boss-mode",
-        "label": "Rotating Aspect Boss challenges, victory-unlocked tiers and Aspect rewards",
-        "done": false
+        "label": "Rotating standalone Boss challenges with ten victory-unlocked difficulties",
+        "done": true
       },
       {
         "id": "enemy-bestiary",
@@ -1927,8 +1937,8 @@ export const roadmapSections = [
       },
       {
         "id": "boss-hud",
-        "label": "Standalone Boss battlefield layout, enlarged sprite and dedicated HUD",
-        "done": false
+        "label": "Larger standalone Boss sprite and expanded Health / Ultimate HUD (browser QA pending)",
+        "done": true
       }
     ]
   },
@@ -2025,6 +2035,11 @@ export const roadmapSections = [
       {
         "id": "showcase-upgrade-orbs",
         "label": "Showcase skill art and 24 individually tooltip-enabled upgrade orbs",
+        "done": true
+      },
+      {
+        "id": "combat-paired-art-import",
+        "label": "Import 100 existing paired Ultimate/Defeat poses and 18 existing environments; preserve defeat scale and opacity",
         "done": true
       },
       {

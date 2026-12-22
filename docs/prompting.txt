@@ -23,8 +23,8 @@ Completed generation work (not part of the remaining checklist):
 - Hero-fragment layer sheet: five Aspect backgrounds and five matching
   foreground borders, replacing the former 25 individual fragment prompts.
 - The Aspect-advantage diagram in both requested sizes.
-- All 36 named-equipment sprites (128–163), exported as three 4x4 atlases and individual 256x256 transparent WebP files; repository import pending.
-- All 18 starter equipment sprites (164–181), exported as two 3x3 atlases and individual 256x256 transparent WebP files; repository import pending.
+- All 36 named-equipment sprites (128–163), exported as three 4x4 atlases and individual 256x256 transparent WebP files; repository imported.
+- All 18 starter equipment sprites (164–181), exported as two 3x3 atlases and individual 256x256 transparent WebP files; repository imported.
 
 Generated art may still need cropping, export or integration into src/assets;
 that is implementation work, not a reason to regenerate the art.
@@ -766,7 +766,7 @@ All 25 enemy base designs, four crop designs and 21 reaction effects are
 completed; retain their prompts for reference. All 25 hero Ultimate + Defeat
 source sheets (57–81), all 15 Elite/Boss sheets (82–96), and all 10 Regular
 optional Ultimate + Defeat sheets (118–127) were generated on 2026-12-22.
-Cropping and runtime integration remain pending. Regular optional Ultimates
+Cropping and runtime integration complete. Regular optional Ultimates
 are spare artwork and do not change gameplay rules. See the current
 repository art audit below for the outstanding totals; distinguish generated
 source sheets from integrated runtime exports.
@@ -1248,7 +1248,7 @@ Historical repository art audit (before the canonical gear roster):
 prototype gear and are retired. All 21 reaction effects 97–117 are present;
 do not regenerate. See updated generation audit below.
 The 25 hero Ultimate + Defeat source sheets are generated (2026-12-22),
-all 1774 × 887 RGBA PNGs. Cropping and runtime asset integration are pending.
+all 1774 × 887 RGBA PNGs. Cropping and runtime asset integration complete.
 Moss, Sable and Rook require non-centred or silhouette-aware cuts; Serin has
 tight canvas margins. All 15 Elite/Boss Ultimate + Defeat source sheets
 are also generated (2026-12-22), matching 1774 × 887 RGBA. Rootcoil, Elder
@@ -1259,7 +1259,7 @@ Zenith Oculus has very low-alpha background color residue. Check alpha,
 sprite scale and anchoring during export. Preserve the full source sheets
 for visual QA. All 10 Regular enemy optional Ultimate + Defeat sheets
 are generated at 1774 × 887 RGBA and have a clear central split at alpha > 16.
-Required Defeat exports and optional unused Ultimate exports remain pending.
+Required Defeat and optional unused Ultimate exports are imported.
 Gleamwing has minor low-alpha edge residue to check during export.
 
 ACTIVITY ENVIRONMENT MASTER STYLESHEET — append to prompts 01–08
@@ -1283,13 +1283,9 @@ Revised generation audit (2026-12-22): all 18 environment backgrounds
 canonical equipment sprites have also been generated and exported: 36 named
 (128–163) in three 1024x1024 atlases; 18 starter (164–181) in two 768x768
 atlases; all have individual 256x256 WebP files. The expected
-environment directory is still absent; all 54 gear files are now imported. All 50 paired combat sheets are generated, totaling 100 poses:
+environment and equipment directories are imported. All 50 paired combat sheets are generated, totaling 100 poses:
 90 required (50 hero, 30 Elite/Boss, 10 Regular Defeat) and 10 optional
-Regular Ultimate poses. The prior pose audit still lists cropping and
-integration as pending; verify current paths before importing. If that
-pose audit is unchanged, 108 required final exports/imports remain (18
-backgrounds and 90 poses); optional Regular Ultimate exports
-are extra, and retired gear entries are not requirements. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until their generated dedicated defeat art is cropped and integrated.
+Regular Ultimate poses. All 100 poses and 18 backgrounds are now exported and imported; no regeneration is needed. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies now use dedicated defeat art; optional Ultimate art stays unused.
 
 
 EQUIPMENT ASPECT STAT AND RARITY ICON MASTER STYLESHEET — 182–197
@@ -1336,3 +1332,6 @@ resources/enchanted-fibre.webp.
 200. Life Leech — stylized crimson heart with a curved violet-red return
 arrow/droplet, no gore, no shield; visibly distinct from plain Health.
 stats/life-leech.webp.
+
+
+Integration audit follow-up: all 50 paired sheets exported as 100 transparent WebP sprites (90 required, 10 optional) and all 18 environment backgrounds exported as 1024×512 WebP; imported and mapped. No additional generation was performed. Prompts 198–200 are the remaining immediate art requests.

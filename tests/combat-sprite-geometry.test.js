@@ -3,9 +3,9 @@ import assert from 'node:assert/strict'
 import { spriteMetrics } from '../src/playground/combat/spriteMetrics.js'
 import { getCombatPoseGeometry } from '../src/playground/combat/spriteGeometry.js'
 
-test('all 50 units have three measured combat poses, matching idle visible heights',()=>{
+test('all 50 units have five measured poses; standing poses match idle size',()=>{
   const keys=Object.keys(spriteMetrics)
-  assert.equal(keys.length,150)
+  assert.equal(keys.length,250)
   const idles=keys.filter(key=>key.endsWith('_side'))
   assert.equal(idles.length,50)
   for(const key of idles){
@@ -28,3 +28,14 @@ test('all 50 units have three measured combat poses, matching idle visible heigh
   }
 })
 test('unknown future sprite falls back to original rendering',()=>assert.equal(getCombatPoseGeometry('unknown','unknown'),null))
+
+test('all defeat poses preserve their collapsed height relative to the same-sheet Ultimate',()=>{
+ for(const key of Object.keys(spriteMetrics).filter(k=>k.endsWith('_side'))){
+   const ult=spriteMetrics[key+'_ultimate'],def=spriteMetrics[key+'_defeat']
+   assert.ok(ult&&def,key)
+   const upright=getCombatPoseGeometry(key,key+'_ultimate'),fallen=getCombatPoseGeometry(key,key+'_defeat')
+   assert.ok(Math.abs(fallen.visibleHeight/upright.visibleHeight-(def[5]-def[3])/(ult[5]-ult[3]))<1e-8)
+   assert.ok(fallen.visibleHeight<upright.visibleHeight,key)
+   assert.ok(Math.abs(getCombatPoseGeometry(key,key+'_defeat',{mirrored:true}).offsetX+fallen.offsetX+fallen.width)<1e-8)
+ }
+})

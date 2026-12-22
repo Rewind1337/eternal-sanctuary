@@ -1,3 +1,5 @@
+import {availableBossAspects} from '../../game/data/prototypeEconomy.js'
+import {bossChallengeStatus,makeBossStage,bossDifficultyCap,dailyBossFarmLimit} from '../../game/data/bossChallenges.js'
 import { promotionCosts, aspectMaterialId, heroUpgradeRequirements, heroBreakthroughRequirements } from '../../game/data/prototypeEconomy.js'
 import { deriveOwnedHeroStats, xpRequired, progression } from '../../game/data/progression.js'
 import { enhancementNodes } from '../data/heroUpgradePresentation.js'
@@ -62,7 +64,7 @@ const tabDefinitions = {
   'summoning-hall': ['Banners', 'History', 'Rates'],
   forge: ['Inventory', 'Crafting', 'Enhancement', 'Rarity Upgrade', 'Salvage'],
   conservatory: ['Garden', 'Market', 'Stock'],
-  harbour: ['Campaign', 'Expeditions', 'Endless Descent', 'Aspect Towers', 'Events'],
+  harbour: ['Campaign', 'Expeditions', 'Boss Challenges', 'Endless Descent', 'Aspect Towers', 'Events'],
   lighthouse: ['Beacon', 'Records'],
   'grand-archive': ['Catalogue', 'Bestiary', 'Discoveries', 'Reference'],
   'alchemical-laboratory': ['Conversion', 'Production'],
@@ -680,6 +682,9 @@ function Harbour({ tab }) {
   const [depth, setDepth] = useState(1)
   const [bestDepth, setBestDepth] = useState(1)
   const [battleOpen, setBattleOpen] = useState(false)
+  const [bossAspect,setBossAspect]=useState(null)
+  const [bossDifficulty,setBossDifficulty]=useState(1)
+  const [bossBattle,setBossBattle]=useState(null)
   const [rewardReveal,setRewardReveal] = useState(null)
 
 
@@ -711,6 +716,15 @@ function Harbour({ tab }) {
     setRewardReveal({name:expedition.name,rewards:resolveExpeditionRewardPreview(expedition),note:expedition.rewardPreview})
   }
 
+  if(tab==='Boss Challenges'){
+    if(bossBattle)return <BattlePreview stage={bossBattle} teamIds={activeTeamIds.map(id=>activeTeam.includes(id)?id:null)} onExit={()=>setBossBattle(null)} onClear={seed=>{dispatch({type:'boss/clear',payload:{aspect:bossBattle.chapter.aspect,difficulty:bossBattle.stage,seed}});setBossBattle(null);addToast({title:'Boss challenge completed'})}}/>
+    const available=availableBossAspects(now),aspect=available.includes(bossAspect)?bossAspect:available[0]
+    const highest=gameState.bossChallenges?.highestCleared?.[aspect]??0,difficulty=Math.min(bossDifficulty,highest+1,bossDifficultyCap)
+    const eligibility=bossChallengeStatus(gameState,aspect,difficulty,now),stage=makeBossStage(aspect,difficulty),boss=enemyRoster.find(enemy=>enemy.id===stage.bossId)
+    return <div className="building-stack"><SectionHeading title="Rotating Aspect challenges" detail="First clears unlock the next difficulty and grant triple farming rewards. Attempts are unlimited."/>
+    <Paper tone="soft" className="tower-preview environment-scene" data-aspect={aspect.toLowerCase()} style={environmentStyle('towers/'+aspect.toLowerCase()+'-tower')}><Sprite name={'enemies:'+enemySpriteKey(boss,'side')} size={150}/><h3 className="font-accent">{boss.name}</h3><span>{aspect} · Difficulty {difficulty}</span><p>{eligibility.remaining} / {dailyBossFarmLimit} repeat reward claims left today (UTC). {eligibility.firstClear?'First-clear reward available.':eligibility.canClaim?'Farming reward available.':'Practice only — daily repeat rewards exhausted.'}</p></Paper>
+    <div className="gear-filters"><label>Aspect <select value={aspect} onChange={e=>{setBossAspect(e.target.value);setBossDifficulty(1)}}>{available.map(a=><option key={a}>{a}</option>)}</select></label><label>Difficulty <select value={difficulty} onChange={e=>setBossDifficulty(Number(e.target.value))}>{Array.from({length:Math.min(bossDifficultyCap,highest+1)},(_,i)=><option key={i+1} value={i+1}>{i+1}{i+1<=highest?' · Cleared':''}</option>)}</select></label><Badge>{activeTeam.length}/5 selected heroes</Badge><Button disabled={!activeTeam.length} onClick={()=>setBossBattle(stage)}>Challenge Boss</Button></div></div>
+  }
   if (tab === 'Expeditions') {
     const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId) ?? demoHarbourActivities.expeditions[0]
     return (

@@ -1,3 +1,5 @@
+import {grantBossVictory} from '../../game/data/bossChallenges.js'
+import {usePlaygroundClock} from '../../game/state/usePlaygroundClock.js'
 import { grantEquipmentRewards } from '../../game/data/equipment.js'
 import { equipmentById } from '../../game/data/equipmentRoster.js'
 import { getResource } from '../../data/resources.js'
@@ -35,6 +37,7 @@ const formation = {
 }
 const format = value => Math.round(value).toLocaleString()
 const pointFor = unit => {
+  if(unit.classification==='Boss')return [76,72]
   const side = unit.side === 'ally' ? 'hero' : 'enemy'
   return formation[side][FORMATION_ORDER.indexOf(unit.position)]
 }
@@ -82,9 +85,9 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
   const ultimate = idle+'_ultimate'
   const pose = hit ? idle+(unit.classification ? '_recoil' : '_hurt') : acting && frame.skill.skillSlot === 'ultimate' && getSpriteUrl(group,ultimate) ? ultimate : idle+'_attack'
   const defeat = idle+'_defeat'
-  const recoil = idle+(unit.classification ? '_recoil' : '_hurt')
-  const art = unit.health <= 0 && !hit ? (getSpriteUrl(group,defeat) ? defeat : getSpriteUrl(group,recoil) ? recoil : idle) : (hit || acting) && getSpriteUrl(group,pose) ? pose : idle
-  const geometry = getCombatPoseGeometry(group+'/'+idle,group+'/'+art,{rear:index>=2,mirrored:side==='enemy'})
+  const recoilPose = idle+(unit.classification ? '_recoil' : '_hurt')
+  const art = unit.health <= 0 && !hit ? (getSpriteUrl(group,defeat) ? defeat : getSpriteUrl(group,recoilPose) ? recoilPose : idle) : (hit || acting) && getSpriteUrl(group,pose) ? pose : idle
+  const geometry = getCombatPoseGeometry(group+'/'+idle,group+'/'+art,{rear:index>=2,mirrored:side==='enemy',boss:unit.classification==='Boss'})
   const artStyle = geometry ? {width:geometry.width+'cqw',height:geometry.height+'cqw',left:'calc(50% - '+Math.abs(geometry.offsetX)+'cqw)',bottom:geometry.offsetBottom+'cqw'} : undefined
   const effects = [...new Set(events.filter(event => event.targetId === unit.id).map(event => {
     if (event.type === 'reaction') {
@@ -98,7 +101,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
   const healthTitle = 'Health ' + format(unit.health) + ' / ' + format(unit.maxHealth) + ' · Shield ' + format(unit.shield)
   const gaugeTitle = unit.hasUltimateGauge ? 'Ultimate ' + unit.gauge + ' / 100' : 'No Ultimate'
   const position = {left:x+'%',top:y+'%'}
-  const common = {'data-aspect':unit.aspect.toLowerCase(),'data-row':index < 2 ? 'front' : 'rear','data-defeated':unit.health <= 0,'data-hit':hit}
+  const common = {'data-aspect':unit.aspect.toLowerCase(),'data-row':index < 2 ? 'front' : 'rear','data-boss':unit.classification==='Boss','data-defeated':unit.health <= 0,'data-hit':hit}
   return <>
     <div className={'battle-unit battle-unit--'+side+' battle-unit--visual'} style={{...position,zIndex:Math.round(y)}} {...common} aria-hidden="true">
       <div className="battle-unit__art" style={{transform:'translate('+moveX+'cqw,'+moveY+'cqw)'}} data-acting={acting}>
@@ -123,6 +126,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
 
 function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }) {
   const { state: gameState, dispatch } = useGame()
+  const {now}=usePlaygroundClock()
   const roster = demoHeroes.map(hero => deriveOwnedHeroStats(hero,gameState))
   const chapter = stage.chapter ?? demoHarbourActivities.chapter
   const battlefieldArt = getSpriteUrl('battlefields',chapter.aspect.toLowerCase())
@@ -168,28 +172,28 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
   const displayedActionCount = playback.plan?.next.battle.actionCount ?? battle.actionCount
 
   if (showResults && finished) {
-    const rewardPreview=!sandbox&&status==='victory'?grantEquipmentRewards(gameState,stage.stage,rewardSeed):null
+    const rewardPreview=!sandbox&&status==='victory'?(stage.bossChallenge?grantBossVictory(gameState,{aspect:chapter.aspect,difficulty:stage.stage,now,seed:rewardSeed}):grantEquipmentRewards(gameState,stage.stage,rewardSeed)):null
     const drops=rewardPreview?.equipment.instances.filter(i=>!gameState.equipment?.instances.some(old=>old.id===i.id))??[]
-    const materialRewards=rewardPreview?['equipmentAlloy','enchantedFibre','temperingDust','temperingDust2','temperingDust3','temperingDust4'].filter(key=>rewardPreview.resources[key]>gameState.resources[key]):[]
+    const materialRewards=rewardPreview?Object.keys(rewardPreview.resources).filter(key=>rewardPreview.resources[key]>gameState.resources[key]&&getResource(key)):[]
     return <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
-      <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Back to Campaign</Button><Badge variant="gold">{sandbox ? 'Combat sandbox' : 'Prototype campaign'}</Badge></div>
+      <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Return</Button><Badge variant="gold">{sandbox ? 'Combat sandbox' : stage.bossChallenge?'Boss challenge':'Prototype campaign'}</Badge></div>
       <Paper tone="raised" className="battle-result">
         <span className="battle-result__crest">{status==="victory"? <Sprite name="interface_rewards:chest_ornate" size={90}/>:<Shield size={30}/>}</span>
-        <span className="building-eyebrow">CHAPTER {chapter.number} · STAGE {stage.stage}</span>
+        <span className="building-eyebrow">{stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}</span>
         <h2 className="font-accent">{{victory:'Victory',defeat:'Defeat',draw:'Draw',timeout:'Action limit reached'}[status]}</h2>
         <p>Wave {waveIndex+1} / {session.waves.length} · Combat results</p>
         <div className="battle-result__stats"><div><strong>{format(summary.damage)}</strong><small>Damage dealt</small></div><div><strong>{format(summary.healing)}</strong><small>Health restored</small></div><div><strong>{summary.reactions}</strong><small>Reactions triggered</small></div></div>
         <div className="battle-result__breakdown"><h3>Hero contribution</h3>{summary.contributions.map(row => <div key={row.id}><span>{row.name}</span><strong>{format(row.damage)} damage · {format(row.healing)} healing · {format(row.shielding)} shield</strong></div>)}</div>
-        {rewardPreview&&<div className="battle-result__breakdown"><h3>Equipment rewards</h3>{materialRewards.map(key=><div key={key}><span><Sprite name={getResource(key).sprite} size={24}/> {getResource(key).name}</span><strong>+{rewardPreview.resources[key]-gameState.resources[key]}</strong></div>)}{drops.map(item=><div key={item.id}><span><Sprite name={equipmentById[item.definitionId].spriteId} size={40}/> {equipmentById[item.definitionId].name}</span><strong>{item.rarity} · Lv. {item.itemLevel}</strong></div>)}</div>}
-        <div className="battle-result__actions"><Button variant="quiet" onClick={onExit}>Return to Campaign</Button>{status === 'victory' && !sandbox && <Button onClick={()=>onClear(rewardSeed)}>Confirm stage clear</Button>}</div>
+        {rewardPreview&&<div className="battle-result__breakdown"><h3>{stage.bossChallenge?'Boss rewards':'Equipment rewards'}</h3>{rewardPreview===gameState&&<p>No repeat reward claims remain today; first clears remain available.</p>}{materialRewards.map(key=><div key={key}><span><Sprite name={getResource(key).sprite} size={24}/> {getResource(key).name}</span><strong>+{rewardPreview.resources[key]-gameState.resources[key]}</strong></div>)}{drops.map(item=><div key={item.id}><span><Sprite name={equipmentById[item.definitionId].spriteId} size={40}/> {equipmentById[item.definitionId].name}</span><strong>{item.rarity} · Lv. {item.itemLevel}</strong></div>)}</div>}
+        <div className="battle-result__actions"><Button variant="quiet" onClick={onExit}>Return</Button>{status === 'victory' && !sandbox && <Button onClick={()=>onClear(rewardSeed)}>{stage.bossChallenge?'Finish challenge':'Confirm stage clear'}</Button>}</div>
       </Paper>
     </div>
   }
 
   return <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
     <Paper as="header" tone="ornate" className="battle-preview__header">
-      <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button><div><Badge>{sandbox ? '5-enemy sandbox' : 'Prototype campaign'}</Badge><Badge>{finished ? status : paused ? 'Paused' : 'Auto battle'}</Badge></div></div>
-      <div className="battle-preview__heading"><div><span className="building-eyebrow">CHAPTER {chapter.number} · STAGE {stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
+      <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button><div><Badge>{sandbox ? '5-enemy sandbox' : stage.bossChallenge?'Boss challenge':'Prototype campaign'}</Badge><Badge>{finished ? status : paused ? 'Paused' : 'Auto battle'}</Badge></div></div>
+      <div className="battle-preview__heading"><div><span className="building-eyebrow">{stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
         <div className="battle-preview__controls"><Badge>Wave {waveIndex+1} / {session.waves.length}</Badge><SegmentedControl value={speed} onChange={setSpeed} options={['1×','2×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion}))}>Step phase</Button></div>
       </div>
     </Paper>

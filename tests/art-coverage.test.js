@@ -38,3 +38,11 @@ test('all canonical enemies have six sprite views and hero skill icons use the n
     assert.ok(exists('skills/heroes/'+hero.aspect.toLowerCase()+'/'+hero.id+'-'+name),hero.id+' '+name)
   }
 })
+
+test('all 100 paired Ultimate and defeat exports and 18 regional environments are bundled',()=>{
+ for(const hero of demoHeroes)for(const pose of ['ultimate','defeat'])assert.ok(exists('heroes/'+hero.id+'/'+hero.id+'_side_'+pose),hero.id+' '+pose)
+ for(const enemy of enemyRoster){const id=enemy.id.replaceAll('-','_');for(const pose of ['ultimate','defeat'])assert.ok(exists('enemies/'+enemy.aspect.toLowerCase()+'/'+id+'/'+id+'_side_'+pose),enemy.id+' '+pose)}
+ for(const id of ['campaign-world','endless-descent','harbour-expedition-chart'])assert.ok(exists('background/environments/activity/'+id))
+ for(const id of ['hero-hall','summoning-hall','forge-armory','alchemical-laboratory','grand-archive','shrine','harbour','lighthouse','conservatory','spirit-sanctuary'])assert.ok(exists('background/environments/buildings/'+id))
+ for(const aspect of aspects)assert.ok(exists('background/environments/towers/'+aspect+'-tower'))
+})

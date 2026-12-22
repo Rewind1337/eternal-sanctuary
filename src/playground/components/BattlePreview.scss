@@ -95,3 +95,5 @@
 /* Area artwork is anchored to the platform, not the unit's chest. */
 .battle-unit__effect--ground {inset:auto -25% -12%;height:65%;transform-origin:50% 80%;}
 .battle-unit__effect--ground img {width:100%;height:100%;object-fit:contain;object-position:center bottom;}
+
+.battle-unit[data-boss="true"] .battle-unit__hud {width:160%;left:50%;transform:translateX(-50%)}

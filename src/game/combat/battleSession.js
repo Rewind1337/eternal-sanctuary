@@ -1,4 +1,4 @@
-import { enemyRoster } from '../data/enemyRoster.js'
+import { enemyRoster, scaleEnemyStats } from '../data/enemyRoster.js'
 import { advanceBattle, createBattleState, FORMATION_ORDER } from './combatEngine.js'
 
 // One deterministic random stream per action: safe to replay and to use in React state updaters.
@@ -57,6 +57,11 @@ export function createRosterEncounter({ roster, teamIds, stage, sandbox = false,
 }
 
 export function createEncounterWaves(stage, sandbox = false) {
+  if(stage.bossChallenge){
+    const hero=enemyRoster.find(enemy=>enemy.id===stage.bossId&&enemy.classification==='Boss')
+    if(!hero)throw Error('Boss encounter unavailable.')
+    return [[{id:'enemy:boss:'+hero.id,hero,stats:scaleEnemyStats(hero,stage.encounterLevel),position:FORMATION_ORDER[0]}]]
+  }
   const aspect = stage.chapter?.aspect
   const regulars = enemyRoster.filter(enemy => enemy.classification === 'Regular')
   const elites = enemyRoster.filter(enemy => enemy.classification === 'Elite')

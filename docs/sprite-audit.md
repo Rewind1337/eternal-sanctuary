@@ -37,9 +37,9 @@ Source: recursive GitHub tree of main at 52abf22913827b793cd11d60ee3c3d4f08a4849
 - Generic hero-shard resource still lacks a distinct sprite by design: use the existing layered hero-specific fragment artwork once inventory supports per-hero shard stacks.
 
 ## Generation checklist — updated 2026-12-22
-- GENERATED AND EXPORTED: 18 environment backgrounds (eight activity/world locations, ten building interiors) as 1024×512 opaque PNGs. Repository import, runtime asset catalogue mapping and visual QA remain pending; use existing town, battlefield and hero-preview backgrounds until connected.
+- GENERATED AND EXPORTED: 18 environment backgrounds (eight activity/world locations, ten building interiors) as 1024×512 opaque PNGs. Imported as 1024×512 WebP in background/environments and mapped to existing screens. Browser visual QA remains pending.
 - RETIRED: nine old prototype gear concepts. The canonical 54 item illustrations are all generated and imported.
-- GENERATED: All 50 paired hero and enemy Ultimate + Defeat source sheets (90 required poses, 10 optional Regular Ultimate poses); cropping, runtime import and visual QA remain pending. Existing attack/recoil poses remain valid fallbacks.
+- GENERATED: All 50 paired hero and enemy Ultimate + Defeat source sheets (90 required poses, 10 optional Regular Ultimate poses); cropped and imported as 100 independent transparent WebP files. Existing attack/recoil poses remain valid fallbacks; visual QA remains pending.
 - PRESENT IN REPOSITORY: 21 named reaction effect sprites, as verified in the later prompting.txt audit.
 - Optional only after mechanics/art requirements are approved: unique event/banner images, location thumbnails, and new material or equipment designs. Do not generate any hatching imagery, generic UI, duplicate hero fragments, crop or enemy sheets.
 
@@ -64,8 +64,11 @@ The renderer now sizes each pose against the idle visible height, preserves imag
 | Rarity upgrade chevrons | 1 | Generated and imported, 256×256 |
 | Crafting materials (Equipment Alloy, Enchanted Fibre) | 2 | Generate; generic Lucide fallback |
 | Life Leech | 1 | Generate; generic heart fallback |
-| Environment backgrounds | 18 | Already generated; import outstanding |
-| Hero Ultimate + Defeat, Elite/Boss Ultimate + Defeat, Regular Defeat | 90 | Already generated; crop/import/geometry outstanding |
-| Regular enemy optional Ultimate | 10 | Already generated; optional import, no gameplay gauge |
+| Environment backgrounds | 18 | Imported and mapped |
+| Hero Ultimate + Defeat, Elite/Boss Ultimate + Defeat, Regular Defeat | 90 | Imported, measured and mapped |
+| Regular enemy optional Ultimate | 10 | Imported but unused, no gameplay gauge |
 
 All 70 new sprites checked for 256×256 dimensions and transparent alpha. 21 reaction-effect files already exist in the repository. Companion combat, unique item effect artwork, hero victory poses and future event imagery remain deferred rather than initial requirements. Current prompt identifiers 182–197 document generated icons; 198–200 document outstanding new art.
+
+
+Recovered sheets use silhouette-aware crops rather than a fixed centre cut, including Moss, Sable, Rook and narrow-gap enemies. Original transparent sheet proportions are preserved across Ultimate and Defeat. All 100 exports have alpha; all 18 background exports are exactly 1024×512. The sprite geometry catalogue now has 250 poses and defeat height is relative to its paired Ultimate. Visual contact-sheet audit complete; in-browser pose transitions remain to be tested.

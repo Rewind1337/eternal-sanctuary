@@ -1,3 +1,4 @@
+import {emptyBossProgress} from '../data/bossChallenges.js'
 import { demoEquipmentState } from '../data/equipment.js'
 import { resources } from '../../data/resources.js'
 import { createInitialSanctuaryState } from '../data/buildingWorkspaces.js'
@@ -79,6 +80,7 @@ export function createInitialGameState(now = Date.now()) {
         lastCollectedAt: now,
       },
     },
+    bossChallenges: emptyBossProgress(),
     expeditions: [],
     sanctuary: { ...createInitialSanctuaryState(), alchemy: null },
     mailbox: {

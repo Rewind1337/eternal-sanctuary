@@ -1,3 +1,5 @@
+import {grantBossVictory} from '../data/bossChallenges.js'
+import {buildingUpgradeCost} from '../data/prototypeEconomy.js'
 import { accruedForgeDust,collectForgeDust,forgeDustRate } from '../data/forgeProduction.js'
 import { reduceEquipment, grantEquipmentRewards } from '../data/equipment.js'
 import { promotionCosts, economy, heroUpgradeRequirements, heroBreakthroughRequirements, campaignBaseReward, grantAccountXp, rewardBonus, aspectMaterialId, passiveHeroXpPerMinute } from '../data/prototypeEconomy.js'
@@ -37,6 +39,12 @@ function reduceGameState(state, action) {
   if (action.type?.startsWith('equipment/') || action.type==='playground/grant-equipment') return reduceEquipment(state,action)
   if (typeof action.type === 'string' && action.type.startsWith('playground/')) return playgroundReducer(state, action)
   switch (action.type) {
+    case 'boss/clear': return grantBossVictory(state,{...action.payload,now:getTimestamp(state.playground.clockOffsetMs)})
+    case 'sanctuary/upgrade-forge': {
+      const building=state.sanctuary.buildings.find(b=>b.buildingId==='forge'),cost=buildingUpgradeCost(building?.level)
+      if(!cost||state.resources.aether<cost)return state
+      return {...state,resources:{...state.resources,aether:state.resources.aether-cost},account:grantAccountXp(state.account,economy.accountBuildingXp),sanctuary:{...state.sanctuary,buildings:state.sanctuary.buildings.map(b=>b===building?{...b,level:b.level+1}:b)}}
+    }
     case 'production/collect-forge': return collectForgeDust(state,getTimestamp(state.playground.clockOffsetMs))
     case 'game/replace':
       return action.payload
