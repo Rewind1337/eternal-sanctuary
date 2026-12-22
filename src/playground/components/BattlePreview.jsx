@@ -1,7 +1,7 @@
-import {grantBossVictory} from '../../game/data/bossChallenges.js'
-import {usePlaygroundClock} from '../../game/state/usePlaygroundClock.js'
-import { grantEquipmentRewards } from '../../game/data/equipment.js'
-import { equipmentById } from '../../game/data/equipmentRoster.js'
+import gameReducer from '../../game/state/gameReducer.js'
+import Modal from '../../components/Modal.jsx'
+import ItemSlot from '../../components/ItemSlot.jsx'
+import { equipmentById, equipmentRarityOrder } from '../../game/data/equipmentRoster.js'
 import { getResource } from '../../data/resources.js'
 import { deriveOwnedHeroStats } from '../../game/data/progression.js'
 import { useState, useEffect } from 'react'
@@ -85,7 +85,7 @@ function BattleRosterRail({units,side,actorId,companion}) {
       {slots.map((unit,index)=>unit?<div key={FORMATION_ORDER[index]} className="battle-roster-card" data-aspect={unit.aspect.toLowerCase()} data-acting={actorId===unit.id} data-defeated={unit.health<=0}>
         <div className="battle-roster-card__identity" title={unit.name+(unit.health<=0?' · Defeated':'')}>
           <span className="battle-roster-card__portrait"><Sprite name={unitArtName(unit,'circle')} size="100%"/></span>
-          <div className="battle-roster-card__identity-text"><strong>{unit.name}</strong><small>{unit.classification ?? (unit.rank?unit.rank+' Rank':'Hero')}</small></div>
+          <div className="battle-roster-card__identity-text"><strong>{unit.name}</strong><small>Lv. {unit.level} · {unit.classification ?? (unit.rank?unit.rank+' Rank':'Hero')}</small></div>
         </div>
         <div className="battle-roster-card__meters"><BattleMeters unit={unit}/></div>
         <UnitAbilityIcons unit={unit} size={22}/>
@@ -168,7 +168,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
     </div>
     <div className={'battle-unit battle-unit--'+side+' battle-unit--overlay'} style={{...position,zIndex:200+Math.round(y)}} {...common} tabIndex={unit.health>0?0:undefined} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle}>
     <div className="battle-unit__hud">
-      <strong className="battle-unit__name">{unit.name}</strong>
+      <strong className="battle-unit__name">{unit.name} · Lv. {unit.level}</strong>
       <BattleMeters unit={unit}/>
       <div className="battle-unit__statuses">{unit.statuses.map(({id: status, turnsRemaining}) => <span key={status} title={status+' · '+turnsRemaining+' turn(s)'} aria-label={status+' · '+turnsRemaining+' turn(s)'}>{getSpriteUrl('status-icons',status) ? <Sprite name={'status-icons:'+status} size={20}/> : <b className="battle-status-letter">{status.slice(0,2)}</b>}<small>{turnsRemaining}</small></span>)}</div>
     </div>
@@ -180,9 +180,8 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
   </>
 }
 
-function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }) {
+function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, canNext = false }) {
   const { state: gameState, dispatch } = useGame()
-  const {now}=usePlaygroundClock()
   const roster = demoHeroes.map(hero => deriveOwnedHeroStats(hero,gameState))
   const chapter = stage.chapter ?? demoHarbourActivities.chapter
   const battlefieldArt = getSpriteUrl('battlefields',chapter.aspect.toLowerCase())
@@ -224,6 +223,12 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
     return () => window.cancelAnimationFrame(handle)
   }, [paused, finished, speed, reducedMotion])
 
+  useEffect(() => {
+    if (!finished) return
+    const timer = window.setTimeout(() => setShowResults(true), 2000)
+    return () => window.clearTimeout(timer)
+  }, [finished])
+
   const summary = finished ? summarizeCombat(session) : null
   const skill = frame?.skill ?? session.latestEvents.findLast(event => event.type === 'skill')
   const unitName = id => units.find(unit => unit.id === id)?.name ?? 'Unknown'
@@ -231,25 +236,9 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
   const actionText = proc ? unitName(proc.sourceId)+' · '+proc.reason : waveWon ? 'Wave cleared · next wave incoming' : frame?.events.some(event => event.type === 'dot') ? 'Damage over time resolved' : skill ? unitName(skill.sourceId) + ' used ' + skill.skillName + (skill.targetIds.length ? ' → ' + skill.targetIds.map(unitName).join(', ') : '') : 'Waiting for the next action…'
   const displayedActionCount = playback.plan?.next.battle.actionCount ?? battle.actionCount
 
-  if (showResults && finished) {
-    const rewardPreview=!sandbox&&status==='victory'?(stage.bossChallenge?grantBossVictory(gameState,{aspect:chapter.aspect,difficulty:stage.stage,now,seed:rewardSeed}):grantEquipmentRewards(gameState,stage.stage,rewardSeed,'campaign',stage.stage,chapter.number)):null
-    const drops=rewardPreview?.equipment.instances.filter(i=>!gameState.equipment?.instances.some(old=>old.id===i.id))??[]
-    const materialRewards=rewardPreview?Object.keys(rewardPreview.resources).filter(key=>rewardPreview.resources[key]>gameState.resources[key]&&getResource(key)):[]
-    return <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
-      <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Return</Button><Badge variant="gold">{sandbox ? 'Combat sandbox' : stage.bossChallenge?'Boss challenge':'Prototype campaign'}</Badge></div>
-      <Paper tone="raised" className="battle-result">
-        <span className="battle-result__crest">{status==="victory"? <Sprite name="interface_rewards:chest_ornate" size={90}/>:<Shield size={30}/>}</span>
-        <span className="building-eyebrow">{stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}</span>
-        <h2 className="font-accent">{{victory:'Victory',defeat:'Defeat',draw:'Draw',timeout:'Action limit reached'}[status]}</h2>
-        <p>Wave {waveIndex+1} / {session.waves.length} · Combat results</p>
-        <div className="battle-result__stats"><div><strong>{format(summary.damage)}</strong><small>Damage dealt</small></div><div><strong>{format(summary.healing)}</strong><small>Health restored</small></div><div><strong>{summary.reactions}</strong><small>Reactions triggered</small></div></div>
-        <div className="battle-result__breakdown"><h3>Hero contribution</h3>{summary.contributions.map(row => <div key={row.id}><span>{row.name}</span><strong>{format(row.damage)} damage · {format(row.healing)} healing · {format(row.shielding)} shield</strong></div>)}</div>
-        {rewardPreview&&<div className="battle-result__breakdown"><h3>{stage.bossChallenge?'Boss rewards':'Equipment rewards'}</h3>{rewardPreview===gameState&&<p>No repeat reward claims remain today; first clears remain available.</p>}{materialRewards.map(key=><div key={key}><span><Sprite name={getResource(key).sprite} size={24}/> {getResource(key).name}</span><strong>+{rewardPreview.resources[key]-gameState.resources[key]}</strong></div>)}{drops.map(item=><div key={item.id}><span><Sprite name={equipmentById[item.definitionId].spriteId} size={40}/> {equipmentById[item.definitionId].name}</span><strong>{item.rarity} · Lv. {item.itemLevel}</strong></div>)}</div>}
-        <div className="battle-result__actions"><Button variant="quiet" onClick={onExit}>Return</Button>{status === 'victory' && !sandbox && <Button onClick={()=>onClear(rewardSeed)}>{stage.bossChallenge?'Finish challenge':'Confirm stage clear'}</Button>}</div>
-      </Paper>
-    </div>
-  }
-
+  const rewardPreview=finished&&!sandbox&&status==='victory'?gameReducer(gameState,stage.bossChallenge?{type:'boss/clear',payload:{aspect:chapter.aspect,difficulty:stage.stage,seed:rewardSeed}}:{type:'campaign/clear-stage',payload:{stage:stage.stage,chapter:chapter.number,teamIds,seed:rewardSeed}}):null
+  const drops=rewardPreview?.equipment.instances.filter(i=>!gameState.equipment?.instances.some(old=>old.id===i.id))??[]
+  const materialRewards=rewardPreview?Object.keys(rewardPreview.resources).filter(key=>rewardPreview.resources[key]>gameState.resources[key]&&getResource(key)):[]
   return <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
     <Paper as="header" tone="ornate" className="battle-preview__header">
       <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button><div><Badge>{sandbox ? '5-enemy sandbox' : stage.bossChallenge?'Boss challenge':'Prototype campaign'}</Badge><Badge>{finished ? status : paused ? 'Paused' : 'Auto battle'}</Badge></div></div>
@@ -262,6 +251,16 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
       <div className="battlefield"><img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+' battlefield'} onLoad={event=>setRatio(event.currentTarget.naturalHeight/event.currentTarget.naturalWidth)}/>{units.map(unit => <BattleUnit key={unit.id} unit={unit} units={units} frame={frame} progress={progress} ratio={ratio} reducedMotion={reducedMotion}/>)}{frame?.travels.map((travel,index) => <BattleProjectile key={index} travel={travel} units={units} progress={progress} ratio={ratio}/>)}{cutIn&&<UltimateCutIn key={cutIn.key} cutIn={cutIn} reducedMotion={reducedMotion}/>}</div>
       <BattleRosterRail units={units} side="enemy" actorId={frame?.skill?.sourceId}/>
     </div>
+    <Modal isOpen={showResults&&finished} onClose={()=>setShowResults(false)} title="Battle results" size="wide" layerClassName="battle-results-layer"><Paper tone="raised" className="battle-result">
+        <span className="battle-result__crest">{status==="victory"? <Sprite name="interface_rewards:chest_ornate" size={90}/>:<Shield size={30}/>}</span>
+        <span className="building-eyebrow">{stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}</span>
+        <h2 className="font-accent">{{victory:'Victory',defeat:'Defeat',draw:'Draw',timeout:'Action limit reached'}[status]}</h2>
+        <p>Wave {waveIndex+1} / {session.waves.length} · Combat results</p>
+        <div className="battle-result__stats"><div><strong>{format(summary.damage)}</strong><small>Damage dealt</small></div><div><strong>{format(summary.healing)}</strong><small>Health restored</small></div><div><strong>{summary.reactions}</strong><small>Reactions triggered</small></div></div>
+        <div className="battle-result__breakdown"><h3>Hero contribution</h3>{summary.contributions.map(row => <div key={row.id}><span>{row.name}</span><strong>{format(row.damage)} damage · {format(row.healing)} healing · {format(row.shielding)} shield</strong></div>)}</div>
+        {rewardPreview&&<div className="battle-result__breakdown"><h3>Rewards</h3>{rewardPreview===gameState&&<p>No rewards available.</p>}<section className="battle-result__item-grid">{materialRewards.map(key=><ItemSlot key={key} item={{...getResource(key),amount:rewardPreview.resources[key]-gameState.resources[key],ownedAmount:gameState.resources[key]}}/>)}{drops.map(item=><ItemSlot key={item.id} item={{name:equipmentById[item.definitionId].name,sprite:equipmentById[item.definitionId].spriteId,category:'equipment',rarity:item.rarity,tier:equipmentRarityOrder.indexOf(item.rarity)+1,amount:1,description:'Level '+item.itemLevel+' · '+equipmentById[item.definitionId].slot}}/>)}</section></div>}
+        <div className="battle-result__actions"><Button variant="quiet" onClick={()=>setShowResults(false)}>Back to battlefield</Button>{status === 'victory' && !sandbox ? <><Button onClick={()=>onClear(rewardSeed)}>{stage.bossChallenge?'Finish challenge':'Confirm stage clear'}</Button>{canNext&&<Button onClick={()=>onClear(rewardSeed,true)}>Confirm and next stage</Button>}</>:<Button onClick={onExit}>Return</Button>}</div>
+      </Paper></Modal>
     <Paper as="footer" tone="ornate" className="battle-preview__footer">
       <div className="battle-preview__action-log"><div><span className="building-eyebrow">ACTION {displayedActionCount} · WAVE {waveIndex+1}</span><p>{finished ? 'Battle ended · '+status : actionText}</p></div><Button disabled={!finished} onClick={() => setShowResults(true)}>Battle results</Button></div>
       <p className="building-note">Prototype creatures use canonical enemy base stats and skills. Enemy priority, encounter tuning and stage rewards are not final.</p>
@@ -278,7 +277,7 @@ export default function BattlePreview(props) {
   }, [])
   useEffect(() => {
     const close = event => {
-      if (event.key === 'Escape') { event.stopImmediatePropagation(); onExit() }
+      if (event.key === 'Escape' && !document.querySelector('.battle-results-layer')) { event.stopImmediatePropagation(); onExit() }
     }
     window.addEventListener('keydown', close, true)
     return () => window.removeEventListener('keydown', close, true)
