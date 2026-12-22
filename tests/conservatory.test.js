@@ -19,3 +19,11 @@ test('garden growth uses effective workspace productivity and survives save',()=
  assert.equal(sold.resources.aether,harvested.resources.aether+72)
  assert.equal(sold.garden.stock.moonleaf,0)
 })
+
+test('settled crop growth is preserved when a workspace changes',()=>{
+ let s=createInitialGameState(0)
+ s=reduceGarden(s,{type:'garden/plant',payload:{plotId:1,plantId:'moonleaf'}},0)
+ const settled=accrueGarden(s,10000)
+ s={...s,garden:settled,sanctuary:{...s.sanctuary,buildings:s.sanctuary.buildings.map(b=>b.buildingId==='conservatory'?{...b,workspaces:[]}:b)}}
+ assert.equal(accrueGarden(s,20000).plots[0].progress,settled.plots[0].progress+10000)
+})
