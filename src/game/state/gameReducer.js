@@ -470,10 +470,13 @@ function reduceGameState(state, action) {
 function gameReducer(state, action) {
  const now=getTimestamp(state.playground.clockOffsetMs)
  const replacing=['game/replace','game/reset','playground/load-scenario'].includes(action.type)
- if(!replacing)state=regenerateEnergy(state,now)
- if(action.type==='energy/tick')return state
+ if(action.type==='energy/tick')return regenerateEnergy(state,now)
+ const original=state
+ if(action.type==='expedition/dispatch')state=regenerateEnergy(state,now)
  let next=reduceGameState(state,action)
- if(next===state)return state
+ if(next===state)return original
+ if(action.type==='playground/advance-time')next=regenerateEnergy(next,getTimestamp(next.playground.clockOffsetMs))
+ if(!replacing&&state.resources.expeditionEnergy>=state.resources.expeditionEnergyCap&&next.resources.expeditionEnergy<next.resources.expeditionEnergyCap)next={...next,energyUpdatedAt:now}
  next=recordQuestProgress(state,next,action,getTimestamp(state.playground.clockOffsetMs))
  if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type)&&next.forgeProduction===state.forgeProduction&&forgeDustRate(next)!==forgeDustRate(state))next={...next,forgeProduction:accruedForgeDust(state,getTimestamp(state.playground.clockOffsetMs))}
  if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type))next=settlePassiveChanges(state,next,getTimestamp(state.playground.clockOffsetMs))
