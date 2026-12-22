@@ -1,4 +1,5 @@
 import {grantBossVictory} from '../data/bossChallenges.js'
+import {buildingAccess} from '../data/buildingWorkspaces.js'
 import {buildingUpgradeCost} from '../data/prototypeEconomy.js'
 import { accruedForgeDust,collectForgeDust,forgeDustRate } from '../data/forgeProduction.js'
 import { reduceEquipment, grantEquipmentRewards } from '../data/equipment.js'
@@ -27,7 +28,7 @@ import { demoHarbourActivities } from '../../playground/data/demoHarbourActiviti
 import { demoAlchemyData } from '../../playground/data/demoAlchemyData.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { resources } from '../../data/resources.js'
-import { playgroundReducer } from './playgroundTools.js'
+import { playgroundReducer, createPlaygroundScenario } from './playgroundTools.js'
 import { getTimestamp } from '../../utility/time.js'
 import { createInitialGameState } from './initialGameState.js'
 
@@ -39,6 +40,11 @@ function reduceGameState(state, action) {
   if (action.type?.startsWith('equipment/') || action.type==='playground/grant-equipment') return reduceEquipment(state,action)
   if (typeof action.type === 'string' && action.type.startsWith('playground/')) return playgroundReducer(state, action)
   switch (action.type) {
+    case 'sanctuary/unlock-building': {
+      const id=action.payload
+      if(!buildingAccess(state,id).eligible)return state
+      return {...state,sanctuary:{...state.sanctuary,unlockedBuildingIds:[...new Set([...(state.sanctuary.unlockedBuildingIds??[]),id])]}}
+    }
     case 'boss/clear': return grantBossVictory(state,{...action.payload,now:getTimestamp(state.playground.clockOffsetMs)})
     case 'sanctuary/upgrade-forge': {
       const building=state.sanctuary.buildings.find(b=>b.buildingId==='forge'),cost=buildingUpgradeCost(building?.level)
@@ -50,7 +56,7 @@ function reduceGameState(state, action) {
       return action.payload
 
     case 'game/reset':
-      return createInitialGameState()
+      return createPlaygroundScenario('fresh')
 
     case 'profile/update': {
       if (!action.payload || typeof action.payload !== 'object' || Array.isArray(action.payload)) return state
@@ -112,7 +118,7 @@ function reduceGameState(state, action) {
     case 'hero/use-experience': {
       const { heroId, resource } = action.payload ?? {}
       const item = resources.find(entry => entry.resourceKey === resource && entry.xp > 0)
-      if (!item || !state.heroes.ownedHeroIds.includes(heroId) || state.resources[resource] < 1 || state.heroes.levels[heroId] >= 100) return state
+      if (!item || !state.heroes.ownedHeroIds.includes(heroId) || (state.resources[resource]??0) < 1 || state.heroes.levels[heroId] >= progression.levelCap) return state
       const level = state.heroes.levels[heroId] ?? 1
       const breakthroughs = state.heroes.upgradePreviews?.[heroId]?.breakthroughs ?? 0
       if (level >= Math.min(progression.levelCap,(breakthroughs+1)*10)) return state
