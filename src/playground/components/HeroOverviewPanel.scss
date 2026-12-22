@@ -566,3 +566,12 @@
 .hero-overview-screen { background-color: #101b29; background-image: repeating-linear-gradient(135deg, transparent 0 42px, #ffffff09 42px 43px), radial-gradient(ellipse at 12% 18%, var(--hero-aspect-soft), transparent 60%), linear-gradient(120deg, #101b29b8, #101b29f5 72%), var(--hero-background, none); background-size: auto, cover, cover, cover; background-position: center; background-repeat: repeat, no-repeat, no-repeat, no-repeat; border: 1px solid color-mix(in srgb, var(--hero-aspect) 40%, transparent); }
 
 .hero-overview-skill { align-items: start; }
+
+.hero-overview-screen{background:linear-gradient(145deg,#172735,#101b29);border:1px solid color-mix(in srgb,var(--hero-aspect) 40%,transparent);gap:14px;}
+.hero-overview-portrait{background:var(--hero-background) center/cover no-repeat;}
+.hero-overview-identity{background:#15232f;}
+.hero-overview-aspect,.hero-overview-attribute{display:inline-flex;align-items:center;gap:5px;border:1px solid color-mix(in srgb,var(--hero-aspect) 50%,transparent);border-radius:8px;padding:4px 8px;font-size:11px;}
+.hero-overview-stat{grid-template-columns:34px minmax(0,1fr);}
+.hero-overview-stat small{white-space:normal;font-size:10px;}
+.hero-overview-secondary-stats .hero-overview-stat small{font-size:10px;}
+.hero-overview-stat:has(em){border-color:var(--hero-aspect);}
