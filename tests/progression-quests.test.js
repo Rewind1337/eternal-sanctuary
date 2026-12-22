@@ -29,3 +29,19 @@ test('unlocking features cannot replace active objectives or duplicate milestone
  assert.equal(claimQuest(claimed,reward.id,now),claimed)
  assert.equal(achievementGoal('wins',100)>achievementGoal('wins',99),true)
 })
+
+test('malformed objective snapshots cannot grant free completion rewards',()=>{
+ const s=createPlaygroundScenario('fresh',now)
+ s.quests.daily={key:Math.floor(now/86400000),counts:{},claimed:[],objectives:[]}
+ assert.equal(questRows(s,'daily',now).length,5)
+ assert.equal(completionRewards(s,'daily',now).some(r=>r.ready),false)
+ assert.equal(claimQuest(s,'daily:reward-5',now),s)
+})
+test('daily reset at UTC midnight preserves weekly progress until Monday',()=>{
+ const sunday=Date.UTC(2026,11,27,23,59)
+ const s=createPlaygroundScenario('fresh',sunday)
+ const next=recordQuestProgress(s,{...s},{type:'campaign/clear-stage'},sunday)
+ assert.equal(questRows(next,'daily',sunday)[0].progress,1)
+ assert.equal(questRows(next,'daily',sunday+60000)[0].progress,0)
+ assert.equal(questRows(next,'weekly',sunday+60000)[0].progress,0)
+})
