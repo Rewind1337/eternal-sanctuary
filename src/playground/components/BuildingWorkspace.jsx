@@ -51,7 +51,7 @@ import BattlePreview from './BattlePreview.jsx'
 import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastContext.js'
-import { resolveExpeditionRewardPreview } from '../../game/data/rewardPolicies.js'
+import { expeditionDefinition, normalizeExpeditionPackage } from '../../game/data/expeditionRewards.js'
 import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import HeroOverviewPanel from './HeroOverviewPanel.jsx'
@@ -682,7 +682,7 @@ function Harbour({ tab, tutorialActive=false }) {
   const activeTeam = activeTeamIds.filter(id => id && gameState.heroes.ownedHeroIds.includes(id))
   const [selectedExpeditionId, setSelectedExpeditionId] = useState(demoHarbourActivities.expeditions[0].id)
   const [assignedHeroes, setAssignedHeroes] = useState(() => ['tessa', 'corin'].filter(id => gameState.heroes.ownedHeroIds.includes(id) && !(gameState.expeditions ?? []).some(item=>item.heroIds.includes(id)) && !gameState.sanctuary.buildings.some(b=>b.workspaces.some(w=>w.assignedHeroId===id))))
-  const activeExpeditions = (gameState.expeditions ?? []).map(item=>({...demoHarbourActivities.expeditions.find(def=>def.id===item.expeditionId),...item}))
+  const activeExpeditions = (gameState.expeditions ?? []).map(item=>({...expeditionDefinition(item.expeditionId),...item}))
   const busyExpeditionHeroes = new Set(activeExpeditions.flatMap(item=>item.heroIds))
   const workforceHeroes = new Set(gameState.sanctuary.buildings.flatMap(b=>b.workspaces.map(w=>w.assignedHeroId)))
   const [tower, setTower] = useState('Verdant')
@@ -712,9 +712,10 @@ function Harbour({ tab, tutorialActive=false }) {
 
   function dispatchExpedition() {
     const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId)
-    if (!expedition || !assignedHeroes.length) return
+    if (!expedition || assignedHeroes.length<expedition.minHeroes || assignedHeroes.length>expedition.maxHeroes) return
     const heroIds = assignedHeroes.filter(id=>!busyExpeditionHeroes.has(id) && !workforceHeroes.has(id) && gameState.heroes.ownedHeroIds.includes(id))
     if (!heroIds.length || heroIds.length!==assignedHeroes.length) return
+    if(heroIds.length<expedition.minHeroes || heroIds.length>expedition.maxHeroes || gameState.resources.expeditionEnergy<1)return
     dispatch({type:'expedition/dispatch',payload:{expeditionId:expedition.id,heroIds,now:readNow()}})
     setAssignedHeroes([])
     addToast({ title: 'Expedition dispatched', description: expedition.name + ' departed with ' + heroIds.length + ' hero(es). Return time saved.' })
@@ -723,7 +724,7 @@ function Harbour({ tab, tutorialActive=false }) {
   function claimExpedition(expedition) {
     if (now < expedition.readyAt) return
     dispatch({type:'expedition/claim-preview',payload:{id:expedition.id,now:readNow()}})
-    setRewardReveal({name:expedition.name,rewards:resolveExpeditionRewardPreview(expedition),note:expedition.rewardPreview})
+    setRewardReveal({name:expedition.name,rewards:normalizeExpeditionPackage(expeditionDefinition(expedition.expeditionId),expedition.rewardPackage),note:expedition.rewardPreview})
   }
 
   if(tab==='Boss Challenges'){
@@ -739,25 +740,25 @@ function Harbour({ tab, tutorialActive=false }) {
     const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId) ?? demoHarbourActivities.expeditions[0]
     return (
       <div className="building-stack expedition-board environment-scene" style={environmentStyle("activity/harbour-expedition-chart")}>
-        <SectionHeading title="Expedition board" detail="Choose a destination and assign up to five heroes. Durations and rewards are sample values." />
+        <SectionHeading title="Expedition board" detail="Choose a reward package and duration. Every dispatch costs 1 Energy." />
         <div className="expedition-board__layout"><div className="expedition-list">{demoHarbourActivities.expeditions.map(item => (
           <button type="button" className={selectedExpeditionId === item.id ? 'expedition-choice is-selected' : 'expedition-choice'} key={item.id} onClick={() => setSelectedExpeditionId(item.id)}>
-            <span className="building-eyebrow">{item.durationSeconds}s SAMPLE</span><strong>{item.name}</strong><small>{item.description}</small><RewardItems rewards={item.rewards} note={item.rewardPreview} compact/>
+            <span className="building-eyebrow">{item.durationSeconds/60} min</span><strong>{item.name}</strong><small>{item.description}</small><RewardItems rewards={item.rewards} note={item.rewardPreview} compact/>
           </button>
         ))}</div>
         <Paper tone="ornate" className="expedition-assignment">
-          <SectionHeading title="Assign expedition team" detail={assignedHeroes.length + ' / 5 selected'} />
+          <SectionHeading title="Assign expedition team" detail={assignedHeroes.length + ' / '+expedition.maxHeroes+' selected · minimum '+expedition.minHeroes} />
           <div className="expedition-hero-list">{ownedHeroes.map(hero => (
             <label key={hero.id} className="expedition-hero-option">
-              <input type="checkbox" checked={assignedHeroes.includes(hero.id)} onChange={() => toggleAssignedHero(hero.id)} disabled={busyExpeditionHeroes.has(hero.id) || workforceHeroes.has(hero.id) || (!assignedHeroes.includes(hero.id) && assignedHeroes.length >= 5)} />
+              <input type="checkbox" checked={assignedHeroes.includes(hero.id)} onChange={() => toggleAssignedHero(hero.id)} disabled={busyExpeditionHeroes.has(hero.id) || workforceHeroes.has(hero.id) || (!assignedHeroes.includes(hero.id) && assignedHeroes.length >= expedition.maxHeroes)} />
               <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '/' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '_portrait'} size="100%" /></span>
               <span><strong>{hero.name}</strong><small>{busyExpeditionHeroes.has(hero.id) ? "On expedition" : workforceHeroes.has(hero.id) ? "Assigned to workforce" : hero.aspect + " · " + hero.rank + " Rank"}</small></span>
             </label>
           ))}</div>
-          <div className="expedition-selected-summary"><span><strong>{expedition.name}</strong><small>{expedition.durationSeconds}s example duration · {expedition.rewardPreview}</small></span><Button disabled={!assignedHeroes.length || assignedHeroes.some(id=>busyExpeditionHeroes.has(id)||workforceHeroes.has(id))} onClick={dispatchExpedition}>Dispatch {assignedHeroes.length} hero(es)</Button></div>
+          <div className="expedition-selected-summary"><span><strong>{expedition.name}</strong><small>{expedition.durationSeconds/60} minutes · 1 Energy · {expedition.rewardPreview}</small></span><Button disabled={gameState.resources.expeditionEnergy<1 || assignedHeroes.length<expedition.minHeroes || assignedHeroes.length>expedition.maxHeroes || assignedHeroes.some(id=>busyExpeditionHeroes.has(id)||workforceHeroes.has(id))} onClick={dispatchExpedition}>Dispatch {assignedHeroes.length} hero(es)</Button></div>
         </Paper></div>
         <SectionHeading title="Active expeditions" detail="Claim each return when its saved countdown finishes. Timers continue while away." />
-        {rewardReveal && <Modal isOpen onClose={()=>setRewardReveal(null)} title="Expedition returned" eyebrow="HARBOUR" accent="var(--building-harbour)" size="compact"><div className="expedition-reward-reveal"><Sprite name="interface_rewards:chest_silver" size={146}/><h3 className="font-accent">{rewardReveal.name}</h3><SectionHeading title="Guaranteed rewards"/><RewardItems rewards={rewardReveal.rewards.guaranteed} note={rewardReveal.note}/><SectionHeading title="Bonus materials"/>{rewardReveal.rewards.configured ? rewardReveal.rewards.bonus.length ? <RewardItems rewards={rewardReveal.rewards.bonus}/> : <p>No bonus this expedition.</p> : <p className="building-note">One shared bonus roll per expedition. Chance and material amounts are not yet authored.</p>}<p className="building-note">Reward illustration only. Final quantities and resource delivery are not connected.</p><Button onClick={()=>setRewardReveal(null)}>Continue</Button></div></Modal>}
+        {rewardReveal && <Modal isOpen onClose={()=>setRewardReveal(null)} title="Expedition returned" eyebrow="HARBOUR" accent="var(--building-harbour)" size="compact"><div className="expedition-reward-reveal"><Sprite name="interface_rewards:chest_silver" size={146}/><h3 className="font-accent">{rewardReveal.name}</h3><SectionHeading title="Guaranteed rewards"/><RewardItems rewards={rewardReveal.rewards.guaranteed} note={rewardReveal.note}/><SectionHeading title="Bonus materials"/>{rewardReveal.rewards.configured ? rewardReveal.rewards.bonus.length ? <RewardItems rewards={rewardReveal.rewards.bonus}/> : <p>No bonus this expedition.</p> : <p className="building-note">One shared bonus roll per expedition. Chance and material amounts are not yet authored.</p>}<Button onClick={()=>setRewardReveal(null)}>Continue</Button></div></Modal>}
         {activeExpeditions.length ? activeExpeditions.map(item => {
           const ready = now >= item.readyAt
           return <Paper tone="soft" className="active-activity-row" key={item.id}>
