@@ -600,3 +600,15 @@ test('all five avatar borders can be preview-equipped, saved and removed; invali
   assert.equal(normalizeGameState({profile:{avatarBorder:'other'}}).profile.avatarBorder,null)
   assert.equal(normalizeGameState({profile:{avatar:'moon'}}).profile.avatarBorder,null)
 })
+
+ test('simulation reward policy does not mutate live defaults or input state', () => {
+  const initial=createInitialGameState()
+  const action={type:'campaign/clear-stage',payload:{chapter:1,stage:1,seed:123}}
+  const snapshot=structuredClone(initial)
+  const live=gameReducer(initial,action)
+  const experimental=gameReducer(initial,action,{repeatRewardMultiplier:0.20,firstDropChance:0.20,repeatDropChance:0.10,namedChance:0.10})
+  assert.deepEqual(initial,snapshot)
+  assert.deepEqual(gameReducer(initial,action).resources,live.resources)
+  assert.ok(experimental.resources.aether<=live.resources.aether)
+  assert.notEqual(live,initial)
+ })
