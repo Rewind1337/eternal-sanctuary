@@ -12,7 +12,8 @@ export function featureAccess(state,building,tab) {
  if(state.playground?.scenario==='demo')return {unlocked:true,reason:''}
  const access=buildingAccess(state,building)
  if(!access.unlocked)return {unlocked:false,reason:access.reason||'Unlock building first'}
- const rule=featureUnlockRules[building]?.[tab]
+ const rules=featureUnlockRules[building]
+ const rule=rules&&Object.hasOwn(rules,tab)?rules[tab]:undefined
  if(!rule)return {unlocked:true,reason:''}
  if(rule==='future')return {unlocked:false,reason:'Future content'}
  if(rule==='tutorial')return state.mailbox?.claimedMessageIds?.includes('keepers-gift')?{unlocked:true,reason:''}:{unlocked:false,reason:'Complete the tutorial'}
@@ -39,7 +40,7 @@ const actionFeatures={
  'production/alchemy':['alchemical-laboratory','Production'],
 }
 export function actionFeatureAllowed(state,action){
- let feature=actionFeatures[action.type]
+ let feature=Object.hasOwn(actionFeatures,action.type)?actionFeatures[action.type]:undefined
  if(action.type==='sanctuary/assign-hero')feature=[action.payload?.buildingId,'Workspaces']
  if(['hero/purchase-upgrade','hero/preview-upgrade'].includes(action.type)&&['basicSkillUpgrades','ultimateSkillUpgrades'].includes(action.payload?.track))feature=['hero-hall','Skills']
  return !feature||featureAccess(state,...feature).unlocked
