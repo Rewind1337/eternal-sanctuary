@@ -1253,3 +1253,17 @@ the old rate before changing staffing or production focus.
 
 Only actual quantities and rates already implemented remain authoritative
 until this proposal is accepted; no new balance changes were made here.
+
+### Summoning artwork direction (2026-12-22)
+
+The Introduction and Permanent banners will share one simplified cel-shaded
+2:1 hero ensemble illustration (five original S-rank heroes as focal figures,
+with smaller A-rank supporting heroes). The labels, guarantees, buttons,
+pity and border are rendered by the interface rather than baked into artwork.
+The proposed supporting cast is Moss, Rook, Vexa, Dorian and Eira; actual
+canonical hero art is the identity reference. This illustration does not
+change hero selection or rates. A first Special banner is planned, without
+an expiration in the prototype; its featured roster, rates, pity, currency
+and event artwork remain open for questionnaire approval. Existing Special
+Summoning Scroll and Starseals assets can be reused. See prompting.txt
+entries 269–270. No new images or summon mechanics in this documentation pass.

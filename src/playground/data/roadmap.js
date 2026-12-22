@@ -1790,6 +1790,46 @@ export const roadmapSections = [
         "id": "responsive-qa",
         "label": "Normal zoom, ultrawide, keyboard and reduced-motion testing",
         "done": false
+      },
+      {
+        "id": "enemy-skill-prompts",
+        "label": "Audit and write 45 enemy Basic/Ultimate/Boss passive prompts; five 3x3 Aspect atlases",
+        "done": true
+      },
+      {
+        "id": "enemy-ability-icons",
+        "label": "Generate, crop and import 45 canonical enemy ability icons; shared presentation in Bestiary, campaign, Boss details and Combat Lab",
+        "done": false
+      },
+      {
+        "id": "shared-banner-redesign-prompt",
+        "label": "Prepare shared Introduction/Permanent simplified ensemble and Special banner master prompts",
+        "done": true
+      },
+      {
+        "id": "shared-banner-redesign",
+        "label": "Replace Introduction/Permanent image with shared cel-shaded ensemble of S-rank heroes and smaller A-rank heroes",
+        "done": false
+      },
+      {
+        "id": "special-banner-design",
+        "label": "Approve first limited banner cast, odds, guarantee, duration and spending; finish individual prompt (no prototype expiry)",
+        "done": false
+      },
+      {
+        "id": "special-banner-integration",
+        "label": "Special banner artwork and data-driven summoning UI; connect existing Special Scroll currency and approved mechanics",
+        "done": false
+      },
+      {
+        "id": "utility-status-art",
+        "label": "Resolve three live status icon fallbacks; optional four-icon status and passive sheet",
+        "done": false
+      },
+      {
+        "id": "art-usage-qa",
+        "label": "Actual asset use and responsive QA of combat poses, VFX, environments, Boss HUD and banner crops",
+        "done": false
       }
     ]
   },

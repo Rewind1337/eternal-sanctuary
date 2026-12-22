@@ -238,3 +238,32 @@ Full local suite: 146 tests, 134 pass, 12 baseline failures also reproduced befo
 - [x] Generate and register Starseals (formerly Aethermarks): distinct cosmic icon, 256×256 transparent WebP.
 - [ ] Implement premium currency acquisition and spending once approved.
 - [ ] Review the proposed workforce production revision in game-design.md before implementing those outputs and caps.
+
+## Sprite and summoning backlog — 2026-12-22
+
+- [x] Audit the 802 bundled images on main against current enemy, equipment,
+  resource, combat and summon presentations; separate implementation from art.
+- [x] Write the five 3x3 enemy ability atlas prompts (45 individual icons,
+  25 Basic / 15 Ultimate / 5 Boss passive), the shared banner replacement
+  and optional status/passive prompts in [prompting.txt](prompting.txt).
+- [ ] Generate and integrate the 45 enemy ability icons with reusable skill
+  presentation in Bestiary, campaign, Boss details and Combat Lab; test paths.
+- [ ] Replace the Introduction/Permanent image with a shared simplified
+  cel-shaded hero ensemble (five S-rank focal characters, five smaller
+  proposed A-rank supporting characters). Keep UI text and frames separate.
+- [ ] Share data-driven art and controls across banners; correct permanent
+  display of introductory milestones; keep current summon rules intact.
+- [ ] Finalize special banner cast, odds, currency, guarantee and carryover;
+  then complete its individual artwork prompt and implementation. No
+  expiration in the prototype.
+- [ ] Resolve the three new status icon fallbacks with existing stat icons
+  first; optionally generate the compact four-icon utility sheet.
+- [ ] Verify asset coverage and actual usage, plus browser visual QA:
+  poses, VFX, Boss HUD, environments, reward art, responsive banners.
+- [ ] Wire already-generated workforce, economy, special scroll, Starseals,
+  and companion/branding assets when the associated systems are ready.
+- [ ] Review future artwork only when new mechanics require it, rather than
+  generating duplicate assets.
+
+See [sprite-audit.md](sprite-audit.md) for counts, reuse candidates and
+deferred work. No images generated in this pass.

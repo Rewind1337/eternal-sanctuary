@@ -121,8 +121,8 @@ sprite-only alpha, scenery and crop restrictions do not apply.
 
 Status: GENERATED and exported (2026-12-22). All 18 backgrounds are delivered
 as individual opaque 1024x512 PNGs, each derived from a 1774x887 source.
-Repository import, conversion to runtime WebP if needed, asset catalogue
-registration and live UI visual QA remain pending. Do not regenerate.
+Repository import, runtime WebP conversion and catalogue registration are complete;
+live UI visual QA remains pending. Do not regenerate.
 These are separate wide background images, not transparent sprites. Use a 2:1
 landscape composition (1024x512 final export). Leave useful negative space for UI overlays.
 No text, labels, characters in the foreground or interface-like symbols.
@@ -807,7 +807,7 @@ Additional resources to define before generating (not counted above):
 
 Do not regenerate existing heroes, skills, status icons, breakthrough stars,
 Aspect icons, resource icons, town panorama, battlefield backgrounds,
-hero-preview backgrounds, existing banner artwork, basic combat pose sheets,
+hero-preview backgrounds, existing banner artwork (except the explicitly requested replacement at 269), basic combat pose sheets,
 companion sheets, reusable combat effects, fragment layers or the Aspect
 advantage diagrams. No new generic UI art.
 
@@ -1275,7 +1275,7 @@ Master prompt routing: 01–08 Activity Environment; 09–18 Building Interior;
 57–96 Ultimate + Defeat Combat Sheet; 118–127 Regular
 Enemy Optional Ultimate + Defeat. Append Global Negative Prompt to each.
 Existing assets are reused for prototype Boss challenges, quests, reward chests,
-fragment overlays and production. No additional mandatory art is identified.
+fragment overlays and production. See section 11 for the current missing enemy abilities and banner redesign.
 Optional victory poses, further gear beyond the 54-item roster and new modes remain deferred.
 
 Revised generation audit (2026-12-22): all 18 environment backgrounds
@@ -1395,3 +1395,246 @@ Apply Global Artwork Master and Global Negative Prompt. Bold dark contours,
 cel shading, transparent outside the silhouette. One centered square icon
 with safe margins, exported as 256x256 transparent WebP at
 src/assets/resources/starseal.webp. Artwork generated 2026-12-22.
+
+
+===================================================================
+11. CURRENT MISSING ART — 2026-12-22 (PLANNING ONLY; DO NOT GENERATE)
+===================================================================
+
+ENEMY ABILITY ICON MASTER STYLESHEET — 224–268
+Create one 3x3 atlas per Aspect, final cells 256x256 px, final atlas 768x768.
+Prefer a 1536x1536 source if supported, then crop nine exact cells and resize
+to 256x256 WebP with real alpha. Match the existing round hero skill icons
+(e.g. vaela-worldroot-awakening.webp): compact dark round medallion, strong
+Aspect-coloured rim, one or two hard-edged cel shadows, simplified bold
+linework and one readable action motif per icon. Each circle centred with
+equal transparent margins; no overlap, no grid, no writing. The medallion is
+intentional artwork; the global prohibition on unrelated UI frames still applies.
+Basic icons show one contained action; Ultimate icons show a more expansive,
+distinct silhouette; passives show a static defensive/conditional motif, not
+an attack. Match each enemy reference design and the actual skill mechanic.
+Aspect rims: Verdant green; Tidal aqua; Machine muted bronze/brown-grey; Hollow
+violet; Radiant gold. A physical damage skill can still have its enemy Aspect
+rim; its central motif must read as physical. No fabricated effects or new skills.
+Append Global Negative Prompt, with the explicit circular medallion exception.
+Each grid: regular #1 basic, regular #2 basic, elite #1 basic / ultimate,
+elite #2 basic / ultimate, boss basic / ultimate / passive in row-major order.
+Five sheets, 45 icons; no Regular Ultimate icons.
+
+VERDANT — 3x3 atlas, row-major ordering
+
+224. Mossmunch — Moss Gnaw (basic).
+    Round moss-covered jaws biting a compact thorny green sprout; one clear bite silhouette.
+    Export skills/enemies/verdant/mossmunch-moss-gnaw.webp.
+225. Thornsnout — Bristle Charge (basic).
+    Low thorny boar snout with forward thrusting bristles and a short earthy impact swoosh.
+    Export skills/enemies/verdant/thornsnout-bristle-charge.webp.
+226. Briar Maw — Thornbite (basic).
+    Carnivorous thorn-lined plant jaws closing around a thorn-covered vine.
+    Export skills/enemies/verdant/briar-maw-thornbite.webp.
+227. Briar Maw — Pitcher Devour (ultimate).
+    Large open pitcher maw swallowing a small green energy wisp; restorative green glow returns to the plant.
+    Export skills/enemies/verdant/briar-maw-pitcher-devour.webp.
+228. Rootcoil — Vine Lash (basic).
+    A single taut thorned vine whipping diagonally with a pointed tip.
+    Export skills/enemies/verdant/rootcoil-vine-lash.webp.
+229. Rootcoil — Coiling Sweep (ultimate).
+    A broad circular sweep of intertwined coils and thorny roots, three distinct curved sweep trails.
+    Export skills/enemies/verdant/rootcoil-coiling-sweep.webp.
+230. The Elder Wildwood — Ancient Rootstrike (basic).
+    A massive ancient branch-root striking and splitting the earth, smaller roots branching sideways.
+    Export skills/enemies/verdant/elder-wildwood-ancient-rootstrike.webp.
+231. The Elder Wildwood — The Forest Reclaims (ultimate).
+    A towering root network erupting across the ground, broad emerald canopy above and thick spreading roots below.
+    Export skills/enemies/verdant/elder-wildwood-the-forest-reclaims.webp.
+232. The Elder Wildwood — Ancient Canopy (passive).
+    Ancient tree trunk surrounded by a protective layered leaf canopy and subtle shield arc.
+    Export skills/enemies/verdant/elder-wildwood-ancient-canopy.webp.
+
+TIDAL — 3x3 atlas, row-major ordering
+
+233. Foamclaw — Shell Pinch (basic).
+    Crab pincer snapping shut beside a compact curved shell guard.
+    Export skills/enemies/tidal/foamclaw-shell-pinch.webp.
+234. Riptide Skimmer — Foam Dart (basic).
+    A concentrated pointed aqua foam dart with a short white bubble trail.
+    Export skills/enemies/tidal/riptide-skimmer-foam-dart.webp.
+235. Reefbreaker — Coral Crush (basic).
+    A heavy coral-armoured claw crushing a rock beneath a curved coral shell guard.
+    Export skills/enemies/tidal/reefbreaker-coral-crush.webp.
+236. Reefbreaker — Reef Shatter (ultimate).
+    A massive reef plate shattering outward into sweeping teal water and coral fragments.
+    Export skills/enemies/tidal/reefbreaker-reef-shatter.webp.
+237. Abyssfang — Lure Snap (basic).
+    A curved abyssal fang closing on a cyan luminous lure, a single sharp snap.
+    Export skills/enemies/tidal/abyssfang-lure-snap.webp.
+238. Abyssfang — Abyssal Current (ultimate).
+    Three distinct curved cyan currents linked by flowing arcs, from large to small.
+    Export skills/enemies/tidal/abyssfang-abyssal-current.webp.
+239. The Tidevault Kraken — Twin Tentacle Lash (basic).
+    Two distinct kraken tentacles lashing outward, foamy water at each striking tip.
+    Export skills/enemies/tidal/tidevault-kraken-twin-tentacle-lash.webp.
+240. The Tidevault Kraken — Tidevault Deluge (ultimate).
+    A vast teal wave curling outward above a dark kraken silhouette, wide rather than a single strike.
+    Export skills/enemies/tidal/tidevault-kraken-tidevault-deluge.webp.
+241. The Tidevault Kraken — Deepwater Pressure (passive).
+    A compact deep-sea spiral vortex squeezing inward around one bright aqua droplet.
+    Export skills/enemies/tidal/tidevault-kraken-deepwater-pressure.webp.
+
+MACHINE — 3x3 atlas, row-major ordering
+
+242. Rivet Skitter — Rivet Jab (basic).
+    A small pointed metal rivet piston thrust diagonally, compact silver and copper silhouette.
+    Export skills/enemies/machine/rivet-skitter-rivet-jab.webp.
+243. Gyro Sentry — Gyro Bolt (basic).
+    A rotating bronze gyroscope with one focused luminous bolt shooting from its centre.
+    Export skills/enemies/machine/gyro-sentry-gyro-bolt.webp.
+244. Piston Ram — Hydraulic Ram (basic).
+    A heavy mechanical ram head and extending hydraulic piston, strong horizontal thrust.
+    Export skills/enemies/machine/piston-ram-hydraulic-ram.webp.
+245. Piston Ram — Pressure Crash (ultimate).
+    A large piston slamming a metal surface; concentric mechanical pressure waves and copper fragments.
+    Export skills/enemies/machine/piston-ram-pressure-crash.webp.
+246. Crucible Strider — Furnace Bolt (basic).
+    A round furnace nozzle launching one orange-hot compact metal-energy bolt.
+    Export skills/enemies/machine/crucible-strider-furnace-bolt.webp.
+247. Crucible Strider — Crucible Vent (ultimate).
+    An opened crucible releasing a broad ring of steam around a protective metal shell.
+    Export skills/enemies/machine/crucible-strider-crucible-vent.webp.
+248. The Iron Foundry — Foundry Ram (basic).
+    A massive foundry ram with heavy plated tip and charged bronze mechanism.
+    Export skills/enemies/machine/iron-foundry-foundry-ram.webp.
+249. The Iron Foundry — Pressure Vent (ultimate).
+    A set of giant bronze vents ejecting a radial cloud of steam and compressed energy.
+    Export skills/enemies/machine/iron-foundry-pressure-vent.webp.
+250. The Iron Foundry — Heavy Plating (passive).
+    Three thick overlapping riveted bronze armour plates, tightly fitted and intact.
+    Export skills/enemies/machine/iron-foundry-heavy-plating.webp.
+
+HOLLOW — 3x3 atlas, row-major ordering
+
+251. Gloam Creep — Hooked Rake (basic).
+    A pair of hooked dark claws raking diagonally with one restrained crimson slash.
+    Export skills/enemies/hollow/gloam-creep-hooked-rake.webp.
+252. Null Shard — Fissure Pulse (basic).
+    A dark fractured violet shard projecting a single compact pulsating fissure bolt.
+    Export skills/enemies/hollow/null-shard-fissure-pulse.webp.
+253. Veilweaver — Veil Threads (basic).
+    Two separate fine violet threads drawing together into a web with two bright knots.
+    Export skills/enemies/hollow/veilweaver-veil-threads.webp.
+254. Veilweaver — Scythe Tangle (ultimate).
+    Three interlocking dark scythe-shaped sweeps around one centre point, restrained red-violet marks.
+    Export skills/enemies/hollow/veilweaver-scythe-tangle.webp.
+255. The Hushbell — Hollow Chime (basic).
+    One suspended spectral bell emitting a narrow violet chime ring.
+    Export skills/enemies/hollow/hushbell-hollow-chime.webp.
+256. The Hushbell — Hushwave (ultimate).
+    A giant Hollow bell releasing broad concentric waves through the dark.
+    Export skills/enemies/hollow/hushbell-hushwave.webp.
+257. The Unbound Gate — Void Lance (basic).
+    A narrow violet lance of void energy passing through a broken floating ring.
+    Export skills/enemies/hollow/unbound-gate-void-lance.webp.
+258. The Unbound Gate — Aperture Collapse (ultimate).
+    A broken circular portal imploding inward toward a dark core, strong crescent fragments.
+    Export skills/enemies/hollow/unbound-gate-aperture-collapse.webp.
+259. The Unbound Gate — Threshold of Nothing (passive).
+    A half-shadowed portal threshold with a solid violet barrier and dark centre.
+    Export skills/enemies/hollow/unbound-gate-threshold-of-nothing.webp.
+
+RADIANT — 3x3 atlas, row-major ordering
+
+260. Suncap Snail — Sunspire Glimmer (basic).
+    A small radiant sun-spire shell glowing toward a target while a gold restorative curl turns inward.
+    Export skills/enemies/radiant/suncap-snail-sunspire-glimmer.webp.
+261. Gleamwing — Gleam Feather (basic).
+    One pointed gold-and-ivory feather shooting forward with a short light trail.
+    Export skills/enemies/radiant/gleamwing-gleam-feather.webp.
+262. Prism Stag — Antler Flare (basic).
+    Branching golden stag antlers releasing a concentrated luminous strike.
+    Export skills/enemies/radiant/prism-stag-antler-flare.webp.
+263. Prism Stag — Prismatic Cleave (ultimate).
+    Large luminous antler-shaped crescent sweeping sideways, two flanking golden arcs.
+    Export skills/enemies/radiant/prism-stag-prismatic-cleave.webp.
+264. Heliolith — Solar Shard (basic).
+    A single brilliant gold crystal shard projecting forward with a gentle restorative light curl.
+    Export skills/enemies/radiant/heliolith-solar-shard.webp.
+265. Heliolith — Heliostat Renewal (ultimate).
+    A radiant sun-disc illuminating three small ally silhouettes with warm restorative beams, clearly healing rather than damage.
+    Export skills/enemies/radiant/heliolith-heliostat-renewal.webp.
+266. The Zenith Oculus — Zenith Ray (basic).
+    A single focused straight golden ray emerging from a stylized ocular sun-disc.
+    Export skills/enemies/radiant/zenith-oculus-zenith-ray.webp.
+267. The Zenith Oculus — Crown of Daybreak (ultimate).
+    A great radiant circular crown projecting five broad gold rays outward from its radiant centre.
+    Export skills/enemies/radiant/zenith-oculus-crown-of-daybreak.webp.
+268. The Zenith Oculus — Radiant Reconstitution (passive).
+    A fractured golden sun-disc reassembling around a luminous core with gently returning light.
+    Export skills/enemies/radiant/zenith-oculus-radiant-reconstitution.webp.
+
+SUMMON BANNER MASTER STYLESHEET — 269–270
+One wide opaque 2:1 illustrated banner, matching the existing 1774x887
+banner ratio (export 1774x887 WebP or proportional 1024x512 if necessary).
+Use the actual canonical hero full-art references for every depicted hero.
+Keep their faces, hairstyles, outfits, body types, equipment and aspect
+colours consistent; this is a group scene, not a character redesign.
+Match the simplified 2D fantasy comic-book style of the current hero and
+environment sprites: bold contours, large flat colour shapes, restrained
+one or two hard-edged shadow tones, no realistic rendering or elaborate
+decorative details. Characters are the focal point. Use a single unified
+quiet sanctuary setting, not separate elaborate scenery panels. Leave the
+leftmost ~30% visually quiet for the React title, rates and summon controls;
+group the hero silhouettes across the remaining area without cutting off
+faces. Test the actual responsive banner crop. No text, numbers, UI,
+blank labels, baked-in nameplates, ornate frames, borders, or logos.
+Apply Global Negative Prompt with opaque-background exception.
+
+269. Shared Introduction / Permanent — replacement for banners/first-banner.webp.
+    Five S-rank heroes (Vaela, Maren, Axiom, Veyra, Solenne) as the five
+    principal silhouettes, balanced in visual importance. Behind and between
+    them, five clearly smaller A-rank supporting silhouettes: proposed Moss
+    (Verdant), Rook (Tidal), Vexa (Machine), Dorian (Hollow), Eira (Radiant).
+    Preserve canonical artwork identities; use distinct silhouettes and
+    restrained aspect accents. Assemble a unified welcoming sanctuary group
+    portrait, arranged in two readable depth layers rather than five panels.
+    The background is simple architecture and soft daylight, minimal detail.
+    No ornate gold frame or empty plaques from the former art. This is the
+    same image for both banners; introduction guarantees and permanent rules
+    belong in the UI, not the artwork. A-rank cast is a suggested composition.
+
+270. First Special / Limited Banner — awaiting questionnaire.
+    Apply the banner master using the approved featured hero(s) as the
+    dominant foreground subject(s), with any approved supporting A-rank heroes
+    smaller. Give this banner its own coherent location, accent palette and
+    visual motif appropriate to the lead hero/Aspect. Keep the same simple
+    art style, 2:1 crop and UI-safe space. Do not select or invent heroes,
+    banner title, pool, probability or exclusive character designs before
+    the user approves them. No countdown baked into art; never expire in the
+    prototype. Final character-specific prompt pending.
+
+OPTIONAL SMALL COMBAT UTILITY ICON MASTER — 271–274
+One 2x2 atlas, four 256x256 final transparent cells, matching the existing
+status icon and generalized Basic/Ultimate icon silhouettes. Bold clean
+outlines, compact central symbol, sparse hard-edged colours and high
+contrast at 20px; neutral dark field and a restrained rim. Use green/gold
+for a beneficial effect and crimson/violet for a harmful effect where
+appropriate. Use true transparent outer alpha and Global Negative Prompt.
+These four are optional upgrades; already available stat/action artwork can
+serve as interim aliases. Do not generate before requested.
+
+271. Twin Tempo — paired bright crossing daggers and a small rising critical
+    sparkle, readable beneficial effect. status-icons/twin-tempo.webp.
+272. Disorienting Cut — two offset violet slash marks and a disrupted reticle,
+    readable harmful effect. status-icons/disorienting-cut.webp.
+273. Damage Reduction — a compact shield stopping a single incoming strike,
+    gold-grey protective accent. status-icons/damage-reduction.webp.
+274. Generalized Passive Skill — three small linked orbiting marks around a
+    central stylized sigil, neutral bronze/violet accent. Distinct from
+    Basic and Ultimate action symbols. actions/passive-skill.webp.
+
+Current plan: 45 enemy ability icons + 1 replacement shared banner = 46
+concrete art outputs (six sheets/images). One special banner awaits design;
+four optional utility icons can fit in one extra sheet. Total 51 outputs
+if all are eventually approved, eight source images. No generation begun.
+Existing reaction, environment, combat-pose, gear and resource artwork is
+not outstanding generation work. Rank materials and skill manuals already
+exist; no extra promotion currency or 25 unique hero fragments needed.

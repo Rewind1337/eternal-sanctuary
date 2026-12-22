@@ -73,3 +73,76 @@ All 79 equipment, stat and utility sprites checked for 256×256 dimensions and t
 
 
 Recovered sheets use silhouette-aware crops rather than a fixed centre cut, including Moss, Sable, Rook and narrow-gap enemies. Original transparent sheet proportions are preserved across Ultimate and Defeat. All 100 exports have alpha; all 18 background exports are exactly 1024×512. The sprite geometry catalogue now has 250 poses and defeat height is relative to its paired Ultimate. Visual contact-sheet audit complete; in-browser pose transitions remain to be tested.
+
+## Current actionable art backlog — 2026-12-22
+
+Verified the complete recursive main tree at commit
+3aba41e37babc4baa484c423788feb84c9296e46: 802 bundled image files,
+including 200 hero views, 200 enemy views, 50 hero skill icons, 21 reaction
+effects, 54 equipment icons and 18 new environments. This section supersedes
+older generation/import notes above. Static verification only, not a live
+browser audit.
+
+| Priority | Asset | Final count | Prompt / action |
+|---|---|---:|---|
+| P1 | Enemy Basic ability icons | 25 | 224–268, enemy ability master |
+| P1 | Elite and Boss Ultimate icons | 15 | Same five per-Aspect 3x3 atlases |
+| P1 | Boss passive icons | 5 | Same atlases; individual effects, no Regular Ultimates |
+| P1 | Introduction/Permanent banner replacement | 1 | 269, summon banner master; both screens share it |
+| P2 | First Special banner | 1 | 270, master ready; cast/theme pending questionnaire |
+| P2 optional | Three missing displayed status icons and generalized passive icon | 4 | 271–274, small utility master; reuse stat/action aliases meanwhile |
+
+46 concrete outputs (five 3x3 atlases + one banner), one conditional banner,
+four optional utility icons (one 2x2 atlas) = 51 outputs in eight source
+images if all approved. All generation deferred by request.
+
+### Integration / QA, no new artwork required
+- Enemy skills: after generation, share the existing SkillArtwork/card resolver
+  across Bestiary, campaign enemy details, Boss challenge details and Combat
+  Testing Lab. The Archive currently summarizes skill names as text; Lab
+  previews them via text. Present Basic/Ultimate/Passive only when defined.
+  Add catalogue coverage for the 45 canonical name/path pairs and fallbacks
+  by ability slot; reuse existing rich descriptions. Don't alter combat rules.
+- Summoning: current first-banner.webp (1774×887, opaque) is shared by
+  Introduction/Permanent through a hard-coded SCSS background. Replace
+  with one simpler composition; reuse shared banner structure, allow
+  per-banner artwork via data, verify responsive hero crop/overlay contrast.
+  Permanent view currently renders the introductory milestone cards too;
+  render those only during induction and show real permanent pity instead.
+  Special Summoning Scrolls already exist; wire special banner mechanics and
+  currency only once approved. Existing Starseals icon is catalogued; surface
+  in HUD and premium exchange when spending/acquisition are defined.
+- Combat: all 250 idle/attack/recoil/Ultimate/Defeat poses, including the 10
+  optional Regular Ultimate poses, are imported. Verify actual silhouettes,
+  health/gauge alignment, partial defeat opacity, damage timing, all five
+  battlefields, larger Boss placement and reaction/projectile VFX in browser.
+  Keep optional Regular Ultimate poses dormant; no gameplay gauge added.
+- Combat statuses: Twin Tempo, Disorienting Cut and Damage Reduction use
+  text fallback in the current combat HUD; alias the existing critical-rate,
+  effect-accuracy and defence icons or draw the optional 271–273 later.
+  Keep turn counts and accessibly named tooltips. Other named weapon procs
+  can reuse weapon artwork, relevant status, heal/shield or gauge icons.
+- Hero-specific fragment art: continue using existing 10 layers and portraits
+  in inventory/duplicates/Shrine; generic hero-shard does not require a separate
+  unique sprite if layered composition is used.
+- All 18 environments: registered and mapped, but check responsive overlays,
+  content legibility and transitions. The five tower scenes and Descent
+  should be reused when the actual modes are activated.
+- Building / economy art: 10 job icons, Building Supplies, crops, feed,
+  manuals, dust, equipment materials, scrolls, energy and Sigils already
+  exist. Connect to real workforce production, rewards, selection controls
+  and hover tooltips. No new materials required for the proposed economy.
+- Companions: 5 full and 5 circle views already used; 5 portrait and 5 side
+  views remain reserved. Integrate side views when companion combat is
+  designed. Existing branding/game-logo and title-banner are reserved for
+  title/loading; generic hero/pet slots are available if empty slots need
+  them. No companion hatching artwork.
+- Record filename resolution, actual use (not merely catalogue listing),
+  dimensions/alpha and screenshot QA separately in Asset Catalogue.
+
+### Deferred, only if gameplay introduces a concrete need
+- Optional separate victory poses, companion attack / hurt / ability artwork,
+  new hero and enemy families, additional boss-specific arenas, event
+  illustrations, distinct expedition thumbnails, additional crops,
+  per-weapon unique proc icons and future material families. None are required
+  for the current prototype; prefer reuse before generating more.
