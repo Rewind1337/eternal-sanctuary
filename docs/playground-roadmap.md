@@ -353,3 +353,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - CI #117 verified 196/196 tests, build and lint passed. Comparative run #4 still in progress (391/2000 records observed); baseline day-one median stages 50/50/20/5, active median Aether 243904 and 75 equipment. No experimental results verified; no live balance changes.
 
 - Comparative run #4: 591 unique records observed, still running without reported errors. Baseline day-seven active median Aether 1874219, equipment 504, repeat victories 2470; ramp results not available. Retain live balance pending complete comparison and real playtests.
+
+- Comparative #4 cancelled after 800 unique baseline records (days 1, 3, 7, 14 complete); all 200 accounts cleared chapter 5 by day 14. Active median Aether 3943721, gear 999, repeat wins 4990. No ramp results. New workflow limited to 200 three-day scenarios (2 variants, 4 profiles, 5 heroes, 5 seeds). Live balance unchanged.
