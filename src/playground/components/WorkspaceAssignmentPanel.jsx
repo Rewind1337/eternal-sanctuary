@@ -8,7 +8,8 @@ import Paper from '../../components/Paper.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { useGame } from '../../game/state/GameContext.js'
 import { Sprite } from '../../data/spriteDatabase.jsx'
-import { buildingAccess, workspaceDefinitionFor, preferredWorkplaceRole } from '../../game/data/buildingWorkspaces.js'
+import { featureAccess } from '../../game/data/featureUnlocks.js'
+import { workspaceDefinitionFor, preferredWorkplaceRole } from '../../game/data/buildingWorkspaces.js'
 import { buildings } from '../data/buildings.js'
 import './WorkspaceAssignmentPanel.scss'
 
@@ -106,8 +107,8 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
   const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
   const definition = workspaceDefinitionFor(building.id)
   const workspaceCards = (buildingState?.workspaces ?? []).map(workspace => ({ workspace, definition }))
-  const access = buildingAccess(state, building.id)
-  if (!access.unlocked) return <p className="building-note">{building.name} is locked · {access.reason}</p>
+  const access = featureAccess(state, building.id, 'Workspaces')
+  if (!access.unlocked) return <p className="building-note">{building.name} Workspaces · {access.reason}</p>
 
 
   if (!buildingState || !definition || !workspaceCards.length) {
