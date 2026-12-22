@@ -943,7 +943,7 @@ export const roadmapSections = [
       },
       {
         "id": "garden-production-rules",
-        "label": "Finalize crop catalogue, growth times, plot limits, base values and reward types",
+        "label": "Persistent crop growth and workforce modifiers implemented; finalize crop balance and catalogue",
         "done": false
       }
     ]
@@ -1005,7 +1005,7 @@ export const roadmapSections = [
       },
       {
         "id": "expedition-state",
-        "label": "Persist expedition teams, dispatch times and completion; actual resource payouts pending",
+        "label": "Persistent expedition teams, timers, bonus packages and atomic resource payouts",
         "done": true
       },
       {
@@ -1021,7 +1021,7 @@ export const roadmapSections = [
       {
         "id": "campaign-results",
         "label": "Persist victories, stage rewards, hero experience and campaign progress from resolved combat",
-        "done": false
+        "done": true
       },
       {
         "id": "endless-descent-rules",
@@ -1119,7 +1119,7 @@ export const roadmapSections = [
       },
       {
         "id": "alchemy-rate",
-        "label": "Local production-rate and accumulated-output timer preview",
+        "label": "Selectable production rates and accumulated output",
         "done": true
       },
       {
@@ -1569,7 +1569,7 @@ export const roadmapSections = [
       },
       {
         "id": "developer-preview-persistence",
-        "label": "Persist crop, expedition, operation, Laboratory and companion state so time can skip across closed workspaces",
+        "label": "Crop, expedition and Laboratory state persisted; remaining operation and companion persistence to verify",
         "done": false
       },
       {
@@ -2146,7 +2146,7 @@ export const roadmapSections = [
       },
       {
         "id": "approved-economy-20261222",
-        "label": "Linear building supplies and campaign-level rarity crafting implemented; expedition selectors and fractional scroll collection implemented; Shrine, Archive and Laboratory selectable production wired; legacy migration and CI pending",
+        "label": "Linear building supplies and campaign-level rarity crafting implemented; expedition selectors and fractional scroll collection implemented; Shrine, Archive and Laboratory selectable production wired; legacy expedition and Laboratory runtime paths removed; follow-up CI pending",
         "status": "partial",
         "done": false
       },
