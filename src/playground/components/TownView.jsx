@@ -19,6 +19,9 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   const tutorialText = tutorialBuilding==='mailbox'?'The Sanctuary Keepers have sent a gift. Open your mailbox and claim it.':tutorialBuilding==='summoning-hall'?(state.gacha.totalSummons===0?'Welcome, Keeper. Click the Summoning Hall to call your first hero.':'Your first victory! Return to the Summoning Hall to call another hero.'):'Click the Harbour and lead your heroes into Chapter 1, Stage '+(state.campaign.clearedStages.includes(1)?2:1)+'.'
   const [summonRevealPending, setSummonRevealPending] = useState(false)
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
+  const [zoomTarget,setZoomTarget]=useState(null)
+  const zoomTimer=useRef(null)
+  useEffect(()=>()=>window.clearTimeout(zoomTimer.current),[])
   const [selectedBuilding, setSelectedBuilding] = useState(null)
   const [selectedBuildingTab, setSelectedBuildingTab] = useState(null)
   const viewportRef = useRef(null)
@@ -81,9 +84,11 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   function openBuilding(building, initialTab = null) {
     if(tutorialActive && building.id!==tutorialBuilding)return
     if (building.eligible) { dispatch({type:'sanctuary/unlock-building',payload:building.id}); return }
-    if (building.unlocked) {
-      setSelectedBuilding(building)
-      setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':initialTab)
+    if (building.unlocked && !zoomTarget) {
+      const finish=()=>{setZoomTarget(null);setSelectedBuilding(building);setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':initialTab)}
+      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
+      setZoomTarget(building)
+      zoomTimer.current=window.setTimeout(finish,500)
     }
   }
 
@@ -102,7 +107,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
             'town-world',
             canPan ? 'town-world--pannable' : 'town-world--centered',
           ].join(' ')}
-          style={{ width: TOWN_WIDTH }}
+          style={{ width: TOWN_WIDTH, transformOrigin:zoomTarget?`${zoomTarget.x} ${zoomTarget.y}`:undefined, transform:zoomTarget?'scale(1.12)':undefined, transition:zoomTarget?'transform 500ms ease-in-out':'none' }}
         >
           <div className="town-background" aria-hidden="true">
             <div className="town-background__shoreline" />
