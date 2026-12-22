@@ -141,7 +141,7 @@
 .battle-ultimate-cutin[data-side="enemy"] .battle-ultimate-cutin__pose {right:auto;left:0;transform:scaleX(-1);}
 .battle-ultimate-cutin[data-side="enemy"] .battle-ultimate-cutin__identity {justify-content:flex-end;text-align:right;flex-direction:row-reverse;}
 @media (max-width:900px) {
-  .battle-preview__arena {grid-template-columns:minmax(0,1fr);gap:8px;}
+  .battle-preview__arena {gap:8px;}
   .battle-roster-rail {grid-column:1;padding:5px;}
   .battle-roster-rail__slots {grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto;}
   .battle-roster-card__identity {flex-wrap:wrap;justify-content:center;text-align:center;}
