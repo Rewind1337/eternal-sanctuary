@@ -27,3 +27,13 @@ test('settled crop growth is preserved when a workspace changes',()=>{
  s={...s,garden:settled,sanctuary:{...s.sanctuary,buildings:s.sanctuary.buildings.map(b=>b.buildingId==='conservatory'?{...b,workspaces:[]}:b)}}
  assert.equal(accrueGarden(s,20000).plots[0].progress,settled.plots[0].progress+10000)
 })
+
+test('settled crop progress is preserved when a workspace changes',()=>{
+ let s=createInitialGameState(0)
+ s=reduceGarden(s,{type:'garden/plant',payload:{plotId:1,plantId:'moonleaf'}},0)
+ const oldSpeed=gardenSpeed(s)
+ const garden=accrueGarden(s,10000)
+ const buildings=s.sanctuary.buildings.map(b=>b.buildingId==='conservatory'?{...b,workspaces:b.workspaces.map(w=>({...w,assignedHeroId:'tessa'}))}:b)
+ const changed={...s,garden,sanctuary:{...s.sanctuary,buildings}}
+ assert.equal(accrueGarden(changed,20000).plots[0].progress,10000*oldSpeed+10000*gardenSpeed(changed))
+})
