@@ -24,7 +24,7 @@ function grantHeroXp(state,ids,amount) {
 }
 import { enemyRoster } from '../data/enemyRoster.js'
 import { applyExperience, progression, upgradeLevels } from '../data/progression.js'
-import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
+import { demoHarbourActivities, campaignChapters, chapterClears, chapterAvailable, chapterStageLimit } from '../../playground/data/demoHarbourActivities.js'
 import { demoAlchemyData } from '../../playground/data/demoAlchemyData.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { resources } from '../../data/resources.js'
@@ -459,14 +459,15 @@ function reduceGameState(state, action) {
 
     case 'campaign/clear-stage': {
       const stage = typeof action.payload === "object" ? action.payload?.stage : action.payload
-      if (!Number.isInteger(stage) || stage < 1 || stage > 10 || stage > state.campaign.maxUnlockedStage) return state
-      const first=!state.campaign.clearedStages.includes(stage)
-      const clearedStages = first?[...state.campaign.clearedStages, stage]:state.campaign.clearedStages
+      const chapter=action.payload?.chapter??1
+      if (!Number.isInteger(chapter)||!chapterAvailable(state.campaign,chapter)||!Number.isInteger(stage)||stage<1||stage>chapterStageLimit(state.campaign,chapter))return state
+      const previous=chapterClears(state.campaign,chapter),first=!previous.includes(stage)
+      const clearedStages=first?[...previous,stage]:previous
       const usage = { ...state.campaign.heroUsage }
       const team = Array.isArray(action.payload?.teamIds) ? action.payload.teamIds : []
       if(first) for (const id of new Set(team.filter(id => state.heroes.ownedHeroIds.includes(id)))) usage[id] = (usage[id] ?? 0) + 1
-      const reward=campaignBaseReward(1,stage), multiplier=first?1:0.25, bonus=rewardBonus(state.account.level)
-      const materialKey=resources.find(item=>item.id===aspectMaterialId(demoHarbourActivities.chapter.aspect,1)).resourceKey
+      const reward=campaignBaseReward(chapter,stage), multiplier=first?1:0.25, bonus=rewardBonus(state.account.level)
+      const materialKey=resources.find(item=>item.id===aspectMaterialId(campaignChapters[chapter-1].aspect,1)).resourceKey
       return grantEquipmentRewards({
         ...state,
         account:first?grantAccountXp(state.account,economy.accountStageXp):state.account,
@@ -474,11 +475,12 @@ function reduceGameState(state, action) {
         resources: { ...state.resources, aether:state.resources.aether+Math.round(reward.aether*multiplier*bonus), buildingSupplies:(state.resources.buildingSupplies??0)+(first?5:0), [materialKey]:(state.resources[materialKey]??0)+Math.floor(reward.aspectMaterials*multiplier), experienceWisp:state.resources.experienceWisp+Math.floor(reward.wisps*multiplier), summonToken: (state.resources.summonToken ?? 0) + Number(first) },
         campaign: {
           ...state.campaign,
-          clearedStages,
+          clearedStages:chapter===1?clearedStages:state.campaign.clearedStages,
+          clearedByChapter:{...state.campaign.clearedByChapter,[chapter]:clearedStages},
           heroUsage: usage,
-          maxUnlockedStage: Math.max(state.campaign.maxUnlockedStage, Math.min(10, stage + 1)),
+          maxUnlockedStage: chapter===1?Math.max(state.campaign.maxUnlockedStage, Math.min(10, stage + 1)):state.campaign.maxUnlockedStage,
         },
-      },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31,'campaign',stage,demoHarbourActivities.chapter.number)
+      },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31,'campaign',stage,chapter)
     }
 
     default:
