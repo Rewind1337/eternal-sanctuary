@@ -283,3 +283,12 @@
 /* Illustrated sanctuary panorama replaces the procedural placeholder. */
 .town-background { background: url('../../assets/background/town.webp') center / 100% 100% no-repeat; }
 .town-background > *, .town-atmosphere { display: none; }
+
+.tutorial-town-shade {position:fixed;inset:0;background:rgba(3,9,13,.72);z-index:45;pointer-events:auto;}
+.tutorial-target {z-index:46!important;filter:drop-shadow(0 0 16px #f4d18a);outline:2px solid #f4d18a;outline-offset:8px;border-radius:20px;}
+.tutorial-narration {position:fixed;z-index:60;bottom:110px;left:50%;transform:translateX(-50%);width:min(560px,85vw);padding:20px 24px;background:#172b30;border:1px solid #d6b66c;border-radius:12px;color:#f4ead5;box-shadow:0 12px 40px #0008;pointer-events:none;}
+.tutorial-narration strong {color:#e8c77d;}
+.tutorial-narration p {margin:8px 0 0;line-height:1.5;}
+.tutorial-hud {pointer-events:none!important;}
+.tutorial-hud .tutorial-mail-target {pointer-events:auto!important;position:relative;z-index:61;outline:2px solid #e8c77d;box-shadow:0 0 22px #e8c77d;}
+.tutorial-action {outline:2px solid #e8c77d;outline-offset:4px;box-shadow:0 0 16px #e8c77d80;}
