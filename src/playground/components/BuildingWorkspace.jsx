@@ -1110,7 +1110,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
   const title = building.name
   let content
   if (!activeTab) { content=<p>Unlock this building first.</p> } else if (activeTab === 'Workspaces') {
-    content = <WorkspaceAssignmentPanel building={building} />
+    content = <><WorkspaceAssignmentPanel building={building} />{['shrine','grand-archive','alchemical-laboratory'].includes(building.id)&&<SelectableProductionPanel id={building.id}/>}</>
   } else if (activeTab === upgradeTab) {
     content = <BuildingUpgradePanel buildingId={building.id}/>
   } else {
