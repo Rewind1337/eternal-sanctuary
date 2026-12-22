@@ -1,3 +1,4 @@
+import {claimQuest,recordQuestProgress} from '../data/quests.js'
 import {grantBossVictory} from '../data/bossChallenges.js'
 import {buildingAccess} from '../data/buildingWorkspaces.js'
 import {buildingUpgradeRequirements} from '../data/prototypeEconomy.js'
@@ -328,28 +329,7 @@ function reduceGameState(state, action) {
       fragments[heroId]=held+(exchange?-quantity:quantity)
       return {...state,heroes:{...state.heroes,fragments},resources:{...state.resources,remembranceSigil:sigils+(exchange?quantity*economy.shrineExchange:-quantity*economy.shrinePurchase)}}
     }
-    case 'quest/advance': {
-      const { questId, goal, initialProgress = 0 } = action.payload ?? {}
-      if (!isNonEmptyString(questId) || !Number.isFinite(goal) || goal <= 0) return state
-      const current = state.quests.progress[questId] ?? initialProgress
-      if (!Number.isFinite(current) || current >= goal) return state
-      return {
-        ...state,
-        quests: {
-          ...state.quests,
-          progress: { ...state.quests.progress, [questId]: Math.min(goal, Math.max(0, current) + 1) },
-        },
-      }
-    }
-
-    case 'quest/claim': {
-      const questId = action.payload
-      if (!isNonEmptyString(questId) || state.quests.claimedIds.includes(questId)) return state
-      return {
-        ...state,
-        quests: { ...state.quests, claimedIds: [...state.quests.claimedIds, questId] },
-      }
-    }
+    case 'quest/claim': return claimQuest(state,action.payload,getTimestamp(state.playground.clockOffsetMs))
 
     case 'mailbox/mark-all-read': {
       const messageIds = Array.isArray(action.payload) ? action.payload.filter(isNonEmptyString) : []
@@ -469,7 +449,7 @@ function reduceGameState(state, action) {
       const materialKey=resources.find(item=>item.id===aspectMaterialId(campaignChapters[chapter-1].aspect,1)).resourceKey
       return grantEquipmentRewards({
         ...state,
-        account:first?grantAccountXp(state.account,economy.accountStageXp):state.account,
+        account:grantAccountXp(state.account,first?economy.accountStageXp:Math.max(1,Math.floor(economy.accountStageXp*0.25))),
         heroes:grantHeroXp(state,team,Math.round(reward.heroXp*multiplier*bonus)),
         resources: { ...state.resources, aether:state.resources.aether+Math.round(reward.aether*multiplier*bonus), buildingSupplies:(state.resources.buildingSupplies??0)+(first?5:0), [materialKey]:(state.resources[materialKey]??0)+Math.floor(reward.aspectMaterials*multiplier), experienceWisp:state.resources.experienceWisp+Math.floor(reward.wisps*multiplier), summonToken: (state.resources.summonToken ?? 0) + Number(first) },
         campaign: {
@@ -490,6 +470,7 @@ function reduceGameState(state, action) {
 function gameReducer(state, action) {
  let next=reduceGameState(state,action)
  if(next===state)return state
+ next=recordQuestProgress(state,next,action,getTimestamp(state.playground.clockOffsetMs))
  if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type)&&next.forgeProduction===state.forgeProduction&&forgeDustRate(next)!==forgeDustRate(state))next={...next,forgeProduction:accruedForgeDust(state,getTimestamp(state.playground.clockOffsetMs))}
  const prior=['game/reset','game/replace','playground/load-scenario'].includes(action.type)?[]:[...(state.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>state.resources[key]>0)]
  return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>next.resources[key]>0)])]}
