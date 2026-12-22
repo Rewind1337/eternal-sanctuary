@@ -2146,7 +2146,7 @@ export const roadmapSections = [
       },
       {
         "id": "approved-economy-20261222",
-        "label": "Linear building supplies and campaign-level rarity crafting implemented; expedition selectors and fractional scroll collection implemented; Shrine, Archive, Laboratory and follow-up CI pending",
+        "label": "Linear building supplies and campaign-level rarity crafting implemented; expedition selectors and fractional scroll collection implemented; Shrine, Archive and Laboratory selectable production wired; legacy migration and CI pending",
         "status": "partial",
         "done": false
       },
