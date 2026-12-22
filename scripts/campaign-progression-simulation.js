@@ -7,7 +7,8 @@ import { deriveOwnedHeroStats } from '../src/game/data/progression.js'
 import { createRosterEncounter, advanceCombatSession } from '../src/game/combat/battleSession.js'
 import { buildingAccess } from '../src/game/data/buildingWorkspaces.js'
 import { collectPassive, passiveOutputs } from '../src/game/data/passiveProduction.js'
-import { equipmentById } from '../src/game/data/equipmentRoster.js'
+import { completionRewards, questRows } from '../src/game/data/quests.js'
+import { equipmentRoster, equipmentById } from '../src/game/data/equipmentRoster.js'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -48,7 +49,16 @@ export function simulateProgression(start,profile,seed=1,days=14){
     if(!state.equipment.instances.some(i=>i.equippedHeroId===h.id&&equipmentById[i.definitionId].slot===slot))dispatch('equipment/equip',{id:item.id,heroId:h.id})
    }
   }
+  for(const group of ['daily','weekly'])for(const reward of completionRewards(state,group,epoch+state.playground.clockOffsetMs))if(reward.ready&&!reward.claimed)dispatch('quest/claim',reward.id)
+  for(const row of questRows(state,'achievements',epoch+state.playground.clockOffsetMs))if(row.progress>=row.goal)dispatch('quest/claim',row.id)
   for(const id of ['forge','grand-archive','conservatory','lighthouse','alchemical-laboratory'])if(buildingAccess(state,id).eligible)dispatch('sanctuary/unlock-building',id)
+  for(const b of state.sanctuary.buildings){
+   if(!buildingAccess(state,b.buildingId).unlocked)continue
+   for(const w of b.workspaces){if(w.assignedHeroId)continue;const h=state.heroes.ownedHeroIds.find(id=>!state.sanctuary.buildings.some(b=>b.workspaces.some(w=>w.assignedHeroId===id)));if(h)dispatch('sanctuary/assign-hero',{buildingId:b.buildingId,workspaceId:w.id,heroId:h})}
+   if(state.resources.aether>5000)dispatch('sanctuary/upgrade-building',b.buildingId)
+  }
+  if(state.resources.aether>5000)for(const h of team){const d=equipmentRoster.find(d=>d.family==='starter'&&d.primary===h.primary&&!state.equipment.instances.some(i=>equipmentById[i.definitionId].slot===d.slot&&i.equippedHeroId===h.id));if(d)dispatch('equipment/craft',{definitionId:d.id})}
+  if(state.resources.aether>5000)for(const item of state.equipment.instances.filter(i=>i.equippedHeroId))dispatch('equipment/level-up',{id:item.id,itemLevel:item.itemLevel+1})
  }
  for(let session=0;session<days*24/hours&&chapter<=5;session++){
   const now=epoch+session*hours*3600000
@@ -62,7 +72,7 @@ export function simulateProgression(start,profile,seed=1,days=14){
    let battle=createRosterEncounter({roster:demoHeroes.map(h=>({...deriveOwnedHeroStats(h,state),level:state.heroes.levels[h.id]??1})),teamIds,stage:{...c.stages[stage-1],chapter:c},seed:Math.floor(rng()*4294967296)})
    while(battle.status==='ongoing')battle=advanceCombatSession(battle)
    attempts++
-   if(battle.status!=='victory'){const key=chapter+'-'+stage;failures[key]=(failures[key]??0)+1;continue}
+   if(battle.status!=='victory'){const key=chapter+'-'+stage;failures[key]=(failures[key]??0)+1;if(stage>1||chapter>1){const fc=stage>1?c:campaignChapters[chapter-2],fs=stage>1?stage-1:fc.stages.length;let farm=createRosterEncounter({roster:demoHeroes.map(h=>deriveOwnedHeroStats(h,state)),teamIds,stage:{...fc.stages[fs-1],chapter:fc},seed:Math.floor(rng()*4294967296)});while(farm.status==='ongoing')farm=advanceCombatSession(farm);attempts++;if(farm.status==='victory')dispatch('campaign/clear-stage',{chapter:fc.number,stage:fs,teamIds,seed:Math.floor(rng()*4294967296)})}continue}
    const before=state
    dispatch('campaign/clear-stage',{chapter,stage,teamIds,seed:Math.floor(rng()*4294967296)})
    if(state===before)throw Error('Victory rejected '+chapter+'-'+stage)
