@@ -308,3 +308,5 @@ deferred work. No images generated in this pass.
 Pip Ultimate and paired defeat use a provisional 0.75 runtime scale correction based on playtest screenshots. Audit script supports --contact-sheets and --corrections JSON; all other anatomical calibrations and browser verification remain pending. No source artwork changed.
 
 - Combat Lab: seeded visual playback via the shared battle screen, selectable battlefield, preserved setup/results, no campaign rewards or discovery writes. Browser and regression verification pending.
+
+- Visual audit of 125 uploaded hero combat poses: 50 new explicit calibration entries across 19 heroes; existing six ultimate corrections retained. Estimates based on contact sheets, not automated landmark detection. Enemy artwork audit and browser verification pending.
