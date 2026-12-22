@@ -2145,6 +2145,12 @@ export const roadmapSections = [
         "done": true
       },
       {
+        "id": "quality-checks-20261222",
+        "label": "Automated quality workflow: tests and build passed on follow-up; final lint and browser QA pending",
+        "status": "partial",
+        "done": false
+      },
+      {
         "id": "feedback-browser-qa",
         "label": "Review screenshot feedback layouts, tooltip clipping, and actual pose transitions in browser; tune support points if needed",
         "done": false
