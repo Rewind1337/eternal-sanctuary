@@ -296,3 +296,8 @@ deferred work. No images generated in this pass.
 - [x] Reconcile the thirteen pre-existing failing tests with current prototype rules. Keep all tests: valid Forge prerequisites, cumulative leveling cost and material investment, configurable hero ceiling, fresh profile migration, pity and canonical tutorial summons, and first-clear versus repeat campaign rewards.
 - [x] Initialize canonical save fields for hero ranks/fragments, chapter progress and manual building unlocks; prevent resource-discovery leakage when resetting to a fresh scenario.
 - [x] Verify save round trips, purchase rejection, canonical summon identities and first-clear-only account rewards. No balance or artwork changes.
+
+### Quest runtime and account HUD
+- Connected five daily and ten weekly objectives to successful gameplay actions, with UTC daily/Monday resets, 100 Starseals per claim and permanent repeatable achievement tiers. Legacy preview claims are not carried forward. Existing summons and unique stage clears seed lifetime counters.
+- Account XP HUD now displays actual progress; repeat campaign clears grant 2 XP. Starseals replace Wisps in the currency HUD, with 32px icons.
+- Manual and automated regression verification pending; quest targets and reward economy provisional.
