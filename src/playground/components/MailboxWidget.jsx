@@ -11,7 +11,7 @@ import './MailboxWidget.scss'
 
 const initialMessages = [{id:'keepers-gift',sender:'Sanctuary Keepers',title:'A gift for your journey',body:'You have taken your first steps as Keeper. Please accept these gifts to help your sanctuary grow.',age:'Welcome gift',reward:'500 Aether and 3 Summoning Scrolls',rewardPayload:[{resource:'aether',amount:500},{resource:'summonToken',amount:3}]}]
 
-function MailboxWidget() {
+function MailboxWidget({tutorialTarget=false}) {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
   const messages = initialMessages.filter(()=>state.campaign.clearedStages.includes(2)||state.playground.scenario!=='fresh').map(message => ({
@@ -31,12 +31,14 @@ function MailboxWidget() {
     const message = messages.find(item => item.id === messageId)
     if (!message || message.claimed) return
     dispatch({ type: 'mailbox/claim', payload: { messageId, reward: message.rewardPayload } })
+    if(tutorialTarget)setIsOpen(false)
     if (message.reward) addToast({ title: 'Mailbox reward claimed', description: message.reward + ' added to your resources.' })
   }
 
   return (
     <>
       <Button
+        className={tutorialTarget?"tutorial-mail-target":undefined}
         variant="hud"
         size="medium"
         icon={<Sprite name={"interface_rewards:mail_"+(unreadCount?"unread":"read")} size={25} />}
