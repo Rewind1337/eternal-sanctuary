@@ -188,6 +188,12 @@ export const roadmapSections = [
         "done": true
       },
       {
+        "id": "building-feature-unlocks",
+        "label": "Campaign and tutorial gated building tabs and hero detail features; reducer guards implemented, regression and browser verification pending",
+        "status": "partial",
+        "done": false
+      },
+      {
         "id": "building-workspaces",
         "label": "Tabbed first-pass content workspace for all ten buildings, with a Workspaces tab on each building",
         "done": true
