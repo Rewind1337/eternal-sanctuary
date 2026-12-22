@@ -1508,7 +1508,7 @@ export const roadmapSections = [
     "items": [
       {
         "id": "combat-lab-formation",
-        "label": "Combat lab: independent five-slot teams, empty slots, roster selection and stat modifiers",
+        "label": "Combat lab: independent five-slot teams, empty slots, roster selection and stat modifiers; seeded visual playback available",
         "done": true
       },
       {
