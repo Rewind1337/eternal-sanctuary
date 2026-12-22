@@ -310,3 +310,5 @@ Pip Ultimate and paired defeat use a provisional 0.75 runtime scale correction b
 - Combat Lab: seeded visual playback via the shared battle screen, selectable battlefield, preserved setup/results, no campaign rewards or discovery writes. Browser and regression verification pending.
 
 - Visual audit of 125 uploaded hero combat poses: 50 new explicit calibration entries across 19 heroes; existing six ultimate corrections retained. Estimates based on contact sheets, not automated landmark detection. Enemy artwork audit and browser verification pending.
+
+- Battle roster rails overlay battlefield edges on wide screens; training prototype heading removed; shared building upgrade panel moved to dedicated final tab after Workspaces. Browser verification pending.
