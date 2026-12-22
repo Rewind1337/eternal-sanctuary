@@ -148,6 +148,7 @@ function normalizeUnit(entry, side, index, baseActionInterval) {
     id: String(entry.id ?? hero.id ?? side + '-' + index),
     definitionId: entry.definitionId ?? hero.id ?? null,
     classification,
+    level: entry.level ?? hero.level ?? 1,
     hasUltimateGauge,
     gaugeMultiplier: entry.gaugeMultiplier ?? hero.gaugeMultiplier ?? 1,
     statusDurationBonus: entry.statusDurationBonus ?? hero.statusDurationBonus ?? 0,
