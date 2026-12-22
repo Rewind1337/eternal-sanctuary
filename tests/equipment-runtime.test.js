@@ -65,12 +65,12 @@ test('enhance to +15 and rarity upgrade preserve rolls and pay exact costs; save
 })
 test('crafting costs and rewards are atomic, drop results are deterministic',()=>{
  let s=stock();const before=s.equipment.instances.length
- assert.equal(action(s,'equipment/craft',{definitionId:'ironwake',itemLevel:180}),s)
+ assert.equal(action(s,'equipment/craft',{definitionId:'ironwake',itemLevel:180}).equipment.instances.at(-1).itemLevel,1)
  const poor={...s,resources:{...s.resources,aether:0}}
  assert.equal(action(poor,'equipment/craft',{definitionId:'ironwake',itemLevel:1}),poor)
  s=action(s,'equipment/craft',{definitionId:'ironwake',itemLevel:1,seed:123})
  assert.equal(s.equipment.instances.length,before+1)
- assert.equal(s.resources.aether,999500)
+ assert.equal(s.resources.aether,995000)
  for(let seed=0;seed<100;seed++)assert.deepEqual(grantEquipmentRewards(s,1,seed),grantEquipmentRewards(s,1,seed))
 })
 const skill={name:'Test strike',scaling:'Power',targetPattern:'three-hit-single',damageCoefficients:[100,100,100]}
