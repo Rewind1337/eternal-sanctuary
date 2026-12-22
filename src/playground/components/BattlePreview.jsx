@@ -180,22 +180,23 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
   </>
 }
 
-function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, canNext = false }) {
+function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, canNext = false, initialSession = null }) {
   const { state: gameState, dispatch } = useGame()
+  const lab = initialSession !== null
   const roster = demoHeroes.map(hero => deriveOwnedHeroStats(hero,gameState))
   const chapter = stage.chapter ?? demoHarbourActivities.chapter
   const battlefieldArt = getSpriteUrl('battlefields',chapter.aspect.toLowerCase())
   const [preferences] = useState(readBattlePreferences)
   const [speed, setSpeed] = useState(preferences.speed)
   const [paused, setPaused] = useState(false)
-  const [playback,setPlayback] = useState(() => createPlaybackState(createRosterEncounter({ roster: sandbox ? demoHeroes : roster, teamIds, stage, sandbox })))
+  const [playback,setPlayback] = useState(() => createPlaybackState(initialSession ?? createRosterEncounter({ roster: sandbox ? demoHeroes : roster, teamIds, stage, sandbox })))
   const [rewardSeed]=useState(()=>Math.floor(Math.random()*4294967296))
   const [showResults, setShowResults] = useState(false)
   const [ratio,setRatio] = useState(.5625)
   const { session } = playback
   useEffect(() => {
-    if (!sandbox) dispatch({ type: 'bestiary/discover', payload: session.waves[session.waveIndex].map(unit => unit.hero.id) })
-  }, [sandbox, session.waves, session.waveIndex, dispatch])
+    if (!sandbox && !lab) dispatch({ type: 'bestiary/discover', payload: session.waves[session.waveIndex].map(unit => unit.hero.id) })
+  }, [sandbox, lab, session.waves, session.waveIndex, dispatch])
   const { battle, waveIndex, status } = session
   const frame = currentPlaybackFrame(playback)
   const progress = clampProgress(playback.elapsed / playbackDuration(playback))
@@ -203,7 +204,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   const cutIn = ultimateCutIn(playback)
   // Companion gameplay is deferred; the stocked playground shows the existing
   // companion preview, while a fresh account reserves the empty sixth slot.
-  const companion = sandbox || gameState.playground.scenario !== 'fresh' ? demoCompanions[0] : null
+  const companion = !lab && (sandbox || gameState.playground.scenario !== 'fresh') ? demoCompanions[0] : null
   const finished = !playback.plan && status !== 'ongoing'
   const waveWon = !playback.plan && battle.status === 'victory' && !finished
   const reducedMotion = preferences.reducedMotion
@@ -236,13 +237,13 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   const actionText = proc ? unitName(proc.sourceId)+' · '+proc.reason : waveWon ? 'Wave cleared · next wave incoming' : frame?.events.some(event => event.type === 'dot') ? 'Damage over time resolved' : skill ? unitName(skill.sourceId) + ' used ' + skill.skillName + (skill.targetIds.length ? ' → ' + skill.targetIds.map(unitName).join(', ') : '') : 'Waiting for the next action…'
   const displayedActionCount = playback.plan?.next.battle.actionCount ?? battle.actionCount
 
-  const rewardPreview=finished&&!sandbox&&status==='victory'?gameReducer(gameState,stage.bossChallenge?{type:'boss/clear',payload:{aspect:chapter.aspect,difficulty:stage.stage,seed:rewardSeed}}:{type:'campaign/clear-stage',payload:{stage:stage.stage,chapter:chapter.number,teamIds,seed:rewardSeed}}):null
+  const rewardPreview=finished&&!sandbox&&!lab&&status==='victory'?gameReducer(gameState,stage.bossChallenge?{type:'boss/clear',payload:{aspect:chapter.aspect,difficulty:stage.stage,seed:rewardSeed}}:{type:'campaign/clear-stage',payload:{stage:stage.stage,chapter:chapter.number,teamIds,seed:rewardSeed}}):null
   const drops=rewardPreview?.equipment.instances.filter(i=>!gameState.equipment?.instances.some(old=>old.id===i.id))??[]
   const materialRewards=rewardPreview?Object.keys(rewardPreview.resources).filter(key=>rewardPreview.resources[key]>gameState.resources[key]&&getResource(key)):[]
   return <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
     <Paper as="header" tone="ornate" className="battle-preview__header">
-      <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button><div><Badge>{sandbox ? '5-enemy sandbox' : stage.bossChallenge?'Boss challenge':'Prototype campaign'}</Badge><Badge>{finished ? status : paused ? 'Paused' : 'Auto battle'}</Badge></div></div>
-      <div className="battle-preview__heading"><div><span className="building-eyebrow">{stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
+      <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button><div><Badge>{lab ? 'Combat Lab · seed '+session.seed : sandbox ? '5-enemy sandbox' : stage.bossChallenge?'Boss challenge':'Prototype campaign'}</Badge><Badge>{finished ? status : paused ? 'Paused' : 'Auto battle'}</Badge></div></div>
+      <div className="battle-preview__heading"><div><span className="building-eyebrow">{lab?'COMBAT LAB · SEED '+session.seed:stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
         <div className="battle-preview__controls"><Badge>Wave {waveIndex+1} / {session.waves.length}</Badge><SegmentedControl value={speed} onChange={setSpeed} options={['1×','2×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion}))}>Step phase</Button></div>
       </div>
     </Paper>
@@ -253,17 +254,17 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
     </div>
     {showResults&&finished&&<Modal isOpen={true} onClose={()=>setShowResults(false)} title="Battle results" size="wide" layerClassName="battle-results-layer"><Paper tone="raised" className="battle-result">
         <span className="battle-result__crest">{status==="victory"? <Sprite name="interface_rewards:chest_ornate" size={90}/>:<Shield size={30}/>}</span>
-        <span className="building-eyebrow">{stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}</span>
+        <span className="building-eyebrow">{lab?'COMBAT LAB · SEED '+session.seed:stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}</span>
         <h2 className="font-accent">{{victory:'Victory',defeat:'Defeat',draw:'Draw',timeout:'Action limit reached'}[status]}</h2>
         <p>Wave {waveIndex+1} / {session.waves.length} · Combat results</p>
         <div className="battle-result__stats"><div><strong>{format(summary.damage)}</strong><small>Damage dealt</small></div><div><strong>{format(summary.healing)}</strong><small>Health restored</small></div><div><strong>{summary.reactions}</strong><small>Reactions triggered</small></div></div>
         <div className="battle-result__breakdown"><h3>Hero contribution</h3>{summary.contributions.map(row => <div key={row.id}><span>{row.name}</span><strong>{format(row.damage)} damage · {format(row.healing)} healing · {format(row.shielding)} shield</strong></div>)}</div>
         {rewardPreview&&<div className="battle-result__breakdown"><h3>Rewards</h3>{rewardPreview===gameState&&<p>No rewards available.</p>}<section className="battle-result__item-grid">{materialRewards.map(key=><ItemSlot key={key} item={{...getResource(key),amount:rewardPreview.resources[key]-gameState.resources[key],ownedAmount:gameState.resources[key]}}/>)}{drops.map(item=><ItemSlot key={item.id} item={{name:equipmentById[item.definitionId].name,sprite:equipmentById[item.definitionId].spriteId,category:'equipment',rarity:item.rarity,tier:equipmentRarityOrder.indexOf(item.rarity)+1,amount:1,description:'Level '+item.itemLevel+' · '+equipmentById[item.definitionId].slot}}/>)}</section></div>}
-        <div className="battle-result__actions"><Button variant="quiet" onClick={()=>setShowResults(false)}>Back to battlefield</Button>{status === 'victory' && !sandbox ? <><Button onClick={()=>onClear(rewardSeed)}>{stage.bossChallenge?'Finish challenge':'Confirm stage clear'}</Button>{canNext&&<Button onClick={()=>onClear(rewardSeed,true)}>Confirm and next stage</Button>}</>:<Button onClick={onExit}>Return</Button>}</div>
+        <div className="battle-result__actions"><Button variant="quiet" onClick={()=>setShowResults(false)}>Back to battlefield</Button>{status === 'victory' && !sandbox && !lab ? <><Button onClick={()=>onClear(rewardSeed)}>{stage.bossChallenge?'Finish challenge':'Confirm stage clear'}</Button>{canNext&&<Button onClick={()=>onClear(rewardSeed,true)}>Confirm and next stage</Button>}</>:<Button onClick={onExit}>Return</Button>}</div>
       </Paper></Modal>}
     <Paper as="footer" tone="ornate" className="battle-preview__footer">
       <div className="battle-preview__action-log"><div><span className="building-eyebrow">ACTION {displayedActionCount} · WAVE {waveIndex+1}</span><p>{finished ? 'Battle ended · '+status : actionText}</p></div><Button disabled={!finished} onClick={() => setShowResults(true)}>Battle results</Button></div>
-      <p className="building-note">Prototype creatures use canonical enemy base stats and skills. Enemy priority, encounter tuning and stage rewards are not final.</p>
+      <p className="building-note">{lab?'Seeded lab playback · no rewards or save changes.':'Prototype creatures use canonical enemy base stats and skills. Enemy priority, encounter tuning and stage rewards are not final.'}</p>
     </Paper>
   </div>
 }
@@ -282,6 +283,6 @@ export default function BattlePreview(props) {
     window.addEventListener('keydown', close, true)
     return () => window.removeEventListener('keydown', close, true)
   }, [onExit])
-  return createPortal(<main className="battle-screen" aria-label="Campaign combat"><BattleContent {...props}/></main>,document.body)
+  return createPortal(<main className="battle-screen" aria-label={props.initialSession?"Combat Lab playback":"Campaign combat"}><BattleContent {...props}/></main>,document.body)
 }
 
