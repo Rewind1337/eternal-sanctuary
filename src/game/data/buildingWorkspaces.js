@@ -13,7 +13,7 @@ export const buildingWorkspaceDefinitions = [
     workspaceId: 'summoning-hall-workspace-1',
     roleTitle: 'Ritual Attendant',
     description: 'Maintains the summoning hall and prepares its rituals.',
-    productionLabel: 'Summoning operations',
+    productionLabel: 'Summoning Scrolls',
     productionDescription: 'The Hall handles banners, summons and duplicate conversion. A separate passive resource output has not been decided.',
     outputType: 'service',
   },
