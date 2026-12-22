@@ -116,15 +116,15 @@ test('loads versioned saves through the normalizer', () => {
   })
 })
 
-test('migrates the legacy profile when no current save exists', () => {
+test('ignores obsolete profile storage when no current save exists', () => {
   const storage = createStorage({
     'eternal-sanctuary-profile': JSON.stringify({ displayName: 'Keeper', avatar: 'sun' }),
   })
 
   withLocalStorage(storage, () => {
     const state = loadGame()
-    assert.equal(state.profile.displayName, 'Keeper')
-    assert.equal(state.profile.avatar, 'sun')
+    assert.notEqual(state.profile.displayName, 'Keeper')
+    assert.notEqual(state.profile.avatar, 'sun')
     assert.equal(state.resources.aether, 0)
     assert.equal(state.resources.summonToken, 1)
     assert.deepEqual(state.heroes.ownedHeroIds, [])
