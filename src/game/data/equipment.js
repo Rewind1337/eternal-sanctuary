@@ -94,7 +94,8 @@ export const craftingCost=(definition,level)=>({aether:Math.ceil(500*level),[mat
 // Item level is independent of enhancement and rarity. Pay the marginal crafting cost.
 export function itemLevelUpgradeCost(state,item,targetLevel=item?.itemLevel+1) {
   if(!item||!Number.isInteger(targetLevel)||targetLevel<=item.itemLevel||targetLevel>levelCap(state))return null
-  return craftingCost(equipmentById[item.definitionId],targetLevel-item.itemLevel)
+  const sum=(targetLevel-item.itemLevel)*(targetLevel+item.itemLevel+1)/2
+  return {aether:100*sum,[materialFor(equipmentById[item.definitionId])]:sum}
 }
 export function salvageReward(item) {
   const l=item.itemLevel,r=equipmentRarities[item.rarity].factor
@@ -128,7 +129,7 @@ export function reduceEquipment(state,action) {
     const d=equipmentById[p.definitionId],level=p.itemLevel
     if(!d||!Number.isInteger(level)||level<1||level>(action.type.startsWith('playground')?maxEquipmentItemLevel:levelCap(state)))return state
     const cost=craftingCost(d,level), dev=action.type.startsWith('playground')
-    if(!dev&&!canAfford(state.resources,cost))return state
+    if(!dev&&((d.family==='named'&&!gear.discoveredDefinitionIds.includes(d.id))||!canAfford(state.resources,cost)))return state
     return addItem(dev?state:changeResources(state,cost,-1),d.id,level,dev?p.rarity??d.baseRarity:d.baseRarity,rng)
   }
   if(action.type==='equipment/salvage-bulk'){
