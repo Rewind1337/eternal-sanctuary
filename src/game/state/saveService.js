@@ -247,6 +247,7 @@ export function normalizeGameState(savedState) {
         aetherPerMinute: Number.isInteger(idleCampaign.aetherPerMinute) && idleCampaign.aetherPerMinute > 0
           ? Math.min(1000000, idleCampaign.aetherPerMinute)
           : initial.campaign.idle.aetherPerMinute,
+        accountXpRemainderMinutes: Number.isInteger(idleCampaign.accountXpRemainderMinutes) ? Math.max(0,Math.min(11,idleCampaign.accountXpRemainderMinutes)) : 0,
         lastCollectedAt: Number.isFinite(idleCampaign.lastCollectedAt) && idleCampaign.lastCollectedAt >= 0
           ? idleCampaign.lastCollectedAt
           : initial.campaign.idle.lastCollectedAt,
