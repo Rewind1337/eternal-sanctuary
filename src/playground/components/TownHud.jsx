@@ -14,6 +14,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
   const currencies = [
     { id: 'aether', label: 'Aether', value: state.resources.aether.toLocaleString(), icon: 'aether' },
     { id: 'wisps', label: 'Experience Wisps', value: state.resources.experienceWisp.toLocaleString(), icon: 'experience-wisp' },
+    { id: 'scrolls', label: 'Summoning Scrolls', value: state.resources.summonToken.toLocaleString(), icon: 'summoning-scroll' },
     { id: 'energy', label: 'Expedition Energy', value: state.resources.expeditionEnergy + ' / ' + state.resources.expeditionEnergyCap, icon: 'expedition-energy' },
   ]
   return (
