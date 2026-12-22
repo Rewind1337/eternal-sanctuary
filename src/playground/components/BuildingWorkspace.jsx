@@ -1,3 +1,4 @@
+import { featureTabs } from '../../game/data/featureUnlocks.js'
 import { energyInterval } from '../../game/data/expeditionEnergy.js'
 import BuildingUpgradePanel from './BuildingUpgradePanel.jsx'
 import {availableBossAspects} from '../../game/data/prototypeEconomy.js'
@@ -113,7 +114,9 @@ function HeroHall({ tab: hallTab }) {
     ...hero, level: 1, experience: 0, breakthroughs: 0, enhancements: [], basicSkillUpgrades: [], ultimateSkillUpgrades: [],
   })))
   const [detailTab,setDetailTab]=useState(null)
-  const tab=detailTab??hallTab
+  const detailTabs=featureTabs(gameState,'hero-hall',['Overview','Skills','Training','Equipment'])
+  const safeDetailTab=detailTabs.some(t=>t.value===detailTab&&!t.disabled)?detailTab:'Overview'
+  const tab=detailTab?safeDetailTab:hallTab
   const [selectedId, setSelectedId] = useState(() => ownedHeroIds[0] ?? 'tessa')
   const [search, setSearch] = useState('')
   const [rank, setRank] = useState('All')
@@ -332,7 +335,7 @@ function HeroHall({ tab: hallTab }) {
 
   return renderRoster()
   }
-  if(detailTab)return <>{renderRoster()}<Modal isOpen title={selectedHero.name} eyebrow="HERO HALL" size="screen" layerClassName="hero-detail-layer" onClose={()=>setDetailTab(null)}><Tabs tabs={['Overview','Skills','Training','Equipment']} value={detailTab} onChange={setDetailTab} ariaLabel="Hero details"/>{renderContent()}</Modal></>
+  if(detailTab)return <>{renderRoster()}<Modal isOpen title={selectedHero.name} eyebrow="HERO HALL" size="screen" layerClassName="hero-detail-layer" onClose={()=>setDetailTab(null)}><Tabs tabs={detailTabs} value={safeDetailTab} onChange={setDetailTab} ariaLabel="Hero details"/>{renderContent()}</Modal></>
   return renderContent()
 }
 
@@ -1182,10 +1185,13 @@ function environmentStyle(path, fallback) {
 function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutorialActive }) {
   const upgradeTab = `${building.name} Upgrade`
   const tabs = tutorialActive && building.id === 'harbour' ? ['Campaign'] : tutorialActive && building.id === 'summoning-hall' ? ['Banners'] : [...(tabDefinitions[building.id] ?? ['Overview']), 'Workspaces', upgradeTab]
-  const [activeTab,setActiveTab]=useState(() => initialTab ?? tabs[0])
+  const {state:gameState}=useGame()
+  const availableTabs=featureTabs(gameState,building.id,tabs)
+  const [requestedTab,setActiveTab]=useState(() => initialTab ?? tabs[0])
+  const activeTab=availableTabs.some(t=>t.value===requestedTab&&!t.disabled)?requestedTab:availableTabs.find(t=>!t.disabled)?.value
   const title = building.name
   let content
-  if (activeTab === 'Workspaces') {
+  if (!activeTab) { content=<p>Unlock this building first.</p> } else if (activeTab === 'Workspaces') {
     content = <WorkspaceAssignmentPanel building={building} />
   } else if (activeTab === upgradeTab) {
     content = <BuildingUpgradePanel buildingId={building.id}/>
@@ -1207,7 +1213,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
   return <div className="building-workspace" data-building={building.id} style={{'--facility-accent':building.color,...environmentStyle('buildings/'+(building.id==='forge'?'forge-armory':building.id))}}>
     <Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
     <hr className="ornate-separator" />
-    <Tabs tabs={tabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
+    <Tabs tabs={availableTabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
     <div className="building-workspace__content" role="tabpanel">{content}</div>
     
   </div>
