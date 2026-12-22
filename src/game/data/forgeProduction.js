@@ -13,7 +13,7 @@ export function accruedForgeDust(state,now) {
   return {lastUpdatedAt:Math.max(now,prior.lastUpdatedAt),pending:Math.min(Math.max(prior.pending,720*rate),prior.pending+elapsed*rate)}
 }
 export function collectForgeDust(state,now) {
-  if(!Number.isFinite(now)||now<0)return state
+  if(!buildingAccess(state,'forge').unlocked||!Number.isFinite(now)||now<0)return state
   const next=accruedForgeDust(state,now),amount=Math.floor(next.pending)
   if(amount<=0)return state
   return {...state,forgeProduction:{...next,pending:next.pending-amount},resources:{...state.resources,temperingDust:(state.resources.temperingDust??0)+amount}}
