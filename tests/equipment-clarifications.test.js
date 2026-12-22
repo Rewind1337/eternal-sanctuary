@@ -19,12 +19,12 @@ test('campaign equipment probability follows approved 20% roll with 90/10 family
  assert.ok(starter>=1600&&starter<=2000,{starter,named})
  assert.ok(named>=140&&named<=270,{starter,named})
 })
-test('Forge levels increase crafting cap by ten, independent of campaign progress, up to 100',()=>{
+test('Forge levels increase equipment leveling cap by ten, independent of campaign progress, up to 100',()=>{
  let s=createInitialGameState();s={...s,campaign:{...s.campaign,clearedStages:[]},account:{...s.account,level:5},resources:{...s.resources,aether:1000000,equipmentAlloy:1000,buildingSupplies:100}}
  assert.equal(levelCap(s),10)
- assert.equal(reduce(s,{type:'equipment/craft',payload:{definitionId:'militia-greatsword',itemLevel:11}}),s)
+ assert.equal(reduce(s,{type:'equipment/craft',payload:{definitionId:'militia-greatsword',itemLevel:11}}).equipment.instances.at(-1).itemLevel,1)
  const created=reduce(s,{type:'equipment/craft',payload:{definitionId:'militia-greatsword',itemLevel:10}})
- assert.equal(created.equipment.instances.at(-1).itemLevel,10)
+ assert.equal(created.equipment.instances.at(-1).itemLevel,1)
  const upgrade={type:'sanctuary/upgrade-forge'}
  const underleveled={...created,account:{...created.account,level:1}}
  const missingSupplies={...created,resources:{...created.resources,buildingSupplies:0}}
@@ -36,10 +36,10 @@ test('Forge levels increase crafting cap by ten, independent of campaign progres
  for(let level=1;level<=10;level++){
   const atLevel={...s,sanctuary:{...s.sanctuary,buildings:s.sanctuary.buildings.map(b=>b.buildingId==='forge'?{...b,level}:b)}}
   assert.equal(levelCap(atLevel),level*10)
-  assert.equal(reduce(atLevel,{type:'equipment/craft',payload:{definitionId:'militia-greatsword',itemLevel:level*10+1}}),atLevel)
+  assert.equal(reduce(atLevel,{type:'equipment/craft',payload:{definitionId:'militia-greatsword',itemLevel:level*10+1}}).equipment.instances.at(-1).itemLevel,1)
  }
  assert.equal(maxEquipmentItemLevel,100)
- assert.equal(s.equipment.instances.at(-1).itemLevel,10)
+ assert.equal(s.equipment.instances.at(-1).itemLevel,1)
 })
 test('campaign drops use chapter not stage or Forge level; Boss drops retain encounter level',()=>{
  const s=createInitialGameState(),count=s.equipment.instances.length
