@@ -410,21 +410,21 @@ export const roadmapSections = [
       {
         "id": "quests-rules",
         "label": "Quest objectives, progress tracking and reset rules",
-        "done": false
+        "done": true
       },
       {
         "id": "quests-rewards",
         "label": "Real rewards, claiming and Account Level scaling",
-        "done": false
+        "done": true
       },
       {
         "id": "achievements",
         "label": "Achievement milestones and permanent rewards",
-        "done": false
+        "done": true
       },
       {
         "id": "quest-progress-preview",
-        "label": "Local quest progress controls and example reward claim feedback",
+        "label": "Real gameplay counters and validated reward claims",
         "done": true
       }
     ]
