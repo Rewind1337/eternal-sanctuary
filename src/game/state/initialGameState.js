@@ -1,3 +1,4 @@
+import { normalizeSelectable } from '../data/selectableProduction.js'
 import { normalizePassiveProduction } from '../data/passiveProduction.js'
 import {emptyBossProgress} from '../data/bossChallenges.js'
 import { demoEquipmentState } from '../data/equipment.js'
@@ -46,6 +47,7 @@ export function createInitialGameState(now = Date.now()) {
     acquiredResources: ["aether","experienceWisp","experienceTome","experienceCodex","expeditionEnergy","temperingDust","remembranceSigil","heroShard","companionFeed","summonToken","verdantEssence","tidalEssence"],
     equipment: demoEquipmentState(),
     energyUpdatedAt: now,
+    selectableProduction: normalizeSelectable(null,now),
     passiveProduction: normalizePassiveProduction(null,now),
     forgeProduction: {lastUpdatedAt:now,pending:0},
     heroes: {
