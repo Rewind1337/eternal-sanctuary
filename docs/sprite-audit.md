@@ -36,12 +36,12 @@ Source: recursive GitHub tree of main at 52abf22913827b793cd11d60ee3c3d4f08a4849
 - Conditional content such as higher-rank resources, skill manuals, the special summoning scroll, five Bosses, later battle regions and reaction/status art may never appear during a normal early campaign session despite mappings or Lab/catalogue access. Reuse when gameplay becomes available rather than regenerate.
 - Generic hero-shard resource still lacks a distinct sprite by design: use the existing layered hero-specific fragment artwork once inventory supports per-hero shard stacks.
 
-## Missing generation checklist
-- 18 environment backgrounds (eight activity/world locations, ten building interiors; use existing town, battlefield and hero-preview backgrounds in the meantime).
-- 9 starter equipment illustrations (three weapons, two armour, two accessories, two relics).
-- 25 individual hero Ultimate poses. Existing hero attack poses remain valid fallbacks.
-- 21 named reaction effect sprites. Existing status icons and generic effects remain valid fallbacks.
-- Optional only after mechanics/art requirements are approved: unique event/banner images, dedicated Elite/Boss ultimate poses, location thumbnails, and new material or equipment designs. Do not generate any hatching imagery, generic UI, duplicate hero fragments, crop or enemy sheets.
+## Generation checklist — updated 2026-12-22
+- GENERATED AND EXPORTED: 18 environment backgrounds (eight activity/world locations, ten building interiors) as 1024×512 opaque PNGs. Repository import, runtime asset catalogue mapping and visual QA remain pending; use existing town, battlefield and hero-preview backgrounds until connected.
+- TO GENERATE: 9 starter equipment illustrations (three weapons, two armour, two accessories, two relics).
+- GENERATED: All 50 paired hero and enemy Ultimate + Defeat source sheets (90 required poses, 10 optional Regular Ultimate poses); cropping, runtime import and visual QA remain pending. Existing attack/recoil poses remain valid fallbacks.
+- PRESENT IN REPOSITORY: 21 named reaction effect sprites, as verified in the later prompting.txt audit.
+- Optional only after mechanics/art requirements are approved: unique event/banner images, location thumbnails, and new material or equipment designs. Do not generate any hatching imagery, generic UI, duplicate hero fragments, crop or enemy sheets.
 
 See prompting.txt for detailed prompts. Counts refer to files/output assets, not generator calls. Verify composition and facing in a browser before marking visual QA complete.
 
