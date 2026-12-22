@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { equipmentRoster,equipmentById,equipmentWeaponEffects,getNextEquipmentRarity } from '../src/game/data/equipmentRoster.js'
+import { equipmentRoster,equipmentById,equipmentWeaponEffects } from '../src/game/data/equipmentRoster.js'
 import { createEquipmentInstance,equipmentStats,seededRandom,enhancementCost,rarityCost,salvageReward,getLoadout,applyEquipment,normalizeEquipment,grantEquipmentRewards,emptyEquipment,aspectStatKeys } from '../src/game/data/equipment.js'
 import { createInitialGameState } from '../src/game/state/initialGameState.js'
 import { createPlaygroundScenario } from '../src/game/state/playgroundTools.js'
