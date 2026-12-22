@@ -36,3 +36,10 @@ test('locked Forge cannot collect stored dust but preserves it',()=>{
  state.forgeProduction={lastUpdatedAt:0,pending:20}
  assert.equal(collectForgeDust(state,hour),state)
 })
+
+test('vacant summoning hall retains fractional scrolls across four twelve-hour collections',()=>{
+ let state=createInitialGameState(0)
+ const initial=state.resources.summonToken
+ for(let i=1;i<=4;i++)state=collectPassive(state,'summoning-hall',i*12*hour)
+ assert.equal(state.resources.summonToken,initial+1)
+})
