@@ -6,7 +6,7 @@ function CurrencyWidget({ icon, label, value }) {
   return (
     <Paper className="currency-widget" padding="8px 11px">
       <span className="currency-widget__icon" aria-hidden="true">
-        {typeof icon === 'string' ? <Sprite name={'resources:' + icon} size={18} /> : icon}
+        {typeof icon === 'string' ? <Sprite name={'resources:' + icon} size={32} /> : icon}
       </span>
       <span className="currency-widget__content">
         <strong>{value}</strong>
