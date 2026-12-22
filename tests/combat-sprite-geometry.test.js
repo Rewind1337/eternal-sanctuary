@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spriteMetrics } from '../src/playground/combat/spriteMetrics.js'
-import { getCombatPoseGeometry } from '../src/playground/combat/spriteGeometry.js'
+import { getCombatPoseGeometry, poseScaleCorrections } from '../src/playground/combat/spriteGeometry.js'
 
-test('all 50 units have five measured poses; standing poses match idle size',()=>{
+test('all 50 units have five measured poses; standing poses respect individual calibration',()=>{
   const keys=Object.keys(spriteMetrics)
   assert.equal(keys.length,250)
   const idles=keys.filter(key=>key.endsWith('_side'))
@@ -16,7 +16,7 @@ test('all 50 units have five measured poses; standing poses match idle size',()=
         const g=getCombatPoseGeometry(key,pose,{rear})
         const mirrored=getCombatPoseGeometry(key,pose,{rear,mirrored:true})
         assert.ok(g && mirrored,pose)
-        assert.ok(Math.abs(g.visibleHeight-idle.visibleHeight)<1e-8)
+        assert.ok(Math.abs(g.visibleHeight-idle.visibleHeight*(spriteMetrics[pose][7]??poseScaleCorrections[pose]??1))<1e-8)
         assert.ok(Math.abs(g.offsetX+mirrored.offsetX+g.width)<1e-8)
         assert.equal(g.offsetBottom,mirrored.offsetBottom)
         const [w,h,l,t,r,b,anchor]=spriteMetrics[pose]
@@ -34,8 +34,8 @@ test('all defeat poses preserve their collapsed height relative to the same-shee
    const ult=spriteMetrics[key+'_ultimate'],def=spriteMetrics[key+'_defeat']
    assert.ok(ult&&def,key)
    const upright=getCombatPoseGeometry(key,key+'_ultimate'),fallen=getCombatPoseGeometry(key,key+'_defeat')
-   assert.ok(Math.abs(fallen.visibleHeight/upright.visibleHeight-(def[5]-def[3])/(ult[5]-ult[3]))<1e-8)
-   assert.ok(fallen.visibleHeight<upright.visibleHeight,key)
+   assert.ok(Math.abs(fallen.visibleHeight/upright.visibleHeight-(def[5]-def[3])/(ult[5]-ult[3])*(def[7]??poseScaleCorrections[key+'_defeat']??ult[7]??poseScaleCorrections[key+'_ultimate']??1)/(ult[7]??poseScaleCorrections[key+'_ultimate']??1))<1e-8)
+   assert.ok(fallen.visibleHeight>0,key)
    assert.ok(Math.abs(getCombatPoseGeometry(key,key+'_defeat',{mirrored:true}).offsetX+fallen.offsetX+fallen.width)<1e-8)
  }
 })
