@@ -1,3 +1,4 @@
+import { collectForgeDust } from '../src/game/data/forgeProduction.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createInitialGameState } from '../src/game/state/initialGameState.js'
