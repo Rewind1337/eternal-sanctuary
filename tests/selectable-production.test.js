@@ -36,3 +36,11 @@ test('Shrine generation allowance resets at UTC midnight without resetting store
  assert.equal(s.selectableProduction.shrine.day,'1970-01-02')
  assert.equal(reduceSelectable(s,'shrine',midnight+hour,'invalid'),s)
 })
+
+test('invalid output and backwards time cannot change selectable production',()=>{
+ let s=createInitialGameState(0)
+ s=reduceSelectable(s,'grand-archive',hour,'powerSkillManualVol1')
+ assert.equal(reduceSelectable(s,'grand-archive',hour-1,'magicSkillManualVol1'),s)
+ assert.equal(reduceSelectable(s,'grand-archive',hour,'starseal'),s)
+ assert.equal(reduceSelectable(s,'alchemical-laboratory',hour,'starseal'),s)
+})
