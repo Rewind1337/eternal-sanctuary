@@ -45,6 +45,7 @@ export function createInitialGameState(now = Date.now()) {
     },
     acquiredResources: ["aether","experienceWisp","experienceTome","experienceCodex","expeditionEnergy","temperingDust","remembranceSigil","heroShard","companionFeed","summonToken","verdantEssence","tidalEssence"],
     equipment: demoEquipmentState(),
+    energyUpdatedAt: now,
     passiveProduction: normalizePassiveProduction(null,now),
     forgeProduction: {lastUpdatedAt:now,pending:0},
     heroes: {
