@@ -20,7 +20,7 @@ function SanctuaryWidget() {
   const [activeTab, setActiveTab] = useState('overview')
   const { state,dispatch } = useGame()
   const {now}=usePlaygroundClock()
-  const production=Object.entries(passiveOutputs).filter(([id])=>buildingAccess(state,id).unlocked).map(([id,o])=>({id,resource:o.resource,rate:passiveRate(state,id),pending:Math.floor(accruedPassive(state,id,now).pending)}))
+  const production=Object.entries(passiveOutputs).filter(([id])=>buildingAccess(state,id).unlocked).map(([id,o])=>({id,resource:o.resource,rate:passiveRate(state,id),pending:accruedPassive(state,id,now).pending}))
   if(buildingAccess(state,'forge').unlocked)production.push({id:'forge',resource:'temperingDust',rate:forgeDustRate(state)*60,pending:Math.floor(accruedForgeDust(state,now).pending)})
 
   const buildingSummaries = buildings.map(building => {
@@ -102,7 +102,7 @@ function SanctuaryWidget() {
                 <span>{staffedWorkspaces} staffed · {totalWorkspaces - staffedWorkspaces} vacant</span>
               </div>
 
-              <Paper tone="soft"><h3>Stored production</h3>{production.map(p=><div key={p.id} className="sanctuary-overview__production-row"><Sprite name={getResource(p.resource)?.sprite??'resources:'+p.resource} size={32}/><span>{getResource(p.resource)?.name??p.resource} · {p.rate.toLocaleString(undefined,{maximumFractionDigits:2})}/h · {p.pending.toLocaleString()} stored</span><Button size="small" disabled={!p.pending} onClick={()=>dispatch(p.id==='forge'?{type:'production/collect-forge'}:{type:'production/collect-passive',payload:p.id})}>Collect</Button></div>)}</Paper>
+              <Paper tone="soft"><h3>Stored production</h3>{production.map(p=><div key={p.id} className="sanctuary-overview__production-row"><Sprite name={getResource(p.resource)?.sprite??'resources:'+p.resource} size={32}/><span>{getResource(p.resource)?.name??p.resource} · {p.rate.toLocaleString(undefined,{maximumFractionDigits:2})}/h · {p.pending.toLocaleString(undefined,{maximumFractionDigits:3})} stored</span><Button size="small" disabled={!p.pending} onClick={()=>dispatch(p.id==='forge'?{type:'production/collect-forge'}:{type:'production/collect-passive',payload:p.id})}>Collect</Button></div>)}</Paper>
               <div className="sanctuary-overview__grid">
                 {buildingSummaries.map(({ building, buildingState, slots, access }) => (
                   <button
@@ -147,7 +147,7 @@ function SanctuaryWidget() {
           ) : null}
 
           <p className="sanctuary-modal__note">
-            Hero assignments and building levels are saved locally. Passive resource production is connected for Hero Hall, Forge, Grand Archive and Spirit Sanctuary. Other workplace effects remain incomplete. Each hero can work in one building at a time, and preferred workplaces are recommendations rather than restrictions.
+            Hero assignments and building levels are saved locally. Passive resource production is connected for Hero Hall, Summoning Hall, Forge, Grand Archive and Spirit Sanctuary. Other workplace effects remain incomplete. Each hero can work in one building at a time, and preferred workplaces are recommendations rather than restrictions.
           </p>
         </div>
       </Modal>
