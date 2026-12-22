@@ -54,4 +54,4 @@ export function heroBreakthroughRequirements(hero,level) {
   return cost?[{id:'aether',amount:cost.aether},{id:aspectMaterialId(hero.aspect,cost.tier),amount:cost.quantity}]:null
 }
 
-export const buildingUpgradeRequirements=level=>buildingUpgradeCost(level)===null?null:{aether:buildingUpgradeCost(level),buildingSupplies:10*2**(level-1),accountLevel:5*level}
+export const buildingUpgradeRequirements=level=>buildingUpgradeCost(level)===null?null:{aether:buildingUpgradeCost(level),buildingSupplies:10*level,accountLevel:5*level}
