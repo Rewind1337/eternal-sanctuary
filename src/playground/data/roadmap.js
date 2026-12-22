@@ -2169,3 +2169,5 @@ export const roadmapSections = [
     ]
   }
 ]
+
+// Conservatory persistent growth and sales implemented; CI and remaining legacy cleanup pending.
