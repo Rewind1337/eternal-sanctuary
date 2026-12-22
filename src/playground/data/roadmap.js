@@ -2146,7 +2146,7 @@ export const roadmapSections = [
       },
       {
         "id": "approved-economy-20261222",
-        "label": "Linear building supplies and campaign-level rarity crafting implemented; expedition and production redesign pending",
+        "label": "Linear building supplies and campaign-level rarity crafting implemented; expedition rewards and scroll production implemented; remaining production redesign and CI pending",
         "status": "partial",
         "done": false
       },
