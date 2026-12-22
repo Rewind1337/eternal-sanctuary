@@ -1,3 +1,4 @@
+import { expeditionDefinition, normalizeExpeditionPackage } from '../data/expeditionRewards.js'
 import { normalizePassiveProduction } from '../data/passiveProduction.js'
 import {normalizeQuests} from '../data/quests.js'
 import {normalizeBossProgress} from '../data/bossChallenges.js'
@@ -6,7 +7,6 @@ import { normalizeEquipment } from '../data/equipment.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { enemyRoster } from '../data/enemyRoster.js'
 import { progression, upgradeLevels } from '../data/progression.js'
-import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
 import { resources as resourceCatalogue } from '../../data/resources.js'
 import { MAX_CLOCK_OFFSET_MS } from '../../utility/time.js'
 import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from './initialGameState.js'
@@ -183,11 +183,11 @@ export function normalizeGameState(savedState) {
   const expeditions = []
   const busyExpeditionHeroes = new Set()
   for (const entry of Array.isArray(savedState.expeditions) ? savedState.expeditions : []) {
-    if (!isRecord(entry) || typeof entry.id !== 'string' || expeditions.some(item=>item.id===entry.id) || !demoHarbourActivities.expeditions.some(item=>item.id===entry.expeditionId) || !Number.isSafeInteger(entry.readyAt) || entry.readyAt < 0) continue
+    if (!isRecord(entry) || typeof entry.id !== 'string' || expeditions.some(item=>item.id===entry.id) || !expeditionDefinition(entry.expeditionId) || !Number.isSafeInteger(entry.readyAt) || entry.readyAt < 0) continue
     const heroIds = cleanStringIds(entry.heroIds, []).filter(id=>ownedHeroIds.includes(id))
     if (heroIds.length < 1 || heroIds.length > 5 || heroIds.some(id=>busyExpeditionHeroes.has(id))) continue
     heroIds.forEach(id=>busyExpeditionHeroes.add(id))
-    expeditions.push({id:entry.id,expeditionId:entry.expeditionId,heroIds,readyAt:entry.readyAt})
+    expeditions.push({id:entry.id,expeditionId:entry.expeditionId,heroIds,readyAt:entry.readyAt,rewardPackage:normalizeExpeditionPackage(expeditionDefinition(entry.expeditionId),entry.rewardPackage)})
   }
 
 
