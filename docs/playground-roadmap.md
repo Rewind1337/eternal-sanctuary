@@ -303,3 +303,6 @@ deferred work. No images generated in this pass.
 - Manual and automated regression verification pending; quest targets and reward economy provisional.
 
 - Revised recurring quests: automatic completion contributes to five 20% reward milestones; daily final reward 100 Starseals, weekly 500. Achievements use revised uncapped increments, actual hero/equipment level gains and capped collected idle minutes. Welcome gift becomes available after 1-2, with mailbox hint and one-time 500 Aether + 3 Scrolls claim. Verification pending.
+
+## Pose calibration follow-up
+Pip Ultimate and paired defeat use a provisional 0.75 runtime scale correction based on playtest screenshots. Audit script supports --contact-sheets and --corrections JSON; all other anatomical calibrations and browser verification remain pending. No source artwork changed.
