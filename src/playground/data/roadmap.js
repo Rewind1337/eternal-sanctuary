@@ -1799,7 +1799,7 @@ export const roadmapSections = [
       {
         "id": "enemy-ability-icons",
         "label": "Generate, crop and import 45 canonical enemy ability icons; shared presentation in Bestiary, campaign, Boss details and Combat Lab",
-        "done": false
+        "done": true
       },
       {
         "id": "shared-banner-redesign-prompt",
@@ -1829,6 +1829,21 @@ export const roadmapSections = [
       {
         "id": "art-usage-qa",
         "label": "Actual asset use and responsive QA of combat poses, VFX, environments, Boss HUD and banner crops",
+        "done": false
+      },
+      {
+        "id": "battle-ultimate-cutin",
+        "label": "Playback-synchronized hero/Elite/Boss Ultimate cut-in using dedicated pose and ability icon",
+        "done": true
+      },
+      {
+        "id": "battle-team-rails",
+        "label": "Live player/enemy five-slot portrait rails with shared gauges, ability icons and reserved companion slots",
+        "done": true
+      },
+      {
+        "id": "battle-team-cutin-qa",
+        "label": "Browser QA of responsive battle rails, companion preview, Ultimate cut-in and tooltip layout",
         "done": false
       }
     ]

@@ -1398,7 +1398,7 @@ src/assets/resources/starseal.webp. Artwork generated 2026-12-22.
 
 
 ===================================================================
-11. CURRENT MISSING ART — 2026-12-22 (PLANNING ONLY; DO NOT GENERATE)
+11. ENEMY ABILITY AND BANNER ART — 2026-12-22 (SEE GENERATION UPDATE)
 ===================================================================
 
 ENEMY ABILITY ICON MASTER STYLESHEET — 224–268
@@ -1631,10 +1631,18 @@ serve as interim aliases. Do not generate before requested.
     central stylized sigil, neutral bronze/violet accent. Distinct from
     Basic and Ultimate action symbols. actions/passive-skill.webp.
 
-Current plan: 45 enemy ability icons + 1 replacement shared banner = 46
-concrete art outputs (six sheets/images). One special banner awaits design;
-four optional utility icons can fit in one extra sheet. Total 51 outputs
-if all are eventually approved, eight source images. No generation begun.
+Plan established 45 enemy ability icons + 1 replacement shared banner = 46
+concrete art outputs (six sheets/images). Enemy icons are now complete.
+One special banner awaits design; four optional utility icons can fit in one
+extra sheet. Outstanding artwork: six outputs in three source images if approved.
 Existing reaction, environment, combat-pose, gear and resource artwork is
 not outstanding generation work. Rank materials and skill manuals already
 exist; no extra promotion currency or 25 unique hero fragments needed.
+
+GENERATION UPDATE — 2026-12-22
+Entries 224–268 GENERATED, CROPPED, AND INTEGRATED. Five 1254x1254 RGBA source
+sheets, 45 independent 256x256 transparent WebP ability icons, and five
+768x768 compact atlases in docs/artwork/enemy-ability-atlases with a manifest.
+Do not regenerate. Shared banner 269, special banner 270 (design pending),
+and optional utility icons 271–274 remain outstanding. New Ultimate cut-ins
+reuse the existing dedicated poses; no additional art required.

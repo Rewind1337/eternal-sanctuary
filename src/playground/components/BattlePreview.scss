@@ -47,7 +47,7 @@
 .battle-unit:focus-visible {outline:1px solid var(--aspect-radiant,#e8c77d);}
 
 /* Combat HUD: keep feet anchored to the illustrated platforms. */
-.battle-preview__header,.battle-preview__footer {width:100%;max-width:1500px;margin-inline:auto;}
+.battle-preview__header,.battle-preview__footer {width:100%;max-width:1800px;margin-inline:auto;}
 .battle-preview__header {display:grid;gap:12px;}
 .battle-preview__heading {align-items:center;border-top:1px solid #bba16b33;padding-top:12px;}
 .battle-preview__footer .building-note {margin:10px 0 0;padding-top:10px;border-top:1px solid #bba16b33;}
@@ -97,3 +97,58 @@
 .battle-unit__effect--ground img {width:100%;height:100%;object-fit:contain;object-position:center bottom;}
 
 .battle-unit[data-boss="true"] .battle-unit__hud {width:160%;left:50%;transform:translateX(-50%)}
+
+/* The rails share the live display frame and gauges with each battlefield unit.
+   They occupy dedicated columns rather than covering the formation or VFX. */
+.battle-preview__arena {display:grid;grid-template-columns:clamp(112px,11vw,168px) minmax(0,1fr) clamp(112px,11vw,168px);align-items:start;gap:10px;width:100%;max-width:1800px;margin-inline:auto;}
+.battle-preview__arena .battlefield {min-width:0;max-width:none;align-self:start;}
+.battle-roster-rail {display:grid;gap:7px;min-width:0;padding:8px;background:var(--surface-deep,#101c29);border:1px solid #bba16b44;border-radius:8px;}
+.battle-roster-rail h3 {margin:0;color:var(--accent-gold,#e8c77d);font-family:var(--font-accent);font-weight:400;font-size:clamp(11px,1vw,15px);}
+.battle-roster-rail__slots {display:grid;grid-template-rows:repeat(6,minmax(0,auto));gap:5px;}
+.battle-roster-card {min-width:0;min-height:56px;display:grid;gap:4px;padding:5px;background:color-mix(in srgb,var(--aspect-color,#bba16b) 9%,var(--surface-deep,#101c29));border:1px solid color-mix(in srgb,var(--aspect-color,#bba16b) 30%,transparent);border-radius:7px;}
+.battle-roster-card[data-acting="true"] {border-color:var(--aspect-color,#e8c77d);box-shadow:0 0 0 1px var(--aspect-color,#e8c77d),0 0 12px color-mix(in srgb,var(--aspect-color,#e8c77d) 25%,transparent);}
+.battle-roster-card[data-defeated="true"] {opacity:.5;filter:saturate(.6);}
+.battle-roster-card__identity {display:flex;align-items:center;gap:5px;min-width:0;}
+.battle-roster-card__portrait {flex:none;width:clamp(26px,3vw,44px);aspect-ratio:1;border:1px solid color-mix(in srgb,var(--aspect-color,#bba16b) 55%,transparent);border-radius:50%;overflow:hidden;}
+.battle-roster-card__identity-text {display:grid;gap:1px;min-width:0;}
+.battle-roster-card__identity-text strong {font-size:clamp(9px,.8vw,12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.battle-roster-card small {font-size:9px;color:#aabbb0;}
+.battle-roster-card__meters {display:grid;gap:2px;}
+.battle-roster-card meter {width:100%;height:7px;appearance:none;background:#14202b;border:1px solid #0009;border-radius:4px;}
+.battle-roster-card meter::-webkit-meter-bar {background:#14202b;border:0;}
+.battle-roster-card .battle-unit__health {height:7px!important;}
+.battle-roster-card .battle-unit__gauge {height:4px!important;}
+.battle-roster-card .unit-ability-icons {justify-content:flex-start;}
+.battle-roster-card--empty {display:flex;align-items:center;justify-content:center;flex-direction:column;border-style:dashed;opacity:.5;min-height:56px;}
+.battle-roster-card--companion {border-style:dashed;}
+
+/* Cut-in is driven by resolved action progress, so speed, pause, phase-step,
+   multi-hit and wave transitions use exactly the same timing as the attack. */
+.battle-ultimate-cutin {position:absolute;z-index:340;top:3%;left:3%;width:43%;height:27%;display:flex;align-items:center;isolation:isolate;pointer-events:none;overflow:hidden;border:1px solid color-mix(in srgb,var(--aspect-color,#e8c77d) 70%,transparent);border-radius:8px;background:linear-gradient(108deg,#0d1629f2 4%,color-mix(in srgb,var(--aspect-color,#e8c77d) 34%,#101b29) 67%,#101b2900);box-shadow:0 5px 16px #0006;clip-path:polygon(0 0,100% 0,94% 100%,0 100%);}
+.battle-ultimate-cutin[data-side="enemy"] {left:auto;right:3%;flex-direction:row-reverse;clip-path:polygon(0 0,100% 0,100% 100%,6% 100%);background:linear-gradient(252deg,#0d1629f2 4%,color-mix(in srgb,var(--aspect-color,#e8c77d) 34%,#101b29) 67%,#101b2900);}
+.battle-ultimate-cutin__identity {display:flex;align-items:center;gap:8px;width:68%;min-width:0;padding:8px 10px;z-index:1;text-shadow:0 2px 3px #000;}
+.battle-ultimate-cutin__identity .skill-artwork {width:clamp(20px,4cqw,52px)!important;height:auto!important;aspect-ratio:1;}
+.battle-ultimate-cutin__identity div {min-width:0;display:grid;gap:4px;}
+.battle-ultimate-cutin__identity small {color:var(--aspect-color,#e8c77d);font-size:clamp(8px,1cqw,16px);}
+.battle-ultimate-cutin__identity strong {color:#fff4dc;font-family:var(--font-accent);font-weight:400;font-size:clamp(12px,1.9cqw,26px);line-height:1.12;}
+.battle-ultimate-cutin__pose {position:absolute;right:0;bottom:-6%;width:54%!important;height:114%!important;object-fit:contain!important;object-position:center bottom;filter:drop-shadow(0 3px 4px #0008);}
+.battle-ultimate-cutin[data-side="enemy"] .battle-ultimate-cutin__pose {right:auto;left:0;transform:scaleX(-1);}
+.battle-ultimate-cutin[data-side="enemy"] .battle-ultimate-cutin__identity {justify-content:flex-end;text-align:right;flex-direction:row-reverse;}
+@media (max-width:900px) {
+  .battle-preview__arena {grid-template-columns:minmax(0,1fr);gap:8px;}
+  .battle-roster-rail {grid-column:1;padding:5px;}
+  .battle-roster-rail__slots {grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:auto;}
+  .battle-roster-card__identity {flex-wrap:wrap;justify-content:center;text-align:center;}
+  .battle-roster-card__identity-text {width:100%;}
+  .battle-roster-card .unit-ability-icons {justify-content:center;}
+  .battle-roster-card .unit-ability-icons .skill-artwork {width:16px!important;height:16px!important;}
+  .battle-roster-card {padding:3px;}
+}
+@media (max-width:520px) {
+  .battle-roster-card__identity-text small,.battle-roster-card--empty small {display:none;}
+  .battle-roster-card--companion small {font-size:8px;}
+  .battle-roster-card .unit-ability-icons {gap:1px;}
+  .battle-roster-card .unit-ability-icons .skill-artwork {width:12px!important;height:12px!important;}
+  .battle-ultimate-cutin {width:54%;height:30%;}
+  .battle-ultimate-cutin__identity {padding:5px;gap:3px;}
+}

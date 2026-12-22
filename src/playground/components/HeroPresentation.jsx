@@ -1,4 +1,5 @@
 import { Sprite, getSpriteUrl } from '../../data/spriteDatabase.jsx'
+import { abilityArtworkKey, abilitySlot, unitAbilities } from '../../data/skillArtwork.js'
 import Paper from '../../components/Paper.jsx'
 import Tooltip from '../../components/Tooltip.jsx'
 import { getUpgradeNode } from '../data/heroUpgradePresentation.js'
@@ -19,10 +20,35 @@ export function SkillDescription({ text = '' }) {
     return /^\d+(?:[.,]\d+)?%$/.test(part) ? <strong key={i} className="rich-percentage">{part}</strong> : attr ? <span key={i} className={'rich-attribute rich-'+attr.toLowerCase()}><Sprite name={'attributes:'+attr} size={22}/>{part}</span> : effect ? <span key={i} className={'rich-effect rich-'+effects[effect]}><Sprite name={'status-icons:'+effect} size={22}/>{part}</span> : part
   })}</>
 }
-export function SkillArtwork({hero,skill,size=80}) {
-  const key='heroes/'+hero.aspect.toLowerCase()+'/'+hero.id+'-'+skill.name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')
-  const fallback=skill.name===hero.ultimateSkill?.name?'actions:ultimate-skill':'actions:basic-skill'
+export function SkillArtwork({hero,skill,size=80,slot=abilitySlot(hero,skill)}) {
+  const key=abilityArtworkKey(hero,skill)
+  const fallback=slot==='ultimate'?'actions:ultimate-skill':'actions:basic-skill'
   return <Sprite name={getSpriteUrl('skills',key)?'skills:'+key:fallback} size={size} className="skill-artwork"/>
+}
+
+const abilityLabels = { basic:'Basic', ultimate:'Ultimate', passive:'Passive' }
+function passiveDescription(skill) {
+  switch (skill.type) {
+    case 'shield-on-health-crossing': return 'When Health crosses '+skill.thresholdPercent+'%, gain a shield equal to '+skill.maxHealthPercent+'% Max Health.'
+    case 'direct-damage-dealt': return 'Deal '+Math.round((skill.multiplier-1)*100)+'% more direct damage to targets with '+skill.targetStatus+'.'
+    case 'direct-damage-taken': return 'Take '+Math.round((1-skill.multiplier)*100)+'% less direct damage above '+skill.healthAbovePercent+'% Health.'
+    case 'effect-resistance': return 'Gain '+skill.bonus+'% Effect Resistance at or below '+skill.healthAtOrBelowPercent+'% Health.'
+    case 'heal-after-ultimate': return 'Restore '+skill.maxHealthPercent+'% Max Health after using an Ultimate.'
+    default: return ''
+  }
+}
+// Compact icon strip for campaign cards, combat rails, laboratory, and Bestiary.
+export function UnitAbilityIcons({unit,size=28,showLabels=false}) {
+  return <div className={'unit-ability-icons'+(showLabels?' unit-ability-icons--labelled':'')}>
+    {unitAbilities(unit).map(({slot,skill})=>{
+      const description=skill.description ?? (slot==='passive'?passiveDescription(skill):'')
+      return <Tooltip key={slot} content={<><strong>{abilityLabels[slot]} · {skill.name}</strong>{description&&<span className="unit-ability-tooltip"><SkillDescription text={description}/></span>}</>}>
+        <span className="unit-ability-icon" tabIndex={0} aria-label={abilityLabels[slot]+': '+skill.name+(description?' · '+description:'')}>
+          <SkillArtwork hero={unit} skill={skill} slot={slot} size={size}/>{showLabels&&<span><small>{abilityLabels[slot]}</small><strong>{skill.name}</strong></span>}
+        </span>
+      </Tooltip>
+    })}
+  </div>
 }
 export function BreakthroughStars({count=0}) {
   return <div className="breakthrough-stars" aria-label={count+' completed breakthroughs'}>{Array.from({length:6},(_,i)=>{

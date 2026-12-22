@@ -1267,3 +1267,21 @@ an expiration in the prototype; its featured roster, rates, pity, currency
 and event artwork remain open for questionnaire approval. Existing Special
 Summoning Scroll and Starseals assets can be reused. See prompting.txt
 entries 269–270. No new images or summon mechanics in this documentation pass.
+
+### Battle presentation update (2026-12-22)
+
+The dedicated battlefield has two vertical team rails at desktop widths:
+five allied formation slots on the left, five enemy positions on the right,
+plus one companion slot on each side. Portraits, Health and Ultimate bars,
+ability icons, active-unit emphasis and defeated visual states reflect the
+same displayed combat frame. Regular enemies have no Ultimate gauge;
+vacant slots are retained. The demo companion is explicitly a non-combat
+preview until companion assignment and combat rules are designed. On narrow
+screens the rails become compact horizontal rows above/below the field.
+
+While any hero, Elite or Boss executes an Ultimate, display its existing
+dedicated Ultimate pose in a small Aspect-accented battlefield cut-in with
+ability icon/name. The cut-in begins with the cast and spans the actual
+approach/impact sequence, vanishing before the next action. Playback speed,
+pause, phase stepping and reduced-motion behaviour share the existing visual
+timeline; no extra action delay is added. No combat formulas have changed.

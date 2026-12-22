@@ -146,3 +146,19 @@ images if all approved. All generation deferred by request.
   illustrations, distinct expedition thumbnails, additional crops,
   per-weapon unique proc icons and future material families. None are required
   for the current prototype; prefer reuse before generating more.
+
+### Enemy ability artwork and combat interface update (2026-12-22)
+
+The five Aspect enemy ability atlases (224–268) have been generated as
+1254×1254 RGBA source images. Adaptive alpha-safe cell boundaries, largest
+connected silhouette and transparent padding produce 45 distinct 256×256 WebP
+runtime icons under skills/enemies/{aspect}/. Each Aspect also has a
+768×768 WebP atlas and row-major manifest in docs/artwork/enemy-ability-atlases.
+All 25 Basic, 15 Ultimate and 5 Boss passive icons are now used by the shared
+ability artwork resolver in Bestiary, campaign wave cards, Boss details,
+Combat Lab and the new combat roster rails. Existing hero artwork is unchanged.
+The new cut-in reuses dedicated Ultimate side poses, so no additional character
+art was required. Regular enemies stay Basic-only. Companion slots are
+presentation-only; no fabricated companion Health or Ultimate stats.
+Remaining art: shared banner replacement (269), conditional special banner
+(270), and optional four utility icons (271–274). Browser QA remains open.

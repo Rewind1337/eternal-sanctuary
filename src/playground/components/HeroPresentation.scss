@@ -36,3 +36,12 @@
 .hero-upgrade-summary__description {display:block;margin:4px 0;}
 
 .skill-type-label{display:flex;align-items:center;gap:4px}
+
+.unit-ability-icons {display:flex;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;min-width:0;}
+.unit-ability-icon {display:flex;gap:6px;align-items:center;min-width:0;cursor:help;}
+.unit-ability-icons--labelled {display:grid;justify-content:stretch;gap:8px;width:100%;text-align:left;}
+.unit-ability-icons--labelled .unit-ability-icon {padding:6px;border:1px solid color-mix(in srgb,var(--aspect-color,#bba16b) 30%,transparent);border-radius:7px;background:var(--surface-deep,#101c29);}
+.unit-ability-icon > span {display:grid;gap:2px;min-width:0;}
+.unit-ability-icon > span small {color:var(--aspect-color,#bba16b);font-size:10px;}
+.unit-ability-icon > span strong {font-size:12px;line-height:1.2;}
+.unit-ability-tooltip {display:block;margin-top:5px;line-height:1.45;white-space:normal;}

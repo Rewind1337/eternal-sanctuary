@@ -13,6 +13,7 @@ import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
 import { createLabConfig, LAB_DEFAULT_MODIFIERS, LAB_RUN_COUNTS, LAB_STAT_FIELDS, validateLabConfig, labRoster } from '../../game/combat/combatLab.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { enemyRoster } from '../../game/data/enemyRoster.js'
+import { UnitAbilityIcons } from './HeroPresentation.jsx'
 import './CombatLab.scss'
 
 const sideLabel = { ally: 'Allied team', enemy: 'Enemy team' }
@@ -43,7 +44,7 @@ function FormationEditor({ side, config, onChange, disabled }) {
             <option value="">Empty</option>
             <optgroup label="Heroes">{demoHeroes.map(option => <option key={option.id} value={option.id} disabled={option.id !== id && slots.includes(option.id)}>{option.name} · {option.aspect} · {option.rank}</option>)}</optgroup>{['Regular','Elite','Boss'].map(kind => <optgroup key={kind} label={kind+' enemies'}>{enemyRoster.filter(option => option.classification === kind).map(option => <option key={option.id} value={option.id}>{option.name} · {option.aspect}</option>)}</optgroup>)}
           </select></label>
-          {hero && <small title={'Basic: '+basic?.name+(ultimate ? ' · Ultimate: '+ultimate.name : ' · No Ultimate')+(hero.passive ? ' · Passive: '+hero.passive.name : '')}>{hero.classification ?? hero.rank} · {hero.aspect}</small>}
+          {hero && <div className="combat-lab__ability-preview"><small title={'Basic: '+basic?.name+(ultimate ? ' · Ultimate: '+ultimate.name : ' · No Ultimate')+(hero.passive ? ' · Passive: '+hero.passive.name : '')}>{hero.classification ?? hero.rank} · {hero.aspect}</small><UnitAbilityIcons unit={hero} size={26}/></div>}
         </div>
       })}
     </div>

@@ -50,3 +50,15 @@ test('all 100 paired Ultimate and defeat exports and 18 regional environments ar
 test('all nine utility and crafting icons are bundled',()=>{
  for(const icon of ['resources/equipment-alloy','resources/enchanted-fibre','stats/life-leech','actions/hero-training','actions/hero-promotion','actions/basic-skill','actions/ultimate-skill','actions/hero-breakthrough','actions/equipment-dismantle'])assert.ok(exists(icon),icon)
 })
+
+test('all 45 enemy ability icons are distinct and bundled at their canonical paths', async()=>{
+  const { abilityArtworkKey, unitAbilities }=await import('../src/data/skillArtwork.js')
+  const seen=new Set()
+  for (const enemy of enemyRoster) for (const {skill} of unitAbilities(enemy)) {
+    const path='skills/'+abilityArtworkKey(enemy,skill)
+    assert.ok(exists(path),path)
+    assert.ok(!seen.has(path),path)
+    seen.add(path)
+  }
+  assert.equal(seen.size,45)
+})

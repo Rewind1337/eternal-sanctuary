@@ -1,0 +1,157 @@
+{
+  "verdant": {
+    "sourceDimensions": [
+      1254,
+      1254
+    ],
+    "sourceSha256": "ea75955ef187db9cb411c10dc4b6815ae3201b9233dbe84dac1a484988f962d6",
+    "cropColumns": [
+      0,
+      418,
+      836,
+      1254
+    ],
+    "cropRows": [
+      0,
+      418,
+      836,
+      1254
+    ],
+    "rowMajorRuntimePaths": [
+      "src/assets/skills/enemies/verdant/mossmunch-moss-gnaw.webp",
+      "src/assets/skills/enemies/verdant/thornsnout-bristle-charge.webp",
+      "src/assets/skills/enemies/verdant/briar-maw-thornbite.webp",
+      "src/assets/skills/enemies/verdant/briar-maw-pitcher-devour.webp",
+      "src/assets/skills/enemies/verdant/rootcoil-vine-lash.webp",
+      "src/assets/skills/enemies/verdant/rootcoil-coiling-sweep.webp",
+      "src/assets/skills/enemies/verdant/elder-wildwood-ancient-rootstrike.webp",
+      "src/assets/skills/enemies/verdant/elder-wildwood-the-forest-reclaims.webp",
+      "src/assets/skills/enemies/verdant/elder-wildwood-ancient-canopy.webp"
+    ],
+    "atlas": "docs/artwork/enemy-ability-atlases/verdant.webp"
+  },
+  "tidal": {
+    "sourceDimensions": [
+      1254,
+      1254
+    ],
+    "sourceSha256": "9d0d06f97d3f27d405fb4d44f0ccc5f2c761011f702c6900071934b22a473ea5",
+    "cropColumns": [
+      0,
+      418,
+      835,
+      1254
+    ],
+    "cropRows": [
+      0,
+      418,
+      836,
+      1254
+    ],
+    "rowMajorRuntimePaths": [
+      "src/assets/skills/enemies/tidal/foamclaw-shell-pinch.webp",
+      "src/assets/skills/enemies/tidal/riptide-skimmer-foam-dart.webp",
+      "src/assets/skills/enemies/tidal/reefbreaker-coral-crush.webp",
+      "src/assets/skills/enemies/tidal/reefbreaker-reef-shatter.webp",
+      "src/assets/skills/enemies/tidal/abyssfang-lure-snap.webp",
+      "src/assets/skills/enemies/tidal/abyssfang-abyssal-current.webp",
+      "src/assets/skills/enemies/tidal/tidevault-kraken-twin-tentacle-lash.webp",
+      "src/assets/skills/enemies/tidal/tidevault-kraken-tidevault-deluge.webp",
+      "src/assets/skills/enemies/tidal/tidevault-kraken-deepwater-pressure.webp"
+    ],
+    "atlas": "docs/artwork/enemy-ability-atlases/tidal.webp"
+  },
+  "machine": {
+    "sourceDimensions": [
+      1254,
+      1254
+    ],
+    "sourceSha256": "d5711671a8203aa3fd077ad77e3806ada820a9a89fecc6b4c8580ebf40d3e218",
+    "cropColumns": [
+      0,
+      418,
+      836,
+      1254
+    ],
+    "cropRows": [
+      0,
+      418,
+      836,
+      1254
+    ],
+    "rowMajorRuntimePaths": [
+      "src/assets/skills/enemies/machine/rivet-skitter-rivet-jab.webp",
+      "src/assets/skills/enemies/machine/gyro-sentry-gyro-bolt.webp",
+      "src/assets/skills/enemies/machine/piston-ram-hydraulic-ram.webp",
+      "src/assets/skills/enemies/machine/piston-ram-pressure-crash.webp",
+      "src/assets/skills/enemies/machine/crucible-strider-furnace-bolt.webp",
+      "src/assets/skills/enemies/machine/crucible-strider-crucible-vent.webp",
+      "src/assets/skills/enemies/machine/iron-foundry-foundry-ram.webp",
+      "src/assets/skills/enemies/machine/iron-foundry-pressure-vent.webp",
+      "src/assets/skills/enemies/machine/iron-foundry-heavy-plating.webp"
+    ],
+    "atlas": "docs/artwork/enemy-ability-atlases/machine.webp"
+  },
+  "hollow": {
+    "sourceDimensions": [
+      1254,
+      1254
+    ],
+    "sourceSha256": "f3161a162e2c904f751034478a0e8fac9e064098925a533ded959b59f12a7467",
+    "cropColumns": [
+      0,
+      418,
+      836,
+      1254
+    ],
+    "cropRows": [
+      0,
+      418,
+      836,
+      1254
+    ],
+    "rowMajorRuntimePaths": [
+      "src/assets/skills/enemies/hollow/gloam-creep-hooked-rake.webp",
+      "src/assets/skills/enemies/hollow/null-shard-fissure-pulse.webp",
+      "src/assets/skills/enemies/hollow/veilweaver-veil-threads.webp",
+      "src/assets/skills/enemies/hollow/veilweaver-scythe-tangle.webp",
+      "src/assets/skills/enemies/hollow/hushbell-hollow-chime.webp",
+      "src/assets/skills/enemies/hollow/hushbell-hushwave.webp",
+      "src/assets/skills/enemies/hollow/unbound-gate-void-lance.webp",
+      "src/assets/skills/enemies/hollow/unbound-gate-aperture-collapse.webp",
+      "src/assets/skills/enemies/hollow/unbound-gate-threshold-of-nothing.webp"
+    ],
+    "atlas": "docs/artwork/enemy-ability-atlases/hollow.webp"
+  },
+  "radiant": {
+    "sourceDimensions": [
+      1254,
+      1254
+    ],
+    "sourceSha256": "bcf6166765b9a3c8eb1e235e4adc32e73090d7e390f5d0933fe11c8144681d7a",
+    "cropColumns": [
+      0,
+      418,
+      833,
+      1254
+    ],
+    "cropRows": [
+      0,
+      418,
+      835,
+      1254
+    ],
+    "rowMajorRuntimePaths": [
+      "src/assets/skills/enemies/radiant/suncap-snail-sunspire-glimmer.webp",
+      "src/assets/skills/enemies/radiant/gleamwing-gleam-feather.webp",
+      "src/assets/skills/enemies/radiant/prism-stag-antler-flare.webp",
+      "src/assets/skills/enemies/radiant/prism-stag-prismatic-cleave.webp",
+      "src/assets/skills/enemies/radiant/heliolith-solar-shard.webp",
+      "src/assets/skills/enemies/radiant/heliolith-heliostat-renewal.webp",
+      "src/assets/skills/enemies/radiant/zenith-oculus-zenith-ray.webp",
+      "src/assets/skills/enemies/radiant/zenith-oculus-crown-of-daybreak.webp",
+      "src/assets/skills/enemies/radiant/zenith-oculus-radiant-reconstitution.webp"
+    ],
+    "atlas": "docs/artwork/enemy-ability-atlases/radiant.webp"
+  }
+}

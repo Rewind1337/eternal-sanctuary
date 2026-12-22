@@ -246,7 +246,7 @@ Full local suite: 146 tests, 134 pass, 12 baseline failures also reproduced befo
 - [x] Write the five 3x3 enemy ability atlas prompts (45 individual icons,
   25 Basic / 15 Ultimate / 5 Boss passive), the shared banner replacement
   and optional status/passive prompts in [prompting.txt](prompting.txt).
-- [ ] Generate and integrate the 45 enemy ability icons with reusable skill
+- [x] Generate and integrate the 45 enemy ability icons with reusable skill
   presentation in Bestiary, campaign, Boss details and Combat Lab; test paths.
 - [ ] Replace the Introduction/Permanent image with a shared simplified
   cel-shaded hero ensemble (five S-rank focal characters, five smaller
@@ -267,3 +267,26 @@ Full local suite: 146 tests, 134 pass, 12 baseline failures also reproduced befo
 
 See [sprite-audit.md](sprite-audit.md) for counts, reuse candidates and
 deferred work. No images generated in this pass.
+
+## Enemy abilities and battle HUD — 2026-12-22
+
+- [x] Generate five 3×3 enemy ability sheets (nine per Aspect); crop and
+  export 45 individual transparent 256×256 WebP icons. Keep compact source
+  atlas exports and the row-major filename manifest in docs/artwork.
+- [x] Extend the shared skill artwork resolver and ability strip to canonical
+  creatures and normalized combat instances. Show the icons in Bestiary,
+  campaign enemy wave preview, Boss details, Combat Lab, and battle rails.
+- [x] Add left allied and right enemy roster panels with fixed formation
+  slots, portrait, live Health/Ultimate meters, Basic/Ultimate/passive icons,
+  acting highlight, and defeated appearance. Regular enemies have no gauge.
+  The sixth slot is reserved for companions on each side; stocked demo shows
+  a non-combat preview companion, new accounts and enemy side remain empty.
+- [x] Add an Aspect-accented Ultimate pose cut-in inside the battlefield;
+  use the active playback plan across all attack beats (including multi-hit
+  and bounce); no additional simulation delay, removed at action end.
+  Reduced motion keeps a static cut-in; speed and pause remain synchronized.
+- [x] Regression coverage for canonical icon paths, slot ordering, defeated
+  units, enemy Ultimate identity, action timing and reduced motion.
+- [ ] Browser visual QA on desktop/mobile, all five Aspects, large bosses,
+  responsive rails, cut-in art crop, and skill tooltip visibility.
+- [ ] Companion combat assignment/stats remain deferred until designed.

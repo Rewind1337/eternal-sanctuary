@@ -46,3 +46,4 @@
 @media(max-width:850px) {.combat-lab__formations{grid-template-columns:1fr;}.combat-lab__outcomes{grid-template-columns:repeat(2,1fr);}.combat-lab__modifiers{grid-template-columns:repeat(2,1fr);}.combat-lab__slot small{display:none;}.combat-lab__slot{grid-template-columns:42px minmax(0,1fr);}}
 
 .combat-lab__portrait[data-aspect] {border-color:var(--aspect-color,var(--ornate-border));}
+.combat-lab__ability-preview {display:grid;gap:4px;justify-items:end;min-width:0;}

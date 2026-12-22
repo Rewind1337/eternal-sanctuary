@@ -3,7 +3,7 @@ import {bossChallengeStatus,makeBossStage,bossDifficultyCap,dailyBossFarmLimit} 
 import { promotionCosts, aspectMaterialId, heroUpgradeRequirements, heroBreakthroughRequirements } from '../../game/data/prototypeEconomy.js'
 import { deriveOwnedHeroStats, xpRequired, progression } from '../../game/data/progression.js'
 import { enhancementNodes } from '../data/heroUpgradePresentation.js'
-import { RosterHeroCard, HeroSkillCard } from './HeroPresentation.jsx'
+import { RosterHeroCard, HeroSkillCard, UnitAbilityIcons } from './HeroPresentation.jsx'
 import SummonReveal, { SummonResultCard } from './SummonReveal.jsx'
 import { createEncounterWaves } from '../../game/combat/battleSession.js'
 import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
@@ -722,7 +722,7 @@ function Harbour({ tab }) {
     const highest=gameState.bossChallenges?.highestCleared?.[aspect]??0,difficulty=Math.min(bossDifficulty,highest+1,bossDifficultyCap)
     const eligibility=bossChallengeStatus(gameState,aspect,difficulty,now),stage=makeBossStage(aspect,difficulty),boss=enemyRoster.find(enemy=>enemy.id===stage.bossId)
     return <div className="building-stack"><SectionHeading title="Rotating Aspect challenges" detail="First clears unlock the next difficulty and grant triple farming rewards. Attempts are unlimited."/>
-    <Paper tone="soft" className="tower-preview environment-scene" data-aspect={aspect.toLowerCase()} style={environmentStyle('towers/'+aspect.toLowerCase()+'-tower')}><Sprite name={'enemies:'+enemySpriteKey(boss,'side')} size={150}/><h3 className="font-accent">{boss.name}</h3><span>{aspect} · Difficulty {difficulty}</span><p>{eligibility.remaining} / {dailyBossFarmLimit} repeat reward claims left today (UTC). {eligibility.firstClear?'First-clear reward available.':eligibility.canClaim?'Farming reward available.':'Practice only — daily repeat rewards exhausted.'}</p></Paper>
+    <Paper tone="soft" className="tower-preview environment-scene" data-aspect={aspect.toLowerCase()} style={environmentStyle('towers/'+aspect.toLowerCase()+'-tower')}><Sprite name={'enemies:'+enemySpriteKey(boss,'side')} size={150}/><h3 className="font-accent">{boss.name}</h3><span>{aspect} · Difficulty {difficulty}</span><UnitAbilityIcons unit={boss} size={42}/><p>{eligibility.remaining} / {dailyBossFarmLimit} repeat reward claims left today (UTC). {eligibility.firstClear?'First-clear reward available.':eligibility.canClaim?'Farming reward available.':'Practice only — daily repeat rewards exhausted.'}</p></Paper>
     <div className="gear-filters"><label>Aspect <select value={aspect} onChange={e=>{setBossAspect(e.target.value);setBossDifficulty(1)}}>{available.map(a=><option key={a}>{a}</option>)}</select></label><label>Difficulty <select value={difficulty} onChange={e=>setBossDifficulty(Number(e.target.value))}>{Array.from({length:Math.min(bossDifficultyCap,highest+1)},(_,i)=><option key={i+1} value={i+1}>{i+1}{i+1<=highest?' · Cleared':''}</option>)}</select></label><Badge>{activeTeam.length}/5 selected heroes</Badge><Button disabled={!activeTeam.length} onClick={()=>setBossBattle(stage)}>Challenge Boss</Button></div></div>
   }
   if (tab === 'Expeditions') {
@@ -873,7 +873,7 @@ function Harbour({ tab }) {
         <div className="stage-field" style={{'--stage-art': `url(${getSpriteUrl('battlefields',stageInfo.chapter.aspect)})`}}>
           {[['Front row',FORMATION_ORDER.slice(0,2)],['Back row',FORMATION_ORDER.slice(2)]].map(([label,positions])=><section key={label}><h4>{label}</h4><div className="stage-field__slots">{positions.map(position=>{
             const unit=waves[selectedWave].find(entry=>entry.position===position)
-            return <div key={position} className="stage-field__slot" data-aspect={unit?.hero.aspect.toLowerCase()} data-occupied={Boolean(unit)}>{unit ? <><Sprite name={'enemies:'+enemySpriteKey(unit.hero,'side')} size={100}/><strong>{unit.hero.name}</strong><small>{unit.hero.classification} · {unit.hero.aspect}</small></> : <small>Empty</small>}<span>{position}</span></div>
+            return <div key={position} className="stage-field__slot" data-aspect={unit?.hero.aspect.toLowerCase()} data-occupied={Boolean(unit)}>{unit ? <><Sprite name={'enemies:'+enemySpriteKey(unit.hero,'side')} size={100}/><strong>{unit.hero.name}</strong><small>{unit.hero.classification} · {unit.hero.aspect}</small><UnitAbilityIcons unit={unit.hero} size={24}/></> : <small>Empty</small>}<span>{position}</span></div>
           })}</div></section>)}
         </div>
         <div className="stage-rewards"><span><Sprite name={"interface_rewards:chest_"+(isBossStage?"gold":"silver")} size={36}/> Reward preview</span><RewardItems rewards={[{id:"aether"},{id:"experience-wisp"},{id:aspectMaterialId(chapter.aspect,1)},...(!clearedStages.includes(selectedStage)?[{id:'building-supplies',amount:5}]:[])]} note="Illustrative reward types; quantities TBD."/></div>
@@ -989,7 +989,7 @@ function Archive({ tab }) {
           <p>{selectedEntry.discovered ? selectedEntry.description : "Discover this entry to reveal its information."}</p>
           {selectedEntry.discovered && selectedEntry.metadata && <small>{selectedEntry.metadata}</small>}
           {selectedEntry.discovered && selectedEntry.details && <div className="archive-detail__facts">{selectedEntry.details}</div>}
-          {selectedEntry.discovered && selectedEntry.skills && <div className="archive-detail__facts"><strong>Skills</strong>{selectedEntry.skills}</div>}
+          {selectedEntry.discovered && selectedEntry.skills && <div className="archive-detail__facts"><strong>Skills</strong>{activeCategory==='Enemies'?<UnitAbilityIcons unit={enemyRoster.find(enemy=>enemy.id===selectedEntry.id)} size={40} showLabels/>:selectedEntry.skills}</div>}
           {!selectedEntry.discovered && <p className="building-note">This entry will reveal its full details when the player discovers it in the game.</p>}
         </Paper>}
       </div>

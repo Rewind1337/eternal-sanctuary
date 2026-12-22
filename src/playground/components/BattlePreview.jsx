@@ -6,7 +6,7 @@ import { getResource } from '../../data/resources.js'
 import { deriveOwnedHeroStats } from '../../game/data/progression.js'
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
-import { ArrowLeft, Shield } from 'lucide-react'
+import { ArrowLeft, Shield, PawPrint, UserRound } from 'lucide-react'
 import Badge from '../../components/Badge.jsx'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
@@ -17,6 +17,9 @@ import { createRosterEncounter, summarizeCombat } from '../../game/combat/battle
 import { advancePlaybackPhase, createPlaybackState, currentPlaybackFrame, playbackDuration, tickPlayback, visualEffectForEvent } from '../combat/combatPlayback.js'
 import { getCombatPoseGeometry } from '../combat/spriteGeometry.js'
 import { rosterSpriteId } from '../combat/skillPresentation.js'
+import { battleRosterSlots, ultimateCutIn } from '../combat/battleHud.js'
+import { SkillArtwork, UnitAbilityIcons } from './HeroPresentation.jsx'
+import { demoCompanions } from '../data/demoCompanions.js'
 import { useGame } from '../../game/state/GameContext.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
@@ -57,6 +60,60 @@ function BattleProjectile({ travel, units, progress, ratio }) {
   const angle = Math.atan2((ty-sy)*ratio,tx-sx)*180/Math.PI
   return <div className="battle-projectile" style={{left:(sx+(tx-sx)*progress)+'%',top:(sy+(ty-sy)*progress)+'%',transform:'translate(-50%,-50%) rotate('+angle+'deg)'}}>
     <Sprite name={'combat-effects:'+travel.sprite} size="100%"/>
+  </div>
+}
+
+function unitArtName(unit, pose) {
+  const id = rosterSpriteId(unit)
+  return unit.classification ? 'enemies:'+enemySpriteKey(unit,pose) : 'heroes:'+id+'/'+id+'_'+pose
+}
+
+function BattleMeters({unit}) {
+  const healthTitle = 'Health ' + format(unit.health) + ' / ' + format(unit.maxHealth) + ' · Shield ' + format(unit.shield)
+  const gaugeTitle = 'Ultimate ' + unit.gauge + ' / 100'
+  return <>
+    <meter className="battle-unit__health" min={0} max={unit.maxHealth} value={unit.health} aria-label={unit.name+' Health'} title={healthTitle}/>
+    {unit.hasUltimateGauge && <meter className="battle-unit__gauge" min={0} max={100} value={unit.gauge} aria-label={unit.name+' Ultimate gauge'} title={gaugeTitle}/>}
+  </>
+}
+
+function BattleRosterRail({units,side,actorId,companion}) {
+  const slots = battleRosterSlots(units,side)
+  return <aside aria-label={side==='ally'?'Allied formation':'Enemy formation'} className="battle-roster-rail" data-side={side}>
+    <h3>{side==='ally'?'Your team':'Enemies'}</h3>
+    <div className="battle-roster-rail__slots">
+      {slots.map((unit,index)=>unit?<div key={FORMATION_ORDER[index]} className="battle-roster-card" data-aspect={unit.aspect.toLowerCase()} data-acting={actorId===unit.id} data-defeated={unit.health<=0}>
+        <div className="battle-roster-card__identity" title={unit.name+(unit.health<=0?' · Defeated':'')}>
+          <span className="battle-roster-card__portrait"><Sprite name={unitArtName(unit,'circle')} size="100%"/></span>
+          <div className="battle-roster-card__identity-text"><strong>{unit.name}</strong><small>{unit.classification ?? (unit.rank?unit.rank+' Rank':'Hero')}</small></div>
+        </div>
+        <div className="battle-roster-card__meters"><BattleMeters unit={unit}/></div>
+        <UnitAbilityIcons unit={unit} size={22}/>
+      </div>:<div key={FORMATION_ORDER[index]} className="battle-roster-card battle-roster-card--empty" aria-label={'Empty '+FORMATION_ORDER[index]+' slot'}><UserRound size={20}/><small>{FORMATION_ORDER[index]}</small></div>)}
+      <div className={'battle-roster-card battle-roster-card--companion'+(companion?'':' battle-roster-card--empty')} data-aspect={companion?.aspect.toLowerCase()}>
+        {companion?<><div className="battle-roster-card__identity"><span className="battle-roster-card__portrait"><Sprite name={'companions:'+companion.aspect.toLowerCase()+'_circle'} size="100%"/></span><div className="battle-roster-card__identity-text"><strong>{companion.name}</strong><small>Companion preview</small></div></div><small title="Companion combat rules are not implemented">No combat stats yet</small></>:<><PawPrint size={20}/><small>Companion slot</small></>}
+      </div>
+    </div>
+  </aside>
+}
+
+function UltimateCutIn({cutIn,reducedMotion}) {
+  if (!cutIn) return null
+  const {actor,skillName,progress} = cutIn
+  const enemy = actor.side==='enemy'
+  const enter = Math.min(1,progress/.18)
+  const exit = Math.min(1,(1-progress)/.22)
+  const opacity = reducedMotion ? 1 : Math.max(0,Math.min(1, .35+.65*enter, exit))
+  const offset = reducedMotion ? 0 : (1-enter)*(enemy?36:-36)
+  const ultimate = actor.ultimateSkill
+  const pose = unitArtName(actor,'side_ultimate')
+  const [group,key] = pose.split(':')
+  return <div className="battle-ultimate-cutin" data-side={actor.side} data-aspect={actor.aspect.toLowerCase()} style={{opacity,transform:'translateX('+offset+'px)'}}>
+    <div className="battle-ultimate-cutin__identity">
+      {ultimate&&<SkillArtwork hero={actor} skill={ultimate} size={44} slot="ultimate"/>}
+      <div><small>{actor.name} · Ultimate</small><strong>{skillName}</strong></div>
+    </div>
+    <Sprite name={getSpriteUrl(group,key)?pose:unitArtName(actor,'side_attack')} size="100%" className="battle-ultimate-cutin__pose"/>
   </div>
 }
 
@@ -112,8 +169,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
     <div className={'battle-unit battle-unit--'+side+' battle-unit--overlay'} style={{...position,zIndex:200+Math.round(y)}} {...common} tabIndex={unit.health>0?0:undefined} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle}>
     <div className="battle-unit__hud">
       <strong className="battle-unit__name">{unit.name}</strong>
-      <meter className="battle-unit__health" min={0} max={unit.maxHealth} value={unit.health} aria-label="Health" title={healthTitle}/>
-      {unit.hasUltimateGauge && <meter className="battle-unit__gauge" min={0} max={100} value={unit.gauge} aria-label="Ultimate gauge" title={gaugeTitle}/>}
+      <BattleMeters unit={unit}/>
       <div className="battle-unit__statuses">{unit.statuses.map(({id: status, turnsRemaining}) => <span key={status} title={status+' · '+turnsRemaining+' turn(s)'} aria-label={status+' · '+turnsRemaining+' turn(s)'}>{getSpriteUrl('status-icons',status) ? <Sprite name={'status-icons:'+status} size={20}/> : <b className="battle-status-letter">{status.slice(0,2)}</b>}<small>{turnsRemaining}</small></span>)}</div>
     </div>
     {(feedback.length > 0 || reactions.length > 0) && <div className="battle-unit__numbers" style={{transform:'translate(-50%,'+(reducedMotion ? 0 : -progress*22)+'px)'}} aria-hidden="true">
@@ -145,6 +201,10 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
   const frame = currentPlaybackFrame(playback)
   const progress = clampProgress(playback.elapsed / playbackDuration(playback))
   const units = frame?.units ?? battle.units
+  const cutIn = ultimateCutIn(playback)
+  // Companion gameplay is deferred; the stocked playground shows the existing
+  // companion preview, while a fresh account reserves the empty sixth slot.
+  const companion = sandbox || gameState.playground.scenario !== 'fresh' ? demoCompanions[0] : null
   const finished = !playback.plan && status !== 'ongoing'
   const waveWon = !playback.plan && battle.status === 'victory' && !finished
   const reducedMotion = preferences.reducedMotion
@@ -197,7 +257,11 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
         <div className="battle-preview__controls"><Badge>Wave {waveIndex+1} / {session.waves.length}</Badge><SegmentedControl value={speed} onChange={setSpeed} options={['1×','2×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion}))}>Step phase</Button></div>
       </div>
     </Paper>
-    <div className="battlefield"><img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+' battlefield'} onLoad={event=>setRatio(event.currentTarget.naturalHeight/event.currentTarget.naturalWidth)}/>{units.map(unit => <BattleUnit key={unit.id} unit={unit} units={units} frame={frame} progress={progress} ratio={ratio} reducedMotion={reducedMotion}/>)}{frame?.travels.map((travel,index) => <BattleProjectile key={index} travel={travel} units={units} progress={progress} ratio={ratio}/>)}</div>
+    <div className="battle-preview__arena">
+      <BattleRosterRail units={units} side="ally" actorId={frame?.skill?.sourceId} companion={companion}/>
+      <div className="battlefield"><img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+' battlefield'} onLoad={event=>setRatio(event.currentTarget.naturalHeight/event.currentTarget.naturalWidth)}/>{units.map(unit => <BattleUnit key={unit.id} unit={unit} units={units} frame={frame} progress={progress} ratio={ratio} reducedMotion={reducedMotion}/>)}{frame?.travels.map((travel,index) => <BattleProjectile key={index} travel={travel} units={units} progress={progress} ratio={ratio}/>)}{cutIn&&<UltimateCutIn key={cutIn.key} cutIn={cutIn} reducedMotion={reducedMotion}/>}</div>
+      <BattleRosterRail units={units} side="enemy" actorId={frame?.skill?.sourceId}/>
+    </div>
     <Paper as="footer" tone="ornate" className="battle-preview__footer">
       <div className="battle-preview__action-log"><div><span className="building-eyebrow">ACTION {displayedActionCount} · WAVE {waveIndex+1}</span><p>{finished ? 'Battle ended · '+status : actionText}</p></div><Button disabled={!finished} onClick={() => setShowResults(true)}>Battle results</Button></div>
       <p className="building-note">Prototype creatures use canonical enemy base stats and skills. Enemy priority, encounter tuning and stage rewards are not final.</p>
