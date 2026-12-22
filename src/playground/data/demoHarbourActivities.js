@@ -171,3 +171,8 @@ export const demoHarbourActivities = {
     }
   ]
 }
+
+export const campaignChapters=Array.from({length:10},(_,i)=>({number:i+1,aspect:['Verdant','Machine','Tidal','Hollow','Radiant'][i%5],name:i===0?'The Sanctuary Outskirts':['Verdant','Machine','Tidal','Hollow','Radiant'][i%5]+' Region',stages:Array.from({length:i<5?10:15},(_,j)=>({stage:j+1,waves:3,enemiesPerWave:i===0?demoHarbourActivities.campaignStages[j].enemiesPerWave:i===1?(j<7?3:4):i===2?(j<3?3:4):i===3?(j<7?4:5):i===4?(j<3?4:5):5,boss:(j+1)%5===0,formationKnown:true}))}))
+export const chapterClears=(campaign,n)=>n===1?campaign.clearedStages:campaign.clearedByChapter?.[n]??[]
+export const chapterAvailable=(campaign,n)=>!!campaignChapters[n-1]&&(n===1||campaignChapters.slice(0,n-1).every(c=>chapterClears(campaign,c.number).length===c.stages.length))
+export const chapterStageLimit=(campaign,n)=>n===1?campaign.maxUnlockedStage:Math.min(campaignChapters[n-1].stages.length,Math.max(0,...chapterClears(campaign,n))+1)
