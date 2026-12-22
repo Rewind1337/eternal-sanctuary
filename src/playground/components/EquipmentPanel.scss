@@ -31,3 +31,5 @@
 @media(max-width:700px){.gear-layout,.gear-loadout{grid-template-columns:1fr}.gear-roster{max-height:250px}.gear-enhancement{grid-template-columns:repeat(5,1fr)}}
 
 .gear-select-row{display:flex;align-items:center;gap:8px}.gear-select-row .gear-card{flex:1;min-width:0}.gear-select-row input[type=checkbox]{width:20px;height:20px;accent-color:var(--building-forge);flex-shrink:0}
+
+.gear-action-title{display:flex;align-items:center;gap:8px}

@@ -12,10 +12,11 @@ export const statSprite = key => 'stats:'+key.replace(/[A-Z]/g,c=>'-'+c.toLowerC
 export const emptyEquipment = () => ({instances:[],nextId:1,discoveredDefinitionIds:[]})
 export const materialFor = definition => ['Weapon','Armour'].includes(definition.slot)?'equipmentAlloy':'enchantedFibre'
 export const dustKey = tier => tier===1?'temperingDust':'temperingDust'+tier
-export const campaignItemLevelCap = state => Math.min(180,Math.max(1,...(state.campaign?.clearedStages??[])))
-export const forgeItemLevelCaps = Object.freeze([5,10,20,35,55,80,105,130,155,180])
-export const forgeItemLevelCap = state => forgeItemLevelCaps[Math.min(10,Math.max(1,state.sanctuary?.buildings?.find(b=>b.buildingId==='forge')?.level??1))-1] ?? 5
-export const levelCap = state => Math.min(campaignItemLevelCap(state),forgeItemLevelCap(state))
+export const maxEquipmentItemLevel = 100
+export const forgeItemLevelCaps = Object.freeze(Array.from({length:10},(_,i)=>(i+1)*10))
+export const forgeItemLevelCap = state => forgeItemLevelCaps[Math.min(10,Math.max(1,state.sanctuary?.buildings?.find(b=>b.buildingId==='forge')?.level??1))-1] ?? 10
+export const levelCap = forgeItemLevelCap
+export const campaignDropItemLevel = chapter => Number.isInteger(chapter) ? Math.min(maxEquipmentItemLevel,Math.max(1,chapter)) : 1
 export const equipmentDropRules=Object.freeze({
  campaign:Object.freeze({chance:.2,namedChance:.1}),
  boss:Object.freeze({chance:.5,namedChance:.4}),
@@ -38,7 +39,7 @@ function appendRoll(instance,rng) {
   return {...instance,rolls:[...instance.rolls,{stat,multiplier:0.8+rng()*0.4}]}
 }
 export function createEquipmentInstance(definitionId,id,itemLevel=1,rarity=equipmentById[definitionId]?.baseRarity,rng=seededRandom(1)) {
-  if(!isEquipmentRarityAllowed(definitionId,rarity)||!Number.isInteger(itemLevel)||itemLevel<1||itemLevel>180)return null
+  if(!isEquipmentRarityAllowed(definitionId,rarity)||!Number.isInteger(itemLevel)||itemLevel<1||itemLevel>maxEquipmentItemLevel)return null
   let item={id,definitionId,itemLevel,rarity,enhancement:0,rolls:[],dustSpent:[0,0,0,0],locked:false,equippedHeroId:null}
   for(let i=0;i<equipmentRarities[rarity].initialSecondaryCount;i++)item=appendRoll(item,rng)
   return item
@@ -90,6 +91,11 @@ export function rarityCost(item) {
   return {aether:Math.ceil(1000*l*r),[dustKey(tier)]:Math.ceil(10*l*r),[materialFor(equipmentById[item.definitionId])]:Math.ceil(5*l*r)}
 }
 export const craftingCost=(definition,level)=>({aether:Math.ceil(500*level),[materialFor(definition)]:Math.ceil(5*level)})
+// Item level is independent of enhancement and rarity. Pay the marginal crafting cost.
+export function itemLevelUpgradeCost(state,item,targetLevel=item?.itemLevel+1) {
+  if(!item||!Number.isInteger(targetLevel)||targetLevel<=item.itemLevel||targetLevel>levelCap(state))return null
+  return craftingCost(equipmentById[item.definitionId],targetLevel-item.itemLevel)
+}
 export function salvageReward(item) {
   const l=item.itemLevel,r=equipmentRarities[item.rarity].factor
   const result={[materialFor(equipmentById[item.definitionId])]:Math.max(1,Math.floor(l*r))}
@@ -120,7 +126,7 @@ export function reduceEquipment(state,action) {
   const replace=(nextItem,other=gear.instances)=>({...state,equipment:{...gear,instances:other.map(i=>i.id===p.id?nextItem:i)}})
   if(action.type==='equipment/craft'||action.type==='playground/grant-equipment'){
     const d=equipmentById[p.definitionId],level=p.itemLevel
-    if(!d||!Number.isInteger(level)||level<1||level>(action.type.startsWith('playground')?180:levelCap(state)))return state
+    if(!d||!Number.isInteger(level)||level<1||level>(action.type.startsWith('playground')?maxEquipmentItemLevel:levelCap(state)))return state
     const cost=craftingCost(d,level), dev=action.type.startsWith('playground')
     if(!dev&&!canAfford(state.resources,cost))return state
     return addItem(dev?state:changeResources(state,cost,-1),d.id,level,dev?p.rarity??d.baseRarity:d.baseRarity,rng)
@@ -141,6 +147,11 @@ export function reduceEquipment(state,action) {
     }
     case 'equipment/unequip': return item.equippedHeroId?replace({...item,equippedHeroId:null}):state
     case 'equipment/lock': return replace({...item,locked:!item.locked})
+    case 'equipment/level-up': {
+      const cost=itemLevelUpgradeCost(state,item,p.itemLevel)
+      if(!canAfford(state.resources,cost))return state
+      return changeResources(replace({...item,itemLevel:p.itemLevel??item.itemLevel+1}),cost,-1)
+    }
     case 'equipment/enhance':
     case 'equipment/rarity': {
       const enhance=action.type==='equipment/enhance',cost=enhance?enhancementCost(item):rarityCost(item)
@@ -176,14 +187,14 @@ export function demoEquipmentState() {
   for(const id of ['militia-greatsword','apprentice-staff','hunters-bow','recruits-cuirass','copper-amulet','trail-talisman','ironwake','astral-conduit','windpiercer'])state=addItem(state,id,1,equipmentById[id].baseRarity,seededRandom(state.equipment.nextId))
   return state.equipment
 }
-export function grantEquipmentRewards(state,level,seed,mode='campaign',difficulty=level) {
+export function grantEquipmentRewards(state,level,seed,mode='campaign',difficulty=level,chapter=state.campaign?.selectedChapter??1) {
   const rng=seededRandom(seed),boss=mode==='boss'
   const tier=boss?Math.max(1,Math.min(4,Math.ceil(difficulty/3))):level<=3?1:level<=6?2:level<=8?3:4
   let next=changeResources(state,{[rng()<0.5?'equipmentAlloy':'enchantedFibre']:boss?5:1,[dustKey(tier)]:boss?5:1},1)
   const policy=equipmentDropRules[boss?'boss':'campaign']
   if(rng()<policy.chance){
     const family=rng()<policy.namedChance?'named':'starter',pool=equipmentRoster.filter(d=>d.family===family),d=pool[Math.floor(rng()*pool.length)]
-    next=addItem(next,d.id,Math.max(1,Math.min(180,level)),d.baseRarity,rng)
+    next=addItem(next,d.id,boss?Math.max(1,Math.min(maxEquipmentItemLevel,level)):campaignDropItemLevel(chapter),d.baseRarity,rng)
   }
   return next
 }

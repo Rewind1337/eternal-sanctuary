@@ -1,6 +1,6 @@
 const initialItems = [
-  { id:'equipment-alloy',resourceKey:'equipmentAlloy',name:'Equipment Alloy',category:'equipment',sprite:'resources:equipment-alloy',description:'Crafting and rarity upgrades for weapons and armour.',sources:'Campaign and dismantling' },
-  { id:'enchanted-fibre',resourceKey:'enchantedFibre',name:'Enchanted Fibre',category:'equipment',sprite:'resources:enchanted-fibre',description:'Crafting and rarity upgrades for accessories and relics.',sources:'Campaign and dismantling' },
+  { id:'equipment-alloy',resourceKey:'equipmentAlloy',name:'Equipment Alloy',category:'equipment',sprite:'resources:equipment-alloy',description:'Crafting, item leveling and rarity upgrades for weapons and armour.',sources:'Campaign and dismantling' },
+  { id:'enchanted-fibre',resourceKey:'enchantedFibre',name:'Enchanted Fibre',category:'equipment',sprite:'resources:enchanted-fibre',description:'Crafting, item leveling and rarity upgrades for accessories and relics.',sources:'Campaign and dismantling' },
   { id: 'aether', resourceKey: 'aether', name: 'Aether', category: 'currency', sprite: 'resources:aether', description: 'The sanctuary’s main general-purpose currency.' },
   { id: 'experience-wisp', resourceKey: 'experienceWisp', name: 'Experience Wisps', category: 'growth', sprite: 'resources:experience-wisp', description: 'Small hero experience items.', xp: 100 },
   { id: 'experience-tome', resourceKey: 'experienceTome', name: 'Experience Tomes', category: 'growth', sprite: 'resources:experience-tome', description: 'Medium hero experience items.', xp: 2500 },

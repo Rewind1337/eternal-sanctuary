@@ -20,7 +20,9 @@ export function SkillDescription({ text = '' }) {
   })}</>
 }
 export function SkillArtwork({hero,skill,size=80}) {
-  return <Sprite name={'skills:heroes/'+hero.aspect.toLowerCase()+'/'+hero.id+'-'+skill.name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')} size={size} className="skill-artwork"/>
+  const key='heroes/'+hero.aspect.toLowerCase()+'/'+hero.id+'-'+skill.name.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-')
+  const fallback=skill.name===hero.ultimateSkill?.name?'actions:ultimate-skill':'actions:basic-skill'
+  return <Sprite name={getSpriteUrl('skills',key)?'skills:'+key:fallback} size={size} className="skill-artwork"/>
 }
 export function BreakthroughStars({count=0}) {
   return <div className="breakthrough-stars" aria-label={count+' completed breakthroughs'}>{Array.from({length:6},(_,i)=>{
@@ -58,7 +60,7 @@ export function RosterHeroCard({hero, selected=false, onClick, onDragStart, onDr
 export function HeroSkillCard({hero,skill,label,detail}) {
   return <Paper tone="soft" className="hero-overview-skill hero-aspect-surface" data-aspect={hero.aspect.toLowerCase()}>
     <SkillArtwork hero={hero} skill={skill}/>
-    <div className="hero-overview-skill__body"><span>{label}</span><h5>{skill.name}</h5><p><SkillDescription text={skill.description}/></p>{detail && <small>{detail}</small>}</div>
+    <div className="hero-overview-skill__body"><span className="skill-type-label"><Sprite name={label.toLowerCase()==='ultimate'?'actions:ultimate-skill':'actions:basic-skill'} size={18}/>{label}</span><h5>{skill.name}</h5><p><SkillDescription text={skill.description}/></p>{detail && <small>{detail}</small>}</div>
   </Paper>
 }
 

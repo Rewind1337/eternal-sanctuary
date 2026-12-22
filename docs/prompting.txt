@@ -1318,9 +1318,10 @@ Generated/exported/imported 2026-12-22, in exact row-major order:
 Export paths: stats/<aspect>-damage.webp, stats/<aspect>-damage-reduction.webp,
 rarities/<rarity>.webp, actions/rarity-upgrade.webp in src/assets.
 
-CRAFTING MATERIAL AND UTILITY ICON MASTER STYLESHEET — 198–200 (TO GENERATE)
+CRAFTING MATERIAL AND UTILITY ICON MASTER STYLESHEET — 198–206 (GENERATED/IMPORTED)
 Append Global Artwork Master, Global Negative and Equipment Master where
-appropriate. Single centered 256x256 final icon, true alpha, clear standalone
+appropriate. One compact 3x3 square atlas, row-major order, 768x768 final
+atlas, nine individually centered 256x256 final icons, true alpha, clear standalone
 silhouette, cel-shaded warm fantasy, no letters, border, numerals or baked
 rarity, generous transparent margin, legible at 24px. Match the existing
 resources, stats and equipment icon palette.
@@ -1332,6 +1333,21 @@ resources/enchanted-fibre.webp.
 200. Life Leech — stylized crimson heart with a curved violet-red return
 arrow/droplet, no gore, no shield; visibly distinct from plain Health.
 stats/life-leech.webp.
+201. Hero Training — open leather-bound training manual with a clear gold
+upward arrow, warm bronze and parchment. actions/hero-training.webp.
+202. Hero Promotion — ornate ascending gold star crest and two wing-like
+chevrons, not a rank or rarity badge. actions/hero-promotion.webp.
+203. Generalized Basic Skill — diagonal silver sword with compact orange-gold
+strike burst. actions/basic-skill.webp.
+204. Generalized Ultimate Skill — luminous arcane star with purple core in a
+compact gold crystal ornament, distinct from basic skill. actions/ultimate-skill.webp.
+205. Hero Breakthrough — cracked dark stone ring surrounding a rising luminous
+cyan crystal, clearly a milestone breaking a barrier. actions/hero-breakthrough.webp.
+206. Equipment Dismantle — two fragments of a bronze steel cog with a compact
+smithing hammer. actions/equipment-dismantle.webp.
+Generated 2026-12-22 in one 1254x1254 RGBA atlas; exported with transparent
+padding to nine individual 256x256 WebP files and a 768x768 WebP atlas.
+All nine are registered through automatic asset discovery and used in game.
 
 
-Integration audit follow-up: all 50 paired sheets exported as 100 transparent WebP sprites (90 required, 10 optional) and all 18 environment backgrounds exported as 1024×512 WebP; imported and mapped. No additional generation was performed. Prompts 198–200 are the remaining immediate art requests.
+Integration audit follow-up: all 50 paired sheets exported as 100 transparent WebP sprites (90 required, 10 optional) and all 18 environment backgrounds exported as 1024×512 WebP; imported and mapped. The nine utility/crafting icons (198–206) were subsequently generated, exported and imported. No remaining mandatory icon generation is identified.

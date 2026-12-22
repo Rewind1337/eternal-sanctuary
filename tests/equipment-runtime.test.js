@@ -138,3 +138,12 @@ test('Forge production accrues at the old rate, preserves fractions, and collect
  assert.equal(collected.resources.temperingDust-state.resources.temperingDust,Math.floor(rate*3))
  assert.equal(collected.forgeProduction.pending,rate*3-Math.floor(rate*3))
 })
+test('Life Leech restores only a percentage of direct Health damage, not shield absorption',()=>{
+ const actor=unit('actor',{currentHealth:500,stats:{power:100,health:1000,defence:0,speed:200,criticalRate:0,lifeLeech:20}})
+ const enemy=unit('enemy',{shield:150})
+ const result=advanceBattle(createBattleState({allies:[actor],enemies:[enemy]}),{rng:()=>.99})
+ assert.equal(result.units[0].health,530) // three 100-damage hits, 150 absorbed by shield
+ assert.equal(result.log.filter(e=>e.type==='life-leech').reduce((n,e)=>n+e.amount,0),30)
+ const fullyShielded=advanceBattle(createBattleState({allies:[actor],enemies:[unit('enemy',{shield:300})]}),{rng:()=>.99})
+ assert.equal(fullyShielded.units[0].health,500)
+})

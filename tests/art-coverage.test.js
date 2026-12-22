@@ -46,3 +46,7 @@ test('all 100 paired Ultimate and defeat exports and 18 regional environments ar
  for(const id of ['hero-hall','summoning-hall','forge-armory','alchemical-laboratory','grand-archive','shrine','harbour','lighthouse','conservatory','spirit-sanctuary'])assert.ok(exists('background/environments/buildings/'+id))
  for(const aspect of aspects)assert.ok(exists('background/environments/towers/'+aspect+'-tower'))
 })
+
+test('all nine utility and crafting icons are bundled',()=>{
+ for(const icon of ['resources/equipment-alloy','resources/enchanted-fibre','stats/life-leech','actions/hero-training','actions/hero-promotion','actions/basic-skill','actions/ultimate-skill','actions/hero-breakthrough','actions/equipment-dismantle'])assert.ok(exists(icon),icon)
+})

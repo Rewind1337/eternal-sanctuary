@@ -267,11 +267,11 @@ function HeroHall({ tab }) {
           <div className="training-controls">
             <label className="building-field">Experience item<select value={trainingItem} onChange={event => setTrainingItem(event.target.value)}>{experienceItems.map(entry => <option key={entry.name}>{entry.name}</option>)}</select></label>
             <div className="training-item-preview"><Sprite name={resources.find(resource=>resource.resourceKey===item.resource)?.sprite??"resources:experience-wisp"} size={40}/><strong>+{item.value.toLocaleString()} XP</strong><small>Available: {item.stock}</small></div>
-            <Button disabled={item.stock < 1 || selectedHero.level >= Math.min(progression.levelCap, (selectedHero.breakthroughs+1)*10) || !ownedHeroIds.includes(selectedHero.id)} onClick={() => { dispatch({type:'hero/use-experience',payload:{heroId:selectedHero.id,resource:item.resource}}); addToast({ title: item.name + ' used', description: selectedHero.name + ' used an experience item.' }) }}>Use {item.name}</Button>
+            <Button icon={<Sprite name="actions:hero-training" size={26}/>} disabled={item.stock < 1 || selectedHero.level >= Math.min(progression.levelCap, (selectedHero.breakthroughs+1)*10) || !ownedHeroIds.includes(selectedHero.id)} onClick={() => { dispatch({type:'hero/use-experience',payload:{heroId:selectedHero.id,resource:item.resource}}); addToast({ title: item.name + ' used', description: selectedHero.name + ' used an experience item.' }) }}>Use {item.name}</Button>
           </div>
           <div className="training-controls">
             <div><span className="building-eyebrow">LEVEL PREVIEW</span><p className="building-note">Experience items now level heroes automatically. Developer level controls remain for testing.</p></div>
-            <Button disabled={selectedHero.level >= progression.levelCap || !ownedHeroIds.includes(selectedHero.id)} onClick={() => {
+            <Button icon={<Sprite name="actions:hero-training" size={26}/>} disabled={selectedHero.level >= progression.levelCap || !ownedHeroIds.includes(selectedHero.id)} onClick={() => {
               const nextLevel = Math.min(progression.levelCap, selectedHero.level + 1)
               dispatch({ type: 'hero/set-level', payload: { heroId: selectedHero.id, level: nextLevel } })
               addToast({ title: 'Level increased', description: selectedHero.name + ' is now level ' + nextLevel + '. This level is saved locally.' })
@@ -279,7 +279,7 @@ function HeroHall({ tab }) {
           </div>
           <div className="breakthrough-track"><SectionHeading title="Breakthrough milestones" detail="A 10% base-stat increase at each milestone, as currently specified." />
             <BreakthroughStars count={selectedHero.breakthroughs}/>
-            <Button size="small" disabled={!canBreakthrough} onClick={() => { dispatch({type:'hero/purchase-breakthrough',payload:selectedHero.id}) }}>Break through</Button><p className="building-note">{costText(breakthroughRequirements)}</p>
+            <Button size="small" icon={<Sprite name="actions:hero-breakthrough" size={26}/>} disabled={!canBreakthrough} onClick={() => { dispatch({type:'hero/purchase-breakthrough',payload:selectedHero.id}) }}>Break through</Button><p className="building-note">{costText(breakthroughRequirements)}</p>
           </div>
           <div className="hero-enhancement-track">
             <SectionHeading title="Hero enhancement" detail="Eight shared nodes in a fixed progression path. One node unlocks every 20 levels." />
@@ -300,7 +300,7 @@ function HeroHall({ tab }) {
             </div>
           </div>
           <div className="promotion-preview"><div><span className="building-eyebrow">RANK PROMOTION</span><p>{selectedHero.rank==='S'?'Maximum rank reached':costText([{id:'aether',amount:promotionCosts[selectedHero.rank].aether},{id:aspectMaterialId(selectedHero.aspect,['C','B','A'].indexOf(selectedHero.rank)+1),amount:promotionCosts[selectedHero.rank].materials}])+' + '+promotionCosts[selectedHero.rank].fragments+' hero fragments'}</p><small>Owned fragments: {gameState.heroes.fragments?.[selectedHero.id]??0}</small></div>
-            <Button size="small" variant="secondary" disabled={selectedHero.rank==='S'||(gameState.heroes.fragments?.[selectedHero.id]??0)<promotionCosts[selectedHero.rank]?.fragments||!affordable([{id:'aether',amount:promotionCosts[selectedHero.rank]?.aether},{id:aspectMaterialId(selectedHero.aspect,['C','B','A'].indexOf(selectedHero.rank)+1),amount:promotionCosts[selectedHero.rank]?.materials}])} onClick={()=>dispatch({type:'hero/promote',payload:selectedHero.id})}>Promote</Button>
+            <Button size="small" variant="secondary" icon={<Sprite name="actions:hero-promotion" size={26}/>} disabled={selectedHero.rank==='S'||(gameState.heroes.fragments?.[selectedHero.id]??0)<promotionCosts[selectedHero.rank]?.fragments||!affordable([{id:'aether',amount:promotionCosts[selectedHero.rank]?.aether},{id:aspectMaterialId(selectedHero.aspect,['C','B','A'].indexOf(selectedHero.rank)+1),amount:promotionCosts[selectedHero.rank]?.materials}])} onClick={()=>dispatch({type:'hero/promote',payload:selectedHero.id})}>Promote</Button>
           </div>
         </Paper>
         {renderRoster()}

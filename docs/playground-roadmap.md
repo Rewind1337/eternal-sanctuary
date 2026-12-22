@@ -203,7 +203,7 @@ Dedicated Bestiary now records canonical enemy IDs on actual wave entry, persist
 - [x] Add 28 runtime tests including all 18 proc success/failure scenarios, costs, caps, roll preservation, saves, set bonuses, shield refresh, Aspect damage/reduction and adjusted status chance. Combat Lab supports saved gear snapshots and proc counts.
 - [x] Rotating standalone Boss challenge mode with saved first-clear tiers and daily repeat reward claims.
 - [ ] Complete exhaustive edge-case proc tests, starter/endgame balance, numeric questionnaire and actual browser/build verification.
-- [ ] Generate Equipment Alloy, Enchanted Fibre and Life Leech artwork, then replace generic icons.
+- [x] Generate Equipment Alloy, Enchanted Fibre and Life Leech artwork, then replace generic icons.
 - [x] Import 90 required Ultimate/Defeat sprites, 10 optional Regular Ultimate sprites and 18 environments; no regeneration. Preserve relative defeat height.
 
 Full local suite: 146 tests, 134 pass, 12 baseline failures also reproduced before the change (11 existing save/summoning/idle/repeat/normalization cases and one local art-coverage case); dependency installation unavailable offline. No new failing tests. See [equipment-questionnaire.md](equipment-questionnaire.md) for all remaining choices.
@@ -211,11 +211,13 @@ Full local suite: 146 tests, 134 pass, 12 baseline failures also reproduced befo
 
 ## Approved follow-up
 - [x] Campaign gear drop chance 20%, conditional starter/named 90/10; base rarity only.
-- [x] Crafting level requires both campaign progression and Forge level; add actual paid Forge upgrade.
+- [x] Paid Forge upgrade and an independent 10–100 item-level cap; chapter determines campaign drop level.
 - [x] Bulk dismantling with rarity filters, protected items, aggregate rewards and confirmation.
 - [x] Rotating Boss challenges and first-clear/daily limits, with provisional three shared farming claims/day. Ten fixed tiers; first clear triples reward.
 - [x] 118 recovered assets imported (100 combat poses and 18 backgrounds), geometry and coverage tested.
 - [ ] Browser visual QA, especially Boss HUD, collapsed sprite anchoring and new Forge interactions.
 - [ ] Confirm provisional cap curve, Boss daily allowance, reward amounts and difficulty balance.
-- [ ] Generate the three extra equipment icons from prompts 198–200.
+- [x] Generate and integrate all nine material, stat and utility icons from prompts 198–206.
+- [x] Forge item-level caps 10–100, item leveling with cost preview, and campaign item levels equal to chapter.
+- [ ] Balance item-level upgrade costs and non-campaign acquisition levels; browser/economic QA.
 - Local tests: 152 total, 140 passing, 12 baseline failures; no new failures. New clarified mechanics, artwork coverage and relative geometry have six new tests.

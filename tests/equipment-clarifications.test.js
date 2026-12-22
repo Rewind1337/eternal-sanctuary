@@ -4,7 +4,7 @@ import {createInitialGameState} from '../src/game/state/initialGameState.js'
 import {parseGameSave,serializeGameSave} from '../src/game/state/saveService.js'
 import reduce from '../src/game/state/gameReducer.js'
 import {equipmentById} from '../src/game/data/equipmentRoster.js'
-import {equipmentDropRules,grantEquipmentRewards,bulkSalvagePreview,levelCap,salvageReward} from '../src/game/data/equipment.js'
+import {equipmentDropRules,grantEquipmentRewards,bulkSalvagePreview,levelCap,salvageReward,itemLevelUpgradeCost,equipmentStats,normalizeEquipment,maxEquipmentItemLevel} from '../src/game/data/equipment.js'
 import {bossChallengeStatus,grantBossVictory,makeBossStage,dailyBossFarmLimit,bossMaterialTier} from '../src/game/data/bossChallenges.js'
 import {createEncounterWaves} from '../src/game/combat/battleSession.js'
 
@@ -19,14 +19,63 @@ test('campaign equipment probability follows approved 20% roll with 90/10 family
  assert.ok(starter>=1600&&starter<=2000,{starter,named})
  assert.ok(named>=140&&named<=270,{starter,named})
 })
-test('Forge level and campaign progress both limit crafting without reducing owned levels',()=>{
- let s=createInitialGameState();s={...s,campaign:{...s.campaign,clearedStages:[1,2,3,4,5,6,7,8,9,10]},resources:{...s.resources,aether:100000,equipmentAlloy:1000}}
- assert.equal(levelCap(s),5)
- assert.equal(reduce(s,{type:'equipment/craft',payload:{definitionId:'militia-greatsword',itemLevel:6}}),s)
- s=reduce(s,{type:'sanctuary/upgrade-forge'})
+test('Forge levels increase crafting cap by ten, independent of campaign progress, up to 100',()=>{
+ let s=createInitialGameState();s={...s,campaign:{...s.campaign,clearedStages:[]},resources:{...s.resources,aether:1000000,equipmentAlloy:1000}}
  assert.equal(levelCap(s),10)
+ assert.equal(reduce(s,{type:'equipment/craft',payload:{definitionId:'militia-greatsword',itemLevel:11}}),s)
  const created=reduce(s,{type:'equipment/craft',payload:{definitionId:'militia-greatsword',itemLevel:10}})
  assert.equal(created.equipment.instances.at(-1).itemLevel,10)
+ s=reduce(created,{type:'sanctuary/upgrade-forge'})
+ assert.equal(levelCap(s),20)
+ for(let level=1;level<=10;level++){
+  const atLevel={...s,sanctuary:{...s.sanctuary,buildings:s.sanctuary.buildings.map(b=>b.buildingId==='forge'?{...b,level}:b)}}
+  assert.equal(levelCap(atLevel),level*10)
+  assert.equal(reduce(atLevel,{type:'equipment/craft',payload:{definitionId:'militia-greatsword',itemLevel:level*10+1}}),atLevel)
+ }
+ assert.equal(maxEquipmentItemLevel,100)
+ assert.equal(s.equipment.instances.at(-1).itemLevel,10)
+})
+test('campaign drops use chapter not stage or Forge level; Boss drops retain encounter level',()=>{
+ const s=createInitialGameState(),count=s.equipment.instances.length
+ for(const chapter of [1,2,7,10]){
+  const state={...s,campaign:{...s.campaign,selectedChapter:chapter}}
+  let drops=0
+  for(let seed=0;seed<100;seed++)for(const stage of [1,5,10]){
+   const item=grantEquipmentRewards(state,stage,seed).equipment.instances[count]
+   if(item){assert.equal(item.itemLevel,chapter);drops++}
+  }
+  assert.ok(drops>0)
+ }
+ // Explicit chapter is authoritative for the result preview and encounter.
+ const seed=Array.from({length:100},(_,i)=>i).find(i=>grantEquipmentRewards(s,10,i).equipment.instances.length>count)
+ assert.equal(grantEquipmentRewards(s,10,seed,'campaign',10,3).equipment.instances[count].itemLevel,3)
+ let bossDrops=0
+ for(let seed=0;seed<100;seed++){
+  const item=grantEquipmentRewards(s,91,seed,'boss',10).equipment.instances[count]
+  if(item){assert.equal(item.itemLevel,91);bossDrops++}
+ }
+ assert.ok(bossDrops>0)
+})
+test('item leveling spends marginal crafting cost, preserves upgrades and rolls, and rejects invalid caps or insufficient materials',()=>{
+ let s=createInitialGameState();s={...s,resources:{...s.resources,aether:100000,equipmentAlloy:1000,temperingDust:1000}}
+ const id=s.equipment.instances.find(i=>i.definitionId==='ironwake').id
+ s=reduce(s,{type:'equipment/enhance',payload:{id,seed:1}})
+ const item=s.equipment.instances.find(i=>i.id===id)
+ const cost=itemLevelUpgradeCost(s,item,10)
+ assert.deepEqual(cost,{aether:4500,equipmentAlloy:45})
+ for(const itemLevel of [0,item.itemLevel,11,2.5,NaN])assert.equal(reduce(s,{type:'equipment/level-up',payload:{id,itemLevel}}),s)
+ const poor={...s,resources:{...s.resources,equipmentAlloy:0}}
+ assert.equal(reduce(poor,{type:'equipment/level-up',payload:{id,itemLevel:10}}),poor)
+ const next=reduce(s,{type:'equipment/level-up',payload:{id,itemLevel:10}})
+ const upgraded=next.equipment.instances.find(i=>i.id===id)
+ assert.deepEqual(upgraded,{...item,itemLevel:10})
+ assert.ok(equipmentStats(upgraded).power>equipmentStats(item).power)
+ for(const [key,value] of Object.entries(cost))assert.equal(next.resources[key],s.resources[key]-value)
+ assert.deepEqual(parseGameSave(serializeGameSave(next)).equipment,next.equipment)
+ // Existing gear from the old 180-level cap must never be destroyed or downgraded.
+ const legacy={...s.equipment,instances:s.equipment.instances.map(i=>i.id===id?{...i,itemLevel:180}:i)}
+ assert.equal(normalizeEquipment(legacy,s.heroes.ownedHeroIds).instances.find(i=>i.id===id).itemLevel,180)
+ assert.equal(reduce(s,{type:'playground/grant-equipment',payload:{definitionId:'ironwake',itemLevel:101}}),s)
 })
 test('bulk salvage is atomic and excludes locked, equipped, unknown or duplicate IDs',()=>{
  let s=createInitialGameState(),[a,b,c]=s.equipment.instances

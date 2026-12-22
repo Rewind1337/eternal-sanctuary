@@ -62,13 +62,14 @@ The renderer now sizes each pose against the idle visible height, preserves imag
 | Aspect damage swords and shields | 10 | Generated and imported, 256×256 |
 | Equipment rarity gemstones | 5 | Generated and imported, 256×256 |
 | Rarity upgrade chevrons | 1 | Generated and imported, 256×256 |
-| Crafting materials (Equipment Alloy, Enchanted Fibre) | 2 | Generate; generic Lucide fallback |
-| Life Leech | 1 | Generate; generic heart fallback |
+| Crafting materials (Equipment Alloy, Enchanted Fibre) | 2 | Generated and imported, 256×256 WebP |
+| Life Leech | 1 | Generated and imported, 256×256 WebP |
+| Training, Promotion, Basic Skill, Ultimate Skill, Breakthrough, Dismantle | 6 | Generated, cropped and wired into existing action/skill presentations |
 | Environment backgrounds | 18 | Imported and mapped |
 | Hero Ultimate + Defeat, Elite/Boss Ultimate + Defeat, Regular Defeat | 90 | Imported, measured and mapped |
 | Regular enemy optional Ultimate | 10 | Imported but unused, no gameplay gauge |
 
-All 70 new sprites checked for 256×256 dimensions and transparent alpha. 21 reaction-effect files already exist in the repository. Companion combat, unique item effect artwork, hero victory poses and future event imagery remain deferred rather than initial requirements. Current prompt identifiers 182–197 document generated icons; 198–200 document outstanding new art.
+All 79 equipment, stat and utility sprites checked for 256×256 dimensions and transparent alpha. 21 reaction-effect files already exist in the repository. Companion combat, unique item effect artwork, hero victory poses and future event imagery remain deferred rather than initial requirements. Current prompt identifiers 182–206 document the generated and imported icons.
 
 
 Recovered sheets use silhouette-aware crops rather than a fixed centre cut, including Moss, Sable, Rook and narrow-gap enemies. Original transparent sheet proportions are preserved across Ultimate and Defeat. All 100 exports have alpha; all 18 background exports are exactly 1024×512. The sprite geometry catalogue now has 250 poses and defeat height is relative to its paired Ultimate. Visual contact-sheet audit complete; in-browser pose transitions remain to be tested.

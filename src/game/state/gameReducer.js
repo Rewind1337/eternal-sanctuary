@@ -469,7 +469,7 @@ function reduceGameState(state, action) {
           heroUsage: usage,
           maxUnlockedStage: Math.max(state.campaign.maxUnlockedStage, Math.min(10, stage + 1)),
         },
-      },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31)
+      },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31,'campaign',stage,demoHarbourActivities.chapter.number)
     }
 
     default:

@@ -749,7 +749,7 @@ export const roadmapSections = [
       },
       {
         "id": "equipment-crafting",
-        "label": "Named-definition crafting with campaign item-level cap, validated costs and saved instances",
+        "label": "Named-definition crafting with independent Forge item-level cap (10–100), validated costs and saved instances",
         "done": true
       },
       {
@@ -809,7 +809,17 @@ export const roadmapSections = [
       },
       {
         "id": "equipment-material-art",
-        "label": "Generate Equipment Alloy, Enchanted Fibre and Life Leech icons (prompts 198–200)",
+        "label": "Generate and integrate nine material, Life Leech and utility icons (prompts 198–206)",
+        "done": true
+      },
+      {
+        "id": "equipment-item-levels",
+        "label": "Forge level × 10 item-level cap, selectable item leveling, campaign drops equal chapter",
+        "done": true
+      },
+      {
+        "id": "equipment-source-balance",
+        "label": "Balance item-level upgrade costs and non-campaign acquisition sources",
         "done": false
       },
       {

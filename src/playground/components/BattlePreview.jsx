@@ -172,7 +172,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
   const displayedActionCount = playback.plan?.next.battle.actionCount ?? battle.actionCount
 
   if (showResults && finished) {
-    const rewardPreview=!sandbox&&status==='victory'?(stage.bossChallenge?grantBossVictory(gameState,{aspect:chapter.aspect,difficulty:stage.stage,now,seed:rewardSeed}):grantEquipmentRewards(gameState,stage.stage,rewardSeed)):null
+    const rewardPreview=!sandbox&&status==='victory'?(stage.bossChallenge?grantBossVictory(gameState,{aspect:chapter.aspect,difficulty:stage.stage,now,seed:rewardSeed}):grantEquipmentRewards(gameState,stage.stage,rewardSeed,'campaign',stage.stage,chapter.number)):null
     const drops=rewardPreview?.equipment.instances.filter(i=>!gameState.equipment?.instances.some(old=>old.id===i.id))??[]
     const materialRewards=rewardPreview?Object.keys(rewardPreview.resources).filter(key=>rewardPreview.resources[key]>gameState.resources[key]&&getResource(key)):[]
     return <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
