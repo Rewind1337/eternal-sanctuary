@@ -9,7 +9,7 @@ import SettingsWidget from './SettingsWidget.jsx'
 import { useGame } from '../../game/state/GameContext.js'
 import './TownHud.scss'
 
-function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
+function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, tutorialActive=false, tutorialMailbox=false }) {
   const { state } = useGame()
   const currencies = [
     { id: 'aether', label: 'Aether', value: state.resources.aether.toLocaleString(), icon: 'aether' },
@@ -18,8 +18,8 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
     { id: 'energy', label: 'Expedition Energy', value: state.resources.expeditionEnergy + ' / ' + state.resources.expeditionEnergyCap, icon: 'expedition-energy' },
   ]
   return (
-    <div className="town-hud" data-town-ui aria-label="Town interface preview">
-      <ProfileWidget />
+    <div className={"town-hud"+(tutorialActive?" tutorial-hud":"")} data-town-ui aria-label="Town interface preview">
+      <div inert={tutorialActive?true:undefined}><ProfileWidget /></div>
 
       <section className="town-hud__currencies" aria-label="Currencies and resources">
         {currencies.map((currency) => (
@@ -33,12 +33,12 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
       </section>
 
       <nav className="town-hud__actions" aria-label="Town shortcuts">
-        <InventoryWidget />
-        <MailboxWidget />
-        <EventsWidget/>
+        <div inert={tutorialActive?true:undefined}><InventoryWidget /></div>
+        <MailboxWidget tutorialTarget={tutorialMailbox}/>
+        <div inert={tutorialActive?true:undefined}><EventsWidget/></div>
       </nav>
 
-      <div className="town-hud__bottom-widgets">
+      <div className="town-hud__bottom-widgets" inert={tutorialActive?true:undefined}>
         <SanctuaryWidget />
         <QuestsWidget
           isOpen={isQuestsOpen}
@@ -47,7 +47,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
         />
       </div>
 
-      <SettingsWidget />
+      <div inert={tutorialActive?true:undefined}><SettingsWidget /></div>
     </div>
   )
 }
