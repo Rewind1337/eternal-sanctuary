@@ -15,7 +15,7 @@ test('approved XP curve and breakthrough gates',()=>{
 })
 test('all eight nodes unlock individually and survive level 180 saves',()=>{
   assert.deepEqual(upgradeLevels,[20,40,60,80,100,120,140,160])
-  let state=createPlaygroundScenario('fresh',1000)
+  let state=createPlaygroundScenario('demo',1000)
   const heroId=demoHeroes[0].id
   state=gameReducer(state,{type:'playground/unlock-heroes',payload:{heroIds:[heroId]}})
   state=gameReducer(state,{type:'hero/set-level',payload:{heroId,level:180}})
