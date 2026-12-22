@@ -271,7 +271,7 @@ export const roadmapSections = [
       },
       {
         "id": "building-upgrade-ui",
-        "label": "Add building-level upgrade preview, cost summary and next-level benefits",
+        "label": "Dedicated building upgrade tab after Workspaces, with cost and next-level benefits",
         "done": true
       },
       {
@@ -378,7 +378,8 @@ export const roadmapSections = [
       },
       {
         "id": "hud-notification-states",
-        "label": "Add meaningful unread / ready indicators for Mailbox, Quests and completed activities",
+        "label": "Claimable quest and mailbox reward indicators; completed activity indicators and browser verification pending",
+        "status": "partial",
         "done": false
       }
     ]
