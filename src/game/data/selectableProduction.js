@@ -43,13 +43,15 @@ export function reduceSelectable(state,id,now,selection,collect=false){
  if(!selectableBuildings.includes(id)||!buildingAccess(state,id).unlocked||!Number.isSafeInteger(now))return state
  const options=productionOptions(state,id)
  if(selection!=null&&!options.some(o=>o.id===selection))return state
+ if(now<(state.selectableProduction?.[id]?.lastUpdatedAt??0))return state
  const p=accrueSelectable(state,id,now),day=new Date(now).toISOString().slice(0,10)
  if(p.day!==day){p.day=day;p.claimed=0}
  if(selection!=null)p.selected=selection
  let next=state
  if(collect&&p.selected){
  const amount=Math.min(Math.floor(p.bank[p.selected]??0),id==='shrine'?100-p.claimed:Infinity)
- if(amount>0){
+ const balance=id==='shrine'?(state.heroes.fragments[p.selected]??0):(state.resources[p.selected]??0)
+ if(amount>0&&Number.isSafeInteger(balance+amount)){
  p.bank[p.selected]-=amount
  if(id==='shrine'){p.claimed+=amount;next={...state,heroes:{...state.heroes,fragments:{...state.heroes.fragments,[p.selected]:(state.heroes.fragments[p.selected]??0)+amount}}}}
  else next={...state,resources:{...state.resources,[p.selected]:(state.resources[p.selected]??0)+amount}}
