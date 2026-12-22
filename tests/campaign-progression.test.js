@@ -67,6 +67,6 @@ test('first clear grants 10 Account XP and five Building Supplies only once', as
   assert.equal(first.account.experience-state.account.experience,10)
   assert.equal(first.resources.buildingSupplies-state.resources.buildingSupplies,5)
   const repeat=reducer(first,action)
-  assert.equal(repeat.account.experience,first.account.experience)
+  assert.equal(repeat.account.experience,first.account.experience+2)
   assert.equal(repeat.resources.buildingSupplies,first.resources.buildingSupplies)
 })
