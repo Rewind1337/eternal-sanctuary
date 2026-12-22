@@ -5,7 +5,6 @@ import { economy, rewardBonus } from './prototypeEconomy.js'
 export const passiveOutputs = Object.freeze({
   'summoning-hall': {resource:'summonToken', perHour:1/24, name:'Summoning Hall'},
   'hero-hall': {resource:'aether', perHour:120, name:'Hero Hall'},
-  'grand-archive': {resource:'experienceWisp', perHour:6, name:'Grand Archive'},
   'spirit-sanctuary': {resource:'companionFeed', perHour:economy.companionFeedPerHour, name:'Spirit Sanctuary'},
 })
 export function workforceMultiplier(state,id,name) {
