@@ -162,3 +162,6 @@ art was required. Regular enemies stay Basic-only. Companion slots are
 presentation-only; no fabricated companion Health or Ultimate stats.
 Remaining art: shared banner replacement (269), conditional special banner
 (270), and optional four utility icons (271–274). Browser QA remains open.
+
+## Pose calibration follow-up
+Pip Ultimate and paired defeat use a provisional 0.75 runtime scale correction based on playtest screenshots. Audit script supports --contact-sheets and --corrections JSON; all other anatomical calibrations and browser verification remain pending. No source artwork changed.
