@@ -343,3 +343,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - Quality checks run #84 passed. Current expedition identifiers and selectable Laboratory reducer replace obsolete compatibility paths. Current-version saves remain validated. Production collection rejects unsafe balances and backwards timestamps; visible Laboratory persistence/delivery tasks marked complete. Economy QA remains ongoing.
 
 - CI #94 verified: 193/193 tests, build and lint passed. Reviewed ten workforce definitions and production/reducer paths; corrected stale descriptions, guarded passive balance overflow, added actual assignment reducer crop regression. Follow-up CI and full browser/economy audit remain open.
+
+- CI #104: 196 tests passed. Added seeded fresh-account campaign simulation for four activity profiles and all C-rank starters; first execution and full economy coverage pending.
