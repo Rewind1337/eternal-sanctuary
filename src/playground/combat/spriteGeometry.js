@@ -5,6 +5,11 @@ import { spriteMetrics } from './spriteMetrics.js'
 // Estimated from playtest screenshots; other units require anatomical review.
 export const poseScaleCorrections = {
   'heroes/pip/pip_side_ultimate': 0.75,
+  'heroes/sable/sable_side_ultimate': 0.70,
+  'heroes/vexa/vexa_side_ultimate': 0.75,
+  'heroes/neri/neri_side_ultimate': 0.80,
+  'heroes/rook/rook_side_ultimate': 0.80,
+  'heroes/tessa/tessa_side_ultimate': 0.85,
 }
 
 // All values are relative to battlefield width (cqw). Only the idle visible
