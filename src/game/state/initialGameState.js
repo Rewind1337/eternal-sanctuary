@@ -92,7 +92,7 @@ export function createInitialGameState(now = Date.now()) {
     bossChallenges: emptyBossProgress(),
     expeditions: [],
     garden: normalizeGarden(null,now),
-    sanctuary: { ...createInitialSanctuaryState(), unlockedBuildingIds: [], alchemy: null },
+    sanctuary: { ...createInitialSanctuaryState(), unlockedBuildingIds: [] },
     mailbox: {
       readMessageIds: ['notice'],
       claimedMessageIds: [],
