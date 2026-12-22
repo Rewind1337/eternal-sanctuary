@@ -392,10 +392,11 @@ function reduceGameState(state, action) {
       return {
         ...state,
         resources: { ...state.resources, aether: state.resources.aether + reward },
+        account:grantAccountXp(state.account,Math.floor((minutes+(idle.accountXpRemainderMinutes??0))/12)),
         heroes:grantHeroXp(state,state.teams.presets.Campaign??[],Math.round(minutes*passiveHeroXpPerMinute(idle.chapter)*rewardBonus(state.account.level))),
         campaign: {
           ...state.campaign,
-          idle: { ...idle, lastCollectedAt: idle.lastCollectedAt + elapsedMinutes * 60000 },
+          idle: { ...idle, accountXpRemainderMinutes:(minutes+(idle.accountXpRemainderMinutes??0))%12, lastCollectedAt: idle.lastCollectedAt + elapsedMinutes * 60000 },
         },
       }
     }
