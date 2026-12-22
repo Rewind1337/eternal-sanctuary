@@ -1,3 +1,4 @@
+import { buildingAccess } from '../../game/data/buildingWorkspaces.js'
 import { useGame } from '../../game/state/GameContext.js'
 import Button from '../../components/Button.jsx'
 import { useEffect, useRef, useState } from 'react'
@@ -10,7 +11,9 @@ import TownHud from './TownHud.jsx'
 import './TownView.scss'
 
 function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTools }) {
-  const { state } = useGame()
+  const { state, dispatch } = useGame()
+  const markers=buildings.map(b=>{const a=buildingAccess(state,b.id);return {...b,...a,unlock:a.reason}})
+  const questAccess=buildingAccess(state,'quest-board')
   const tutorialActive = state.playground.scenario === 'fresh' && state.gacha.totalSummons < 2
   const tutorialBuilding = state.gacha.totalSummons === 1 && !state.campaign.clearedStages.includes(1) ? 'harbour' : 'summoning-hall'
   const [summonRevealPending, setSummonRevealPending] = useState(false)
@@ -52,12 +55,13 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
 
   useEffect(() => {
     if (!tutorialActive || summonRevealPending) return
-    setSelectedBuilding(buildings.find(building => building.id === tutorialBuilding))
+    setSelectedBuilding(markers.find(building => building.id === tutorialBuilding))
     setSelectedBuildingTab(tutorialBuilding === 'harbour' ? 'Campaign' : null)
   }, [tutorialActive, tutorialBuilding, summonRevealPending])
 
   function openBuilding(building, initialTab = null) {
-    if (building.unlocked && (!tutorialActive || building.id === tutorialBuilding)) {
+    if (building.eligible) { dispatch({type:'sanctuary/unlock-building',payload:building.id}); return }
+    if (building.unlocked) {
       setSelectedBuilding(building)
       setSelectedBuildingTab(initialTab)
     }
@@ -99,7 +103,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
             <span className="town-label town-label--water">THE QUIET WATER</span>
           </div>
 
-          {buildings.map((building) => (
+          {markers.map((building) => (
             <BuildingMarker
               key={building.id}
               building={building}
@@ -107,19 +111,19 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
             />
           ))}
 
-          <BuildingMarker building={questBoardMarker} onClick={onOpenQuests} />
+          <BuildingMarker building={{...questBoardMarker,...questAccess,unlock:questAccess.reason}} onClick={onOpenQuests} />
         </div>
       </div>
 
       <TownHud
         isQuestsOpen={isQuestsOpen}
-        onOpenQuests={onOpenQuests}
+        onOpenQuests={questAccess.unlocked ? onOpenQuests : undefined}
         onCloseQuests={onCloseQuests}
       />
 
       <Modal
         isOpen={Boolean(selectedBuilding)}
-        onClose={() => { if (!tutorialActive) { setSelectedBuilding(null); setSelectedBuildingTab(null) } }}
+        onClose={() => { setSelectedBuilding(null); setSelectedBuildingTab(null) }}
         eyebrow="SANCTUARY BUILDING"
         title={selectedBuilding?.name ?? ''}
         description={tutorialActive ? (tutorialBuilding === 'harbour' ? 'Tutorial: win Chapter 1 Stage 1 with your first hero.' : 'Tutorial: summon one hero using your Scroll.') : selectedBuilding?.description}
