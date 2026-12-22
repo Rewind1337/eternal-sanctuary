@@ -2146,7 +2146,7 @@ export const roadmapSections = [
       },
       {
         "id": "approved-economy-20261222",
-        "label": "Linear building supplies and campaign-level rarity crafting implemented; expedition selectors and fractional scroll collection implemented; Shrine, Archive and Laboratory selectable production wired; CI #104 passed 196 tests; seeded campaign progression simulation added, results pending",
+        "label": "Linear building supplies and campaign-level rarity crafting implemented; expedition selectors and fractional scroll collection implemented; Shrine, Archive and Laboratory selectable production wired; CI #111: 196 tests, build and lint passed. Simulation #2 returned 1,000 scenarios; median stages at day 1 active/moderate/balanced/idle: 50/50/20/5; all finished by day 14. Results provisional: attempt budget excludes repeat farming, blocked breakthrough counts are retries, and simulation stops at chapter 5. Validate simulation fidelity before balance changes.",
         "status": "partial",
         "done": false
       },
