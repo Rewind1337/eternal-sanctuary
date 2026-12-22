@@ -20,12 +20,18 @@ test('campaign equipment probability follows approved 20% roll with 90/10 family
  assert.ok(named>=140&&named<=270,{starter,named})
 })
 test('Forge levels increase crafting cap by ten, independent of campaign progress, up to 100',()=>{
- let s=createInitialGameState();s={...s,campaign:{...s.campaign,clearedStages:[]},resources:{...s.resources,aether:1000000,equipmentAlloy:1000}}
+ let s=createInitialGameState();s={...s,campaign:{...s.campaign,clearedStages:[]},account:{...s.account,level:5},resources:{...s.resources,aether:1000000,equipmentAlloy:1000,buildingSupplies:100}}
  assert.equal(levelCap(s),10)
  assert.equal(reduce(s,{type:'equipment/craft',payload:{definitionId:'militia-greatsword',itemLevel:11}}),s)
  const created=reduce(s,{type:'equipment/craft',payload:{definitionId:'militia-greatsword',itemLevel:10}})
  assert.equal(created.equipment.instances.at(-1).itemLevel,10)
- s=reduce(created,{type:'sanctuary/upgrade-forge'})
+ const upgrade={type:'sanctuary/upgrade-forge'}
+ const underleveled={...created,account:{...created.account,level:1}}
+ const missingSupplies={...created,resources:{...created.resources,buildingSupplies:0}}
+ assert.equal(reduce(underleveled,upgrade),underleveled)
+ assert.equal(reduce(missingSupplies,upgrade),missingSupplies)
+ s=reduce(created,upgrade)
+ assert.equal(s.resources.buildingSupplies,created.resources.buildingSupplies-10)
  assert.equal(levelCap(s),20)
  for(let level=1;level<=10;level++){
   const atLevel={...s,sanctuary:{...s.sanctuary,buildings:s.sanctuary.buildings.map(b=>b.buildingId==='forge'?{...b,level}:b)}}
@@ -62,13 +68,14 @@ test('item leveling spends marginal crafting cost, preserves upgrades and rolls,
  s=reduce(s,{type:'equipment/enhance',payload:{id,seed:1}})
  const item=s.equipment.instances.find(i=>i.id===id)
  const cost=itemLevelUpgradeCost(s,item,10)
- assert.deepEqual(cost,{aether:4500,equipmentAlloy:45})
+ assert.deepEqual(cost,{aether:5400,equipmentAlloy:54})
  for(const itemLevel of [0,item.itemLevel,11,2.5,NaN])assert.equal(reduce(s,{type:'equipment/level-up',payload:{id,itemLevel}}),s)
  const poor={...s,resources:{...s.resources,equipmentAlloy:0}}
  assert.equal(reduce(poor,{type:'equipment/level-up',payload:{id,itemLevel:10}}),poor)
  const next=reduce(s,{type:'equipment/level-up',payload:{id,itemLevel:10}})
  const upgraded=next.equipment.instances.find(i=>i.id===id)
- assert.deepEqual(upgraded,{...item,itemLevel:10})
+ assert.deepEqual(upgraded,{...item,itemLevel:10,materialSpent:item.materialSpent+cost.equipmentAlloy})
+ assert.equal(salvageReward(upgraded).equipmentAlloy,salvageReward({...upgraded,materialSpent:0}).equipmentAlloy+Math.floor(upgraded.materialSpent/2))
  assert.ok(equipmentStats(upgraded).power>equipmentStats(item).power)
  for(const [key,value] of Object.entries(cost))assert.equal(next.resources[key],s.resources[key]-value)
  assert.deepEqual(parseGameSave(serializeGameSave(next)).equipment,next.equipment)

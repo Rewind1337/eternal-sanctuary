@@ -491,7 +491,7 @@ function gameReducer(state, action) {
  let next=reduceGameState(state,action)
  if(next===state)return state
  if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type)&&next.forgeProduction===state.forgeProduction&&forgeDustRate(next)!==forgeDustRate(state))next={...next,forgeProduction:accruedForgeDust(state,getTimestamp(state.playground.clockOffsetMs))}
- const prior=action.type==='game/reset'||action.type==='game/replace'?[]:[...(state.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>state.resources[key]>0)]
+ const prior=['game/reset','game/replace','playground/load-scenario'].includes(action.type)?[]:[...(state.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>state.resources[key]>0)]
  return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>next.resources[key]>0)])]}
 }
 export default gameReducer

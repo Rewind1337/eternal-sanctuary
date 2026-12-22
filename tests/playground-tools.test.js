@@ -96,3 +96,10 @@ test('companion artwork identities match the documented five companions', () => 
   assert.deepEqual(demoCompanions.map(c=>c.name),['Leaf-Eared Mossbound Fox','Otter Spirit','Brass Clockwork Beetle','Spectral Veilwing Moth','Golden Winged Griffin'])
   assert.ok(demoCompanions.every(c=>c.abilities.length===0))
 })
+
+test('loading a fresh account does not leak demo resource discoveries',()=>{
+ const initial=createInitialGameState(1000)
+ const fresh=apply(initial,'load-scenario',{scenario:'fresh',now:1000})
+ assert.deepEqual(fresh,createPlaygroundScenario('fresh',1000))
+ assert.deepEqual(fresh.acquiredResources,['summonToken'])
+})

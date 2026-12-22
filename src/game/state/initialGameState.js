@@ -50,6 +50,7 @@ export function createInitialGameState(now = Date.now()) {
       experience: {},
       upgradePreviews: {},
       fragments: {},
+      ranks: {},
       levels: { tessa: 1, corin: 1, dorian: 1, serin: 1, solenne: 1 },
     },
     teams: {
@@ -73,6 +74,7 @@ export function createInitialGameState(now = Date.now()) {
       selectedChapter: 1,
       heroUsage: {},
       clearedStages: [1],
+      clearedByChapter: Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i+2, []])),
       maxUnlockedStage: 2,
       idle: {
         chapter: 1,
@@ -82,7 +84,7 @@ export function createInitialGameState(now = Date.now()) {
     },
     bossChallenges: emptyBossProgress(),
     expeditions: [],
-    sanctuary: { ...createInitialSanctuaryState(), alchemy: null },
+    sanctuary: { ...createInitialSanctuaryState(), unlockedBuildingIds: [], alchemy: null },
     mailbox: {
       readMessageIds: ['notice'],
       claimedMessageIds: [],

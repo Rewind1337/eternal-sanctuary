@@ -15,7 +15,7 @@ test('approved costs and tier boundaries',()=>{
 test('linear account XP and milestone rewards',()=>{
  assert.equal(accountXpRequired(10),550)
  assert.deepEqual(grantAccountXp({level:1,experience:90},10),{level:2,experience:0})
- assert.deepEqual(campaignBaseReward(1,1),{aether:100,heroXp:100,aspectMaterials:1,wisps:0,scrolls:1})
+ assert.deepEqual(campaignBaseReward(1,1),{aether:500,heroXp:100,aspectMaterials:1,wisps:0,scrolls:1})
  assert.equal(campaignBaseReward(1,5).aspectMaterials,6)
  assert.equal(availableBossAspects(Date.UTC(2026,11,21))[0],'Verdant')
  assert.equal(availableBossAspects(Date.UTC(2026,11,26)).length,5)

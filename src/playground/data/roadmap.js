@@ -1077,6 +1077,11 @@ export const roadmapSections = [
         "id": "prototype-regression-execution",
         "label": "Run regression suite and verify all five tutorial starters",
         "done": false
+      },
+      {
+        "id": "reconciled-regression-suite",
+        "label": "Reconcile thirteen stale/failing regressions with current rules; fix fresh save schema and reset resource-discovery leakage (168/168 tests passing)",
+        "done": true
       }
     ]
   },

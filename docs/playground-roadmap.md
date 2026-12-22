@@ -290,3 +290,9 @@ deferred work. No images generated in this pass.
 - [ ] Browser visual QA on desktop/mobile, all five Aspects, large bosses,
   responsive rails, cut-in art crop, and skill tooltip visibility.
 - [ ] Companion combat assignment/stats remain deferred until designed.
+
+## Regression reconciliation — 2026-12-22
+
+- [x] Reconcile the thirteen pre-existing failing tests with current prototype rules. Keep all tests: valid Forge prerequisites, cumulative leveling cost and material investment, configurable hero ceiling, fresh profile migration, pity and canonical tutorial summons, and first-clear versus repeat campaign rewards.
+- [x] Initialize canonical save fields for hero ranks/fragments, chapter progress and manual building unlocks; prevent resource-discovery leakage when resetting to a fresh scenario.
+- [x] Verify save round trips, purchase rejection, canonical summon identities and first-clear-only account rewards. No balance or artwork changes.

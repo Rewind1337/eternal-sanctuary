@@ -24,7 +24,7 @@ export function createPlaygroundScenario(scenario, now = Date.now()) {
     ])),
     acquiredResources: ['summonToken'],
     equipment: emptyEquipment(),
-    heroes: { ownedHeroIds: [], levels: {}, experience: {}, upgradePreviews: {} },
+    heroes: { ownedHeroIds: [], levels: {}, experience: {}, upgradePreviews: {}, ranks: {}, fragments: {} },
     teams: { ...state.teams, presets: Object.fromEntries(Object.keys(state.teams.presets).map(id => [id, Array(5).fill(null)])) },
     campaign: { ...state.campaign, clearedStages: [], maxUnlockedStage: 1, idle: { ...state.campaign.idle, aetherPerMinute: 12 } },
     mailbox: { readMessageIds: [], claimedMessageIds: [] },

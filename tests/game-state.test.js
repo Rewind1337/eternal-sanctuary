@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import gameReducer from '../src/game/state/gameReducer.js'
 import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from '../src/game/state/initialGameState.js'
+import { demoHeroes } from '../src/playground/data/demoHeroes.js'
 import { buildingWorkspaceDefinitions } from '../src/game/data/buildingWorkspaces.js'
 import { loadGame, normalizeGameState, parseGameSave, saveGame, serializeGameSave } from '../src/game/state/saveService.js'
 
@@ -57,7 +58,7 @@ test('normalizes malformed fields and removes invalid or unsupported data', () =
     resources: { aether: -100, experienceWisp: Number.NaN, unknownResource: 900 },
     heroes: {
       ownedHeroIds: ['tessa', 'tessa', null, ''],
-      levels: { tessa: 120, garrick: 20 },
+      levels: { tessa: 220, garrick: 20 },
     },
     campaign: { clearedStages: [1, 1, 99, 2.5], maxUnlockedStage: -1 },
     mailbox: { readMessageIds: 'broken', claimedMessageIds: ['message-a', null, 'message-a'] },
@@ -73,7 +74,7 @@ test('normalizes malformed fields and removes invalid or unsupported data', () =
   assert.equal(state.resources.experienceWisp, 24)
   assert.equal(Object.hasOwn(state.resources, 'unknownResource'), false)
   assert.deepEqual(state.heroes.ownedHeroIds, ['tessa'])
-  assert.deepEqual(state.heroes.levels, { tessa: 100 })
+  assert.deepEqual(state.heroes.levels, { tessa: 180 })
   assert.deepEqual(state.campaign.clearedStages, [1])
   assert.equal(state.campaign.maxUnlockedStage, 2)
   assert.deepEqual(state.mailbox.readMessageIds, ['notice'])
@@ -124,7 +125,10 @@ test('migrates the legacy profile when no current save exists', () => {
     const state = loadGame()
     assert.equal(state.profile.displayName, 'Keeper')
     assert.equal(state.profile.avatar, 'sun')
-    assert.equal(state.resources.aether, 12450)
+    assert.equal(state.resources.aether, 0)
+    assert.equal(state.resources.summonToken, 1)
+    assert.deepEqual(state.heroes.ownedHeroIds, [])
+    assert.equal(state.playground.scenario, 'fresh')
   })
 })
 
@@ -352,6 +356,7 @@ test('normalizes and persists introductory summon progress', () => {
     },
   })
   assert.deepEqual(saved.gacha, {
+    permanentPity: 0,
     totalSummons: 17,
     introAPlusObtained: true,
     introSObtained: false,
@@ -361,6 +366,7 @@ test('normalizes and persists introductory summon progress', () => {
 
   const olderSave = normalizeGameState({ resources: { aether: 10 } })
   assert.deepEqual(olderSave.gacha, {
+    permanentPity: 0,
     totalSummons: 0,
     introAPlusObtained: false,
     introSObtained: false,
@@ -369,168 +375,91 @@ test('normalizes and persists introductory summon progress', () => {
   })
 })
 
+// Use real roster ranks and ownership, and fund the test without changing
+// new-player starting resources. The first two summons are single pulls.
+const fundedSummons = () => {
+  const state=createInitialGameState()
+  return {...state,resources:{...state.resources,summonToken:200}}
+}
+function testPulls(state,count,choose) {
+  const owned=new Set(state.heroes.ownedHeroIds)
+  return Array.from({length:count},(_,index)=>{
+    const pullNumber=state.gacha.totalSummons+index+1
+    const id=choose?.(pullNumber) ?? (pullNumber===2?'garrick':pullNumber===10||pullNumber===20?'elowen':pullNumber===25?'vaela':'tessa')
+    const hero=demoHeroes.find(h=>h.id===id)
+    const isNew=!owned.has(id)
+    owned.add(id)
+    return {id:pullNumber+'-'+id,pullNumber,banner:pullNumber<=25?'Introduction Banner':'Permanent Banner',heroId:id,name:hero.name,title:hero.title,aspect:hero.aspect,rank:hero.rank,isNew}
+  })
+}
+function recordPulls(state,pulls) {
+  return gameReducer(state,{type:'gacha/record-pulls',payload:{
+    count:pulls.length,pulls,
+    introAPlusObtained:state.gacha.introAPlusObtained||pulls.some(p=>['A','S'].includes(p.rank)),
+    introSObtained:state.gacha.introSObtained||pulls.some(p=>p.rank==='S'),
+  }})
+}
 test('records complete summon batches and enforces introductory guarantees', () => {
-  const initial = createInitialGameState()
-  const createPulls = (start, count) => Array.from({ length: count }, (_, index) => {
-    const pullNumber = start + index
-    const rank = pullNumber === 10 || pullNumber === 20 ? 'A' : pullNumber === 25 ? 'S' : 'C'
-    return {
-      id: pullNumber + '-tessa',
-      pullNumber,
-      banner: pullNumber <= 25 ? 'Introduction Banner' : 'Permanent Banner',
-      heroId: 'tessa',
-      name: 'Tessa',
-      title: 'Sprout',
-      aspect: 'Verdant',
-      rank,
-      isNew: false,
-    }
-  })
-  const recordBatch = (state, pulls) => gameReducer(state, {
-    type: 'gacha/record-pulls',
-    payload: {
-      count: pulls.length,
-      introAPlusObtained: state.gacha.introAPlusObtained || pulls.some(pull => ['A', 'S'].includes(pull.rank)),
-      introSObtained: state.gacha.introSObtained || pulls.some(pull => pull.rank === 'S'),
-      pulls,
-    },
-  })
-
-  const firstBatch = recordBatch(initial, createPulls(1, 10))
-  assert.equal(firstBatch.gacha.totalSummons, 10)
-  assert.equal(firstBatch.gacha.introAPlusObtained, true)
-  assert.equal(firstBatch.gacha.introSObtained, false)
-
-  const secondBatch = recordBatch(firstBatch, createPulls(11, 10))
-  assert.equal(secondBatch.gacha.totalSummons, 20)
-  assert.equal(secondBatch.gacha.introAPlusObtained, true)
-  assert.equal(secondBatch.gacha.introSObtained, false)
-
-  const finalIntroBatch = recordBatch(secondBatch, createPulls(21, 5))
-  assert.equal(finalIntroBatch.gacha.totalSummons, 25)
-  assert.equal(finalIntroBatch.gacha.introSObtained, true)
-  assert.equal(finalIntroBatch.gacha.history.find(pull => pull.pullNumber === 25).rank, 'S')
-
-  const permanentPull = recordBatch(finalIntroBatch, createPulls(26, 1))
-  assert.equal(permanentPull.gacha.totalSummons, 26)
-  assert.equal(permanentPull.gacha.history.at(-1).banner, 'Permanent Banner')
-
-  const invalidBatch = gameReducer(initial, {
-    type: 'gacha/record-pulls',
-    payload: {
-      count: 11,
-      introAPlusObtained: true,
-      introSObtained: false,
-      pulls: createPulls(1, 11),
-    },
-  })
-  const missingResults = gameReducer(initial, {
-    type: 'gacha/record-pulls',
-    payload: { count: 1, introAPlusObtained: false, introSObtained: false },
-  })
-  assert.equal(invalidBatch, initial)
-  assert.equal(missingResults, initial)
+  const initial=fundedSummons()
+  assert.equal(recordPulls(initial,testPulls(initial,10)),initial)
+  let state=recordPulls(initial,testPulls(initial,1))
+  assert.equal(state.gacha.totalSummons,1)
+  assert.equal(recordPulls(state,testPulls(state,2)),state)
+  state=recordPulls(state,testPulls(state,1))
+  assert.equal(state.gacha.history[1].rank,'B')
+  state=recordPulls(state,testPulls(state,8))
+  assert.equal(state.gacha.totalSummons,10)
+  assert.equal(state.gacha.introAPlusObtained,true)
+  assert.equal(state.gacha.introSObtained,false)
+  state=recordPulls(state,testPulls(state,10))
+  assert.equal(state.gacha.totalSummons,20)
+  assert.equal(state.gacha.history.at(-1).rank,'A')
+  state=recordPulls(state,testPulls(state,5))
+  assert.equal(state.gacha.totalSummons,25)
+  assert.equal(state.gacha.introSObtained,true)
+  assert.equal(state.gacha.history.at(-1).rank,'S')
+  state=recordPulls(state,testPulls(state,1))
+  assert.equal(state.gacha.totalSummons,26)
+  assert.equal(state.gacha.history.at(-1).banner,'Permanent Banner')
+  assert.equal(state.gacha.permanentPity,1)
+  assert.equal(state.resources.summonToken,174)
+  assert.equal(recordPulls(state,testPulls(state,11)),state)
+  const poor={...state,resources:{...state.resources,summonToken:0}}
+  assert.equal(recordPulls(poor,testPulls(poor,1)),poor)
+  assert.equal(gameReducer(state,{type:'gacha/record-pulls',payload:{count:1,introAPlusObtained:true,introSObtained:true}}),state)
 })
 
 test('gacha result batches persist duplicate totals and summon history', () => {
-  const initial = createInitialGameState()
-  const tessaCopy = {
-    id: '1-tessa',
-    pullNumber: 1,
-    banner: 'Introduction Banner',
-    heroId: 'tessa',
-    name: 'Tessa',
-    title: 'Sprout',
-    aspect: 'Verdant',
-    rank: 'C',
-    isNew: false,
-  }
-  const firstGarrick = {
-    id: '2-garrick',
-    pullNumber: 2,
-    banner: 'Introduction Banner',
-    heroId: 'garrick',
-    name: 'Garrick',
-    title: 'Warden',
-    aspect: 'Verdant',
-    rank: 'A',
-    isNew: true,
-  }
-  const garrickCopy = { ...firstGarrick, id: '3-garrick', pullNumber: 3, isNew: false }
-  const recorded = gameReducer(initial, {
-    type: 'gacha/record-pulls',
-    payload: {
-      count: 3,
-      introAPlusObtained: true,
-      introSObtained: false,
-      pulls: [tessaCopy, firstGarrick, garrickCopy],
-    },
-  })
-  const invalid = gameReducer(initial, {
-    type: 'gacha/record-pulls',
-    payload: {
-      count: 1,
-      introAPlusObtained: false,
-      introSObtained: false,
-      pulls: [{ ...tessaCopy, pullNumber: 2 }],
-    },
-  })
-  const inconsistentOwnership = gameReducer(initial, {
-    type: 'gacha/record-pulls',
-    payload: {
-      count: 1,
-      introAPlusObtained: true,
-      introSObtained: false,
-      pulls: [{ ...firstGarrick, isNew: false }],
-    },
-  })
-
-  assert.equal(recorded.gacha.totalSummons, 3)
-  assert.equal(recorded.gacha.duplicateCounts.tessa, 1)
-  assert.equal(recorded.gacha.duplicateCounts.garrick, 1)
-  assert.deepEqual(recorded.gacha.history, [tessaCopy, firstGarrick, garrickCopy])
-  assert.equal(recorded.heroes.ownedHeroIds.includes('garrick'), true)
-  assert.equal(recorded.heroes.levels.garrick, 1)
-  assert.equal(invalid, initial)
-  assert.equal(inconsistentOwnership, initial)
+  const initial=createInitialGameState()
+  const tessaCopy=testPulls(initial,1)[0]
+  const first=recordPulls(initial,[tessaCopy])
+  const firstGarrick=testPulls(first,1)[0]
+  const second=recordPulls(first,[firstGarrick])
+  const garrickCopy=testPulls(second,1,()=> 'garrick')[0]
+  const recorded=recordPulls(second,[garrickCopy])
+  assert.equal(recorded.gacha.totalSummons,3)
+  assert.equal(recorded.gacha.duplicateCounts.tessa,1)
+  assert.equal(recorded.gacha.duplicateCounts.garrick,1)
+  assert.equal(recorded.heroes.fragments.tessa,10)
+  assert.equal(recorded.heroes.fragments.garrick,25)
+  assert.deepEqual(recorded.gacha.history,[tessaCopy,firstGarrick,garrickCopy])
+  assert.ok(recorded.heroes.ownedHeroIds.includes('garrick'))
+  assert.equal(recorded.heroes.levels.garrick,1)
+  assert.equal(recorded.resources.summonToken,0)
+  assert.equal(recordPulls(initial,[{...tessaCopy,pullNumber:2}]),initial)
+  assert.equal(recordPulls(first,[{...firstGarrick,isNew:false}]),first)
+  assert.deepEqual(parseGameSave(serializeGameSave(recorded)).gacha,recorded.gacha)
 })
 
 test('gacha history retains only the latest 50 pulls', () => {
-  let state = createInitialGameState()
-
-  for (let start = 1; start <= 55; start += 10) {
-    const count = Math.min(10, 56 - start)
-    const pulls = Array.from({ length: count }, (_, index) => {
-      const pullNumber = start + index
-      const rank = pullNumber === 10 || pullNumber === 20 ? 'A' : pullNumber === 25 ? 'S' : 'C'
-      return {
-        id: pullNumber + '-tessa',
-        pullNumber,
-        banner: pullNumber <= 25 ? 'Introduction Banner' : 'Permanent Banner',
-        heroId: 'tessa',
-        name: 'Tessa',
-        title: 'Sprout',
-        aspect: 'Verdant',
-        rank,
-        isNew: false,
-      }
-    })
-    state = gameReducer(state, {
-      type: 'gacha/record-pulls',
-      payload: {
-        count,
-        introAPlusObtained: state.gacha.introAPlusObtained || pulls.some(pull => ['A', 'S'].includes(pull.rank)),
-        introSObtained: state.gacha.introSObtained || pulls.some(pull => pull.rank === 'S'),
-        pulls,
-      },
-    })
-  }
-
-  assert.equal(state.gacha.totalSummons, 55)
-  assert.equal(state.gacha.history.length, 50)
-  assert.equal(Math.min(...state.gacha.history.map(pull => pull.pullNumber)), 6)
-  assert.equal(Math.max(...state.gacha.history.map(pull => pull.pullNumber)), 55)
-  assert.equal(state.gacha.duplicateCounts.tessa, 55)
+  let state=fundedSummons()
+  for(const count of [1,1,8,10,5,10,10,10]) state=recordPulls(state,testPulls(state,count))
+  assert.equal(state.gacha.totalSummons,55)
+  assert.equal(state.gacha.history.length,50)
+  assert.equal(state.gacha.history[0].pullNumber,6)
+  assert.equal(state.gacha.history.at(-1).pullNumber,55)
+  assert.equal(state.gacha.duplicateCounts.tessa,51)
+  assert.equal(state.gacha.permanentPity,30)
 })
 
 test('campaign idle rewards require 15 minutes and persist the collection clock', () => {
@@ -648,13 +577,14 @@ test('imported history retains newest 50 pulls in chronological order even when 
 test('summoning guarantees reject an invalid fixed-rank pull and incorrect banner atomically', () => {
   const state=createInitialGameState()
   const atNine={...state,gacha:{...state.gacha,totalSummons:9}}
-  const pull={id:'10-tessa',pullNumber:10,banner:'Introduction Banner',heroId:'tessa',name:'Tessa',title:'Seedkeeper',aspect:'Verdant',rank:'C',isNew:false}
-  const record=(current,item)=>gameReducer(current,{type:'gacha/record-pulls',payload:{count:1,introAPlusObtained:item.rank==='A',introSObtained:false,pulls:[item]}})
-  assert.equal(record(atNine,pull),atNine)
-  assert.equal(record(atNine,{...pull,rank:'A',banner:'Permanent Banner'}),atNine)
-  const valid=record(atNine,{...pull,rank:'A'})
-  assert.equal(valid.gacha.totalSummons,10)
-  assert.equal(valid.gacha.history.at(-1).rank,'A')
+  const invalid=testPulls(atNine,1,()=> 'tessa')[0]
+  const valid=testPulls(atNine,1)[0]
+  assert.equal(recordPulls(atNine,[invalid]),atNine)
+  assert.equal(recordPulls(atNine,[{...valid,banner:'Permanent Banner'}]),atNine)
+  assert.equal(recordPulls(atNine,[{...valid,heroId:'tessa',isNew:false}]),atNine)
+  const next=recordPulls(atNine,[valid])
+  assert.equal(next.gacha.totalSummons,10)
+  assert.equal(next.gacha.history.at(-1).rank,'A')
 })
 
 test('all five avatar borders can be preview-equipped, saved and removed; invalid IDs are rejected', () => {
