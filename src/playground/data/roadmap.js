@@ -721,6 +721,16 @@ export const roadmapSections = [
         "done": false
       },
       {
+        "id": "premium-currency-art",
+        "label": "Starseals cosmic premium currency icon and resource catalogue entry",
+        "done": true
+      },
+      {
+        "id": "premium-currency-transactions",
+        "label": "Implement Starseals acquisition and spending after economy approval",
+        "done": false
+      },
+      {
         "id": "summon-costs",
         "label": "Spend the defined summon resource / ticket cost atomically with each summon",
         "done": false

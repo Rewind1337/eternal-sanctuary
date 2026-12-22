@@ -1203,3 +1203,53 @@ Working Dust economy: Tier 1 passive Forge production is collectable (0.5/min em
 
 ### Current workforce and icon implementation (2026-12-22)
 All ten buildings have assignable workplaces, including the Summoning Hall and Lighthouse; assignment availability follows building unlocks. Quest Board is not a building. Each unlocked building begins with one slot; building levels 4, 7 and 10 add slots. A hero can occupy one workplace and may fight, but cannot go on expeditions until unassigned. Forge preferred-workplace bonus and locked-building production behaviour are implemented; other production modifiers remain open. Lighthouse manages Expedition Energy capacity and regeneration; Harbour manages dispatch. Round job icons use building color tokens, and Building Supplies is represented by wooden planks and bricks.
+
+
+### Proposed workforce economy revision (2026-12-22 — awaiting approval)
+
+Starseals replace the working premium-currency name Aethermarks. The
+currency is visually a miniature bound cosmic eclipse, not a diamond or
+gem. The icon and resource catalogue entry are implemented; acquisition
+and premium transactions are not enabled. Starseals should not be a
+passive production output.
+
+The following changes are proposals, not implemented or approved rates.
+Retain existing workforce principles: vacant 0.5x, staffed 1x, preferred
+1.5x for production, additive 20% growth per building level, account-level
+reward bonus, capped offline accumulation for 12 hours, and settlement at
+the old rate before changing staffing or production focus.
+
+- Hero Hall: Aether and a modest fixed second output of Experience Wisps,
+  both basic hero-development resources.
+- Grand Archive: selectable Power/Magic/Focus Skill Manuals, initially
+  Vol. 1 with Vol. 2 gated by building progression; higher volumes remain
+  active-content rewards for the prototype.
+- Forge: one selected production focus (Tempering Dust Tier 1, Equipment
+  Alloy, or Enchanted Fibre). Keep higher Dust tiers tied to active rewards.
+- Conservatory: retain crop cultivation and market stock; workforce
+  productivity accelerates growth, without also multiplying sale prices.
+- Spirit Sanctuary: retain Companion Feed.
+- Summoning Hall: persistent Ritual Preparation progress toward ordinary
+  Summoning Scrolls, 24 staffed-slot hours per scroll at level 1; impose a
+  provisional maximum rate of two scrolls per day across the building.
+  Collect fractional progress into a persistent meter under the 12-hour
+  accumulation cap. No influence on banner rates, pity or guarantees.
+- Shrine: collect Remembrance Sigils, one per six staffed-slot hours at
+  level 1, maximum provisional rate of 24 Sigils/day, alongside the
+  existing manual Hero Fragment exchange (1:1, purchases 2:1).
+- Lighthouse: base Expedition Energy regeneration exists independently
+  of workforce; upgrades increase capacity and regeneration, staffing
+  gives a modest additional regeneration benefit. Harbour dispatches.
+- Harbour: workforce service benefit improves expedition bonus-material
+  probability, fixed at departure; guaranteed rewards and energy cost
+  do not change; keep one bonus roll per expedition.
+- Alchemical Laboratory: one selected material at a time from a cross-
+  category allowlist. Initial candidates: Aether, Wisps/Tomes, Tier 1
+  Dust, Equipment Alloy, Enchanted Fibre, five faint Aspect shards;
+  Companion Feed after Spirit Sanctuary unlock. Later consider Tier 2
+  Aspect shards and more manuals. Exclude Starseals, Scrolls, Hero
+  Fragments, Remembrance Sigils, Building Supplies, Equipment instances,
+  high-tier promotion materials, and Expedition Energy.
+
+Only actual quantities and rates already implemented remain authoritative
+until this proposal is accepted; no new balance changes were made here.

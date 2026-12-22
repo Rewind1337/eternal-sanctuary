@@ -1383,3 +1383,15 @@ atlas; exported as 16 isolated 256x256 WebP files. All ten buildings have
 workspace definitions, so the two additional jobs were included instead of
 regenerating existing hero Training, Promotion, Basic/Ultimate Skill,
 Breakthrough, Equipment Dismantle or Rarity Upgrade icons.
+
+
+PREMIUM CURRENCY — 223 (GENERATED/IMPORTED)
+223. Starseal (plural Starseals; replaces working name Aethermarks).
+A single impossible cosmic artifact: a miniature midnight-indigo eclipse
+with a bright cyan crescent horizon and stellar spark, bound by two
+interlocking violet and antique-gold celestial ribbons. Compact, asymmetric
+silhouette; not a gemstone, diamond, coin, flat medallion or crystal.
+Apply Global Artwork Master and Global Negative Prompt. Bold dark contours,
+cel shading, transparent outside the silhouette. One centered square icon
+with safe margins, exported as 256x256 transparent WebP at
+src/assets/resources/starseal.webp. Artwork generated 2026-12-22.

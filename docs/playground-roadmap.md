@@ -232,3 +232,9 @@ Full local suite: 146 tests, 134 pass, 12 baseline failures also reproduced befo
 - [x] Forge preferred workplace detection uses canonical roster names and accrual stops while locked.
 - [ ] Other production systems, Lighthouse energy management, expedition rewards and final encounter balance still require implementation/verification.
 - [ ] Browser visual QA and complete fresh-account playthrough.
+
+
+### Premium currency and workforce design follow-up
+- [x] Generate and register Starseals (formerly Aethermarks): distinct cosmic icon, 256×256 transparent WebP.
+- [ ] Implement premium currency acquisition and spending once approved.
+- [ ] Review the proposed workforce production revision in game-design.md before implementing those outputs and caps.
