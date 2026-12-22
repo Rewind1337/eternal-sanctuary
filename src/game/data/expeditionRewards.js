@@ -1,8 +1,7 @@
 import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
 import { resources } from '../../data/resources.js'
 import { workforceMultiplier } from './passiveProduction.js'
-const legacy={'old-road-survey':'15-aether','ruined-observatory':'30-experience-wisp','tidal-caves':'15-faint-tidal-shard'}
-export const expeditionDefinition=id=>demoHarbourActivities.expeditions.find(d=>d.id===(legacy[id]??id))
+export const expeditionDefinition=id=>demoHarbourActivities.expeditions.find(d=>d.id===id)
 export function expeditionPackage(state,definition,count,rng=Math.random){
  const chance=Math.min(.75,.1+.1*Math.max(0,count-definition.minHeroes)+.05*workforceMultiplier(state,'harbour','Harbour'))
  return {guaranteed:definition.rewards,bonus:rng()<chance?definition.rewards.map(r=>({...r,quantity:Math.floor(r.quantity/2)})).filter(r=>r.quantity>0):[],configured:true}
