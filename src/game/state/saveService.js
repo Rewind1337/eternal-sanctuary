@@ -8,7 +8,7 @@ import { demoHarbourActivities } from '../../playground/data/demoHarbourActiviti
 import { resources as resourceCatalogue } from '../../data/resources.js'
 import { MAX_CLOCK_OFFSET_MS } from '../../utility/time.js'
 import { createInitialGameState, SAVE_KEY, SAVE_VERSION } from './initialGameState.js'
-import { buildingWorkspaceDefinitions } from '../data/buildingWorkspaces.js'
+import { buildingWorkspaceDefinitions, buildingUnlockRules } from '../data/buildingWorkspaces.js'
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -254,7 +254,7 @@ export function normalizeGameState(savedState) {
       },
     },
     expeditions,
-    sanctuary: { buildings: normalizedSanctuaryBuildings, alchemy: isRecord(sanctuary.alchemy) && typeof sanctuary.alchemy.outputId === 'string' && Number.isSafeInteger(sanctuary.alchemy.startedAt) && sanctuary.alchemy.startedAt >= 0 ? { outputId: sanctuary.alchemy.outputId, startedAt: sanctuary.alchemy.startedAt } : null },
+    sanctuary: { unlockedBuildingIds: cleanStringIds(sanctuary.unlockedBuildingIds, []).filter(id=>Object.hasOwn(buildingUnlockRules,id)), buildings: normalizedSanctuaryBuildings, alchemy: isRecord(sanctuary.alchemy) && typeof sanctuary.alchemy.outputId === 'string' && Number.isSafeInteger(sanctuary.alchemy.startedAt) && sanctuary.alchemy.startedAt >= 0 ? { outputId: sanctuary.alchemy.outputId, startedAt: sanctuary.alchemy.startedAt } : null },
     mailbox: {
       readMessageIds: cleanStringIds(mailbox.readMessageIds, initial.mailbox.readMessageIds),
       claimedMessageIds: cleanStringIds(mailbox.claimedMessageIds, initial.mailbox.claimedMessageIds),
@@ -286,7 +286,7 @@ export function loadGame() {
     if (legacyProfile) {
       const profile = JSON.parse(legacyProfile)
       if (isRecord(profile)) {
-        initial = createInitialGameState()
+        initial = createPlaygroundScenario('fresh')
         initial.equipment = normalizeEquipment(undefined,initial.heroes.ownedHeroIds)
         initial.profile = { ...initial.profile, ...profile }
       }
