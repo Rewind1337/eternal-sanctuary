@@ -1,4 +1,5 @@
-import { selectableBuildings, productionOptions, accrueSelectable } from '../../game/data/selectableProduction.js'
+import { selectableBuildings } from '../../game/data/selectableProduction.js'
+import SelectableProductionPanel from './SelectableProductionPanel.jsx'
 import { passiveOutputs, passiveRate, accruedPassive } from '../../game/data/passiveProduction.js'
 import { forgeDustRate, accruedForgeDust } from '../../game/data/forgeProduction.js'
 import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
@@ -103,7 +104,7 @@ function SanctuaryWidget() {
                 <span>{staffedWorkspaces} staffed · {totalWorkspaces - staffedWorkspaces} vacant</span>
               </div>
 
-              <Paper tone="soft"><h3>Stored production</h3>{selectableBuildings.filter(id=>buildingAccess(state,id).unlocked).map(id=>{const p=accrueSelectable(state,id,now);return <div key={id}><strong>{buildings.find(b=>b.id===id)?.name}</strong><select aria-label={id+" output"} value={p.selected??""} onChange={e=>dispatch({type:"production/selectable",payload:{id,selection:e.target.value}})}><option value="" disabled>Choose output</option>{productionOptions(state,id).map(o=><option key={o.id} value={o.id}>{getResource(o.id)?.name??o.name} · {(p.bank[o.id]??0).toFixed(3)} stored</option>)}</select><Button size="small" disabled={!p.selected} onClick={()=>dispatch({type:"production/selectable",payload:{id,collect:true}})}>Collect</Button></div>})}{production.map(p=><div key={p.id} className="sanctuary-overview__production-row"><Sprite name={getResource(p.resource)?.sprite??'resources:'+p.resource} size={32}/><span>{getResource(p.resource)?.name??p.resource} · {p.rate.toLocaleString(undefined,{maximumFractionDigits:2})}/h · {p.pending.toLocaleString(undefined,{maximumFractionDigits:3})} stored</span><Button size="small" disabled={!p.pending} onClick={()=>dispatch(p.id==='forge'?{type:'production/collect-forge'}:{type:'production/collect-passive',payload:p.id})}>Collect</Button></div>)}</Paper>
+              <Paper tone="soft"><h3>Stored production</h3>{selectableBuildings.filter(id=>buildingAccess(state,id).unlocked).map(id=><SelectableProductionPanel key={id} id={id}/>)}{production.map(p=><div key={p.id} className="sanctuary-overview__production-row"><Sprite name={getResource(p.resource)?.sprite??'resources:'+p.resource} size={32}/><span>{getResource(p.resource)?.name??p.resource} · {p.rate.toLocaleString(undefined,{maximumFractionDigits:2})}/h · {p.pending.toLocaleString(undefined,{maximumFractionDigits:3})} stored</span><Button size="small" disabled={!p.pending} onClick={()=>dispatch(p.id==='forge'?{type:'production/collect-forge'}:{type:'production/collect-passive',payload:p.id})}>Collect</Button></div>)}</Paper>
               <div className="sanctuary-overview__grid">
                 {buildingSummaries.map(({ building, buildingState, slots, access }) => (
                   <button
