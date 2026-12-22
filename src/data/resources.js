@@ -1,4 +1,5 @@
 const initialItems = [
+  {id:'building-supplies',resourceKey:'buildingSupplies',name:'Building Supplies',category:'materials',sprite:'resources:building-supplies',description:'Shared construction material for building upgrades.',sources:'Campaign first clears'},
   { id:'equipment-alloy',resourceKey:'equipmentAlloy',name:'Equipment Alloy',category:'equipment',sprite:'resources:equipment-alloy',description:'Crafting, item leveling and rarity upgrades for weapons and armour.',sources:'Campaign and dismantling' },
   { id:'enchanted-fibre',resourceKey:'enchantedFibre',name:'Enchanted Fibre',category:'equipment',sprite:'resources:enchanted-fibre',description:'Crafting, item leveling and rarity upgrades for accessories and relics.',sources:'Campaign and dismantling' },
   { id: 'aether', resourceKey: 'aether', name: 'Aether', category: 'currency', sprite: 'resources:aether', description: 'The sanctuary’s main general-purpose currency.' },
