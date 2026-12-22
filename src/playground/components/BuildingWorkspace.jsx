@@ -1,3 +1,4 @@
+import BuildingUpgradePanel from './BuildingUpgradePanel.jsx'
 import {availableBossAspects} from '../../game/data/prototypeEconomy.js'
 import {bossChallengeStatus,makeBossStage,bossDifficultyCap,dailyBossFarmLimit} from '../../game/data/bossChallenges.js'
 import { promotionCosts, aspectMaterialId, heroUpgradeRequirements, heroBreakthroughRequirements } from '../../game/data/prototypeEconomy.js'
@@ -259,7 +260,7 @@ function HeroHall({ tab: hallTab }) {
     const canBreakthrough = affordable(breakthroughRequirements) && selectedHero.level > 0 && selectedHero.level % 10 === 0 && selectedHero.breakthroughs < selectedHero.level / 10
     return (
       <div className="building-stack hero-training-screen">
-        <SectionHeading title="Training and progression" detail="Current prototype ceiling 180 · breakthroughs every ten levels · all heroes can reach S Rank." />
+
         <Paper tone="ornate" className="building-detail-card hero-aspect-surface" data-aspect={selectedHero.aspect.toLowerCase()}>
           <CompactHero hero={selectedHero}/>
           <div className="building-stat-grid"><StatCard label="Experience toward next level" value={selectedHero.experience.toLocaleString()+" / "+xpRequired(selectedHero.level).toLocaleString()} icon={<Sparkles size={16} />} /><StatCard label="Breakthroughs" value={selectedHero.breakthroughs + ' / ' + progression.levelCap / 10} icon={<ArrowUpRight size={16} />} /></div>
@@ -1177,12 +1178,15 @@ function environmentStyle(path, fallback) {
 }
 
 function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutorialActive }) {
-  const tabs = tutorialActive && building.id === 'harbour' ? ['Campaign'] : tutorialActive && building.id === 'summoning-hall' ? ['Banners'] : [...(tabDefinitions[building.id] ?? ['Overview']), 'Workspaces']
+  const upgradeTab = `${building.name} Upgrade`
+  const tabs = tutorialActive && building.id === 'harbour' ? ['Campaign'] : tutorialActive && building.id === 'summoning-hall' ? ['Banners'] : [...(tabDefinitions[building.id] ?? ['Overview']), 'Workspaces', upgradeTab]
   const [activeTab,setActiveTab]=useState(() => initialTab ?? tabs[0])
   const title = building.name
   let content
   if (activeTab === 'Workspaces') {
     content = <WorkspaceAssignmentPanel building={building} />
+  } else if (activeTab === upgradeTab) {
+    content = <BuildingUpgradePanel buildingId={building.id}/>
   } else {
     switch(building.id) {
     case 'hero-hall': content=<HeroHall tab={activeTab}/>; break
