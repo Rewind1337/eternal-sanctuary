@@ -17,6 +17,8 @@ jobs:
           node-version: '24'
       - name: Run campaign scenarios
         run: |
-          for days in 1 3 7 14 30; do
-            npm run simulate:campaign -- "$days" 10
+          for variant in baseline ramp; do
+            for days in 1 3 7 14 30; do
+              npm run simulate:campaign -- "$days" 10 "$variant"
+            done
           done
