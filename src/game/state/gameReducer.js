@@ -1,6 +1,6 @@
 import {grantBossVictory} from '../data/bossChallenges.js'
 import {buildingAccess} from '../data/buildingWorkspaces.js'
-import {buildingUpgradeCost} from '../data/prototypeEconomy.js'
+import {buildingUpgradeRequirements} from '../data/prototypeEconomy.js'
 import { accruedForgeDust,collectForgeDust,forgeDustRate } from '../data/forgeProduction.js'
 import { reduceEquipment, grantEquipmentRewards } from '../data/equipment.js'
 import { promotionCosts, economy, heroUpgradeRequirements, heroBreakthroughRequirements, campaignBaseReward, grantAccountXp, rewardBonus, aspectMaterialId, passiveHeroXpPerMinute } from '../data/prototypeEconomy.js'
@@ -46,10 +46,13 @@ function reduceGameState(state, action) {
       return {...state,sanctuary:{...state.sanctuary,unlockedBuildingIds:[...new Set([...(state.sanctuary.unlockedBuildingIds??[]),id])]}}
     }
     case 'boss/clear': return grantBossVictory(state,{...action.payload,now:getTimestamp(state.playground.clockOffsetMs)})
+    case 'sanctuary/upgrade-building':
     case 'sanctuary/upgrade-forge': {
-      const building=state.sanctuary.buildings.find(b=>b.buildingId==='forge'),cost=buildingUpgradeCost(building?.level)
-      if(!cost||state.resources.aether<cost)return state
-      return {...state,resources:{...state.resources,aether:state.resources.aether-cost},account:grantAccountXp(state.account,economy.accountBuildingXp),sanctuary:{...state.sanctuary,buildings:state.sanctuary.buildings.map(b=>b===building?{...b,level:b.level+1}:b)}}
+      const id=action.type==='sanctuary/upgrade-forge'?'forge':action.payload
+      const building=state.sanctuary.buildings.find(b=>b.buildingId===id),cost=buildingUpgradeRequirements(building?.level)
+      if(!cost||!buildingAccess(state,id).unlocked||state.account.level<cost.accountLevel||state.resources.aether<cost.aether||(state.resources.buildingSupplies??0)<cost.buildingSupplies)return state
+      const level=building.level+1, workspaces=Array.from({length:economy.workforceLevels.filter(n=>n<=level).length},(_,i)=>building.workspaces[i]??{id:id+'-workspace-'+(i+1),assignedHeroId:null})
+      return {...state,resources:{...state.resources,aether:state.resources.aether-cost.aether,buildingSupplies:state.resources.buildingSupplies-cost.buildingSupplies},account:grantAccountXp(state.account,economy.accountBuildingXp),sanctuary:{...state.sanctuary,buildings:state.sanctuary.buildings.map(b=>b===building?{...b,level,workspaces}:b)}}
     }
     case 'production/collect-forge': return collectForgeDust(state,getTimestamp(state.playground.clockOffsetMs))
     case 'game/replace':
@@ -210,7 +213,7 @@ function reduceGameState(state, action) {
 
       const targetBuilding = state.sanctuary.buildings.find(building => building.buildingId === buildingId)
       const targetWorkspace = targetBuilding?.workspaces?.find(workspace => workspace.id === workspaceId)
-      if (!targetWorkspace || targetWorkspace.assignedHeroId === heroId) return state
+      if (!buildingAccess(state,buildingId).unlocked || (heroId && state.expeditions?.some(e=>e.heroIds.includes(heroId))) || !targetWorkspace || targetWorkspace.assignedHeroId === heroId) return state
 
       const buildings = state.sanctuary.buildings.map(building => ({
         ...building,
@@ -411,7 +414,7 @@ function reduceGameState(state, action) {
       if (elapsedMinutes < 15) return state
 
       const minutes=Math.min(720,elapsedMinutes)
-      const reward = Math.round(minutes * 10 * 2**(idle.chapter-1) * rewardBonus(state.account.level))
+      const reward = Math.round(minutes * economy.idleAetherPerMinute * 1.25**(idle.chapter-1) * rewardBonus(state.account.level))
       if (!Number.isSafeInteger(reward) || reward <= 0) return state
 
       return {
@@ -466,9 +469,9 @@ function reduceGameState(state, action) {
       const materialKey=resources.find(item=>item.id===aspectMaterialId(demoHarbourActivities.chapter.aspect,1)).resourceKey
       return grantEquipmentRewards({
         ...state,
-        account:first?grantAccountXp(state.account,10):state.account,
+        account:first?grantAccountXp(state.account,economy.accountStageXp):state.account,
         heroes:grantHeroXp(state,team,Math.round(reward.heroXp*multiplier*bonus)),
-        resources: { ...state.resources, aether:state.resources.aether+Math.round(reward.aether*multiplier*bonus), [materialKey]:(state.resources[materialKey]??0)+Math.floor(reward.aspectMaterials*multiplier), experienceWisp:state.resources.experienceWisp+Math.floor(reward.wisps*multiplier), summonToken: (state.resources.summonToken ?? 0) + Number(first) },
+        resources: { ...state.resources, aether:state.resources.aether+Math.round(reward.aether*multiplier*bonus), buildingSupplies:(state.resources.buildingSupplies??0)+(first?5:0), [materialKey]:(state.resources[materialKey]??0)+Math.floor(reward.aspectMaterials*multiplier), experienceWisp:state.resources.experienceWisp+Math.floor(reward.wisps*multiplier), summonToken: (state.resources.summonToken ?? 0) + Number(first) },
         campaign: {
           ...state.campaign,
           clearedStages,
