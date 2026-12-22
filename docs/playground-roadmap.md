@@ -312,3 +312,5 @@ Pip Ultimate and paired defeat use a provisional 0.75 runtime scale correction b
 - Visual audit of 125 uploaded hero combat poses: 50 new explicit calibration entries across 19 heroes; existing six ultimate corrections retained. Estimates based on contact sheets, not automated landmark detection. Enemy artwork audit and browser verification pending.
 
 - Battle roster rails overlay battlefield edges on wide screens; training prototype heading removed; shared building upgrade panel moved to dedicated final tab after Workspaces. Browser verification pending.
+
+- HUD: claimable daily/weekly reward and achievement-entry counts, mailbox unclaimed gift indicator independent of unread state, empty mailbox state and disabled locked Quests shortcut. Completed activity indicators and browser verification remain pending.
