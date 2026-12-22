@@ -114,3 +114,7 @@
 .quest-card__progress{min-width:0;}
 .quest-card__actions{align-items:center;}
 @media(max-width:600px){.quest-card{grid-template-columns:1fr;}.quest-card__top{gap:6px;}.quest-card__actions{justify-content:flex-end;}}
+
+.quest-completion-track {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px;}
+.quest-completion-track>div {display:grid;gap:6px;text-align:center;}
+@media(max-width:600px){.quest-completion-track{grid-template-columns:repeat(2,minmax(0,1fr));}}
