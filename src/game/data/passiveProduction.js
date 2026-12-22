@@ -1,0 +1,42 @@
+import { buildingAccess, preferredWorkplaceRole } from './buildingWorkspaces.js'
+import { demoHeroes } from '../../playground/data/demoHeroes.js'
+import { economy, rewardBonus } from './prototypeEconomy.js'
+
+export const passiveOutputs = Object.freeze({
+  'hero-hall': {resource:'aether', perHour:120, name:'Hero Hall'},
+  'grand-archive': {resource:'experienceWisp', perHour:6, name:'Grand Archive'},
+  'spirit-sanctuary': {resource:'companionFeed', perHour:economy.companionFeedPerHour, name:'Spirit Sanctuary'},
+})
+export function workforceMultiplier(state,id,name) {
+  if(!buildingAccess(state,id).unlocked)return 0
+  const building=state.sanctuary.buildings.find(b=>b.buildingId===id)
+  return (building?.workspaces??[]).reduce((sum,w)=>sum+(!w.assignedHeroId?economy.unstaffedProductivity:preferredWorkplaceRole(demoHeroes.find(h=>h.id===w.assignedHeroId),name)?economy.preferredProductivity:1),0)*(1+economy.buildingGrowth*((building?.level??1)-1))*rewardBonus(state.account.level)
+}
+export function passiveRate(state,id) {
+  const output=passiveOutputs[id]
+  return output?output.perHour*workforceMultiplier(state,id,output.name):0
+}
+export function normalizePassiveProduction(raw,now) {
+  return Object.fromEntries(Object.keys(passiveOutputs).map(id=>{
+    const p=raw?.[id]
+    return [id,{lastUpdatedAt:Number.isSafeInteger(p?.lastUpdatedAt)&&p.lastUpdatedAt>=0?p.lastUpdatedAt:now,pending:Number.isFinite(p?.pending)&&p.pending>=0?Math.min(p.pending,1e9):0}]
+  }))
+}
+export function accruedPassive(state,id,now) {
+  const prior=state.passiveProduction?.[id]??{lastUpdatedAt:now,pending:0}
+  const rate=passiveRate(state,id), elapsed=Math.max(0,Math.min(12,(now-prior.lastUpdatedAt)/3600000))
+  return {lastUpdatedAt:Math.max(now,prior.lastUpdatedAt),pending:Math.min(Math.max(prior.pending,12*rate),prior.pending+elapsed*rate)}
+}
+export function collectPassive(state,id,now) {
+  if(!Object.hasOwn(passiveOutputs,id)||!buildingAccess(state,id).unlocked||!Number.isFinite(now))return state
+  const next=accruedPassive(state,id,now),amount=Math.floor(next.pending),key=passiveOutputs[id].resource
+  if(amount<=0)return state
+  return {...state,passiveProduction:{...state.passiveProduction,[id]:{...next,pending:next.pending-amount}},resources:{...state.resources,[key]:(state.resources[key]??0)+amount}}
+}
+export function settlePassiveChanges(before,after,now) {
+  let production=after.passiveProduction
+  for(const id of Object.keys(passiveOutputs)){
+    if(passiveRate(before,id)!==passiveRate(after,id))production={...production,[id]:accruedPassive(before,id,now)}
+  }
+  return production===after.passiveProduction?after:{...after,passiveProduction:production}
+}
