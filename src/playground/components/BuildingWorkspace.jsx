@@ -1,3 +1,4 @@
+import { energyInterval } from '../../game/data/expeditionEnergy.js'
 import BuildingUpgradePanel from './BuildingUpgradePanel.jsx'
 import {availableBossAspects} from '../../game/data/prototypeEconomy.js'
 import {bossChallengeStatus,makeBossStage,bossDifficultyCap,dailyBossFarmLimit} from '../../game/data/bossChallenges.js'
@@ -892,8 +893,9 @@ function Harbour({ tab, tutorialActive=false }) {
   )
 }
 
-function Lighthouse({ tab }) {
-  return <div className="building-stack"><SectionHeading title={tab==='Records'?'Beacon records':'The quiet beacon'} detail="The Lighthouse is separate from the Harbour and has a later, distinct purpose."/><Paper tone="soft" className="lighthouse-preview"><span className="lighthouse-preview__icon"><Lightbulb size={38}/></span><h3 className="font-accent">A light beyond the mist</h3><p>The beacon watches the coast, but its deeper function has not yet been revealed. It is intentionally reserved for a future system.</p><BadgeLike label="Future building content"/></Paper></div>
+function Lighthouse() {
+  const {state}=useGame()
+  return <div className="building-stack"><Paper tone="soft"><Sprite name="resources:expedition-energy" size={48}/><h3>Expedition Energy</h3><strong>{state.resources.expeditionEnergy} / {state.resources.expeditionEnergyCap}</strong><p>Regenerates 1 Energy every {(energyInterval(state)/60000).toFixed(1)} minutes. Assign workers to improve the regeneration rate.</p></Paper></div>
 }
 
 function BadgeLike({label}) { return <span className="building-badge">{label}</span> }
