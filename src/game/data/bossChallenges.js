@@ -6,7 +6,7 @@ import { enemyRoster } from './enemyRoster.js'
 export const bossAspects=['Verdant','Tidal','Machine','Hollow','Radiant']
 export const bossDifficultyCap=10
 // Working balance value; first clears are always independent of farming allowance.
-export const dailyBossFarmLimit=3
+export const dailyBossFarmLimit=5
 const utcDay=now=>new Date(now).toISOString().slice(0,10)
 export const emptyBossProgress=()=>({highestCleared:{},dailyDate:null,dailyFarms:0})
 export function normalizeBossProgress(raw) {
