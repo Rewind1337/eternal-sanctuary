@@ -59,6 +59,8 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
 
   useEffect(() => {
     if (!tutorialActive || summonRevealPending) return
+    // Tutorial target transitions intentionally close the previous modal.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedBuilding(null)
     setSelectedBuildingTab(null)
     if(tutorialBuilding!=='mailbox'){
