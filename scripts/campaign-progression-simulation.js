@@ -17,8 +17,8 @@ import { fileURLToPath } from 'node:url'
 export const profiles=[['active',2,30],['moderate',6,15],['balanced',12,10],['idle',24,5]]
 const ranks=['C','B','A','S']
 function random(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
-export function simulateProgression(start,profile,seed=1,days=14,variant='baseline'){
- const experimental=variant==='level-curve'
+export function simulateProgression(start,profile,seed=1,days=14,variant='baseline',growth={health:[.16,.025],offence:[.12,.018],defence:[.06,.004]}){
+ const experimental=['level-curve','polynomial'].includes(variant)
  const multiplier=chapter=>variant==='ramp'?1+0.1*(chapter-1):1
  const rng=random(seed),[name,hours,budget]=profile,epoch=Date.now()
  let state=createPlaygroundScenario('fresh',epoch),chapter=1,stage=1,attempts=0,wins=0
@@ -27,7 +27,7 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
  function fight(c,stage,teamIds){
   const roster=demoHeroes.map(h=>({...deriveOwnedHeroStats(h,state),level:state.heroes.levels[h.id]??1}))
   const allies=teamIds.flatMap((id,index)=>id?[{id:'ally:'+id,hero:roster.find(h=>h.id===id),position:['F1','F2','B1','B2','B3'][index]}]:[])
-  const waves=createEncounterWaves({...c.stages[stage-1],chapter:c}).map(w=>w.map(e=>({...e,stats:Object.fromEntries(Object.entries(e.stats).map(([k,v])=>[k,['health','power','magic','focus','defence'].includes(k)?v*(experimental?(1.10**(e.level-1))/(1+0.03*(e.level-1)):multiplier(c.number))*((experimental||variant==='ramp')&&c.number===1&&stage===1&&['power','magic','focus'].includes(k)?0.85:1):v]))})))
+  const waves=createEncounterWaves({...c.stages[stage-1],chapter:c}).map(w=>w.map(e=>({...e,stats:Object.fromEntries(Object.entries(e.stats).map(([k,v])=>[k,['health','power','magic','focus','defence'].includes(k)?v*(experimental?((variant==='polynomial'?1+growth[k==='health'?'health':k==='defence'?'defence':'offence'][0]*(e.level-1)+growth[k==='health'?'health':k==='defence'?'defence':'offence'][1]*(e.level-1)**2:1.10**(e.level-1)))/(1+0.03*(e.level-1)):multiplier(c.number))*((experimental||variant==='ramp')&&c.number===1&&stage===1&&['power','magic','focus'].includes(k)?0.85:1):v]))})))
   let battle=createCombatSession({allies,waves,seed:Math.floor(rng()*4294967296)})
   let duration=0
   while(battle.status==='ongoing'){const old=battle;battle=advanceCombatSession(battle);if(old.waveIndex!==battle.waveIndex)duration+=old.battle.currentTime}
@@ -35,7 +35,7 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
   if(seed===1&&traces.length<2)traces.push({chapter:c.number,stage,status:battle.status,duration,logs:[...battle.completedLogs,battle.battle.log]})
   return battle
  }
- const policy=experimental?{repeatRewardMultiplier:0.20,firstDropChance:0.20,repeatDropChance:0.10,namedChance:0.10,idleAetherMultiplier:1.25}:undefined
+ const policy=experimental?{repeatRewardMultiplier:0.20,firstDropChance:0.20,repeatDropChance:0.10,namedChance:0.10,idleAetherMultiplier:1.25,idleHeroXpMultiplier:1.25}:undefined
  const dispatch=(type,payload)=>{state=gameReducer(state,{type,payload},policy)}
  function summon(){
   while(state.resources.summonToken>0){
@@ -77,20 +77,30 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
   if(state.resources.aether>5000)for(const h of team){const d=equipmentRoster.find(d=>d.family==='starter'&&d.primary===h.primary&&!state.equipment.instances.some(i=>equipmentById[i.definitionId].slot===d.slot&&i.equippedHeroId===h.id));if(d)dispatch('equipment/craft',{definitionId:d.id})}
   if(state.resources.aether>5000)for(const item of state.equipment.instances.filter(i=>i.equippedHeroId))dispatch('equipment/level-up',{id:item.id,itemLevel:item.itemLevel+1})
  }
- for(let session=0;session<days*24/hours;session++){
+ let blockedSignature=null
+ for(let session=0;session<=days*24/hours;session++){
   const now=epoch+session*hours*3600000
   if(session)dispatch('playground/advance-time',{milliseconds:hours*3600000})
   dispatch('campaign/collect-idle',{now})
   for(const id of Object.keys(passiveOutputs))state=collectPassive(state,id,now)
+  if(session*hours===days*24)break
   const sessionStart=combatMs
   for(let a=0;a<budget&&combatMs-sessionStart<hours*3600000;a++){
    prepare()
    const teamIds=state.teams.presets.Campaign
    const finished=chapter>5,c=campaignChapters[finished?4:chapter-1]
+   const signature=JSON.stringify([chapter,stage,teamIds,teamIds.filter(Boolean).map(id=>deriveOwnedHeroStats(demoHeroes.find(h=>h.id===id),state))])
+   if(!finished&&signature===blockedSignature){
+    if(stage===1&&chapter===1)break
+    const fc=stage>1?c:campaignChapters[chapter-2],fs=stage>1?stage-1:fc.stages.length
+    const farm=fight(fc,fs,teamIds);attempts++
+    if(farm.status==='victory'){dispatch('campaign/clear-stage',{chapter:fc.number,stage:fs,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}else break
+    continue
+   }
    const battle=fight(c,finished?10:stage,teamIds)
    attempts++
    if(finished){if(battle.status==='victory'){dispatch('campaign/clear-stage',{chapter:5,stage:10,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}continue}
-   if(battle.status!=='victory'){const key=chapter+'-'+stage;failures[key]=(failures[key]??0)+1;if(a+1<budget&&(stage>1||chapter>1)){const fc=stage>1?c:campaignChapters[chapter-2],fs=stage>1?stage-1:fc.stages.length;const farm=fight(fc,fs,teamIds);attempts++;a++;if(farm.status==='victory'){dispatch('campaign/clear-stage',{chapter:fc.number,stage:fs,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}}continue}
+   if(battle.status!=='victory'){blockedSignature=signature;const key=chapter+'-'+stage;failures[key]=(failures[key]??0)+1;if(a+1<budget&&(stage>1||chapter>1)){const fc=stage>1?c:campaignChapters[chapter-2],fs=stage>1?stage-1:fc.stages.length;const farm=fight(fc,fs,teamIds);attempts++;a++;if(farm.status==='victory'){dispatch('campaign/clear-stage',{chapter:fc.number,stage:fs,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}}continue}
    const before=state
    dispatch('campaign/clear-stage',{chapter,stage,teamIds,seed:Math.floor(rng()*4294967296)})
    if(state===before)throw Error('Victory rejected '+chapter+'-'+stage)
