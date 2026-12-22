@@ -768,23 +768,53 @@ export const roadmapSections = [
         "done": true
       },
       {
+        "id": "equipment-canonical-catalogue",
+        "label": "Canonical 54 equipment definitions: named and starter families; rarity caps and 18 named effect descriptors; isolated catalogue regression tests",
+        "done": true
+      },
+      {
+        "id": "equipment-art-export",
+        "label": "Export all 54 transparent equipment sprites and five atlases (repository import pending)",
+        "done": true
+      },
+      {
+        "id": "equipment-art-integration",
+        "label": "Import and register all 54 equipment sprites and replace the sample inventory catalogue in existing screens",
+        "done": false
+      },
+      {
+        "id": "equipment-rarity-upgrades",
+        "label": "Implement separate rarity upgrades preserving rolls and enhancement; Common→Epic starter / Rare→Legendary named",
+        "done": false
+      },
+      {
+        "id": "equipment-weapon-procs",
+        "label": "Resolve named weapon procs at 50/60/70% base chance and expose combat results; starter gear never procs or joins sets",
+        "done": false
+      },
+      {
+        "id": "equipment-runtime-qa",
+        "label": "Test rarity purchases, drop families, stat roll preservation, proc events, salvage and save persistence",
+        "done": false
+      },
+      {
         "id": "forge-shared-inventory",
         "label": "Connect Forge equipment inventory, player inventory and equipped hero items",
         "done": false
       },
       {
         "id": "forge-persistent-crafting",
-        "label": "Persist crafted, enhanced, refined and dismantled equipment transactions",
+        "label": "Persist crafted, enhanced, rarity-upgraded and dismantled equipment transactions (refinement deferred)",
         "done": false
       },
       {
         "id": "forge-stat-rules",
-        "label": "Apply equipment rarity, main / secondary stat rules and enhancement scaling",
+        "label": "Apply shared rarity, main / secondary stat rules and enhancement scaling for both equipment families",
         "done": false
       },
       {
         "id": "forge-cost-validation",
-        "label": "Validate Aether and Tempering Dust costs before every Forge action",
+        "label": "Validate Aether, Tempering Dust and crafting materials before every Forge action",
         "done": false
       }
     ]

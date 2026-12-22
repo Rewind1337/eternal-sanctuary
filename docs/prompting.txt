@@ -5,7 +5,7 @@ PURPOSE
 -------
 
 This is the outstanding and historical visual-asset checklist for Eternal Sanctuary.
-The numbered checklist covers environments, the canonical 36-item equipment roster,
+The numbered checklist covers environments, the canonical 54-item equipment roster,
 Ultimate poses and reaction VFX, and completed crop and enemy designs
 retained for reference.
 Enemy art is planned independently of combat-stat and encounter design.
@@ -23,7 +23,8 @@ Completed generation work (not part of the remaining checklist):
 - Hero-fragment layer sheet: five Aspect backgrounds and five matching
   foreground borders, replacing the former 25 individual fragment prompts.
 - The Aspect-advantage diagram in both requested sizes.
-- All 36 canonical equipment sprites (128–163), exported as three 4x4 atlases and individual 256x256 transparent WebP files; repository import pending.
+- All 36 named-equipment sprites (128–163), exported as three 4x4 atlases and individual 256x256 transparent WebP files; repository import pending.
+- All 18 starter equipment sprites (164–181), exported as two 3x3 atlases and individual 256x256 transparent WebP files; repository import pending.
 
 Generated art may still need cropping, export or integration into src/assets;
 that is implementation work, not a reason to regenerate the art.
@@ -265,16 +266,18 @@ A calm contemplative atmosphere, clear negative space for fragment conversion
 and exchange UI, no worshippers, readable text or interface graphics."
 
 ===================================================================
-2. EQUIPMENT — CANONICAL 36 SPRITES (COMPLETED; REFERENCE ONLY)
+2. EQUIPMENT — 54 CANONICAL SPRITES (COMPLETED; REFERENCE ONLY)
 ===================================================================
 
-The canonical four-slot equipment roster is docs/item-roster.md: 36 item
-definitions, 12 per Primary Attribute; 18 weapons have one unique passive
-each. The nine old Playground sample concepts (historical IDs 19–27) are
+The canonical four-slot equipment roster is docs/item-roster.md: 54 item
+definitions, 18 per Primary Attribute. 36 named items start Rare and upgrade
+to Legendary; 18 starter filler items start Common and upgrade to Epic.
+Only named items have set membership and only their 18 weapons have a unique
+passive (50/60/70% base chance by rarity). Starter weapons have no effects. The nine old Playground sample concepts (historical IDs 19–27) are
 retired and not required for generation. Keep their old IDs reserved to
 avoid renumbering crop, creature, environment and combat pose references.
 
-All 36 canonical item sprites were generated and exported on 2026-12-22.
+All 36 original named item sprites were generated and exported on 2026-12-22.
 The saved package eternal-sanctuary-equipment-sprites.zip contains three
 1024x1024 PNG atlases (Power, Magic, Focus), all 36 256x256 RGBA lossless
 WebP sprites, and an ID-to-cell manifest. Intended runtime location:
@@ -293,9 +296,10 @@ cast shadow. No labels, numbers, rarity borders, item slot backgrounds,
 watermarks or UI; game data supplies rarity and stats. Use the existing
 resource sprites as rendering and scale references. True RGBA transparency.
 Produce one square final sprite per item (256x256 px export, retain a larger
-source when possible). Use one square 4x4 atlas per attribute, 1024x1024
-final export, equally sized 256x256 cells, one item per cell in the listed
-row-major order. First three rows occupied, fourth row entirely transparent.
+source when possible). For named equipment use one square 4x4 atlas per
+attribute, 1024x1024 final export, equally sized 256x256 cells, one item per
+cell in the listed row-major order. First three rows occupied, fourth row
+entirely transparent. For starter gear use the starter sub-stylesheet below.
 Substantial transparent gutters; no grid lines or overlaps. Orient long
 weapons diagonally lower-left to upper-right; paired daggers share one cell;
 garments are complete unworn three-quarter/front views; compact accessories
@@ -447,6 +451,103 @@ Prompt: Open almond-eye-shaped compact antique bronze talisman framing a green g
 
 163. Wanderer's Compass (Relic / Talisman; wanderers-compass)
 Prompt: Round ornate brass compass with prominent suspended blue needle and dark reinforced circular casing, no letters or numbers.
+
+STARTER EQUIPMENT SUB-STYLESHEET — append to Equipment Master Stylesheet
+-----------------------------------------------------------------------
+Humble early-game equipment with muted earthy wood, iron, simple leather,
+copper and cloth, restrained details and small imperfect wear marks; no
+elaborate ornamentation, magical glow, gold filigree, luxury gems or overly
+grand shapes. Clearly simpler and cheaper than the 36 named item sprites,
+but equally recognizable at 48px; not pixel art. Do not depict rarity,
+set, attribute colour codes or effects. Preserve the master style and
+Global Negative Prompt. Two square 3x3 atlases: nine weapons in one,
+nine other-slot items in the other, in row-major order as listed below.
+Use equally sized cells, final 768x768 atlas and 256x256 sprites. At least
+8% transparent margin inside each cell; no grid lines or overlaps. The
+first row is Power, second Magic, third Focus on each atlas. Both atlases
+generated and validated on 2026-12-22; package
+eternal-sanctuary-starter-equipment-sprites.zip contains the two PNG sheets,
+18 lossless RGBA WebP files and an ID-to-cell manifest. Assets use the same
+src/assets/equipment/<id>.webp location; merge, never replace named items.
+Do not regenerate.
+
+STARTER WEAPONS — 3x3 atlas
+-------------------------------------------------------
+
+164. Militia Greatsword (Weapon / Greatsword; militia-greatsword; Power)
+Row 1, column 1.
+Prompt: Straight broad plain grey iron greatsword with a shallow fuller, simple short straight crossguard, worn brown leather grip, modest round pommel; utilitarian rather than massive or ornate.
+
+165. Smith's Maul (Weapon / Warhammer; smiths-maul; Power)
+Row 1, column 2.
+Prompt: Chunky rectangular forged iron hammer head with slight wear, simple wooden shaft with a dark leather grip, small unadorned iron collar; no gold fittings or spike.
+
+166. Woodcutter's Axe (Weapon / Battleaxe; woodcutters-axe; Power)
+Row 1, column 3.
+Prompt: Single everyday work axe with wide semicircular dull steel blade and plain curved ash-wood handle, tiny dark iron wedge; no thorns or second blade.
+
+167. Apprentice Staff (Weapon / Staff; apprentice-staff; Magic)
+Row 2, column 1.
+Prompt: Slim crooked ash-wood staff with one small unpolished pale blue crystal tied to the tip with brown cord, simple darkened grip; no floating or ornate crown.
+
+168. Field Grimoire (Weapon / Grimoire; field-grimoire; Magic)
+Row 2, column 2.
+Prompt: Small plain worn brown cloth-bound book with cream pages, two leather wrap straps and simple dull metal corners; no rune, lettering or gemstones.
+
+169. Quartz Focus (Weapon / Catalyst; quartz-focus; Magic)
+Row 2, column 3.
+Prompt: One small cloudy milky-lilac quartz crystal point set in a simple thin dull iron cradle with two plain bands, no elaborate framework or glow.
+
+170. Hunter's Bow (Weapon / Bow; hunters-bow; Focus)
+Row 3, column 1.
+Prompt: Curved plain wood self-bow with simple taut bowstring and tiny dark leather grip, no ornate recurved metal tips or decorations.
+
+171. Scouting Daggers (Weapon / Daggers; scouting-daggers; Focus)
+Row 3, column 2.
+Prompt: Crossed pair of small simple iron utility daggers with straight tapered blades, plain tan cord grips, tiny simple crossguards; both blades in same cell.
+
+172. Watchman's Spear (Weapon / Spear; watchmans-spear; Focus)
+Row 3, column 3.
+Prompt: Long ash-wood spear with simple broad iron leaf-shaped head lashed at its socket, modest brown wrapping and no ornate collar or segmented shaft.
+
+STARTER ARMOUR, ACCESSORIES AND RELICS — 3x3 atlas
+-------------------------------------------------------
+
+173. Recruit's Cuirass (Armour / Plate Armour; recruits-cuirass; Power)
+Row 1, column 1.
+Prompt: Plain riveted iron breastplate with a modest rounded collar, small simple shoulder plates, brown leather straps, no insignia or gold trim; unworn complete torso armour.
+
+174. Iron Band (Accessory / Signet; iron-band; Power)
+Row 1, column 2.
+Prompt: Thick plain dark iron signet ring with a flat square face and a single shallow notch; no gemstone or ornament.
+
+175. Roughstone Totem (Relic / Totem; roughstone-totem; Power)
+Row 1, column 3.
+Prompt: Small rough grey standing-stone pebble carved with one simple diagonal groove, secured by crossed coarse leather bindings; no glow, gem or metal cage.
+
+176. Apprentice Robe (Armour / Enchanted Robes; apprentice-robe; Magic)
+Row 2, column 1.
+Prompt: Simple faded slate-blue cloth robe with wide practical sleeves, hood folded back and tied brown rope belt, no embroidery, gemstones or elaborate trim; unworn garment.
+
+177. Copper Amulet (Accessory / Amulet; copper-amulet; Magic)
+Row 2, column 2.
+Prompt: Small modest round beaten copper pendant with a single cloudy pale blue bead in a plain bezel, hung on short dark cord; no elaborate chain.
+
+178. Etched Seal (Relic / Arcane Seal; etched-seal; Magic)
+Row 2, column 3.
+Prompt: Flat unpolished dark slate round seal engraved with one simple concentric circle and central shallow indentation, no glow or precious metal.
+
+179. Scout's Jerkin (Armour / Light Armour; scouts-jerkin; Focus)
+Row 3, column 1.
+Prompt: Plain olive-brown sleeveless leather jerkin with simple front laces and small stitched patches, no ornate scales, metal shoulder guards or buckled excess; unworn complete torso garment.
+
+180. Braided Wristband (Accessory / Bracelet; braided-wristband; Focus)
+Row 3, column 2.
+Prompt: Single loop of thick braided brown leather with a small dull copper fastening bead, no wings, gems or metal filigree.
+
+181. Trail Talisman (Relic / Talisman; trail-talisman; Focus)
+Row 3, column 3.
+Prompt: Small carved wooden diamond-shaped trail marker talisman with a simple crossed incised line motif, dark cord loop, no gem or compass mechanism.
 
 ===================================================================
 3. RESOURCE AND ITEM SPRITES — STARTER CROPS AND DEFERRED MATERIALS
@@ -647,12 +748,13 @@ Prompt:
 5. ADDITIONAL RESOURCE NEEDS AND GENERATION ORDER
 ===================================================================
 
-Numbered checklist: 163 historical ID positions, including nine retired
-prototype items (154 active asset design entries):
+Numbered checklist: 181 historical ID positions, including nine retired
+prototype items (172 active asset design entries):
 - 18 environment backgrounds (01–18): all ten building interiors plus eight
   activity/world backgrounds, including five separate Aspect towers.
 - 9 retired prototype equipment IDs (19–27): no generation required.
-- 36 canonical equipment sprites (128–163): completed and exported, import pending.
+- 36 named equipment sprites (128–163): completed and exported, import pending.
+- 18 starter equipment sprites (164–181): completed and exported, import pending.
 - 4 crop concepts (28–31): the existing Conservatory crops, now represented
   by the completed 16-sprite growth-stage atlas; do not generate again.
 - 25 non-hero enemy sheets (32–56): two Regular enemies, two Elites,
@@ -670,7 +772,7 @@ repository art audit below for the outstanding totals; distinguish generated
 source sheets from integrated runtime exports.
 
 Generate only on explicit request. Do not regenerate the 50 completed
-Ultimate + Defeat sheets, 18 exported environment backgrounds or 36 exported
+Ultimate + Defeat sheets, 18 exported environment backgrounds or 54 exported
 canonical equipment sprites. Before generating, check current src/assets and
 saved artwork for duplicates.
 
@@ -683,7 +785,7 @@ Additional resources to define before generating (not counted above):
   new items.
 - Enemy and boss gameplay: define Chapter rosters, encounter placement and
   combat kits separately. Do not infer fixed mechanics from visual tiers.
-- Equipment: the 36-item catalogue is defined, including unique weapon passives.
+- Equipment: the 54-item catalogue is defined, including named-only weapon passives.
   Import the existing sprites before expanding the catalogue. Equipment Alloy
   and Enchanted Fibre are provisional crafting-material names; confirm their
   final visual identities before generating any material artwork.
@@ -1169,21 +1271,23 @@ labels or watermarks. Apply the Global Negative Prompt environment exception.
 For towers preserve identical architectural composition across all five Aspects.
 
 Master prompt routing: 01–08 Activity Environment; 09–18 Building Interior;
-128–163 Equipment; 57–96 Ultimate + Defeat Combat Sheet; 118–127 Regular
+128–163 Named Equipment; 164–181 Equipment + Starter sub-stylesheet;
+57–96 Ultimate + Defeat Combat Sheet; 118–127 Regular
 Enemy Optional Ultimate + Defeat. Append Global Negative Prompt to each.
 Existing assets are reused for prototype Boss challenges, quests, reward chests,
 fragment overlays and production. No additional mandatory art is identified.
-Optional victory poses, further gear beyond the 36-item roster and new modes remain deferred.
+Optional victory poses, further gear beyond the 54-item roster and new modes remain deferred.
 
 Revised generation audit (2026-12-22): all 18 environment backgrounds
-(01–18) have been generated and exported as 1024x512 backgrounds. The 36
-canonical equipment sprites (128–163) have also been generated and exported
-in three 1024x1024 atlases and individual 256x256 WebP files. The expected
+(01–18) have been generated and exported as 1024x512 backgrounds. The 54
+canonical equipment sprites have also been generated and exported: 36 named
+(128–163) in three 1024x1024 atlases; 18 starter (164–181) in two 768x768
+atlases; all have individual 256x256 WebP files. The expected
 repository environment and equipment directories are not present at this
 check. All 50 paired combat sheets are generated, totaling 100 poses:
 90 required (50 hero, 30 Elite/Boss, 10 Regular Defeat) and 10 optional
 Regular Ultimate poses. The prior pose audit still lists cropping and
 integration as pending; verify current paths before importing. If that
-pose audit is unchanged, 144 required final exports/imports remain (18
-backgrounds, 36 gear sprites, 90 poses); optional Regular Ultimate exports
+pose audit is unchanged, 162 required final exports/imports remain (18
+backgrounds, 54 gear sprites, 90 poses); optional Regular Ultimate exports
 are extra, and retired gear entries are not requirements. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until their generated dedicated defeat art is cropped and integrated.
