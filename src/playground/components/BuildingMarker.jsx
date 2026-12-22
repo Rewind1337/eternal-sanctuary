@@ -2,7 +2,7 @@ import { cx } from '../../utility/cx.js'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import './BuildingMarker.scss'
 
-function BuildingMarker({ building, onClick }) {
+function BuildingMarker({ building, onClick, tutorialTarget = false }) {
   const markerStyle = {
     left: building.x,
     top: building.y,
@@ -14,6 +14,7 @@ function BuildingMarker({ building, onClick }) {
     <button
       className={cx(
         'building-marker',
+        tutorialTarget && 'tutorial-target',
         building.unlocked
           ? 'building-marker--unlocked'
           : 'building-marker--locked',
@@ -22,6 +23,7 @@ function BuildingMarker({ building, onClick }) {
       )}
       style={markerStyle}
       type="button"
+      data-tutorial-target={tutorialTarget ? "building" : undefined}
       aria-disabled={!building.unlocked && !building.eligible}
       tabIndex={building.unlocked || building.eligible ? 0 : -1}
       onClick={() => {
