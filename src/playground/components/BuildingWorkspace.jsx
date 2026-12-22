@@ -57,7 +57,7 @@ import { CompactHero, BreakthroughStars, HeroFragment } from './HeroPresentation
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
-  'hero-hall': ['Roster', 'Overview', 'Skills', 'Training', 'Equipment', 'Teams'],
+  'hero-hall': ['Roster', 'Teams'],
   'summoning-hall': ['Banners', 'History', 'Rates'],
   forge: ['Inventory', 'Crafting', 'Enhancement', 'Rarity Upgrade', 'Salvage'],
   conservatory: ['Garden', 'Market', 'Stock'],
@@ -104,12 +104,14 @@ function StatCard({ label, value, icon }) {
   )
 }
 
-function HeroHall({ tab }) {
+function HeroHall({ tab: hallTab }) {
   const { state: gameState, dispatch } = useGame()
   const ownedHeroIds = gameState.heroes.ownedHeroIds
   const [heroStates] = useState(() => demoHeroes.map(hero => ({
     ...hero, level: 1, experience: 0, breakthroughs: 0, enhancements: [], basicSkillUpgrades: [], ultimateSkillUpgrades: [],
   })))
+  const [detailTab,setDetailTab]=useState(null)
+  const tab=detailTab??hallTab
   const [selectedId, setSelectedId] = useState(() => ownedHeroIds[0] ?? 'tessa')
   const [search, setSearch] = useState('')
   const [rank, setRank] = useState('All')
@@ -178,7 +180,7 @@ function HeroHall({ tab }) {
         {filteredHeroes.length ? (
           <div className="hero-roster-grid">
             {filteredHeroes.map(hero => (
-              <RosterHeroCard key={hero.id} hero={hero} selected={selectedId===hero.id} onClick={()=>setSelectedId(hero.id)} onDragStart={()=>setDraggedHero(hero.id)} onDragEnd={()=>setDraggedHero(null)}/>
+              <RosterHeroCard key={hero.id} hero={hero} selected={selectedId===hero.id} onClick={()=>{setSelectedId(hero.id);setDetailTab('Overview')}} onDragStart={()=>setDraggedHero(hero.id)} onDragEnd={()=>setDraggedHero(null)}/>
             ))}
           </div>
         ) : <EmptyState icon={<Search size={20} />} title="No heroes found" description="Try a different name, Rank or Aspect filter." size="compact" action={<Button size="small" variant="quiet" onClick={() => { setSearch(''); setRank('All'); setAspect('All') }}>Clear filters</Button>} />}
@@ -187,6 +189,7 @@ function HeroHall({ tab }) {
     )
   }
 
+  function renderContent(){
   if (!ownedHeroStates.length && !['Roster','Teams'].includes(tab)) return <EmptyState title="No heroes collected yet" description="Summon a hero or unlock one with Developer Tools to use this section."/>
 
   if (tab === 'Overview') {
@@ -206,7 +209,6 @@ function HeroHall({ tab }) {
           assignedBuildingName={assignedBuildingName}
           enhancementCount={selectedHero.enhancements.length}
         />
-        {renderRoster()}
       </div>
     )
   }
@@ -300,12 +302,11 @@ function HeroHall({ tab }) {
             <Button size="small" variant="secondary" icon={<Sprite name="actions:hero-promotion" size={26}/>} disabled={selectedHero.rank==='S'||(gameState.heroes.fragments?.[selectedHero.id]??0)<promotionCosts[selectedHero.rank]?.fragments||!affordable([{id:'aether',amount:promotionCosts[selectedHero.rank]?.aether},{id:aspectMaterialId(selectedHero.aspect,['C','B','A'].indexOf(selectedHero.rank)+1),amount:promotionCosts[selectedHero.rank]?.materials}])} onClick={()=>dispatch({type:'hero/promote',payload:selectedHero.id})}>Promote</Button>
           </div>
         </Paper>
-        {renderRoster()}
       </div>
     )
   }
 
-  if (tab === 'Equipment') return <div className="building-stack"><CompactHero hero={selectedHero}/><HeroEquipment hero={selectedHero}/>{renderRoster()}</div>
+  if (tab === 'Equipment') return <div className="building-stack"><CompactHero hero={selectedHero}/><HeroEquipment hero={selectedHero}/></div>
 
   if (tab === 'Teams') {
     const team = teams[teamPreset]
@@ -328,6 +329,9 @@ function HeroHall({ tab }) {
   }
 
   return renderRoster()
+  }
+  if(detailTab)return <>{renderRoster()}<Modal isOpen title={selectedHero.name} eyebrow="HERO HALL" size="screen" layerClassName="hero-detail-layer" onClose={()=>setDetailTab(null)}><Tabs tabs={['Overview','Skills','Training','Equipment']} value={detailTab} onChange={setDetailTab} ariaLabel="Hero details"/>{renderContent()}</Modal></>
+  return renderContent()
 }
 
 function SummoningHall({ tab, onSummonRevealChange }) {
@@ -815,7 +819,7 @@ function Harbour({ tab, tutorialActive=false }) {
   const idleCampaign = gameState.campaign.idle
   const idleElapsedMs = Math.max(0, now - idleCampaign.lastCollectedAt)
   const idleElapsedMinutes = Math.floor(idleElapsedMs / 60000)
-  const pendingIdleAether = idleElapsedMinutes * idleCampaign.aetherPerMinute
+  const pendingIdleAether = Math.min(720,idleElapsedMinutes) * idleCampaign.aetherPerMinute
   const idleRewardReady = idleElapsedMinutes >= 15
   const stageInfo = { ...chapter.stages.find(item => item.stage === selectedStage), chapter }
   const waves = createEncounterWaves(stageInfo)
@@ -844,7 +848,7 @@ function Harbour({ tab, tutorialActive=false }) {
             <div className="campaign-idle-card__amount">
               <span>Uncollected Aether</span>
               <RewardItems rewards={[{id:"aether",amount:pendingIdleAether}]} compact/>
-              <small>{idleElapsedMinutes} minute(s) accumulated</small>
+              <small>{Math.min(720,idleElapsedMinutes)} minute(s) accumulated · {Math.floor((Math.min(720,idleElapsedMinutes)+(idleCampaign.accountXpRemainderMinutes??0))/12)} Account XP ready</small>
             </div>
             {idleRewardReady ? (
               <Button onClick={() => {
