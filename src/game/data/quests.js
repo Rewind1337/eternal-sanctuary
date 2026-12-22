@@ -1,3 +1,5 @@
+import { buildingUpgradeRequirements } from './prototypeEconomy.js'
+import { buildingAccess } from './buildingWorkspaces.js'
 import { featureAccess } from './featureUnlocks.js'
 
 const definitions = [
@@ -27,7 +29,7 @@ function period(now,weekly){
  const day=Math.floor(now/86400000)
  return weekly?Math.floor((day+3)/7):day
 }
-const gates={equipment:['forge','Crafting'],expeditions:['harbour','Expeditions'],upgrades:['hero-hall','Skills'],bosses:['harbour','Boss Challenges'],buildings:['forge','Workspaces']}
+const gates={equipment:['forge','Crafting'],expeditions:['harbour','Expeditions'],upgrades:['hero-hall','Skills'],bosses:['harbour','Boss Challenges']}
 function objectives(state,group){
  const weekly=group==='weekly'
  let replacementGoal=weekly?20:3
@@ -35,13 +37,30 @@ function objectives(state,group){
    const goal=weekly?w:d
    const gate=gates[key]
    const available=(!gate||featureAccess(state,...gate).unlocked)&&
+     (key!=='buildings'||state.sanctuary.buildings.some(b=>{const cost=buildingUpgradeRequirements(b.level);return cost&&buildingAccess(state,b.buildingId).unlocked&&state.account.level>=cost.accountLevel}))&&
      (key!=='breakthroughs'||state.heroes?.ownedHeroIds?.some(id=>(state.heroes.levels[id]??1)>=10))
    return available?{key,title,goal,event:key}:{key,title:'Win additional campaign stages',goal:(replacementGoal+=goal),event:'wins'}
  })
 }
+function validatedObjectives(saved,state,group){
+ const defaults=objectives(state,group)
+ if(!Array.isArray(saved)||saved.length!==defaults.length)return defaults
+ let replacementGoal=group==='weekly'?20:3
+ const canonical=[]
+ for(const [key,title,d,w] of definitions.filter(row=>row[group==='weekly'?3:2]>0)){
+   const goal=group==='weekly'?w:d
+   const entry=saved.find(o=>o?.key===key)
+   if(entry?.event===key&&entry.goal===goal)canonical.push({key,title,goal,event:key})
+   else if(entry?.event==='wins'&&key!=='wins'&&entry.goal===replacementGoal+goal){
+     replacementGoal+=goal
+     canonical.push({key,title:'Win additional campaign stages',goal:replacementGoal,event:'wins'})
+   }else return defaults
+ }
+ return canonical
+}
 function current(q,group,now,state){
  const key=period(now,group==='weekly'),old=q[group]
- return old?.key===key?{key,counts:clean(old.counts),claimed:Array.isArray(old.claimed)?old.claimed:[],objectives:old.objectives??objectives(state,group)}:{key,counts:{},claimed:[],objectives:objectives(state,group)}
+ return old?.key===key?{key,counts:clean(old.counts),claimed:Array.isArray(old.claimed)?[...new Set(old.claimed.filter(id=>/^reward-[1-5]$/.test(id)))]:[],objectives:validatedObjectives(old.objectives,state,group)}:{key,counts:{},claimed:[],objectives:objectives(state,group)}
 }
 export function questRows(state,group,now){
  const q=normalizeQuests(state.quests,state)
