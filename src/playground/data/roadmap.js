@@ -2145,6 +2145,12 @@ export const roadmapSections = [
         "done": true
       },
       {
+        "id": "approved-economy-20261222",
+        "label": "Linear building supplies and campaign-level rarity crafting implemented; expedition and production redesign pending",
+        "status": "partial",
+        "done": false
+      },
+      {
         "id": "quality-checks-20261222",
         "label": "Automated quality workflow: previous tests, build and lint passed; new quest checks pending",
         "status": "partial",
