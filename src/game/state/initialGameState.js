@@ -1,3 +1,4 @@
+import { normalizeGarden } from '../data/conservatory.js'
 import { normalizeSelectable } from '../data/selectableProduction.js'
 import { normalizePassiveProduction } from '../data/passiveProduction.js'
 import {emptyBossProgress} from '../data/bossChallenges.js'
@@ -90,6 +91,7 @@ export function createInitialGameState(now = Date.now()) {
     },
     bossChallenges: emptyBossProgress(),
     expeditions: [],
+    garden: normalizeGarden(null,now),
     sanctuary: { ...createInitialSanctuaryState(), unlockedBuildingIds: [], alchemy: null },
     mailbox: {
       readMessageIds: ['notice'],
