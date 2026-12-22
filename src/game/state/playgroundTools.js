@@ -28,6 +28,7 @@ export function createPlaygroundScenario(scenario, now = Date.now()) {
     teams: { ...state.teams, presets: Object.fromEntries(Object.keys(state.teams.presets).map(id => [id, Array(5).fill(null)])) },
     campaign: { ...state.campaign, clearedStages: [], maxUnlockedStage: 1, idle: { ...state.campaign.idle, aetherPerMinute: 12 } },
     mailbox: { readMessageIds: [], claimedMessageIds: [] },
+    quests:{...state.quests,lifetime:{summons:0,wins:0}},
   }
 }
 
