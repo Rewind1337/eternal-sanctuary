@@ -79,8 +79,8 @@ test('normalizes malformed fields and removes invalid or unsupported data', () =
   assert.equal(state.campaign.maxUnlockedStage, 2)
   assert.deepEqual(state.mailbox.readMessageIds, ['notice'])
   assert.deepEqual(state.mailbox.claimedMessageIds, ['message-a'])
-  assert.deepEqual(state.quests.progress, { daily: 3.5 })
-  assert.deepEqual(state.quests.claimedIds, ['quest-a'])
+  assert.deepEqual(state.quests.progress, {})
+  assert.deepEqual(state.quests.claimedIds, [])
   assert.equal(Object.hasOwn(state, 'unexpected'), false)
 })
 
@@ -507,23 +507,23 @@ test('mailbox claims are idempotent and cannot grant negative resources', () => 
   const initial = createInitialGameState()
   const claimed = gameReducer(initial, {
     type: 'mailbox/claim',
-    payload: { messageId: 'reward-a', reward: { resource: 'aether', amount: 50 } },
+    payload: { messageId: 'keepers-gift', reward: { resource: 'aether', amount: 50 } },
   })
   const duplicate = gameReducer(claimed, {
     type: 'mailbox/claim',
-    payload: { messageId: 'reward-a', reward: { resource: 'aether', amount: 50 } },
+    payload: { messageId: 'keepers-gift', reward: { resource: 'aether', amount: 50 } },
   })
   const invalid = gameReducer(initial, {
     type: 'mailbox/claim',
     payload: { messageId: 'bad-reward', reward: { resource: 'aether', amount: -50 } },
   })
 
-  assert.equal(claimed.resources.aether, initial.resources.aether + 50)
+  assert.equal(claimed.resources.aether, initial.resources.aether + 500)
   assert.equal(duplicate.resources.aether, claimed.resources.aether)
   assert.equal(invalid, initial)
 })
 
-test('quest progress is bounded by its configured goal', () => {
+test('legacy manual quest advancement cannot grant progress', () => {
   const initial = createInitialGameState()
   const progressed = gameReducer(initial, {
     type: 'quest/advance',
@@ -534,7 +534,7 @@ test('quest progress is bounded by its configured goal', () => {
     payload: { questId: 'daily-gather', goal: 2, initialProgress: 1 },
   })
 
-  assert.equal(progressed.quests.progress['daily-gather'], 2)
+  assert.equal(progressed,initial)
   assert.equal(completed, progressed)
 })
 
