@@ -359,3 +359,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - Simulation #5 completed 200 unique records; CI #122 passed 196 tests/build/lint. Baseline/ramp identical progression and economy aggregates, but trace confirms tutorial enemy Power 18 vs 15.3 and damage 19 vs 16. Difficulty affects combat duration; no live balance changes approved. Retain 200-scenario batches.
 
 - Simulation-only approval: compare baseline against 10% compound enemy level growth replacing 3% linear growth, tutorial offence 85%, repeat resource reward reduction toward 20%, repeat gear thinning toward 10%, idle Aether +25%. Target active day-one median 25 stages; 200 one-day scenarios. No live balance changes; experimental reward adjustments approximate and pending verification.
+
+- Level curve run 51200714916: 200 unique results; active/moderate/balanced/idle median stages 37/34/20/5 vs baseline 50/50/20/5. Tutorial failures unchanged; active spikes 3-10 and 5-4. CI 196 tests passed. Exact optional simulation reward policy replaces post-hoc adjustments; rerun pending. Live defaults unchanged.
