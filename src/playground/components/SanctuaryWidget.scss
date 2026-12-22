@@ -213,3 +213,5 @@
 .sanctuary-overview__building {border-top:2px solid var(--facility-accent,var(--accent-gold));}
 .sanctuary-overview__building-header strong {color:var(--facility-accent,var(--accent-gold));}
 .sanctuary-overview__icon {width:44px;height:44px;}
+
+.sanctuary-overview__production-row {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;}.sanctuary-overview__production-row>span {flex:1;}
