@@ -90,7 +90,8 @@ export function rarityCost(item) {
   const r=equipmentRarities[next].factor,l=item.itemLevel,tier={Uncommon:1,Rare:2,Epic:3,Legendary:4}[next]
   return {aether:Math.ceil(1000*l*r),[dustKey(tier)]:Math.ceil(10*l*r),[materialFor(equipmentById[item.definitionId])]:Math.ceil(5*l*r)}
 }
-export const craftingCost=(definition,level)=>({aether:Math.ceil(500*level),[materialFor(definition)]:Math.ceil(5*level)})
+export const craftingLevel=state=>Math.min(maxEquipmentItemLevel,Math.max(1,...Object.entries(state.campaign.clearedByChapter??{}).filter(([chapter,clears])=>Number.isInteger(Number(chapter))&&Array.isArray(clears)&&clears.length>0).map(([chapter])=>Number(chapter))))
+export const craftingCost=(definition,level)=>({aether:Math.ceil(500*level*(definition.baseRarity==='Rare'?10:1)),[materialFor(definition)]:Math.ceil(5*level*(definition.baseRarity==='Rare'?5:1))})
 // Item level is independent of enhancement and rarity. Pay the marginal crafting cost.
 export function itemLevelUpgradeCost(state,item,targetLevel=item?.itemLevel+1) {
   if(!item||!Number.isInteger(targetLevel)||targetLevel<=item.itemLevel||targetLevel>levelCap(state))return null
@@ -126,8 +127,8 @@ export function reduceEquipment(state,action) {
   const rng=seededRandom(p.seed??gear.nextId+(item?.enhancement??0)*100)
   const replace=(nextItem,other=gear.instances)=>({...state,equipment:{...gear,instances:other.map(i=>i.id===p.id?nextItem:i)}})
   if(action.type==='equipment/craft'||action.type==='playground/grant-equipment'){
-    const d=equipmentById[p.definitionId],level=p.itemLevel
-    if(!d||!Number.isInteger(level)||level<1||level>(action.type.startsWith('playground')?maxEquipmentItemLevel:levelCap(state)))return state
+    const d=equipmentById[p.definitionId],level=action.type.startsWith('playground')?p.itemLevel:craftingLevel(state)
+    if(!d||!Number.isInteger(level)||level<1||level>maxEquipmentItemLevel)return state
     const cost=craftingCost(d,level), dev=action.type.startsWith('playground')
     if(!dev&&((d.family==='named'&&!gear.discoveredDefinitionIds.includes(d.id))||!canAfford(state.resources,cost)))return state
     return addItem(dev?state:changeResources(state,cost,-1),d.id,level,dev?p.rarity??d.baseRarity:d.baseRarity,rng)
