@@ -414,12 +414,12 @@ export const roadmapSections = [
       },
       {
         "id": "quests-rewards",
-        "label": "Real rewards, claiming and Account Level scaling",
+        "label": "Five daily/weekly completion reward milestones and validated claims",
         "done": true
       },
       {
         "id": "achievements",
-        "label": "Achievement milestones and permanent rewards",
+        "label": "Infinite achievement milestones with activity-specific increments",
         "done": true
       },
       {
