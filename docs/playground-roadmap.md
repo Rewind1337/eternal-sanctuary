@@ -349,3 +349,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - CI #111: 196 tests, build and lint passed. Simulation #2 returned 1,000 scenarios; median stages at day 1 active/moderate/balanced/idle: 50/50/20/5; all finished by day 14. Results provisional: attempt budget excludes repeat farming, blocked breakthrough counts are retries, and simulation stops at chapter 5. Validate simulation fidelity before balance changes.
 
 - Simulation comparison: baseline and chapter ramp variants, repeat farming charged against attempt budgets, post-chapter-5 farming, combat clock totals, resource-specific breakthrough shortages and representative traces added; comparative CI pending. No live balance changes.
+
+- CI #117 verified 196/196 tests, build and lint passed. Comparative run #4 still in progress (391/2000 records observed); baseline day-one median stages 50/50/20/5, active median Aether 243904 and 75 equipment. No experimental results verified; no live balance changes.
