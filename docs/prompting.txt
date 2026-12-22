@@ -542,14 +542,16 @@ Numbered checklist: 127 distinct asset design entries:
   sheets (82–96), 21 reaction combat effects (97–117), and 10 Regular enemy
   Defeat-only sprites (118–127).
 All 25 enemy base designs, four crop designs and 21 reaction effects are
-completed; retain their prompts for reference. Regular enemy defeat art is
+completed; retain their prompts for reference. All 25 hero Ultimate + Defeat
+source sheets (57–81) were generated on 2026-12-22; cropping and runtime
+integration remain pending. Regular enemy defeat art is
 approved as a backlog item, not for immediate generation. See the current
 repository art audit below for the outstanding totals; distinguish generated
 source sheets from integrated runtime exports.
 
-Generate only on explicit request. Prioritize 25 hero Ultimate + Defeat
-sheets, then the 15 Elite/Boss sheets and 10 Regular Defeat sprites when
-requested. Opening building interiors, Campaign map, expedition chart and
+Generate only on explicit request. Do not regenerate the 25 completed hero
+Ultimate + Defeat sheets; next are the 15 Elite/Boss sheets and 10 Regular
+Defeat sprites when requested. Opening building interiors, Campaign map, expedition chart and
 starter gear remain ready. Before generating, check current src/assets and
 saved artwork for duplicates.
 
@@ -587,7 +589,7 @@ companion sheets, reusable combat effects, fragment layers or the Aspect
 advantage diagrams. No new generic UI art.
 
 ===================================================================
-6. HERO ULTIMATE + DEFEAT — 25 SHEETS / 50 SPRITES (57–81)
+6. HERO ULTIMATE + DEFEAT — 25 SHEETS / 50 SPRITES (57–81) — GENERATED
 ===================================================================
 
 ULTIMATE + DEFEAT COMBAT SHEET MASTER STYLESHEET — prompts 57–96
@@ -1013,8 +1015,10 @@ CURRENT REPOSITORY ART AUDIT — 2026-12-21
 ===================================================================
 Outstanding repository art: 77 design entries (01–18, 19–27, 57–96,
 118–127). All 21 reaction effects 97–117 are present; do not regenerate.
-The 25 hero sheets have been requested for generation; retain integration
-status separately from generation.
+The 25 hero Ultimate + Defeat source sheets are generated (2026-12-22),
+all 1774 × 887 RGBA PNGs. Cropping and runtime asset integration are pending.
+Moss, Sable and Rook require non-centred or silhouette-aware cuts; Serin has
+tight canvas margins. Preserve the full source sheets for visual QA.
 
 ACTIVITY ENVIRONMENT MASTER STYLESHEET — append to prompts 01–08
 Create one opaque 16:9 landscape illustration matching the existing Eternal
@@ -1031,4 +1035,8 @@ Existing assets are reused for prototype Boss challenges, quests, reward chests,
 fragment overlays and production. No additional mandatory art is identified.
 Optional victory poses, expanded gear and new modes remain deferred.
 
-Revised repository art audit: 77 source designs (40 two-pose sheets, 10 Regular enemy Defeat sprites, 18 backgrounds, 9 equipment) yield 117 final assets. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until their dedicated defeat art is generated and integrated.
+Revised generation audit (2026-12-22): 52 source designs remain to generate
+(15 paired Elite/Boss sheets, 10 Regular enemy Defeat sprites, 18 backgrounds,
+9 equipment designs), yielding 67 final assets. The 25 generated hero sheets
+contain 50 poses pending cropping and integration; 117 total final asset
+exports remain absent from the repository at this audit. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until their dedicated defeat art is generated and integrated.
