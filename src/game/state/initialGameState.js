@@ -83,6 +83,7 @@ export function createInitialGameState(now = Date.now()) {
         chapter: 1,
         aetherPerMinute: 10,
         lastCollectedAt: now,
+        accountXpRemainderMinutes: 0,
       },
     },
     bossChallenges: emptyBossProgress(),
@@ -95,6 +96,7 @@ export function createInitialGameState(now = Date.now()) {
     quests: {
       progress: {},
       claimedIds: [],
+      lifetime:{summons:0,wins:1},tiers:{},daily:{},weekly:{},
     },
   }
 }
