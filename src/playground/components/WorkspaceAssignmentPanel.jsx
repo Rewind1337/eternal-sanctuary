@@ -6,7 +6,6 @@ import { useGame } from '../../game/state/GameContext.js'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import { buildingAccess, workspaceDefinitionFor, preferredWorkplaceRole } from '../../game/data/buildingWorkspaces.js'
 import { buildings } from '../data/buildings.js'
-import BuildingUpgradePanel from './BuildingUpgradePanel.jsx'
 import './WorkspaceAssignmentPanel.scss'
 
 function findOtherAssignment(sanctuary, heroId, currentWorkspaceId) {
@@ -118,7 +117,7 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
         </div>
       )}
 
-      <BuildingUpgradePanel buildingId={building.id}/>
+      
       <div className="workspace-assignment__slots">
         {workspaceCards.map(({ workspace, definition }, index) => (
           <WorkspaceSlotCard
