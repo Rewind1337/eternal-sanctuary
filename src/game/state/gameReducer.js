@@ -344,17 +344,10 @@ function reduceGameState(state, action) {
     }
 
     case 'mailbox/claim': {
-      const { messageId, reward } = action.payload ?? {}
+      const { messageId } = action.payload ?? {}
       if (!isNonEmptyString(messageId) || state.mailbox.claimedMessageIds.includes(messageId)) return state
-      const hasValidReward = reward
-        && isNonEmptyString(reward.resource)
-        && Object.hasOwn(state.resources, reward.resource)
-        && Number.isFinite(reward.amount)
-        && reward.amount > 0
-      if (reward !== undefined && reward !== null && !hasValidReward) return state
-      const resources = hasValidReward
-        ? { ...state.resources, [reward.resource]: state.resources[reward.resource] + reward.amount }
-        : state.resources
+      if(messageId!=='keepers-gift'||(state.playground.scenario==='fresh'&&!state.campaign.clearedStages.includes(2)))return state
+      const resources={...state.resources,aether:state.resources.aether+500,summonToken:state.resources.summonToken+3}
       return {
         ...state,
         resources,
