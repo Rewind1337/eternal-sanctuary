@@ -333,3 +333,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - Expedition durations and selectable reward packages, dispatch hero limits, persisted bonus and atomic claims implemented; legacy destinations mapped to new packages. Summoning Hall passive scroll output added; UI and CI verification pending.
 
 - Run 51179177192: 185/187 tests, build/lint passed. Updated legacy expedition timer assertion, separate duration/resource selectors, fractional passive collection carry and no-op guard, Sanctuary fractional collection display and scroll regression. Shrine, Archive and Laboratory redesign pending; follow-up CI pending.
+
+- Shared selectable production ledger, Shrine fragments, Archive manuals and Laboratory pool connected to Sanctuary and building workspaces. Legacy Laboratory timer migration, full rate-table confirmation and regression verification pending.
