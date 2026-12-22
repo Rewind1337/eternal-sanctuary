@@ -42,8 +42,8 @@
 .battle-screen {position:fixed;inset:0;z-index:10000;overflow:auto;background:var(--surface-deep,#101c29);padding:clamp(12px,2vw,32px);}
 .battle-screen .battle-preview {max-width:1800px;margin:auto;}
 .battle-unit[data-row="rear"] {height:11.5cqw;}
-.battle-unit__name {visibility:hidden;}
-.battle-unit:hover .battle-unit__name,.battle-unit:focus-visible .battle-unit__name {visibility:visible;}
+.battle-unit__name {visibility:visible;}
+
 .battle-unit:focus-visible {outline:1px solid var(--aspect-radiant,#e8c77d);}
 
 /* Combat HUD: keep feet anchored to the illustrated platforms. */
@@ -152,3 +152,7 @@
   .battle-ultimate-cutin {width:54%;height:30%;}
   .battle-ultimate-cutin__identity {padding:5px;gap:3px;}
 }
+
+.ui-modal-layer.battle-results-layer {z-index:10001;}
+.battle-results-layer .ui-modal-backdrop {backdrop-filter:none;background:rgba(5,14,17,.55);}
+.battle-result__item-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;}
