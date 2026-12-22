@@ -14,8 +14,9 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   const { state, dispatch } = useGame()
   const markers=buildings.map(b=>{const a=buildingAccess(state,b.id);return {...b,...a,unlock:a.reason}})
   const questAccess=buildingAccess(state,'quest-board')
-  const tutorialActive = state.playground.scenario === 'fresh' && state.gacha.totalSummons < 2
-  const tutorialBuilding = state.gacha.totalSummons === 1 && !state.campaign.clearedStages.includes(1) ? 'harbour' : 'summoning-hall'
+  const tutorialActive = state.playground.scenario === 'fresh' && !state.mailbox.claimedMessageIds.includes('keepers-gift')
+  const tutorialBuilding = state.gacha.totalSummons===0?'summoning-hall':!state.campaign.clearedStages.includes(1)?'harbour':state.gacha.totalSummons<2?'summoning-hall':!state.campaign.clearedStages.includes(2)?'harbour':'mailbox'
+  const tutorialText = tutorialBuilding==='mailbox'?'The Sanctuary Keepers have sent a gift. Open your mailbox and claim it.':tutorialBuilding==='summoning-hall'?(state.gacha.totalSummons===0?'Welcome, Keeper. Click the Summoning Hall to call your first hero.':'Your first victory! Return to the Summoning Hall to call another hero.'):'Click the Harbour and lead your heroes into Chapter 1, Stage '+(state.campaign.clearedStages.includes(1)?2:1)+'.'
   const [summonRevealPending, setSummonRevealPending] = useState(false)
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
   const [selectedBuilding, setSelectedBuilding] = useState(null)
@@ -55,15 +56,20 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
 
   useEffect(() => {
     if (!tutorialActive || summonRevealPending) return
-    setSelectedBuilding(markers.find(building => building.id === tutorialBuilding))
-    setSelectedBuildingTab(tutorialBuilding === 'harbour' ? 'Campaign' : null)
+    setSelectedBuilding(null)
+    setSelectedBuildingTab(null)
+    if(tutorialBuilding!=='mailbox'){
+      const marker=scrollRef.current?.querySelector('[data-tutorial-target="building"]')
+      marker?.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})
+    }
   }, [tutorialActive, tutorialBuilding, summonRevealPending])
 
   function openBuilding(building, initialTab = null) {
+    if(tutorialActive && building.id!==tutorialBuilding)return
     if (building.eligible) { dispatch({type:'sanctuary/unlock-building',payload:building.id}); return }
     if (building.unlocked) {
       setSelectedBuilding(building)
-      setSelectedBuildingTab(initialTab)
+      setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':initialTab)
     }
   }
 
@@ -75,7 +81,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
           canPan ? 'town-scroll-area--pannable' : 'town-scroll-area--centered',
         ].join(' ')}
         ref={scrollRef}
-        {...(canPan ? dragEvents : {})}
+        {...(canPan && !tutorialActive ? dragEvents : {})}
       >
         <div
           className={[
@@ -107,15 +113,19 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
             <BuildingMarker
               key={building.id}
               building={building}
+              tutorialTarget={tutorialActive&&!selectedBuilding&&building.id===tutorialBuilding}
               onClick={() => openBuilding(building)}
             />
           ))}
 
-          <BuildingMarker building={{...questBoardMarker,...questAccess,unlock:questAccess.reason}} onClick={onOpenQuests} />
+          <BuildingMarker building={{...questBoardMarker,...questAccess,unlock:questAccess.reason}} onClick={tutorialActive?undefined:onOpenQuests} />
         </div>
       </div>
 
+      {tutorialActive&&!selectedBuilding&&<><div className="tutorial-town-shade"/><aside className="tutorial-narration" role="status"><strong>Sanctuary Keepers</strong><p>{tutorialText}</p></aside></>}
       <TownHud
+        tutorialMailbox={tutorialActive&&tutorialBuilding==='mailbox'}
+        tutorialActive={tutorialActive}
         isQuestsOpen={isQuestsOpen}
         onOpenQuests={questAccess.unlocked ? onOpenQuests : undefined}
         onCloseQuests={onCloseQuests}
@@ -126,9 +136,9 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
         onClose={() => { setSelectedBuilding(null); setSelectedBuildingTab(null) }}
         eyebrow="SANCTUARY BUILDING"
         title={selectedBuilding?.name ?? ''}
-        description={tutorialActive ? (tutorialBuilding === 'harbour' ? 'Tutorial: win Chapter 1 Stage 1 with your first hero.' : 'Tutorial: summon one hero using your Scroll.') : selectedBuilding?.description}
+        description={tutorialActive ? (selectedBuilding?.id==='harbour'?'Sanctuary Keepers: Enter the highlighted stage and confirm your victory.':'Sanctuary Keepers: Use Summon ×1, then continue after the reveal.') : selectedBuilding?.description}
         accent={selectedBuilding?.color}
-        headerActions={<Button size="small" variant="quiet" onClick={onOpenDeveloperTools}>Developer tools</Button>}
+        headerActions={!tutorialActive&&<Button size="small" variant="quiet" onClick={onOpenDeveloperTools}>Developer tools</Button>}
         icon={selectedBuilding ? "buildings:"+selectedBuilding.id : undefined}
         size={["hero-hall","summoning-hall","forge","harbour","lighthouse"].includes(selectedBuilding?.id) ? "screen" : "wide"}
       >
