@@ -15,6 +15,7 @@ function Modal({
   size = 'medium',
   accent,
   headerActions,
+  layerClassName,
 }) {
   const titleId = useId()
   const layerRef = useRef(null)
@@ -33,7 +34,7 @@ function Modal({
   if (!isOpen) return null
 
   return createPortal(
-    <div ref={layerRef} className="ui-modal-layer" data-town-ui>
+    <div ref={layerRef} className={cx("ui-modal-layer", layerClassName)} data-town-ui>
       <button
         className="ui-modal-backdrop"
         type="button"
