@@ -269,7 +269,7 @@ export function normalizeGameState(savedState) {
 }
 
 export function loadGame() {
-  let initial = createPlaygroundScenario("fresh")
+  const initial = createPlaygroundScenario("fresh")
   try {
     const raw = window.localStorage.getItem(SAVE_KEY)
     if (raw) {
@@ -282,20 +282,6 @@ export function loadGame() {
     // A missing, malformed or inaccessible save falls back to a clean local game.
   }
 
-  // Migrate the earlier profile-only local setting into the first versioned save.
-  try {
-    const legacyProfile = window.localStorage.getItem('eternal-sanctuary-profile')
-    if (legacyProfile) {
-      const profile = JSON.parse(legacyProfile)
-      if (isRecord(profile)) {
-        initial = createPlaygroundScenario('fresh')
-        initial.equipment = normalizeEquipment(undefined,initial.heroes.ownedHeroIds)
-        initial.profile = { ...initial.profile, ...profile }
-      }
-    }
-  } catch {
-    // Ignore legacy profile data if it cannot be read.
-  }
   return normalizeGameState(initial)
 }
 
