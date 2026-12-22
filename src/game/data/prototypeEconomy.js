@@ -18,7 +18,7 @@ export function upgradeCost(index) {
   return {level:20*(index+1),aether:5000*2**index,manualVolume:Math.floor(index/2)+1,manualQuantity:2*(1+index%2)}
 }
 export const promotionCosts=Object.freeze({C:{rank:'B',fragments:50,aether:10000,materials:10},B:{rank:'A',fragments:100,aether:50000,materials:20},A:{rank:'S',fragments:200,aether:100000,materials:40}})
-export const accountXpRequired=level=>Math.round(100*1.1**(level-1))
+export const accountXpRequired=level=>100+50*(level-1)
 export function grantAccountXp(account,amount) {
   let {level,experience}=account
   experience+=amount
