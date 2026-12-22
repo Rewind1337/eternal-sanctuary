@@ -1,3 +1,4 @@
+import { emptyEquipment } from '../data/equipment.js'
 import { createInitialGameState } from './initialGameState.js'
 import { resources } from '../../data/resources.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
@@ -22,6 +23,7 @@ export function createPlaygroundScenario(scenario, now = Date.now()) {
       key, key === 'expeditionEnergyCap' ? state.resources[key] : key === 'summonToken' ? 1 : 0,
     ])),
     acquiredResources: ['summonToken'],
+    equipment: emptyEquipment(),
     heroes: { ownedHeroIds: [], levels: {}, experience: {}, upgradePreviews: {} },
     teams: { ...state.teams, presets: Object.fromEntries(Object.keys(state.teams.presets).map(id => [id, Array(5).fill(null)])) },
     campaign: { ...state.campaign, clearedStages: [], maxUnlockedStage: 1 },

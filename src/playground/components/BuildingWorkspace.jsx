@@ -1,5 +1,5 @@
 import { promotionCosts, aspectMaterialId, heroUpgradeRequirements, heroBreakthroughRequirements } from '../../game/data/prototypeEconomy.js'
-import { deriveHeroStats, xpRequired, progression } from '../../game/data/progression.js'
+import { deriveOwnedHeroStats, xpRequired, progression } from '../../game/data/progression.js'
 import { enhancementNodes } from '../data/heroUpgradePresentation.js'
 import { RosterHeroCard, HeroSkillCard } from './HeroPresentation.jsx'
 import SummonReveal, { SummonResultCard } from './SummonReveal.jsx'
@@ -37,7 +37,8 @@ import Badge from '../../components/Badge.jsx'
 import { Sprite, getSpriteUrl, enemySpriteKey } from '../../data/spriteDatabase.jsx'
 import { enemyRoster } from '../../game/data/enemyRoster.js'
 import { demoHeroes } from '../data/demoHeroes.js'
-import { demoEquipment } from '../data/demoEquipment.js'
+import Forge, { HeroEquipment } from './EquipmentPanel.jsx'
+import { equipmentRoster, equipmentWeaponEffects } from '../../game/data/equipmentRoster.js'
 import { demoPlants } from '../data/demoPlants.js'
 import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
 import { demoArchiveEntries } from '../data/demoArchiveEntries.js'
@@ -59,7 +60,7 @@ import './BuildingWorkspace.scss'
 const tabDefinitions = {
   'hero-hall': ['Roster', 'Overview', 'Skills', 'Training', 'Equipment', 'Teams'],
   'summoning-hall': ['Banners', 'History', 'Rates'],
-  forge: ['Inventory', 'Crafting', 'Enhancement', 'Refinement', 'Salvage'],
+  forge: ['Inventory', 'Crafting', 'Enhancement', 'Rarity Upgrade', 'Salvage'],
   conservatory: ['Garden', 'Market', 'Stock'],
   harbour: ['Campaign', 'Expeditions', 'Endless Descent', 'Aspect Towers', 'Events'],
   lighthouse: ['Beacon', 'Records'],
@@ -107,9 +108,8 @@ function StatCard({ label, value, icon }) {
 function HeroHall({ tab }) {
   const { state: gameState, dispatch } = useGame()
   const ownedHeroIds = gameState.heroes.ownedHeroIds
-  const [heroStates, setHeroStates] = useState(() => demoHeroes.map(hero => ({
+  const [heroStates] = useState(() => demoHeroes.map(hero => ({
     ...hero, level: 1, experience: 0, breakthroughs: 0, enhancements: [], basicSkillUpgrades: [], ultimateSkillUpgrades: [],
-    equipment: { Weapon: 'Unassigned', Armour: 'Unassigned', Accessory: 'Unassigned', Relic: 'Unassigned' },
   })))
   const [selectedId, setSelectedId] = useState(() => ownedHeroIds[0] ?? 'tessa')
   const [search, setSearch] = useState('')
@@ -124,7 +124,7 @@ function HeroHall({ tab }) {
   const ownedHeroStates = heroStates.filter(hero => ownedHeroIds.includes(hero.id))
   const selectedHeroBase = ownedHeroStates.find(hero => hero.id === selectedId) ?? ownedHeroStates[0] ?? heroStates[0]
   const selectedHero = {
-    ...deriveHeroStats(selectedHeroBase, gameState.heroes.levels[selectedHeroBase.id] ?? 1, gameState.heroes.upgradePreviews?.[selectedHeroBase.id],gameState.heroes.ranks?.[selectedHeroBase.id]),
+    ...deriveOwnedHeroStats(selectedHeroBase,gameState),
     ...gameState.heroes.upgradePreviews?.[selectedHeroBase.id],
     level: gameState.heroes.levels[selectedHeroBase.id] ?? selectedHeroBase.level,
     experience: gameState.heroes.experience?.[selectedHeroBase.id] ?? 0,
@@ -138,7 +138,6 @@ function HeroHall({ tab }) {
     { name: 'Experience Tome', value: 2500, resource: 'experienceTome' },
     { name: 'Experience Codex', value: 62500, resource: 'experienceCodex' },
   ].map(item => ({ ...item, stock: gameState.resources[item.resource] }))
-  const equipmentSlots = ['Weapon', 'Armour', 'Accessory', 'Relic']
 
   const filteredHeroes = useMemo(() => {
     const filtered = heroStates.filter(hero =>
@@ -147,7 +146,7 @@ function HeroHall({ tab }) {
       (rank === 'All' || hero.rank === rank) &&
       (aspect === 'All' || hero.aspect === aspect)
     ).map(hero => ({
-      ...hero,
+      ...deriveOwnedHeroStats(hero,gameState),
       ...gameState.heroes.upgradePreviews?.[hero.id],
       level: gameState.heroes.levels[hero.id] ?? hero.level,
     }))
@@ -157,13 +156,7 @@ function HeroHall({ tab }) {
       if (sortBy === 'Primary stat') return b[b.primary.toLowerCase()] - a[a.primary.toLowerCase()]
       return a.name.localeCompare(b.name)
     })
-  }, [heroStates, ownedHeroIds, gameState.heroes.levels, gameState.heroes.upgradePreviews, search, rank, aspect, sortBy])
-
-  function updateSelected(patch) {
-    setHeroStates(current => current.map(hero => hero.id === selectedHero.id
-      ? { ...hero, ...(typeof patch === 'function' ? patch(hero) : patch) }
-      : hero))
-  }
+  }, [heroStates, ownedHeroIds, gameState.heroes.levels, gameState.heroes.upgradePreviews, gameState.heroes.ranks, gameState.equipment, search, rank, aspect, sortBy])
 
   function updateTeamSlot(slotIndex, heroId) {
     dispatch({
@@ -313,98 +306,7 @@ function HeroHall({ tab }) {
     )
   }
 
-  if (tab === 'Equipment') {
-    const equippedItems = equipmentSlots.map(slot => ({
-      slot,
-      item: demoEquipment.find(item => item.slot === slot && item.name === selectedHero.equipment[slot]) ?? null,
-    }))
-    const equipmentBonuses = equippedItems.reduce((totals, entry) => {
-      if (!entry.item) return totals
-      totals[entry.item.mainStat] = (totals[entry.item.mainStat] ?? 0) + entry.item.mainValue
-      for (const secondary of entry.item.secondary) {
-        totals[secondary.stat] = (totals[secondary.stat] ?? 0) + secondary.value
-      }
-      return totals
-    }, {})
-    const baseStats = {
-      Power: selectedHero.power,
-      Magic: selectedHero.magic,
-      Focus: selectedHero.focus,
-      Health: selectedHero.health,
-      Defence: selectedHero.defence,
-      Speed: selectedHero.speed,
-      'Effect Accuracy': selectedHero.effectAccuracy ?? 0,
-      'Effect Resistance': selectedHero.effectResistance ?? 0,
-    }
-    const equipmentStats = [
-      { key: 'Power', icon: <Shield size={16} /> },
-      { key: 'Magic', icon: <Sparkles size={16} /> },
-      { key: 'Focus', icon: <Gem size={16} /> },
-      { key: 'Health', icon: <Heart size={16} /> },
-      { key: 'Defence', icon: <Shield size={16} /> },
-      { key: 'Speed', icon: <ArrowUpRight size={16} /> },
-      { key: 'Effect Accuracy', icon: <Target size={16} /> },
-      { key: 'Effect Resistance', icon: <Shield size={16} /> },
-    ]
-    return (
-      <div className="building-stack hero-equipment-screen">
-        <CompactHero hero={selectedHero}/>
-        <SectionHeading title="Equipment loadout" detail={selectedHero.name + ' · four slots · Weapon, Armour, Accessory and Relic'} />
-        <div className="hero-equipment-screen__slots">
-          {equipmentSlots.map(slot => {
-            const item = equippedItems.find(entry => entry.slot === slot)?.item
-            const choices = demoEquipment.filter(entry => entry.slot === slot)
-            return (
-              <Paper key={slot} tone="soft" className="equipment-slot-card">
-                <div className="equipment-slot-card__header">
-                  <span className="building-eyebrow">{slot.toUpperCase()}</span>
-                  <Badge variant={item?.rarity === 'Epic' ? 'gold' : 'neutral'}>{item?.rarity ?? 'EMPTY SLOT'}</Badge>
-                </div>
-                <div className="equipment-slot-card__preview">
-                  <span className="equipment-slot-card__placeholder"><Sprite name={'slots:slot-' + slot.toLowerCase()} size={64} /></span>
-                  <div>
-                    <strong>{item?.name ?? 'Unassigned'}</strong>
-                    <small>{item ? 'Equipment Lv. ' + item.level : 'Choose an item for this slot'}</small>
-                  </div>
-                </div>
-                {item ? (
-                  <div className="equipment-slot-card__stats">
-                    <span><strong>+{item.mainValue}</strong> {item.mainStat}</span>
-                    {item.secondary.map(stat => <span key={stat.stat}><strong>+{stat.value}</strong> {stat.stat}</span>)}
-                  </div>
-                ) : <p className="equipment-slot-card__empty">No item currently equipped.</p>}
-                <label className="building-field">Choose equipment
-                  <select value={selectedHero.equipment[slot]} onChange={event => updateSelected(hero => ({ equipment: { ...hero.equipment, [slot]: event.target.value } }))}>
-                    <option value="Unassigned">Unassigned</option>
-                    {choices.map(choice => <option key={choice.id} value={choice.name}>{choice.name} · {choice.rarity}</option>)}
-                  </select>
-                </label>
-              </Paper>
-            )
-          })}
-        </div>
-
-        <Paper tone="soft" className="equipment-comparison">
-          <SectionHeading title="Projected stat bonuses" detail="The equipped items' main and secondary stats, shown separately from the hero's base values." />
-          <div className="hero-equipment-screen__stat-grid">
-            {equipmentStats.map(stat => {
-              const bonus = equipmentBonuses[stat.key] ?? 0
-              const base = baseStats[stat.key] ?? 0
-              return (
-                <div className="hero-equipment-stat" key={stat.key}>
-                  <span>{stat.icon}</span>
-                  <small>{stat.key}</small>
-                  <strong>{Number(base).toLocaleString()} <em>+{bonus.toLocaleString()}</em></strong>
-                </div>
-              )
-            })}
-          </div>
-          <p className="building-note">This is an equipment preview. Items are not stored in the shared game save and these bonuses are not applied to combat or profile power yet.</p>
-        </Paper>
-        {renderRoster()}
-      </div>
-    )
-  }
+  if (tab === 'Equipment') return <div className="building-stack"><CompactHero hero={selectedHero}/><HeroEquipment hero={selectedHero}/>{renderRoster()}</div>
 
   if (tab === 'Teams') {
     const team = teams[teamPreset]
@@ -611,150 +513,6 @@ function SummoningHall({ tab, onSummonRevealChange }) {
   )
 }
 
-function Forge({ tab }) {
-  const addToast = useToast()
-  const { state: gameState } = useGame()
-  const [inventory, setInventory] = useState(() => demoEquipment.map(item => ({ ...item, favourite: false })))
-  const [dustDelta, setDustDelta] = useState(0)
-  const dust = Math.max(0, gameState.resources.temperingDust + dustDelta)
-  const [selectedId, setSelectedId] = useState('dawnthread-blade')
-  const [compareId, setCompareId] = useState('tideglass-spear')
-  const [slotFilter, setSlotFilter] = useState('All')
-  const [search, setSearch] = useState('')
-  const [salvageSelection, setSalvageSelection] = useState([])
-  const [craftedCount, setCraftedCount] = useState(0)
-  const [refinementPreview, setRefinementPreview] = useState(0)
-  const selected = inventory.find(item => item.id === selectedId) ?? inventory[0]
-  const comparison = inventory.find(item => item.id === compareId && item.slot === selected?.slot)
-    ?? inventory.find(item => item.id !== selected?.id && item.slot === selected?.slot)
-  const visibleInventory = inventory.filter(item =>
-    (slotFilter === 'All' || item.slot === slotFilter) && item.name.toLowerCase().includes(search.toLowerCase())
-  )
-  const recipes = [
-    { id: 'weapon', name: 'Workshop Weapon', slot: 'Weapon', cost: 300, itemId: 'copperbound-tool' },
-    { id: 'armour', name: 'Warden Armour', slot: 'Armour', cost: 300, itemId: 'harbourguard-coat' },
-    { id: 'accessory', name: 'Glasswork Accessory', slot: 'Accessory', cost: 300, itemId: 'tidepool-pendant' },
-    { id: 'relic', name: 'Quiet Relic', slot: 'Relic', cost: 300, itemId: 'old-root-token' },
-  ]
-
-  function craft(recipe) {
-    if (dust < recipe.cost) return
-    const base = demoEquipment.find(item => item.id === recipe.itemId)
-    const created = { ...base, id: base.id + '-crafted-' + (craftedCount + 1), level: 1, favourite: false }
-    setDustDelta(value => value - recipe.cost)
-    setInventory(current => [...current, created])
-    setSelectedId(created.id)
-    setCraftedCount(value => value + 1)
-    addToast({ title: 'Equipment crafted', description: created.name + ' was added to the sample inventory.' })
-  }
-
-  function enhance() {
-    if (!selected || dust < 150 || selected.level >= 20) return
-    setInventory(current => current.map(item => item.id === selected.id ? { ...item, level: item.level + 1, mainValue: item.mainValue + 2 } : item))
-    setDustDelta(value => value - 150)
-    addToast({ title: 'Equipment enhanced', description: selected.name + ' reached Level ' + (selected.level + 1) + ' in this preview.' })
-  }
-
-  if (tab === 'Crafting') return (
-    <div className="building-stack">
-      <SectionHeading title="Craft equipment" detail="Recipe costs and material returns are illustrative. Dust starts from saved inventory, but preview crafting spending and equipment remain session-local." />
-      <div className="forge-recipe-grid">{recipes.map(recipe => (
-        <Paper tone="soft" key={recipe.id} className="forge-recipe">
-          <span className="building-eyebrow">{recipe.slot.toUpperCase()} RECIPE</span><h3>{recipe.name}</h3>
-          <p>Creates {demoEquipment.find(item => item.id === recipe.itemId).name}.</p>
-          <div className="forge-recipe__cost"><Sprite name="resources:tempering-dust" size={15} /> Example cost: {recipe.cost} Dust</div>
-          <Button size="small" disabled={dust < recipe.cost} onClick={() => craft(recipe)}>Craft sample item</Button>
-        </Paper>
-      ))}</div>
-      <div className="building-stat-grid"><StatCard label="Tempering Dust" value={dust.toLocaleString()} icon={<Gem size={16} />} /><StatCard label="Crafted this session" value={craftedCount} icon={<Hammer size={16} />} /></div>
-    </div>
-  )
-
-  if (tab === 'Enhancement') return (
-    <div className="building-stack">
-      <SectionHeading title="Enhance equipment" detail="The sample cost and stat increase are placeholders, not final balance values." />
-      <SegmentedControl value={selectedId} onChange={setSelectedId} options={inventory.map(item => ({ value: item.id, label: item.name }))} size="small" />
-      {selected ? <Paper tone="ornate" className="building-detail-card">
-        <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selected.rarity.toUpperCase()} · {selected.slot.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3></div><Badge>Level {selected.level} / 20</Badge></div>
-        <div className="building-stat-grid"><StatCard label={selected.mainStat} value={selected.mainValue} icon={<ArrowUpRight size={16} />} />{selected.secondary.map(stat => <StatCard key={stat.stat} label={stat.stat} value={stat.value} icon={<Sparkles size={16} />} />)}</div>
-        <div className="forge-enhance-preview"><p>Next level preview</p><strong>{selected.mainStat}: {selected.mainValue} → {selected.mainValue + 2}</strong><small>Example cost: 150 Tempering Dust</small></div>
-        <Button disabled={dust < 150 || selected.level >= 20} onClick={enhance}>Enhance · 150 Dust</Button>
-      </Paper> : <EmptyState title="No equipment selected" description="Craft or collect an item first." />}
-      <StatCard label="Tempering Dust" value={dust.toLocaleString()} icon={<Gem size={16} />} />
-    </div>
-  )
-
-  if (tab === 'Refinement') return (
-    <div className="building-stack">
-      <SectionHeading title="Equipment refinement" detail="A placeholder for the future refinement system. Its tiers, costs and stat rules are intentionally not invented." />
-      <Paper tone="ornate" className="building-detail-card">
-        <span className="building-eyebrow">REFINEMENT PREVIEW</span><h3 className="font-accent">{selected?.name ?? 'Select equipment'}</h3>
-        <p>Refinement will eventually provide another equipment progression layer. The exact rules are still deferred in the game design.</p>
-        <div className="refinement-placeholder">{Array.from({ length: 4 }, (_, index) => <span key={index} className={index <= refinementPreview ? 'is-selected' : ''}>{index + 1}</span>)}</div>
-        <Button variant="secondary" onClick={() => setRefinementPreview(value => (value + 1) % 4)}>Cycle visual preview</Button>
-        <p className="building-note">This control changes only the preview indicator; it does not refine the item or consume materials.</p>
-      </Paper>
-    </div>
-  )
-
-  if (tab === 'Salvage') {
-    const selectedItems = inventory.filter(item => salvageSelection.includes(item.id))
-    const sampleReturn = selectedItems.length * 120
-    return (
-      <div className="building-stack">
-        <SectionHeading title="Dismantle equipment" detail="Select unwanted equipment and review the illustrative material return before confirming." />
-        <div className="forge-salvage-list">{inventory.map(item => (
-          <label className="forge-salvage-row" key={item.id}>
-            <input type="checkbox" checked={salvageSelection.includes(item.id)} onChange={event => setSalvageSelection(current => event.target.checked ? [...current, item.id] : current.filter(id => id !== item.id))} />
-            <span><strong>{item.name}</strong><small>{item.slot} · {item.rarity} · Lv. {item.level}</small></span>
-          </label>
-        ))}</div>
-        <Paper tone="soft" className="forge-salvage-summary"><span>{selectedItems.length} selected</span><strong>Example return: {sampleReturn} Tempering Dust</strong>
-          <Button disabled={!selectedItems.length} onClick={() => {
-            setInventory(current => current.filter(item => !salvageSelection.includes(item.id)))
-            setDustDelta(value => value + sampleReturn)
-            setSalvageSelection([])
-            if (selectedItems.some(item => item.id === selectedId)) setSelectedId(inventory.find(item => !salvageSelection.includes(item.id))?.id ?? '')
-            addToast({ title: 'Equipment dismantled', description: selectedItems.length + ' item(s) removed. The example Dust return was added.' })
-          }}>Confirm dismantling</Button>
-        </Paper>
-        <p className="building-note">The sample yield is not a final salvage formula. Exact material returns and duplicate-item rules remain undecided.</p>
-      </div>
-    )
-  }
-
-  return (
-    <div className="building-stack">
-      <SectionHeading title="Equipment inventory" detail="Browse sample equipment, inspect stats and compare it with another item in the same slot." />
-      <div className="building-roster-tools">
-        <label className="building-search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search equipment" /></label>
-        <SegmentedControl value={slotFilter} onChange={setSlotFilter} options={['All', 'Weapon', 'Armour', 'Accessory', 'Relic']} size="small" />
-      </div>
-      {visibleInventory.length ? (
-        <div className="forge-inventory-layout">
-          <div className="forge-inventory-grid">{visibleInventory.map(item => (
-            <button key={item.id} type="button" className={selectedId === item.id ? 'equipment-item is-selected' : 'equipment-item'} onClick={() => setSelectedId(item.id)}>
-              <span className="equipment-item__icon"><Sprite name="actions:equipment" size={20} /></span><strong>{item.name}</strong><small>{item.rarity} · Lv. {item.level}</small>
-            </button>
-          ))}</div>
-          {selected && <Paper tone="soft" className="forge-item-detail">
-            <span className="building-eyebrow">{selected.rarity.toUpperCase()} {selected.slot.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3><p>{selected.description}</p>
-            <div className="building-stat-grid"><StatCard label={selected.mainStat} value={selected.mainValue} icon={<ArrowUpRight size={16} />} />{selected.secondary.map(stat => <StatCard key={stat.stat} label={stat.stat} value={stat.value} icon={<Sparkles size={16} />} />)}</div>
-            <div className="forge-item-actions"><Button size="small" variant="quiet" onClick={() => setInventory(current => current.map(item => item.id === selected.id ? { ...item, favourite: !item.favourite } : item))}>{selected.favourite ? '★ Favourite' : '☆ Mark favourite'}</Button><Button size="small" onClick={() => addToast({ title: 'Equipment selected', description: selected.name + ' is ready to be assigned from the Hero Hall.' })}>Prepare to equip</Button></div>
-          </Paper>}
-        </div>
-      ) : <EmptyState icon={<Search size={20} />} title="No equipment found" description="Try another search or equipment slot." size="compact" />}
-      {selected && comparison && <Paper tone="soft" className="forge-comparison">
-        <SectionHeading title="Compare equipment" detail="Same-slot comparison. Values are illustrative." />
-        <label className="building-field">Compare against<select value={comparison.id} onChange={event => setCompareId(event.target.value)}>{inventory.filter(item => item.slot === selected.slot && item.id !== selected.id).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-        <div className="forge-comparison__columns">{[selected, comparison].map(item => <div key={item.id}><strong>{item.name}</strong><small>{item.rarity} · Level {item.level}</small><span>{item.mainStat}: {item.mainValue}</span>{item.secondary.map(stat => <span key={stat.stat}>{stat.stat}: {stat.value}</span>)}</div>)}</div>
-      </Paper>}
-      <StatCard label="Tempering Dust" value={dust.toLocaleString()} icon={<Gem size={16} />} />
-    </div>
-  )
-}
-
-const plantSpriteIds = { moonleaf: 1, 'glass-orchid': 2, sunroot: 3, 'tide-reed': 4 }
 function plantStage(plant, readyAt, now) {
   const ratio = 1 - Math.max(0, readyAt - now) / (plant.growthSeconds * 1000)
   return ratio >= 1 ? 'mature' : ratio >= 2/3 ? 'growing' : ratio >= 1/3 ? 'sprout' : 'seed'
@@ -1049,8 +807,8 @@ function Harbour({ tab }) {
   const isBossStage = stageInfo.boss
   const canPreviewFormation = stageInfo.formationKnown
   if (battleOpen) {
-    return <BattlePreview stage={stageInfo} teamIds={activeTeamIds.map(id => activeTeam.includes(id) ? id : null)} sandbox={battleOpen === "sandbox"} onExit={() => setBattleOpen(false)} onClear={() => {
-      dispatch({ type: 'campaign/clear-stage', payload: {stage:selectedStage,teamIds:activeTeam} })
+    return <BattlePreview stage={stageInfo} teamIds={activeTeamIds.map(id => activeTeam.includes(id) ? id : null)} sandbox={battleOpen === "sandbox"} onExit={() => setBattleOpen(false)} onClear={seed => {
+      dispatch({ type: 'campaign/clear-stage', payload: {stage:selectedStage,teamIds:activeTeam,seed} })
       setBattleOpen(false)
       addToast({ title: 'Stage cleared', description: 'Stage ' + selectedStage + ' was won in prototype combat.' })
     }} />
@@ -1128,7 +886,7 @@ function archiveArtwork(category, entry) {
     case 'Aspects': return 'aspects:'+entry.name
     case 'Statuses': return 'status-icons:'+entry.name
     case 'Materials': return entry.sprite ?? 'resources:'+entry.id.replace(/^material-/,'')
-    case 'Equipment': return 'slots:slot-'+entry.metadata.split(' · ')[0].toLowerCase()
+    case 'Equipment': return entry.sprite
     case 'Companions': return 'companions:'+entry.aspect?.toLowerCase()+'_circle'
     default: return null
   }
@@ -1163,14 +921,7 @@ function Archive({ tab }) {
       discovered: tab !== 'Discoveries' || gameState.heroes.ownedHeroIds.includes(hero.id),
     })),
     Enemies: enemyRoster.map(enemy => ({...enemy, description: enemy.role, metadata: enemy.aspect+' · '+enemy.classification, details: 'Power '+enemy.power+' · Magic '+enemy.magic+' · Focus '+enemy.focus+' · Health '+enemy.health+' · Defence '+enemy.defence+' · Speed '+enemy.speed, skills: [enemy.skills.basic?.name, enemy.skills.ultimate?.name, enemy.passive?.name].filter(Boolean).join(' · '), discovered: (gameState.campaign.discoveredEnemyIds ?? []).includes(enemy.id)})),
-    Equipment: demoEquipment.map(item => ({
-      id: item.id,
-      name: item.name,
-      description: item.description,
-      metadata: item.slot + ' · ' + item.rarity + ' · Level ' + item.level,
-      details: item.mainStat + ' +' + item.mainValue + ' · ' + item.secondary.map(stat => stat.stat + ' +' + stat.value).join(' · '),
-      discovered: true,
-    })),
+    Equipment: equipmentRoster.map(item=>({ id:item.id,name:item.name,description:item.type+' equipment',metadata:item.slot+' · '+item.primary+' · '+item.baseRarity+'–'+item.maxRarity,details:equipmentWeaponEffects[item.weaponEffectId]?.name??('Main stat: '+item.mainStat),sprite:item.spriteId,discovered:(gameState.equipment?.discoveredDefinitionIds??[]).includes(item.id) })),
     Companions: demoCompanions.map(companion=>({...companion,metadata:companion.aspect+' · '+companion.role,discovered:tab!=='Discoveries'})),
     Aspects: demoArchiveEntries.aspects,
     Statuses: demoArchiveEntries.statuses,

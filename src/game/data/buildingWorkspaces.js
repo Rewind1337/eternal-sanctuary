@@ -41,7 +41,7 @@ export const buildingWorkspaceDefinitions = [
     roleTitle: 'Workshop Artisan',
     description: 'Maintains the workshop and prepares equipment improvements.',
     productionLabel: 'Tempering Dust',
-    productionDescription: 'The Forge contributes Tempering Dust for equipment improvement. Exact costs and output rates remain open.',
+    productionDescription: 'Collect Tier 1 Tempering Dust in the Forge. Each staffed workspace produces 1/min, unstaffed 0.5/min, before Account reward bonus. Rates are provisional.',
     outputType: 'passive-resource',
   },
   {

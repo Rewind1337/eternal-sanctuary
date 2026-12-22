@@ -1,3 +1,5 @@
+import { accruedForgeDust,collectForgeDust,forgeDustRate } from '../data/forgeProduction.js'
+import { reduceEquipment, grantEquipmentRewards } from '../data/equipment.js'
 import { promotionCosts, economy, heroUpgradeRequirements, heroBreakthroughRequirements, campaignBaseReward, grantAccountXp, rewardBonus, aspectMaterialId, passiveHeroXpPerMinute } from '../data/prototypeEconomy.js'
 function spendRequirements(balances, requirements) {
   if(!requirements)return null
@@ -32,8 +34,10 @@ function isNonEmptyString(value) {
 }
 
 function reduceGameState(state, action) {
+  if (action.type?.startsWith('equipment/') || action.type==='playground/grant-equipment') return reduceEquipment(state,action)
   if (typeof action.type === 'string' && action.type.startsWith('playground/')) return playgroundReducer(state, action)
   switch (action.type) {
+    case 'production/collect-forge': return collectForgeDust(state,getTimestamp(state.playground.clockOffsetMs))
     case 'game/replace':
       return action.payload
 
@@ -446,7 +450,7 @@ function reduceGameState(state, action) {
       if(first) for (const id of new Set(team.filter(id => state.heroes.ownedHeroIds.includes(id)))) usage[id] = (usage[id] ?? 0) + 1
       const reward=campaignBaseReward(1,stage), multiplier=first?1:0.25, bonus=rewardBonus(state.account.level)
       const materialKey=resources.find(item=>item.id===aspectMaterialId(demoHarbourActivities.chapter.aspect,1)).resourceKey
-      return {
+      return grantEquipmentRewards({
         ...state,
         account:first?grantAccountXp(state.account,10):state.account,
         heroes:grantHeroXp(state,team,Math.round(reward.heroXp*multiplier*bonus)),
@@ -457,7 +461,7 @@ function reduceGameState(state, action) {
           heroUsage: usage,
           maxUnlockedStage: Math.max(state.campaign.maxUnlockedStage, Math.min(10, stage + 1)),
         },
-      }
+      },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31)
     }
 
     default:
@@ -466,8 +470,9 @@ function reduceGameState(state, action) {
 }
 
 function gameReducer(state, action) {
- const next=reduceGameState(state,action)
+ let next=reduceGameState(state,action)
  if(next===state)return state
+ if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type)&&next.forgeProduction===state.forgeProduction&&forgeDustRate(next)!==forgeDustRate(state))next={...next,forgeProduction:accruedForgeDust(state,getTimestamp(state.playground.clockOffsetMs))}
  const prior=action.type==='game/reset'||action.type==='game/replace'?[]:[...(state.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>state.resources[key]>0)]
  return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>next.resources[key]>0)])]}
 }

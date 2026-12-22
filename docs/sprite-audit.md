@@ -38,7 +38,7 @@ Source: recursive GitHub tree of main at 52abf22913827b793cd11d60ee3c3d4f08a4849
 
 ## Generation checklist — updated 2026-12-22
 - GENERATED AND EXPORTED: 18 environment backgrounds (eight activity/world locations, ten building interiors) as 1024×512 opaque PNGs. Repository import, runtime asset catalogue mapping and visual QA remain pending; use existing town, battlefield and hero-preview backgrounds until connected.
-- TO GENERATE: 9 starter equipment illustrations (three weapons, two armour, two accessories, two relics).
+- RETIRED: nine old prototype gear concepts. The canonical 54 item illustrations are all generated and imported.
 - GENERATED: All 50 paired hero and enemy Ultimate + Defeat source sheets (90 required poses, 10 optional Regular Ultimate poses); cropping, runtime import and visual QA remain pending. Existing attack/recoil poses remain valid fallbacks.
 - PRESENT IN REPOSITORY: 21 named reaction effect sprites, as verified in the later prompting.txt audit.
 - Optional only after mechanics/art requirements are approved: unique event/banner images, location thumbnails, and new material or equipment designs. Do not generate any hatching imagery, generic UI, duplicate hero fragments, crop or enemy sheets.
@@ -51,3 +51,21 @@ See prompting.txt for detailed prompts. Counts refer to files/output assets, not
 Measured the actual alpha bounds of all 150 combat poses (25 heroes and 25 creatures, three poses each). The old fixed-slot contain scaling independently fitted each image canvas, including transparent padding: in the front row, 50 of the 100 non-idle poses changed visible height by over 10%, and 29 changed by over 25%. Abyssfang recoil reached 2.21 times idle height; Rook hurt 1.59 times. Maelis idle occupies only 241 of its 635 canvas pixels horizontally, while its attack occupies 623; different aspect ratios and padding led to visibly inconsistent sizes. The old unit-level depth stacking context also placed HUDs behind later foreground artwork.
 
 The renderer now sizes each pose against the idle visible height, preserves image aspect ratio, aligns the bottom visible extent and uses a lower-silhouette weighted support point (mirrored for enemies). Moving art/effects and fixed HUD/numbers have independent depth layers. The support point is an automated heuristic, not a hand-authored anatomical foot anchor; live visual QA and any manual overrides remain open. No source artwork was modified. Run `python scripts/audit-combat-sprites.py src/assets > src/playground/combat/spriteMetrics.js` with Pillow when replacing or adding poses. Geometry tests cover all 50 units and both rows/facings. Unmeasured future poses retain the existing fallback rendering until the metadata is regenerated.
+
+
+## Equipment and current prototype art (2026-12-22)
+
+| Group | Count | State |
+|---|---:|---|
+| Named gear | 36 | Imported, 256×256 transparent WebP |
+| Starter gear | 18 | Imported, 256×256 transparent WebP |
+| Aspect damage swords and shields | 10 | Generated and imported, 256×256 |
+| Equipment rarity gemstones | 5 | Generated and imported, 256×256 |
+| Rarity upgrade chevrons | 1 | Generated and imported, 256×256 |
+| Crafting materials (Equipment Alloy, Enchanted Fibre) | 2 | Generate; generic Lucide fallback |
+| Life Leech | 1 | Generate; generic heart fallback |
+| Environment backgrounds | 18 | Already generated; import outstanding |
+| Hero Ultimate + Defeat, Elite/Boss Ultimate + Defeat, Regular Defeat | 90 | Already generated; crop/import/geometry outstanding |
+| Regular enemy optional Ultimate | 10 | Already generated; optional import, no gameplay gauge |
+
+All 70 new sprites checked for 256×256 dimensions and transparent alpha. 21 reaction-effect files already exist in the repository. Companion combat, unique item effect artwork, hero victory poses and future event imagery remain deferred rather than initial requirements. Current prompt identifiers 182–197 document generated icons; 198–200 document outstanding new art.

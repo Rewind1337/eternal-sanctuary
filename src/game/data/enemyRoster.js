@@ -1,3 +1,4 @@
+import { aspectStatKeys } from './equipment.js'
 // Level-one combat fixtures; keep in sync with docs/enemy-roster.md.
 // Individual stats and coefficients are approved for testing, not final balance.
 export const enemyRoster = [
@@ -486,5 +487,5 @@ export function scaleEnemyStats(enemy, level = 1, modifiers = {}) {
     if (!Number.isFinite(multiplier) || multiplier <= 0) throw Error("Invalid encounter stat multiplier.")
     stats[field] = Math.max(1, Math.round(enemy[field] * (field === "speed" ? 1 : factor) * multiplier))
   }
-  return { ...stats, criticalRate: enemy.criticalRate ?? 10, criticalDamage: enemy.criticalDamage ?? 150, effectAccuracy: enemy.effectAccuracy ?? 0, effectResistance: enemy.effectResistance ?? 0 }
+  return { ...stats, ...Object.fromEntries(aspectStatKeys.map(key=>[key,enemy[key]??0])),lifeLeech:enemy.lifeLeech??0, criticalRate: enemy.criticalRate ?? 10, criticalDamage: enemy.criticalDamage ?? 150, effectAccuracy: enemy.effectAccuracy ?? 0, effectResistance: enemy.effectResistance ?? 0 }
 }

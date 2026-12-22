@@ -1,0 +1,17 @@
+import { rewardBonus } from './prototypeEconomy.js'
+export function forgeDustRate(state) {
+  const forge=state.sanctuary?.buildings?.find(b=>b.buildingId==='forge')
+  const workspaces=forge?.workspaces??[]
+  return workspaces.reduce((sum,w)=>sum+(w.assignedHeroId?1:.5),0)*rewardBonus(state.account.level)
+}
+export function accruedForgeDust(state,now) {
+  const prior=state.forgeProduction??{lastUpdatedAt:now,pending:0}
+  const elapsed=Math.max(0,Math.min(720,(now-prior.lastUpdatedAt)/60000)),rate=forgeDustRate(state)
+  return {lastUpdatedAt:Math.max(now,prior.lastUpdatedAt),pending:Math.min(Math.max(prior.pending,720*rate),prior.pending+elapsed*rate)}
+}
+export function collectForgeDust(state,now) {
+  if(!Number.isFinite(now)||now<0)return state
+  const next=accruedForgeDust(state,now),amount=Math.floor(next.pending)
+  if(amount<=0)return state
+  return {...state,forgeProduction:{...next,pending:next.pending-amount},resources:{...state.resources,temperingDust:(state.resources.temperingDust??0)+amount}}
+}

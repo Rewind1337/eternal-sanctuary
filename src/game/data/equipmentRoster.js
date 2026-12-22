@@ -1,6 +1,6 @@
 // Canonical static equipment catalogue — keep in sync with docs/item-roster.md.
 // This module is data and eligibility helpers only. Combat effects, inventory
-// transactions, rarity purchases and UI integration are not implemented here.
+// transactions, rarity purchases and UI integration live in equipment.js and shared components.
 
 export const equipmentRarityOrder = Object.freeze(["Common", "Uncommon", "Rare", "Epic", "Legendary"])
 
@@ -35,7 +35,7 @@ export const equipmentSets = Object.freeze({
   "silent-trail": Object.freeze({ name: "Silent Trail", primary: "Focus", twoPiecePrimaryPercent: 5, fourPieceHealthPercent: 5, fourPieceDefencePercent: 5 }),
 })
 
-// Effect descriptors for the eventual shared engine resolver.
+// Effect descriptors for the shared engine resolver.
 // No proc handlers or additional RNG are executed by this data module.
 export const equipmentWeaponEffects = Object.freeze({
   "ironwake": Object.freeze({ name: "Rending Edge", trigger: "direct-skill-damage", target: "damaged-enemy", chanceMode: "status-adjusted", payload: Object.freeze({"type":"apply-status","statusId":"Soaked","turns":1}) }),

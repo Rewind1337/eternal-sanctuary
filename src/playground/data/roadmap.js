@@ -518,7 +518,7 @@ export const roadmapSections = [
       },
       {
         "id": "hero-equipment",
-        "label": "Four equipment slots with sample item stats and projected stat-bonus summary",
+        "label": "Real four-slot loadout and derived stat bonuses",
         "done": true
       },
       {
@@ -594,12 +594,12 @@ export const roadmapSections = [
       {
         "id": "equipment-state",
         "label": "Persist equipped item IDs per hero and validate one item per equipment slot",
-        "done": false
+        "done": true
       },
       {
         "id": "equipment-derived-stats",
         "label": "Apply equipment main / secondary stats to hero totals and battle units",
-        "done": false
+        "done": true
       },
       {
         "id": "hero-comparison",
@@ -739,33 +739,33 @@ export const roadmapSections = [
     "items": [
       {
         "id": "equipment-inventory",
-        "label": "Sample equipment inventory with item details and slot-aware comparisons",
+        "label": "Persistent equipment inventory with item details, search and slot/attribute/family filters",
         "done": true
       },
       {
         "id": "equipment-slots",
-        "label": "Four-slot equipment loadout preview with main and secondary stats",
+        "label": "Four real equipment slots with instance stats, set bonuses and move confirmation",
         "done": true
       },
       {
         "id": "equipment-crafting",
-        "label": "Sample crafting interface with illustrative recipes and costs",
+        "label": "Named-definition crafting with campaign item-level cap, validated costs and saved instances",
         "done": true
       },
       {
         "id": "equipment-enhance",
-        "label": "Equipment enhancement preview; final rules and costs remain open",
+        "label": "Guaranteed +15 enhancement with milestone rolls, main-stat preview and actual resources",
         "done": true
       },
       {
         "id": "equipment-salvage",
-        "label": "Equipment dismantling preview with illustrative Dust returns",
+        "label": "Dismantle unlocked, unequipped instances with material and partial dust returns",
         "done": true
       },
       {
         "id": "equipment-refinement",
-        "label": "Equipment refinement placeholder with unresolved rules clearly deferred",
-        "done": true
+        "label": "Refinement and enhancement transfer (deliberately deferred)",
+        "done": false
       },
       {
         "id": "equipment-canonical-catalogue",
@@ -774,22 +774,47 @@ export const roadmapSections = [
       },
       {
         "id": "equipment-art-export",
-        "label": "Export all 54 transparent equipment sprites and five atlases (repository import pending)",
+        "label": "54 transparent gear sprites and five atlases generated; gear files imported",
         "done": true
       },
       {
         "id": "equipment-art-integration",
         "label": "Import and register all 54 equipment sprites and replace the sample inventory catalogue in existing screens",
-        "done": false
+        "done": true
       },
       {
         "id": "equipment-rarity-upgrades",
         "label": "Implement separate rarity upgrades preserving rolls and enhancement; Common→Epic starter / Rare→Legendary named",
-        "done": false
+        "done": true
       },
       {
         "id": "equipment-weapon-procs",
         "label": "Resolve named weapon procs at 50/60/70% base chance and expose combat results; starter gear never procs or joins sets",
+        "done": true
+      },
+      {
+        "id": "equipment-aspect-stats",
+        "label": "Ten Aspect damage / damage reduction stats, shared rolls and combat calculations with 16 new icons",
+        "done": true
+      },
+      {
+        "id": "equipment-dev-tools",
+        "label": "Grant specific equipment definition, rarity and item level in Developer Tools; run equipped builds in Combat Lab",
+        "done": true
+      },
+      {
+        "id": "equipment-boss-claims",
+        "label": "Connect reusable Boss equipment reward policy to rotating Boss mode and claim limits",
+        "done": false
+      },
+      {
+        "id": "equipment-material-art",
+        "label": "Generate Equipment Alloy, Enchanted Fibre and Life Leech icons (prompts 198–200)",
+        "done": false
+      },
+      {
+        "id": "equipment-browser-balance",
+        "label": "Browser QA and numerical tuning; 28 new runtime regression tests pass",
         "done": false
       },
       {
@@ -800,22 +825,22 @@ export const roadmapSections = [
       {
         "id": "forge-shared-inventory",
         "label": "Connect Forge equipment inventory, player inventory and equipped hero items",
-        "done": false
+        "done": true
       },
       {
         "id": "forge-persistent-crafting",
         "label": "Persist crafted, enhanced, rarity-upgraded and dismantled equipment transactions (refinement deferred)",
-        "done": false
+        "done": true
       },
       {
         "id": "forge-stat-rules",
         "label": "Apply shared rarity, main / secondary stat rules and enhancement scaling for both equipment families",
-        "done": false
+        "done": true
       },
       {
         "id": "forge-cost-validation",
         "label": "Validate Aether, Tempering Dust and crafting materials before every Forge action",
-        "done": false
+        "done": true
       }
     ]
   },

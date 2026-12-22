@@ -1,3 +1,4 @@
+import { aspectStatKeys } from '../data/equipment.js'
 import { getHeroSkillDefinition } from './heroSkillData.js'
 
 export const FORMATION_ORDER = ['F1', 'F2', 'B1', 'B2', 'B3']
@@ -134,6 +135,8 @@ function normalizeUnit(entry, side, index, baseActionInterval) {
     criticalDamage: Number(sourceStats.criticalDamage ?? 150),
     effectAccuracy: Number(sourceStats.effectAccuracy ?? 0),
     effectResistance: Number(sourceStats.effectResistance ?? 0),
+    lifeLeech: Number(sourceStats.lifeLeech ?? 0),
+    ...Object.fromEntries(aspectStatKeys.map(key=>[key,Number(sourceStats[key]??0)])),
   }
   const suppliedSkills = entry.skills ?? hero.skills ?? null
   const basicSkill = suppliedSkills?.basic ?? (hero.basicSkill ? getHeroSkillDefinition(hero, 'basic') : null)
@@ -149,6 +152,8 @@ function normalizeUnit(entry, side, index, baseActionInterval) {
     gaugeMultiplier: entry.gaugeMultiplier ?? hero.gaugeMultiplier ?? 1,
     statusDurationBonus: entry.statusDurationBonus ?? hero.statusDurationBonus ?? 0,
     passive: entry.passive ?? hero.passive ?? null,
+    weaponEffect: entry.weaponEffect ?? hero.weaponEffect ?? null,
+    weaponShields: { ...entry.weaponShields },
     passiveTriggered: false,
     name: entry.name ?? hero.name ?? 'Unknown unit',
     side,
@@ -260,6 +265,16 @@ function getEffectiveDefence(unit) {
   return getEffectiveStats(unit).defence
 }
 
+function consumeShield(target,amount) {
+  const ordinary=Math.max(0,target.shield-Object.values(target.weaponShields).reduce((a,b)=>a+b,0))
+  let remaining=Math.max(0,amount-ordinary)
+  for(const key of Object.keys(target.weaponShields)){
+    const consumed=Math.min(remaining,target.weaponShields[key])
+    target.weaponShields[key]-=consumed;remaining-=consumed
+    if(!target.weaponShields[key])delete target.weaponShields[key]
+  }
+  target.shield-=amount
+}
 function applyDamage(state, source, target, amount, options = {}) {
   if (!isAlive(target) || amount <= 0) return { totalDamage: 0, shieldDamage: 0, healthDamage: 0, critical: false }
   const actual = Math.max(0, Math.round(amount))
@@ -267,7 +282,7 @@ function applyDamage(state, source, target, amount, options = {}) {
   const previousHealth = target.health
   const bypassShield = Boolean(options.bypassShield)
   const shieldDamage = bypassShield ? 0 : Math.min(target.shield, actual)
-  if (!bypassShield) target.shield -= shieldDamage
+  if (!bypassShield) consumeShield(target,shieldDamage)
   const healthDamage = Math.min(target.health, bypassShield ? actual : actual - shieldDamage)
   target.health = Math.max(0, target.health - healthDamage)
   const totalDamage = shieldDamage + healthDamage
@@ -310,14 +325,16 @@ function calculateDamage(source, target, coefficient, options, rng) {
   const modifier = outgoing * incoming * (sourceEffects.damageDealtMultiplier ?? 1)
     * (targetEffects.damageTakenMultiplier ?? 1)
     * (options.bonusMultiplier ?? 1)
+  const aspectKey=source?.aspect?.toLowerCase()
+  const aspectStatMultiplier=options.ignoreAspect||options.trueDamage?1:Math.max(0,1+(sourceEffects[aspectKey+'Damage']??0)/100)*(1-clamp(targetEffects[aspectKey+'DamageReduction']??0,0,75)/100)
   const raw = options.rawAmount ?? scalingValue * (coefficient / 100)
   const canCrit = options.canCrit !== false && !options.trueDamage
   const critical = canCrit && rng() < (source ? sourceEffects.criticalRate / 100 : 0)
   const criticalMultiplier = critical ? sourceEffects.criticalDamage / 100 : 1
   const amount = options.trueDamage
     ? raw
-    : raw * defenceMultiplier * aspectMultiplier * modifier * criticalMultiplier
-  return { amount, critical, aspectMultiplier, defenceMultiplier, coefficient, scaling, scalingValue, raw, defence, modifier, criticalMultiplier }
+    : raw * defenceMultiplier * aspectMultiplier * aspectStatMultiplier * modifier * criticalMultiplier
+  return { amount, critical, aspectMultiplier, aspectStatMultiplier, defenceMultiplier, coefficient, scaling, scalingValue, raw, defence, modifier, criticalMultiplier }
 }
 
 function healUnit(state, source, target, amount, reason = 'heal') {
@@ -431,7 +448,7 @@ function resolveReaction(state, actor, target, skill, firstStatus, secondStatus,
       break
     case 'Rootbreaker': {
       const removed = Math.min(target.shield, target.maxHealth * 0.25)
-      target.shield -= removed
+      consumeShield(target,removed)
       appendEvent(state, { type: 'shield-break', sourceId: actor.id, targetId: target.id, amount: Math.round(removed) })
       break
     }
@@ -509,9 +526,9 @@ function resolveReaction(state, actor, target, skill, firstStatus, secondStatus,
 }
 
 function applyPrimaryStatus(state, actor, target, incoming, skill, rng) {
-  incoming = { ...incoming, turnsRemaining: (incoming.turnsRemaining ?? 1) + (actor.statusDurationBonus ?? 0) }
+  incoming = { ...incoming, turnsRemaining: (incoming.turnsRemaining ?? 1) + (incoming.weaponProc?0:(actor.statusDurationBonus ?? 0)) }
   if (!isAlive(target)) return false
-  const chance = incoming.id === 'Bleed'
+  const chance = incoming.weaponProc || incoming.id === 'Bleed'
     ? 100
     : clamp(incoming.chance + getEffectiveStats(actor).effectAccuracy - getEffectiveStats(target).effectResistance, 0, 100)
   if (chance < 100 && rng() * 100 >= chance) {
@@ -519,6 +536,13 @@ function applyPrimaryStatus(state, actor, target, incoming, skill, rng) {
     return false
   }
 
+  if(incoming.id==='Bleed'&&hasStatus(target,'Hemorrhage')){
+    appendEvent(state,{type:'reaction',reaction:'Hemorrhage',sourceId:actor.id,targetId:target.id})
+    applyDamage(state,actor,target,target.maxHealth*.1,{kind:'reaction',bypassShield:true})
+    const hemorrhage=getStatus(target,'Hemorrhage')
+    hemorrhage.turnsRemaining=1;hemorrhage.appliedAtAction=state.actionCount;hemorrhage.sourceId=actor.id
+    return true
+  }
   const existing = target.statuses.filter(status => isPrimaryStatus(status.id) && status.turnsRemaining > 0)
   const match = existing.find(status => REACTION_NAMES[[status.id, incoming.id].sort().join('+')])
   if (match) {
@@ -551,14 +575,13 @@ function applyPrimaryStatus(state, actor, target, incoming, skill, rng) {
   return true
 }
 
-function applyLifeLeech(state, actor, target, actualDamage) {
+function applyLifeLeech(state, actor, target, actualDamage,healthDamage=actualDamage) {
   if (!actualDamage) return
   const marked = hasStatus(target, 'Soulmarked')
   const soultide = getStatus(actor, 'Soultide')
   const soultideApplies = soultide?.targetId === target.id
-  const healed = marked
-    ? healUnit(state, actor, actor, actualDamage * (10 + getEffectiveStats(actor).lifeLeechBonus) / 100, 'Soulmarked')
-    : 0
+  const rate=getEffectiveStats(actor)
+  const healed=healUnit(state,actor,actor,healthDamage*(rate.lifeLeech??0)/100+(marked?actualDamage*(10+rate.lifeLeechBonus)/100:0),marked?'Soulmarked':'Life Leech')
   const shieldRatio = soultideApplies ? 0.1 : 0
   if (shieldRatio > 0) addShield(state, actor, actor, actualDamage * shieldRatio, 'Soultide')
   if (healed > 0 || shieldRatio > 0) appendEvent(state, { type: 'life-leech', sourceId: actor.id, targetId: target.id, amount: healed, shield: shieldRatio > 0 ? Math.round(actualDamage * shieldRatio) : 0 })
@@ -645,6 +668,34 @@ function resolveSkillExtras(state, actor, skill, context) {
   }
 }
 
+function resolveWeaponProc(state,actor,targets,damageByTarget,healthDamageTotal,rng) {
+  const effect=actor.weaponEffect
+  if(!effect||!isAlive(actor)||!Object.values(damageByTarget).some(n=>n>0))return
+  const enemy=targets.find(t=>isAlive(t)&&damageByTarget[t.id]>0)
+  const allies=getLivingTeam(state,actor.side)
+  const selected=effect.target==='damaged-enemy'?[enemy]:effect.target==='self'?[actor]:effect.target==='lowest-health-ally'?[getLowestHealthUnit(allies)]:allies.filter(t=>t.id!==actor.id)
+  const recipients=selected.filter(Boolean)
+  if(!recipients.length)return
+  const chance=clamp(effect.chance+(effect.chanceMode==='status-adjusted'?getEffectiveStats(actor).effectAccuracy-getEffectiveStats(recipients[0]).effectResistance:0),0,100)
+  const rolled=rng()*100, success=rolled<chance
+  appendEvent(state,{type:'weapon-proc',sourceId:actor.id,targetIds:recipients.map(t=>t.id),weaponId:effect.weaponId,reason:effect.name,chance,rolled,success})
+  if(!success)return
+  const p=effect.payload
+  for(const target of recipients){
+    switch(p.type){
+      case 'apply-status': applyPrimaryStatus(state,actor,target,{id:p.statusId,chance:100,turnsRemaining:p.turns,weaponProc:true},{scaling:effect.primary},rng);break
+      case 'bonus-damage': {const result=calculateDamage(actor,target,p.coefficient,{scaling:p.scaling,canCrit:false},rng);applyDamage(state,actor,target,result.amount,{kind:'weapon',calculation:result});break}
+      case 'shield': {const key=actor.id+':'+effect.weaponId, amount=Math.round(target.maxHealth*p.maxHealthPercent/100),old=target.weaponShields[key]??0; if(amount>old){target.weaponShields[key]=amount;addShield(state,actor,target,amount-old,effect.name)}break}
+      case 'heal': healUnit(state,actor,target,p.directHealthDamagePercent?Math.min(actor.maxHealth*p.capMaxHealthPercent/100,healthDamageTotal*p.directHealthDamagePercent/100):actor.stats[p.scaling.toLowerCase()]*p.coefficient/100,effect.name);break
+      case 'gauge-gain': grantGauge(state,target,p.amount,effect.name);break
+      case 'gauge-remove': {const amount=Math.min(target.gauge,p.amount);target.gauge-=amount;if(amount)appendEvent(state,{type:'gauge-loss',sourceId:actor.id,targetId:target.id,amount,reason:effect.name});break}
+      case 'remove-buff':removeOnePositiveBuff(state,target);break
+      case 'cleanse':cleanOneNegativeStatus(state,target);break
+      case 'stat-modifier': {const id=effect.name;if(addTemporaryStatus(state,target,id,p.percentagePoints>0?'buff':'debuff',p.turns,{[p.stat==='criticalRate'?'criticalRateModifier':'effectAccuracyBonus']:p.percentagePoints}))getStatus(target,id).appliedAtAction=state.actionCount;break}
+    }
+  }
+}
+
 function resolveSkill(state, actor, skill, slot, rng) {
   const pattern = skill.targetPattern
   const isBounce = pattern === 'bounce-two' || pattern === 'bounce-three'
@@ -655,6 +706,7 @@ function resolveSkill(state, actor, skill, slot, rng) {
   const targets = isBounce ? [] : [...initialTargets]
   const snapshots = {}
   const damageByTarget = {}
+  let healthDamageTotal=0
   const receivedHitTargets = new Set()
   const statusAppliedTargets = new Set()
 
@@ -681,8 +733,9 @@ function resolveSkill(state, actor, skill, slot, rng) {
       calculation: calculated,
     })
     damageByTarget[target.id] = (damageByTarget[target.id] ?? 0) + applied.totalDamage
+    healthDamageTotal+=applied.healthDamage
     receivedHitTargets.add(target.id)
-    applyLifeLeech(state, actor, target, applied.totalDamage)
+    applyLifeLeech(state, actor, target, applied.totalDamage,applied.healthDamage)
   }
 
   if (skill.damageCoefficients?.length) {
@@ -751,6 +804,7 @@ function resolveSkill(state, actor, skill, slot, rng) {
 
   resolveSkillExtras(state, actor, skill, { targets, snapshots, damageByTarget })
   if (skill.support) skill.support.forEach(effect => resolveSupport(state, actor, effect, skill, rng))
+  resolveWeaponProc(state,actor,targets,damageByTarget,healthDamageTotal,rng)
   appendEvent(state, {
     type: 'skill',
     sourceId: actor.id,
@@ -828,6 +882,7 @@ export function advanceBattle(previousState, options = {}) {
     units: previousState.units.map(unit => ({
       ...unit,
       stats: { ...unit.stats },
+      weaponShields: { ...unit.weaponShields },
       statuses: unit.statuses.map(status => ({ ...status, effects: status.effects ? { ...status.effects } : undefined })),
     })),
     log: [...previousState.log],

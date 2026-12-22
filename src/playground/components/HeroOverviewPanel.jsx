@@ -1,3 +1,4 @@
+import { aspectStatKeys,statLabel,statValue,statSprite } from '../../game/data/equipment.js'
 import { HeroSkillCard, BreakthroughStars } from './HeroPresentation.jsx'
 import Paper from '../../components/Paper.jsx'
 import Badge from '../../components/Badge.jsx'
@@ -26,6 +27,7 @@ function HeroOverviewPanel({
     { label: 'Focus', value: hero.focus, icon: null },
   ]
   const combatStats = [
+    {label:"Life Leech",value:statValue("lifeLeech",hero.lifeLeech??0)},
     { label: 'Health', value: hero.health.toLocaleString(), icon: null },
     { label: 'Defence', value: hero.defence, icon: null },
     { label: 'Speed', value: hero.speed, icon: null },
@@ -71,8 +73,8 @@ function HeroOverviewPanel({
 
       <section className="hero-overview-data">
         <div className="hero-overview-section-heading">
-          <div><span>COMBAT PROFILE</span><h4>Base attributes</h4></div>
-          <small>Level 1 roster values</small>
+          <div><span>COMBAT PROFILE</span><h4>Combat attributes</h4></div>
+          <small>Includes progression and equipment</small>
         </div>
         <div className="hero-overview-primary-stats">
           {primaryStats.map(stat => (
@@ -90,6 +92,8 @@ function HeroOverviewPanel({
           ))}
         </div>
 
+        <div className="hero-overview-section-heading"><div><h4>Aspect bonuses and resistance</h4></div></div>
+        <div className="hero-overview-secondary-stats">{aspectStatKeys.map(key=><Paper tone="soft" className="hero-overview-stat" key={key}><span><Sprite name={statSprite(key)} size={24}/></span><small>{statLabel(key)}</small><strong>{statValue(key,hero[key]??0)}</strong></Paper>)}</div>
         <div className="hero-overview-section-heading hero-overview-section-heading--skills">
           <div><span>AUTOMATED COMBAT KIT</span><h4>Skills</h4></div>
           <small>Used automatically in battle</small>

@@ -1,3 +1,5 @@
+import { useGame } from '../../game/state/GameContext.js'
+import { getLoadout } from '../../game/data/equipment.js'
 import { useEffect, useRef, useState } from 'react'
 import { FlaskConical, Play, RotateCcw, ArrowLeftRight, Skull } from 'lucide-react'
 import Modal from '../../components/Modal.jsx'
@@ -58,8 +60,8 @@ function ResultSummary({ result, pinned }) {
     <div className="combat-lab__distribution" aria-label="Outcome distribution">{Object.entries(outcomes).map(([outcome,count]) => count > 0 && <span key={outcome} data-outcome={outcome} style={{width:(count/runs*100)+"%"}} title={outcomeLabel[outcome]+': '+count}/>)}</div>
     <div className="combat-lab__metrics"><div><small>Mean actions</small><strong>{fmt(result.meanActions)}</strong><span>{result.shortest}–{result.longest} range</span></div><div><small>Mean queue time (engine units)</small><strong>{fmt(result.meanTime)}</strong></div><div><small>Allied mean damage</small><strong>{fmt(sides.ally.damage)}</strong></div><div><small>Enemy mean damage</small><strong>{fmt(sides.enemy.damage)}</strong></div>{pinned && <div><small>Allied win rate vs pinned</small><strong>{difference > 0 ? '+' : ''}{fmt(difference)} pp</strong><span>Pinned {pinned.runs} runs · seed {pinned.config.seed}</span></div>}</div>
     <p className="combat-lab__note">Seed {result.config.seed} · {runs} runs · limit {result.config.maximumActions} actions per battle. Damage includes absorbed shields; unattributed damage (including turn-start DoT) averages {fmt(sides.ally.unattributed)} against enemies and {fmt(sides.enemy.unattributed)} against allies. Timeout is not a defeat or victory.</p>
-    {['ally','enemy'].map(side => <div key={side} className="combat-lab__table-block"><h3>{sideLabel[side]} · mean contribution per fight</h3><div className="combat-lab__table-scroll"><table><thead><tr>{['Combatant / slot','Damage','HP damage','Shield damage','Received','Healing','Shielding','Basic','Ultimate','Crit hits','Reactions','Survival'].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>
-      {result.average.filter(row => row.side===side).map(row => <tr key={row.id}><th>{row.name} <small>{row.position}</small></th>{['damage','healthDamage','shieldDamage','received','healing','shielding','basics','ultimates'].map(key => <td key={key}>{fmt(row[key])}</td>)}<td>{percent(row.critRate)}</td><td>{fmt(row.reactions)}</td><td>{percent(row.survived)}</td></tr>)}
+    {['ally','enemy'].map(side => <div key={side} className="combat-lab__table-block"><h3>{sideLabel[side]} · mean contribution per fight</h3><div className="combat-lab__table-scroll"><table><thead><tr>{['Combatant / slot','Damage','HP damage','Shield damage','Received','Healing','Shielding','Basic','Ultimate','Crit hits','Reactions','Weapon procs','Survival'].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>
+      {result.average.filter(row => row.side===side).map(row => <tr key={row.id}><th>{row.name} <small>{row.position}</small></th>{['damage','healthDamage','shieldDamage','received','healing','shielding','basics','ultimates'].map(key => <td key={key}>{fmt(row[key])}</td>)}<td>{percent(row.critRate)}</td><td>{fmt(row.reactions)}</td><td>{fmt(row.weaponProcs)}</td><td>{percent(row.survived)}</td></tr>)}
     </tbody></table></div></div>)}
   </>
 }
@@ -88,6 +90,8 @@ function EventTrace({ result }) {
 }
 
 export default function CombatLab({ onClose }) {
+  const {state:gameState}=useGame()
+  const [useGear,setUseGear]=useState(false)
   const [config, setConfig] = useState(createLabConfig)
   const [result, setResult] = useState(null)
   const [pinned, setPinned] = useState(null)
@@ -124,7 +128,7 @@ export default function CombatLab({ onClose }) {
         setError(event.message || 'Simulation worker failed.')
         cancel()
       }
-      active.postMessage(config)
+      active.postMessage({...config,gearLoadouts:useGear?Object.fromEntries(gameState.heroes.ownedHeroIds.map(id=>[id,getLoadout(gameState,id)])):{}})
     } catch (issue) { setError(issue.message); cancel() }
   }
   function swap() {
@@ -142,7 +146,7 @@ export default function CombatLab({ onClose }) {
     <div className="combat-lab">
       <div className="combat-lab__formations"><FormationEditor side="ally" config={config} onChange={setConfig} disabled={running}/><FormationEditor side="enemy" config={config} onChange={setConfig} disabled={running}/></div>
       <Paper tone="ornate" className="combat-lab__run">
-        <div className="combat-lab__run-fields"><label>Trials<select disabled={running} value={config.runs} onChange={event => setField('runs',Number(event.target.value))}>{LAB_RUN_COUNTS.map(count => <option key={count} value={count}>{count}</option>)}</select></label><label>Creature test level<input type="number" min={1} max={100} disabled={running} value={config.creatureLevel} onChange={event => setField('creatureLevel',event.target.value === '' ? '' : Number(event.target.value))}/></label><label>Random seed<input type="number" min={0} max={4294967295} disabled={running} value={config.seed} onChange={event => setField('seed',event.target.value === '' ? '' : Number(event.target.value))}/></label><label>Action limit<input type="number" min={1} max={1000} disabled={running} value={config.maximumActions} onChange={event => setField('maximumActions',event.target.value === '' ? '' : Number(event.target.value))}/></label></div>
+        <label><input type="checkbox" checked={useGear} disabled={running} onChange={e=>setUseGear(e.target.checked)}/> Include currently equipped gear on roster heroes</label><div className="combat-lab__run-fields"><label>Trials<select disabled={running} value={config.runs} onChange={event => setField('runs',Number(event.target.value))}>{LAB_RUN_COUNTS.map(count => <option key={count} value={count}>{count}</option>)}</select></label><label>Creature test level<input type="number" min={1} max={100} disabled={running} value={config.creatureLevel} onChange={event => setField('creatureLevel',event.target.value === '' ? '' : Number(event.target.value))}/></label><label>Random seed<input type="number" min={0} max={4294967295} disabled={running} value={config.seed} onChange={event => setField('seed',event.target.value === '' ? '' : Number(event.target.value))}/></label><label>Action limit<input type="number" min={1} max={1000} disabled={running} value={config.maximumActions} onChange={event => setField('maximumActions',event.target.value === '' ? '' : Number(event.target.value))}/></label></div>
         <div className="combat-lab__buttons"><Button size="small" disabled={running} icon={<ArrowLeftRight size={14}/>} onClick={swap}>Swap sides</Button><Button size="small" disabled={running} icon={<RotateCcw size={14}/>} onClick={() => setConfig(createLabConfig())}>Reset setup</Button>{running ? <Button onClick={cancel}>Cancel</Button> : <Button variant="primary" icon={<Play size={14}/>} onClick={start}>Run simulation</Button>}</div>
         {running && <div className="combat-lab__progress" role="status"><ProgressBar value={progress.completed} max={progress.total} label="Simulation progress"/><span>{progress.completed} / {progress.total} trials</span></div>}
         {error && <p role="alert" className="combat-lab__error">{error}</p>}
@@ -153,7 +157,7 @@ export default function CombatLab({ onClose }) {
         <Tabs tabs={['Overview','Event trace']} value={tab} onChange={setTab} ariaLabel="Combat lab results"/>
         {tab==='Overview' ? <ResultSummary result={result} pinned={pinned}/> : <EventTrace key={result.config.seed+':'+JSON.stringify(result.config)} result={result}/>}
       </Paper> : <Paper tone="soft" className="combat-lab__empty"><FlaskConical size={26}/><p>Run a simulation to see results and the first trial's detailed action log.</p></Paper>}
-      <p className="combat-lab__note">Uses hero base stats and the enemy roster’s approved test kits. Creature levels use a provisional +3% base stat curve (not Speed). Modifiers only affect this lab. Same seed and configuration reproduce the same results. No upgrades, companions or final campaign rewards are simulated.</p>
+      <p className="combat-lab__note">Uses hero base stats and the enemy roster’s approved test kits. Creature levels use a provisional +3% base stat curve (not Speed). Modifiers only affect this lab. Same seed and configuration reproduce the same results. Optional equipment snapshots use the real stat and proc resolver; other progression and companions are not simulated.</p>
     </div>
   </Modal>
 }

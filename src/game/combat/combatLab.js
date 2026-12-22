@@ -1,3 +1,4 @@
+import { applyEquipment } from '../data/equipment.js'
 import { FORMATION_ORDER } from './combatEngine.js'
 import { createCombatSession, advanceCombatSession } from './battleSession.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
@@ -47,9 +48,9 @@ function makeUnits(config, side, roster) {
   return config[side].flatMap((id, index) => {
     if (!id) return []
     const hero = roster.find(hero => hero.id === id)
-    const stats = hero.classification ? scaleEnemyStats(hero, config.creatureLevel ?? 1) : hero
+    const stats = hero.classification ? scaleEnemyStats(hero, config.creatureLevel ?? 1) : applyEquipment(hero,config.gearLoadouts?.[id]??[])
     return [{
-      id: side + ':' + (hero.classification ? index + ':' : '') + id, hero, position: FORMATION_ORDER[index],
+      id: side + ':' + (hero.classification ? index + ':' : '') + id, hero: hero.classification ? hero : stats, position: FORMATION_ORDER[index],
       stats: {
         ...stats,
         health: scale(stats.health, 'health'),
@@ -70,10 +71,10 @@ export function createLabSession(config, seed = config.seed, roster = labRoster)
 }
 
 function metrics(unit) {
-  return { id: unit.id, name: unit.name, side: unit.side, position: unit.position, damage: 0, healthDamage: 0, shieldDamage: 0, received: 0, healing: 0, shielding: 0, basics: 0, ultimates: 0, criticals: 0, hits: 0, reactions: 0, survived: 0 }
+  return { id: unit.id, name: unit.name, side: unit.side, position: unit.position, damage: 0, healthDamage: 0, shieldDamage: 0, received: 0, healing: 0, shielding: 0, basics: 0, ultimates: 0, criticals: 0, hits: 0, reactions: 0, weaponProcs: 0, survived: 0 }
 }
 
-const numericFields = ['damage','healthDamage','shieldDamage','received','healing','shielding','basics','ultimates','criticals','hits','reactions','survived']
+const numericFields = ['damage','healthDamage','shieldDamage','received','healing','shielding','basics','ultimates','criticals','hits','reactions','weaponProcs','survived']
 
 // All metrics are derived from actual applied engine events, not predicted damage.
 export function summarizeLabBattle(session) {
@@ -103,6 +104,7 @@ export function summarizeLabBattle(session) {
       if (event.type === 'healing') source.healing += event.amount
       if (event.type === 'shield') source.shielding += event.amount
       if (event.type === 'reaction') source.reactions++
+      if (event.type === 'weapon-proc'&&event.success) source.weaponProcs++
       if (event.type === 'skill') source[event.skillSlot === 'ultimate' ? 'ultimates' : 'basics']++
     }
   }

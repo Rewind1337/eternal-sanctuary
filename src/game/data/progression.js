@@ -1,3 +1,4 @@
+import { applyEquipment, getLoadout } from './equipment.js'
 export const progression = Object.freeze({ initialXp:100, xpGrowth:1.05, attributeGrowth:0.02, healthGrowth:0.03, defenceGrowth:0.02, speedGrowth:0, repeatRewardMultiplier:0.25, unstaffedProductivity:0.5, levelCap:180 })
 export const xpRequired = level => Math.round(progression.initialXp * progression.xpGrowth ** (level-1))
 export function applyExperience(level, experience, amount, breakthroughs=0) {
@@ -28,3 +29,7 @@ export function deriveHeroStats(hero, level=1, preview={}, rank=hero.rank) {
 }
 
 export const upgradeLevels = Object.freeze(Array.from({length:8},(_,index)=>(index+1)*20))
+
+export function deriveOwnedHeroStats(hero,state) {
+  return applyEquipment(deriveHeroStats(hero,state.heroes.levels[hero.id]??1,state.heroes.upgradePreviews?.[hero.id],state.heroes.ranks?.[hero.id]),getLoadout(state,hero.id))
+}

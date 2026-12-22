@@ -1,3 +1,5 @@
+import { createPlaygroundScenario } from './playgroundTools.js'
+import { normalizeEquipment } from '../data/equipment.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { enemyRoster } from '../data/enemyRoster.js'
 import { progression, upgradeLevels } from '../data/progression.js'
@@ -172,7 +174,7 @@ export function normalizeGameState(savedState) {
 
   const resourceState = Object.fromEntries(Object.keys(initial.resources).map(resource => {
     const value = resources[resource]
-    return [resource, Number.isFinite(value) ? Math.max(0, value) : initial.resources[resource]]
+    return [resource, Number.isFinite(value) ? Math.max(0, value) : ["equipmentAlloy","enchantedFibre","temperingDust2","temperingDust3","temperingDust4"].includes(resource) ? 0 : initial.resources[resource]]
   }))
 
   const expeditions = []
@@ -220,6 +222,11 @@ export function normalizeGameState(savedState) {
       },
     },
     resources: resourceState,
+    equipment: normalizeEquipment(savedState.equipment,ownedHeroIds),
+    forgeProduction: {
+      lastUpdatedAt:Number.isSafeInteger(savedState.forgeProduction?.lastUpdatedAt)&&savedState.forgeProduction.lastUpdatedAt>=0?savedState.forgeProduction.lastUpdatedAt:Date.now()+(Number.isSafeInteger(playground.clockOffsetMs)?Math.max(0,Math.min(MAX_CLOCK_OFFSET_MS,playground.clockOffsetMs)):0),
+      pending:Number.isFinite(savedState.forgeProduction?.pending)&&savedState.forgeProduction.pending>=0?Math.min(savedState.forgeProduction.pending,1e9):0,
+    },
     acquiredResources: [...new Set([...(Array.isArray(savedState.acquiredResources)?savedState.acquiredResources.filter(key=>resourceCatalogue.some(item=>item.resourceKey===key)):[]),...resourceCatalogue.map(item=>item.resourceKey).filter(key=>resourceState[key]>0)])],
     heroes: { ownedHeroIds, levels, upgradePreviews, ranks:Object.fromEntries(ownedHeroIds.flatMap(id=>{const hero=demoHeroes.find(h=>h.id===id);const rank=heroes.ranks?.[id];return hero&&['C','B','A','S'].indexOf(rank)>=['C','B','A','S'].indexOf(hero.rank)?[[id,rank]]:[]})), fragments:Object.fromEntries(Object.entries(heroes.fragments??{}).filter(([id,n])=>demoHeroes.some(h=>h.id===id)&&Number.isSafeInteger(n)&&n>=0)), experience: Object.fromEntries(ownedHeroIds.filter(id=>Number.isSafeInteger(heroes.experience?.[id]) && heroes.experience[id]>=0).map(id=>[id,heroes.experience[id]])) },
     teams: { activePresetId, presets: normalizedTeamPresets },
@@ -258,7 +265,7 @@ export function normalizeGameState(savedState) {
 }
 
 export function loadGame() {
-  const initial = createInitialGameState()
+  let initial = createPlaygroundScenario("fresh")
   try {
     const raw = window.localStorage.getItem(SAVE_KEY)
     if (raw) {
@@ -277,6 +284,8 @@ export function loadGame() {
     if (legacyProfile) {
       const profile = JSON.parse(legacyProfile)
       if (isRecord(profile)) {
+        initial = createInitialGameState()
+        initial.equipment = normalizeEquipment(undefined,initial.heroes.ownedHeroIds)
         initial.profile = { ...initial.profile, ...profile }
       }
     }

@@ -1,3 +1,5 @@
+import { equipmentById, equipmentRarityOrder } from '../../game/data/equipmentRoster.js'
+import { EquipmentDetail } from './EquipmentPanel.jsx'
 import { useMemo, useState } from 'react'
 import { Search, Package } from 'lucide-react'
 import Button from '../../components/Button.jsx'
@@ -30,7 +32,7 @@ function InventoryWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
   const availableHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))
-  const items = useMemo(() => resources.map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })), [state.resources])
+  const items = useMemo(() => [...resources.map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })),...(state.equipment?.instances??[]).map(gear=>({id:gear.id,name:equipmentById[gear.definitionId].name,category:'equipment',sprite:equipmentById[gear.definitionId].spriteId,amount:1,gear,rarity:gear.rarity,tier:equipmentRarityOrder.indexOf(gear.rarity)+1,description:equipmentById[gear.definitionId].primary+' · '+equipmentById[gear.definitionId].slot+' · Level '+gear.itemLevel+' · +'+gear.enhancement,sources:'Forge crafting and combat rewards',uses:'Equip on a hero with matching Primary Attribute'}))], [state.resources,state.equipment])
   const [view, setView] = useState('grid')
   const [activeFilter, setActiveFilter] = useState('all')
   const [search, setSearch] = useState('')
@@ -59,7 +61,7 @@ function InventoryWidget() {
       <Button variant="hud" size="medium" icon={<Sprite name="actions:inventory" size={17} />} onClick={() => setIsOpen(true)} aria-haspopup="dialog">
         Inventory
       </Button>
-      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} eyebrow="YOUR BELONGINGS" title="Inventory" description="Browse your resources, inspect stacks and preview usable items." size="wide">
+      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} eyebrow="YOUR BELONGINGS" title="Inventory" description="Browse your resources and equipment." size="wide">
         <div className="inventory-modal">
           <div className="inventory-modal__toolbar">
             <label className="building-search"><Search size={16}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search inventory"/></label>
@@ -73,7 +75,7 @@ function InventoryWidget() {
                 <ItemSlot key={item.id} item={item} selected={selectedItem?.id === item.id} onClick={()=>setSelectedId(item.id)} view={view}/>
               )) : <EmptyState icon={<Search size={18}/>} title="No items found" description="Try another search or category." size="compact"/>}
             </div>
-            {selectedItem && <Paper tone="ornate" className="inventory-detail">
+            {selectedItem && <Paper tone="ornate" className="inventory-detail">{selectedItem.gear?<EquipmentDetail item={selectedItem.gear}/>:<>
               <span className="building-eyebrow">{selectedItem.category.toUpperCase()}</span>
               <span className="inventory-detail__icon"><Sprite name={selectedItem.sprite} size={76}/></span>
               <h3 className="font-accent">{selectedItem.name}</h3>
@@ -84,9 +86,9 @@ function InventoryWidget() {
                 <div className="inventory-detail__effect">Effect preview: +{selectedItem.xp.toLocaleString()} Hero XP</div>
                 <Button size="small" disabled={selectedItem.amount < 1 || !targetHero || state.heroes.levels[targetHero.id] >= 100} onClick={useExperienceItem}>Use one item</Button>
               </> : <p className="inventory-modal__note">No direct use action is defined for this item in the current preview.</p>}
-            </Paper>}
+            </>}</Paper>}
           </div>
-          <p className="inventory-modal__note">All quantities are local example stacks. Experience is saved on the chosen hero. Automatic levels and breakthrough gates await the final XP curve.</p>
+          
           <div className="inventory-modal__footer"><span><Package size={14}/> Example XP used this session: {xpUsed.toLocaleString()}</span></div>
         </div>
       </Modal>

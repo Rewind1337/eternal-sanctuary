@@ -753,8 +753,8 @@ prototype items (172 active asset design entries):
 - 18 environment backgrounds (01–18): all ten building interiors plus eight
   activity/world backgrounds, including five separate Aspect towers.
 - 9 retired prototype equipment IDs (19–27): no generation required.
-- 36 named equipment sprites (128–163): completed and exported, import pending.
-- 18 starter equipment sprites (164–181): completed and exported, import pending.
+- 36 named equipment sprites (128–163): completed, exported and imported.
+- 18 starter equipment sprites (164–181): completed, exported and imported.
 - 4 crop concepts (28–31): the existing Conservatory crops, now represented
   by the completed 16-sprite growth-stage atlas; do not generate again.
 - 25 non-hero enemy sheets (32–56): two Regular enemies, two Elites,
@@ -1283,11 +1283,56 @@ Revised generation audit (2026-12-22): all 18 environment backgrounds
 canonical equipment sprites have also been generated and exported: 36 named
 (128–163) in three 1024x1024 atlases; 18 starter (164–181) in two 768x768
 atlases; all have individual 256x256 WebP files. The expected
-repository environment and equipment directories are not present at this
-check. All 50 paired combat sheets are generated, totaling 100 poses:
+environment directory is still absent; all 54 gear files are now imported. All 50 paired combat sheets are generated, totaling 100 poses:
 90 required (50 hero, 30 Elite/Boss, 10 Regular Defeat) and 10 optional
 Regular Ultimate poses. The prior pose audit still lists cropping and
 integration as pending; verify current paths before importing. If that
-pose audit is unchanged, 162 required final exports/imports remain (18
-backgrounds, 54 gear sprites, 90 poses); optional Regular Ultimate exports
+pose audit is unchanged, 108 required final exports/imports remain (18
+backgrounds and 90 poses); optional Regular Ultimate exports
 are extra, and retired gear entries are not requirements. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until their generated dedicated defeat art is cropped and integrated.
+
+
+EQUIPMENT ASPECT STAT AND RARITY ICON MASTER STYLESHEET — 182–197
+Append the Global Artwork Master and Global Negative Prompt. 4x4 atlas of
+sixteen distinct icons; final cell 256x256 on true alpha, 1024x1024 final
+atlas. Center each object with equal margins, crisp dark outlines, cel-shaded
+illustration, readable at 24px, no letters, digits, labels, borders between
+cells, tile backgrounds or overlaps. Five offensive icons use the same
+silver diagonally up-right sword silhouette, five defensive icons share
+the same steel shield silhouette. Each uses only the corresponding Aspect
+motif. Rarity gemstones share a hexagonal metal mount, never a shield,
+with progressively ornate trims, distinct from hero rank artwork.
+Generated/exported/imported 2026-12-22, in exact row-major order:
+182. Verdant Damage — green vines and leaves curling around a silver sword.
+183. Tidal Damage — blue cyan flowing waves around the same sword.
+184. Machine Damage — bronze gears and grey mechanical accents around sword.
+185. Hollow Damage — violet void tendrils and crystals around sword.
+186. Radiant Damage — golden sun rays around sword.
+187. Verdant Damage Reduction — steel shield with vines and leaves.
+188. Tidal Damage Reduction — steel shield with curling blue waves.
+189. Machine Damage Reduction — steel shield with bronze gears and rivets.
+190. Hollow Damage Reduction — steel shield with purple crystals and wisps.
+191. Radiant Damage Reduction — steel shield with golden sun emblem.
+192. Common — simple gray gemstone in a plain hexagonal silver mount.
+193. Uncommon — green cut gemstone and small silver mount accents.
+194. Rare — blue faceted gemstone in elevated silver hexagonal mount.
+195. Epic — purple gemstone with gold decorative points around hexagon.
+196. Legendary — radiant gold gemstone in ornate gold hexagonal sunburst mount.
+197. Rarity Upgrade — two golden upward chevrons above a small iridescent gem.
+Export paths: stats/<aspect>-damage.webp, stats/<aspect>-damage-reduction.webp,
+rarities/<rarity>.webp, actions/rarity-upgrade.webp in src/assets.
+
+CRAFTING MATERIAL AND UTILITY ICON MASTER STYLESHEET — 198–200 (TO GENERATE)
+Append Global Artwork Master, Global Negative and Equipment Master where
+appropriate. Single centered 256x256 final icon, true alpha, clear standalone
+silhouette, cel-shaded warm fantasy, no letters, border, numerals or baked
+rarity, generous transparent margin, legible at 24px. Match the existing
+resources, stats and equipment icon palette.
+198. Equipment Alloy — three compact stacked silvery iron ingots, subtle bronze
+edge, one stamped geometric forge symbol, no letters. resources/equipment-alloy.webp.
+199. Enchanted Fibre — neatly tied bundle of pale teal threads with a small
+purple sheen and copper tie; reads as crafting thread, not cloth armour.
+resources/enchanted-fibre.webp.
+200. Life Leech — stylized crimson heart with a curved violet-red return
+arrow/droplet, no gore, no shield; visibly distinct from plain Health.
+stats/life-leech.webp.

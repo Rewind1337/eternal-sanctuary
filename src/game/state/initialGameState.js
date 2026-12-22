@@ -1,3 +1,4 @@
+import { demoEquipmentState } from '../data/equipment.js'
 import { resources } from '../../data/resources.js'
 import { createInitialSanctuaryState } from '../data/buildingWorkspaces.js'
 
@@ -31,6 +32,8 @@ export function createInitialGameState(now = Date.now()) {
       expeditionEnergy: 8,
       expeditionEnergyCap: 10,
       temperingDust: 2400,
+      temperingDust2: 300, temperingDust3: 150, temperingDust4: 50,
+      equipmentAlloy: 100, enchantedFibre: 100,
       remembranceSigil: 18,
       heroShard: 48,
       companionFeed: 340,
@@ -39,6 +42,8 @@ export function createInitialGameState(now = Date.now()) {
       tidalEssence: 5,
     },
     acquiredResources: ["aether","experienceWisp","experienceTome","experienceCodex","expeditionEnergy","temperingDust","remembranceSigil","heroShard","companionFeed","summonToken","verdantEssence","tidalEssence"],
+    equipment: demoEquipmentState(),
+    forgeProduction: {lastUpdatedAt:now,pending:0},
     heroes: {
       ownedHeroIds: ['tessa', 'corin', 'dorian', 'serin', 'solenne'],
       experience: {},

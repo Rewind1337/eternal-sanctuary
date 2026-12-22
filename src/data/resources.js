@@ -1,4 +1,6 @@
 const initialItems = [
+  { id:'equipment-alloy',resourceKey:'equipmentAlloy',name:'Equipment Alloy',category:'equipment',sprite:'resources:equipment-alloy',description:'Crafting and rarity upgrades for weapons and armour.',sources:'Campaign and dismantling' },
+  { id:'enchanted-fibre',resourceKey:'enchantedFibre',name:'Enchanted Fibre',category:'equipment',sprite:'resources:enchanted-fibre',description:'Crafting and rarity upgrades for accessories and relics.',sources:'Campaign and dismantling' },
   { id: 'aether', resourceKey: 'aether', name: 'Aether', category: 'currency', sprite: 'resources:aether', description: 'The sanctuary’s main general-purpose currency.' },
   { id: 'experience-wisp', resourceKey: 'experienceWisp', name: 'Experience Wisps', category: 'growth', sprite: 'resources:experience-wisp', description: 'Small hero experience items.', xp: 100 },
   { id: 'experience-tome', resourceKey: 'experienceTome', name: 'Experience Tomes', category: 'growth', sprite: 'resources:experience-tome', description: 'Medium hero experience items.', xp: 2500 },
@@ -23,6 +25,6 @@ const extraItems = [
 
 
 const sourceById = {aether:'Campaign, quests, expeditions and sanctuary production','experience-wisp':'Grand Archive and activity rewards','remembrance-sigil':'Shrine conversion','hero-shard':'Duplicate summons and Shrine exchange','tempering-dust':'Forge production','summon-token':'Activity rewards'}
-export const resources = [...initialItems, ...extraItems].map(item=>({...item,sources:sourceById[item.id] ?? (item.category === 'aspects' && item.tier ? 'Aspect material rewards; exact tables pending' : undefined),uses:item.description}))
+export const resources = [...initialItems, ...extraItems].map(item=>({...item,sources:item.sources ?? sourceById[item.id] ?? (item.category === 'aspects' && item.tier ? 'Aspect material rewards; exact tables pending' : undefined),uses:item.description}))
 export const getResource = key => resources.find(item => item.id === key || item.resourceKey === key)
 export const resourceTier = item => item.tier ?? ({'experience-tome':2,'experience-codex':3,'summon-token':3,'remembrance-sigil':3}[item.id] ?? 1)

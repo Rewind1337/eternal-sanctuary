@@ -1,3 +1,4 @@
+import { equipmentRoster,equipmentById,equipmentFamilies } from '../../game/data/equipmentRoster.js'
 import { progression } from '../../game/data/progression.js'
 import { useState } from 'react'
 import { Clock, Database, Users, Package, Home, Search } from 'lucide-react'
@@ -19,6 +20,7 @@ import './DeveloperTools.scss'
 
 const tabs = [
   { id: 'Items', label: 'Items', icon: <Package size={17}/> },
+  { id: 'Equipment', label: 'Equipment', icon: <Package size={17}/> },
   { id: 'Heroes', label: 'Heroes', icon: <Users size={17}/> },
   { id: 'Time', label: 'Time', icon: <Clock size={17}/> },
   { id: 'Progression', label: 'Progression', icon: <Home size={17}/> },
@@ -36,6 +38,9 @@ function DeveloperTools({ onClose, onLoadScenario }) {
   const [category, setCategory] = useState('all')
   const [itemId, setItemId] = useState('aether')
   const [amount, setAmount] = useState('100')
+  const [gearId,setGearId]=useState('ironwake')
+  const [gearRarity,setGearRarity]=useState('Rare')
+  const [gearLevel,setGearLevel]=useState('1')
   const [heroSearch, setHeroSearch] = useState('')
   const [heroId, setHeroId] = useState(demoHeroes[0].id)
   const [heroLevel, setHeroLevel] = useState('1')
@@ -90,6 +95,7 @@ function DeveloperTools({ onClose, onLoadScenario }) {
           {item.resourceKey === 'expeditionEnergy' && <p>Energy is capped at {state.resources.expeditionEnergyCap}.</p>}
         </Paper>}
       </div>}
+      {tab === 'Equipment' && <Paper tone="soft" className="developer-tools__panel"><h3>Grant equipment instance</h3><label>Definition<select value={gearId} onChange={e=>{setGearId(e.target.value);setGearRarity(equipmentById[e.target.value].baseRarity)}}>{equipmentRoster.map(d=><option key={d.id} value={d.id}>{d.name} · {d.primary}</option>)}</select></label><label>Rarity<select value={gearRarity} onChange={e=>setGearRarity(e.target.value)}>{equipmentFamilies[equipmentById[gearId].family].rarities.map(r=><option key={r}>{r}</option>)}</select></label><label>Item level<input type="number" min="1" max="180" value={gearLevel} onChange={e=>setGearLevel(e.target.value)}/></label><Button disabled={!validNumber(gearLevel,1,180)} onClick={()=>{dispatch({type:'playground/grant-equipment',payload:{definitionId:gearId,rarity:gearRarity,itemLevel:Number(gearLevel),seed:Math.floor(Math.random()*4294967296)}});toast({title:'Equipment added'})}}>Grant equipment</Button></Paper>}
       {tab === 'Heroes' && <div className="developer-tools__split">
         <Paper tone="soft" className="developer-tools__panel"><label><span><Search size={14}/> Search roster</span><input value={heroSearch} onChange={e => setHeroSearch(e.target.value)} placeholder="Name, Aspect or rank"/></label>
           <div className="developer-tools__list">{visibleHeroes.map(entry => <button key={entry.id} type="button" className="developer-tools__entry" data-aspect={entry.aspect.toLowerCase()} aria-pressed={entry.id === hero?.id} onClick={() => {setHeroId(entry.id);setHeroLevel(String(state.heroes.levels[entry.id] ?? 1))}}><Sprite name={'heroes:'+entry.id+'/'+entry.id+'_circle'} size={42}/><span>{entry.name}<small>{entry.aspect} · {entry.rank}</small></span><Badge>{owned.includes(entry.id) ? 'Owned' : 'Locked'}</Badge></button>)}{!visibleHeroes.length && <p>No matching heroes.</p>}</div>

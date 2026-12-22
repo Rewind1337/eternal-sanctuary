@@ -75,7 +75,7 @@ export function createEncounterWaves(stage, sandbox = false) {
 }
 
 export function summarizeCombat(session) {
-  const contributions = session.allies.map(unit => ({ id: unit.id, name: unit.name, damage: 0, healing: 0, shielding: 0 }))
+  const contributions = session.allies.map(unit => ({ id: unit.id, name: unit.name, damage: 0, healing: 0, shielding: 0, weaponProcs: 0 }))
   const byId = new Map(contributions.map(row => [row.id, row]))
   let statuses = 0
   let reactions = 0
@@ -88,6 +88,7 @@ export function summarizeCombat(session) {
       if (event.type === 'shield') row.shielding += event.amount
       if (event.type === 'status') statuses++
       if (event.type === 'reaction') reactions++
+      if (event.type === 'weapon-proc' && event.success) row.weaponProcs++
     }
   }
   return { contributions, statuses, reactions, damage: contributions.reduce((sum, row) => sum + row.damage, 0), healing: contributions.reduce((sum, row) => sum + row.healing, 0) }

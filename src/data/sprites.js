@@ -35,6 +35,8 @@ export const sprites = {
     'experience-codex': Scroll,
     'expedition-energy': BatteryCharging,
     'tempering-dust': Activity,
+    'equipment-alloy': Hammer,
+    'enchanted-fibre': Wind,
     'remembrance-sigil': Star,
     'hero-shard': Gem,
     'companion-feed': Heart,

@@ -1,4 +1,7 @@
-import { deriveHeroStats } from '../../game/data/progression.js'
+import { grantEquipmentRewards } from '../../game/data/equipment.js'
+import { equipmentById } from '../../game/data/equipmentRoster.js'
+import { getResource } from '../../data/resources.js'
+import { deriveOwnedHeroStats } from '../../game/data/progression.js'
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, Shield } from 'lucide-react'
@@ -120,13 +123,14 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
 
 function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }) {
   const { state: gameState, dispatch } = useGame()
-  const roster = demoHeroes.map(hero => deriveHeroStats(hero, gameState.heroes.levels[hero.id] ?? 1, gameState.heroes.upgradePreviews?.[hero.id],gameState.heroes.ranks?.[hero.id]))
+  const roster = demoHeroes.map(hero => deriveOwnedHeroStats(hero,gameState))
   const chapter = stage.chapter ?? demoHarbourActivities.chapter
   const battlefieldArt = getSpriteUrl('battlefields',chapter.aspect.toLowerCase())
   const [preferences] = useState(readBattlePreferences)
   const [speed, setSpeed] = useState(preferences.speed)
   const [paused, setPaused] = useState(false)
   const [playback,setPlayback] = useState(() => createPlaybackState(createRosterEncounter({ roster: sandbox ? demoHeroes : roster, teamIds, stage, sandbox })))
+  const [rewardSeed]=useState(()=>Math.floor(Math.random()*4294967296))
   const [showResults, setShowResults] = useState(false)
   const [ratio,setRatio] = useState(.5625)
   const { session } = playback
@@ -159,20 +163,25 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear }
   const summary = finished ? summarizeCombat(session) : null
   const skill = frame?.skill ?? session.latestEvents.findLast(event => event.type === 'skill')
   const unitName = id => units.find(unit => unit.id === id)?.name ?? 'Unknown'
-  const actionText = waveWon ? 'Wave cleared · next wave incoming' : frame?.events.some(event => event.type === 'dot') ? 'Damage over time resolved' : skill ? unitName(skill.sourceId) + ' used ' + skill.skillName + (skill.targetIds.length ? ' → ' + skill.targetIds.map(unitName).join(', ') : '') : 'Waiting for the next action…'
+  const proc=frame?.events.find(event=>event.type==='weapon-proc'&&event.success)
+  const actionText = proc ? unitName(proc.sourceId)+' · '+proc.reason : waveWon ? 'Wave cleared · next wave incoming' : frame?.events.some(event => event.type === 'dot') ? 'Damage over time resolved' : skill ? unitName(skill.sourceId) + ' used ' + skill.skillName + (skill.targetIds.length ? ' → ' + skill.targetIds.map(unitName).join(', ') : '') : 'Waiting for the next action…'
   const displayedActionCount = playback.plan?.next.battle.actionCount ?? battle.actionCount
 
   if (showResults && finished) {
+    const rewardPreview=!sandbox&&status==='victory'?grantEquipmentRewards(gameState,stage.stage,rewardSeed):null
+    const drops=rewardPreview?.equipment.instances.filter(i=>!gameState.equipment?.instances.some(old=>old.id===i.id))??[]
+    const materialRewards=rewardPreview?['equipmentAlloy','enchantedFibre','temperingDust','temperingDust2','temperingDust3','temperingDust4'].filter(key=>rewardPreview.resources[key]>gameState.resources[key]):[]
     return <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
       <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Back to Campaign</Button><Badge variant="gold">{sandbox ? 'Combat sandbox' : 'Prototype campaign'}</Badge></div>
       <Paper tone="raised" className="battle-result">
         <span className="battle-result__crest">{status==="victory"? <Sprite name="interface_rewards:chest_ornate" size={90}/>:<Shield size={30}/>}</span>
         <span className="building-eyebrow">CHAPTER {chapter.number} · STAGE {stage.stage}</span>
         <h2 className="font-accent">{{victory:'Victory',defeat:'Defeat',draw:'Draw',timeout:'Action limit reached'}[status]}</h2>
-        <p>Wave {waveIndex+1} / {session.waves.length} · Actual combat results. Reward grants and permanent hero progression are not connected.</p>
+        <p>Wave {waveIndex+1} / {session.waves.length} · Combat results</p>
         <div className="battle-result__stats"><div><strong>{format(summary.damage)}</strong><small>Damage dealt</small></div><div><strong>{format(summary.healing)}</strong><small>Health restored</small></div><div><strong>{summary.reactions}</strong><small>Reactions triggered</small></div></div>
         <div className="battle-result__breakdown"><h3>Hero contribution</h3>{summary.contributions.map(row => <div key={row.id}><span>{row.name}</span><strong>{format(row.damage)} damage · {format(row.healing)} healing · {format(row.shielding)} shield</strong></div>)}</div>
-        <div className="battle-result__actions"><Button variant="quiet" onClick={onExit}>Return to Campaign</Button>{status === 'victory' && !sandbox && <Button onClick={onClear}>Confirm stage clear</Button>}</div>
+        {rewardPreview&&<div className="battle-result__breakdown"><h3>Equipment rewards</h3>{materialRewards.map(key=><div key={key}><span><Sprite name={getResource(key).sprite} size={24}/> {getResource(key).name}</span><strong>+{rewardPreview.resources[key]-gameState.resources[key]}</strong></div>)}{drops.map(item=><div key={item.id}><span><Sprite name={equipmentById[item.definitionId].spriteId} size={40}/> {equipmentById[item.definitionId].name}</span><strong>{item.rarity} · Lv. {item.itemLevel}</strong></div>)}</div>}
+        <div className="battle-result__actions"><Button variant="quiet" onClick={onExit}>Return to Campaign</Button>{status === 'victory' && !sandbox && <Button onClick={()=>onClear(rewardSeed)}>Confirm stage clear</Button>}</div>
       </Paper>
     </div>
   }
