@@ -42,7 +42,7 @@ import { demoHeroes } from '../data/demoHeroes.js'
 import Forge, { HeroEquipment } from './EquipmentPanel.jsx'
 import { equipmentRoster, equipmentWeaponEffects } from '../../game/data/equipmentRoster.js'
 import { demoPlants } from '../data/demoPlants.js'
-import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
+import { demoHarbourActivities, campaignChapters, chapterClears, chapterAvailable, chapterStageLimit } from '../data/demoHarbourActivities.js'
 import { demoArchiveEntries } from '../data/demoArchiveEntries.js'
 import { demoAlchemyData } from '../data/demoAlchemyData.js'
 import { demoCompanions } from '../data/demoCompanions.js'
@@ -667,8 +667,10 @@ function Harbour({ tab }) {
   const [selectedStage, setSelectedStage] = useState(1)
   const [selectedWave, setSelectedWave] = useState(0)
   const { state: gameState, dispatch } = useGame()
-  const maxUnlockedStage = gameState.campaign.maxUnlockedStage
-  const clearedStages = gameState.campaign.clearedStages
+  const [chapterNumber,setChapterNumber]=useState(1)
+  const chapter=campaignChapters[chapterNumber-1]
+  const maxUnlockedStage=chapterStageLimit(gameState.campaign,chapterNumber)
+  const clearedStages=chapterClears(gameState.campaign,chapterNumber)
   const activeTeamIds = gameState.teams.presets[gameState.teams.activePresetId] ?? []
   const activeTeam = activeTeamIds.filter(id => id && gameState.heroes.ownedHeroIds.includes(id))
   const [selectedExpeditionId, setSelectedExpeditionId] = useState(demoHarbourActivities.expeditions[0].id)
@@ -816,13 +818,13 @@ function Harbour({ tab }) {
   const idleElapsedMinutes = Math.floor(idleElapsedMs / 60000)
   const pendingIdleAether = idleElapsedMinutes * idleCampaign.aetherPerMinute
   const idleRewardReady = idleElapsedMinutes >= 15
-  const stageInfo = { ...demoHarbourActivities.campaignStages.find(item => item.stage === selectedStage), chapter: demoHarbourActivities.chapter }
+  const stageInfo = { ...chapter.stages.find(item => item.stage === selectedStage), chapter }
   const waves = createEncounterWaves(stageInfo)
   const isBossStage = stageInfo.boss
   const canPreviewFormation = stageInfo.formationKnown
   if (battleOpen) {
     return <BattlePreview stage={stageInfo} teamIds={activeTeamIds.map(id => activeTeam.includes(id) ? id : null)} sandbox={battleOpen === "sandbox"} onExit={() => setBattleOpen(false)} onClear={seed => {
-      dispatch({ type: 'campaign/clear-stage', payload: {stage:selectedStage,teamIds:activeTeam,seed} })
+      dispatch({ type: 'campaign/clear-stage', payload: {stage:selectedStage,chapter:chapterNumber,teamIds:activeTeam,seed} })
       setBattleOpen(false)
       addToast({ title: 'Stage cleared', description: 'Stage ' + selectedStage + ' was won in prototype combat.' })
     }} />
@@ -855,17 +857,17 @@ function Harbour({ tab }) {
           </div>
         </Paper>
       </section>
-      <div className="campaign-header environment-scene" style={environmentStyle("activity/campaign-world")} data-aspect={demoHarbourActivities.chapter.aspect.toLowerCase()}>
-        <div><span className="building-eyebrow"><Sprite name={"aspects:"+demoHarbourActivities.chapter.aspect} size={26}/> CURRENT CHAPTER</span><h3 className="font-accent">Chapter 1 — The Quiet Outskirts</h3></div>
-        <Badge>{clearedStages.length} / 10 cleared</Badge>
+      <div className="campaign-header environment-scene" style={environmentStyle("activity/campaign-world")} data-aspect={chapter.aspect.toLowerCase()}>
+        <div><span className="building-eyebrow"><Sprite name={"aspects:"+chapter.aspect} size={26}/> CURRENT CHAPTER</span><h3 className="font-accent">Chapter {chapterNumber} — {chapter.name}</h3></div>
+        <Badge>{clearedStages.length} / {chapter.stages.length} cleared</Badge>
       </div>
-      <div className="campaign-stages">{demoHarbourActivities.campaignStages.map(item => (
+      <label className="building-field">Chapter<select value={chapterNumber} onChange={e=>{setChapterNumber(Number(e.target.value));setSelectedStage(1);setSelectedWave(0)}}>{campaignChapters.map(c=><option key={c.number} value={c.number} disabled={!chapterAvailable(gameState.campaign,c.number)}>{c.number} · {c.aspect}</option>)}</select></label><div className="campaign-stages">{chapter.stages.map(item => (
         <Button key={item.stage} size="small" variant={selectedStage === item.stage ? 'selected' : clearedStages.includes(item.stage) ? 'primary' : 'quiet'}
           disabled={item.stage > maxUnlockedStage} onClick={() => { setSelectedStage(item.stage); setSelectedWave(0) }}>
           {item.stage}{item.stage > maxUnlockedStage ? <Sprite name="interface_rewards:lock" size={18}/> : item.boss ? ' ★' : ''}
         </Button>
       ))}</div>
-      <Paper tone="ornate" className="stage-preview" data-aspect={demoHarbourActivities.chapter.aspect.toLowerCase()}>
+      <Paper tone="ornate" className="stage-preview" data-aspect={chapter.aspect.toLowerCase()}>
         <span className="building-eyebrow">CHAPTER 1 · STAGE {selectedStage}{isBossStage ? ' · ELITE MILESTONE' : ''}</span>
         <h3 className="font-accent">{isBossStage ? 'Elite at the Threshold' : 'Sanctuary Outskirts'}</h3>
         <p>{stageInfo.waves ? stageInfo.waves + ' waves · ' : 'Wave count not yet specified · '}{canPreviewFormation ? stageInfo.enemiesPerWave + ' enemies per wave' : 'Enemy formation not yet specified'}</p>
@@ -877,7 +879,7 @@ function Harbour({ tab }) {
           })}</div></section>)}
         </div>
         <div className="stage-rewards"><span><Sprite name={"interface_rewards:chest_"+(isBossStage?"gold":"silver")} size={36}/> Reward preview</span><RewardItems rewards={[{id:"aether"},{id:"experience-wisp"},{id:"faint-verdant-shard"}]} note="Illustrative reward types; quantities TBD."/></div>
-        <Button disabled={!canPreviewFormation || selectedStage > maxUnlockedStage || clearedStages.includes(selectedStage) || activeTeam.length === 0} onClick={() => setBattleOpen('campaign')}>{clearedStages.includes(selectedStage) ? 'Stage cleared' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle'}</Button>
+        <Button disabled={!canPreviewFormation || selectedStage > maxUnlockedStage || activeTeam.length === 0} onClick={() => setBattleOpen('campaign')}>{clearedStages.includes(selectedStage) ? 'Replay stage' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle'}</Button>
         <Button variant="quiet" disabled={activeTeam.length === 0} onClick={() => setBattleOpen('sandbox')}>5-enemy combat sandbox</Button>
       </Paper>
       <p className="building-note">All ten stages have three waves. Stages 9–10 use provisional four-enemy formations; every fifth stage features an Elite in the final wave. Enemy stats and rewards remain provisional. The sandbox never advances campaign progress.</p>
