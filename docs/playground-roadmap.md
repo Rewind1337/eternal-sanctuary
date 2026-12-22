@@ -345,3 +345,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - CI #94 verified: 193/193 tests, build and lint passed. Reviewed ten workforce definitions and production/reducer paths; corrected stale descriptions, guarded passive balance overflow, added actual assignment reducer crop regression. Follow-up CI and full browser/economy audit remain open.
 
 - CI #104: 196 tests passed. Added seeded fresh-account campaign simulation for four activity profiles and all C-rank starters; first execution and full economy coverage pending.
+
+- CI #111: 196 tests, build and lint passed. Simulation #2 returned 1,000 scenarios; median stages at day 1 active/moderate/balanced/idle: 50/50/20/5; all finished by day 14. Results provisional: attempt budget excludes repeat farming, blocked breakthrough counts are retries, and simulation stops at chapter 5. Validate simulation fidelity before balance changes.
