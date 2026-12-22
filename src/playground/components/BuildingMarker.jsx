@@ -22,10 +22,10 @@ function BuildingMarker({ building, onClick }) {
       )}
       style={markerStyle}
       type="button"
-      aria-disabled={!building.unlocked}
-      tabIndex={building.unlocked ? 0 : -1}
+      aria-disabled={!building.unlocked && !building.eligible}
+      tabIndex={building.unlocked || building.eligible ? 0 : -1}
       onClick={() => {
-        if (building.unlocked) onClick?.()
+        if (building.unlocked || building.eligible) onClick?.()
       }}
       aria-label={
         building.name + (building.unlocked ? '' : ', locked')
@@ -46,7 +46,7 @@ function BuildingMarker({ building, onClick }) {
       <span className="building-marker__name">{building.name}</span>
       {!building.unlocked && (
         <span className="building-marker__unlock">
-          Unlock: {building.unlock}
+          {building.eligible ? 'Click to unlock' : 'Unlock: '+building.unlock}
         </span>
       )}
     </button>
