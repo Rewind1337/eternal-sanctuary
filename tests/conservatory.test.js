@@ -1,3 +1,4 @@
+import gameReducer from '../src/game/state/gameReducer.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createInitialGameState} from '../src/game/state/initialGameState.js'
@@ -36,4 +37,16 @@ test('settled crop progress is preserved when a workspace changes',()=>{
  const buildings=s.sanctuary.buildings.map(b=>b.buildingId==='conservatory'?{...b,workspaces:b.workspaces.map(w=>({...w,assignedHeroId:'tessa'}))}:b)
  const changed={...s,garden,sanctuary:{...s.sanctuary,buildings}}
  assert.equal(accrueGarden(changed,20000).plots[0].progress,10000*oldSpeed+10000*gardenSpeed(changed))
+})
+
+test('assignment reducer settles crop progress before changing workforce',()=>{
+ const now=Date.now()
+ let s=createInitialGameState(now-10000)
+ s=reduceGarden(s,{type:'garden/plant',payload:{plotId:1,plantId:'moonleaf'}},now-10000)
+ const speed=gardenSpeed(s)
+ const next=gameReducer(s,{type:'sanctuary/assign-hero',payload:{buildingId:'conservatory',workspaceId:'conservatory-workspace-1',heroId:s.heroes.ownedHeroIds[0]}})
+ assert.notEqual(next,s)
+ assert.notEqual(gardenSpeed(next),speed)
+ assert.ok(next.garden.plots[0].progress>=10000*speed)
+ assert.ok(next.garden.plots[0].progress<15000*speed)
 })
