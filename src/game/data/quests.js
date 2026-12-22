@@ -1,4 +1,4 @@
-
+import { featureAccess } from './featureUnlocks.js'
 
 const definitions = [
  ['wins','Win campaign stages',3,20],['summons','Summon heroes',1,10],
@@ -27,13 +27,26 @@ function period(now,weekly){
  const day=Math.floor(now/86400000)
  return weekly?Math.floor((day+3)/7):day
 }
-function current(q,group,now){
+const gates={equipment:['forge','Crafting'],expeditions:['harbour','Expeditions'],upgrades:['hero-hall','Skills'],bosses:['harbour','Boss Challenges'],buildings:['forge','Workspaces']}
+function objectives(state,group){
+ const weekly=group==='weekly'
+ let replacementGoal=weekly?20:3
+ return definitions.filter(row=>row[weekly?3:2]>0).map(([key,title,d,w])=>{
+   const goal=weekly?w:d
+   const gate=gates[key]
+   const available=(!gate||featureAccess(state,...gate).unlocked)&&
+     (key!=='breakthroughs'||state.heroes?.ownedHeroIds?.some(id=>(state.heroes.levels[id]??1)>=10))
+   return available?{key,title,goal,event:key}:{key,title:'Win additional campaign stages',goal:(replacementGoal+=goal),event:'wins'}
+ })
+}
+function current(q,group,now,state){
  const key=period(now,group==='weekly'),old=q[group]
- return old?.key===key?{key,counts:clean(old.counts),claimed:Array.isArray(old.claimed)?old.claimed:[]}:{key,counts:{},claimed:[]}
+ return old?.key===key?{key,counts:clean(old.counts),claimed:Array.isArray(old.claimed)?old.claimed:[],objectives:old.objectives??objectives(state,group)}:{key,counts:{},claimed:[],objectives:objectives(state,group)}
 }
 export function questRows(state,group,now){
  const q=normalizeQuests(state.quests,state)
- const p=current(q,group,now)
+ const p=current(q,group,now,state)
+ if(group!=='achievements')return p.objectives.map(o=>({id:group+':'+o.key,key:o.key,title:o.title,goal:o.goal,progress:p.counts[o.event]??0,claimed:false,tier:0,amount:100,resource:'starseal'}))
  const rows=definitions.map(([key,title,d,w])=>{
  const achievement=group==='achievements'
  if(achievement){key=({training:'heroLevels',idle:'idleMinutes',equipment:'equipmentLevels'}[key]??key);title=({heroLevels:'Level up heroes',idleMinutes:'Collect idle time (minutes)',equipmentLevels:'Level up equipment'}[key]??title)}
@@ -65,7 +78,7 @@ export function recordQuestProgress(before,after,action,now){
  const extra={heroLevels:Math.max(0,sumLevels(after)-sumLevels(before)-(after.heroes.ownedHeroIds.length-before.heroes.ownedHeroIds.length)),idleMinutes:type==='campaign/collect-idle'?Math.min(720,Math.floor((after.campaign.idle.lastCollectedAt-before.campaign.idle.lastCollectedAt)/60000)):0,equipmentLevels:type==='equipment/level-up'?after.equipment.instances.reduce((n,i)=>n+Math.max(0,i.itemLevel-(before.equipment.instances.find(j=>j.id===i.id)?.itemLevel??i.itemLevel)),0):0}
  for(const [k,n] of Object.entries(extra))q.lifetime[k]=(q.lifetime[k]??0)+n
  for(const group of ['daily','weekly']){
- const p=current(q,group,now)
+ const p=current(q,group,now,before)
  for(const [k,n] of Object.entries(events))p.counts[k]=(p.counts[k]??0)+n
  q[group]=p
  }
@@ -74,7 +87,7 @@ export function recordQuestProgress(before,after,action,now){
 export function completionRewards(state,group,now){
  if(!['daily','weekly'].includes(group))return []
  const rows=questRows(state,group,now), done=rows.filter(r=>r.progress>=r.goal).length
- const p=current(normalizeQuests(state.quests,state),group,now)
+ const p=current(normalizeQuests(state.quests,state),group,now,state)
  const weekly=group==='weekly'
  return [['aether',weekly?2500:500],['experienceWisp',weekly?25:5],['experienceTome',weekly?5:1],['summonToken',weekly?3:1],['starseal',weekly?500:100]].map(([resource,amount],i)=>({id:group+':reward-'+(i+1),resource,amount,percent:(i+1)*20,ready:done*5>=rows.length*(i+1),claimed:p.claimed.includes('reward-'+(i+1))}))
 }
@@ -89,6 +102,6 @@ export function claimQuest(state,id,now){
  }
  const reward=completionRewards(state,group,now).find(r=>r.id===id)
  if(!reward||!reward.ready||reward.claimed)return state
- const p=current(q,group,now);p.claimed.push(id.split(':')[1]);q[group]=p
+ const p=current(q,group,now,state);p.claimed.push(id.split(':')[1]);q[group]=p
  return {...state,quests:q,resources:{...state.resources,[reward.resource]:(state.resources[reward.resource]??0)+reward.amount}}
 }
