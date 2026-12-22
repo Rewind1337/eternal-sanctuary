@@ -1,3 +1,4 @@
+import {accountXpRequired} from '../../game/data/prototypeEconomy.js'
 import { useState } from 'react'
 import { useGame } from '../../game/state/GameContext.js'
 import Modal from '../../components/Modal.jsx'
@@ -28,7 +29,7 @@ function ProfileWidget() {
         <span className="profile-widget__copy">
           <span className="profile-widget__name">{displayName}</span>
           <span className="profile-widget__level">Account Level {state.account.level}</span>
-          <span className="profile-widget__progress" title="Account XP curve not yet configured"><span style={{width:0}} /></span>
+          <span className="profile-widget__progress" title={`${state.account.experience} / ${accountXpRequired(state.account.level)} Account XP`}><span style={{width: `${100*state.account.experience/accountXpRequired(state.account.level)}%`}} /></span>
         </span>
         <span className="profile-widget__chevron" aria-hidden="true">›</span>
       </button>
