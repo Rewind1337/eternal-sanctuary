@@ -32,7 +32,6 @@ function grantHeroXp(state,ids,amount) {
 import { enemyRoster } from '../data/enemyRoster.js'
 import { applyExperience, progression, upgradeLevels } from '../data/progression.js'
 import { campaignChapters, chapterClears, chapterAvailable, chapterStageLimit } from '../../playground/data/demoHarbourActivities.js'
-import { demoAlchemyData } from '../../playground/data/demoAlchemyData.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { resources } from '../../data/resources.js'
 import { playgroundReducer, createPlaygroundScenario } from './playgroundTools.js'
@@ -415,25 +414,6 @@ function reduceGameState(state, action) {
       }
     }
 
-    case 'production/alchemy': {
-      const { outputId, now, collect } = action.payload ?? {}
-      if (!Number.isSafeInteger(now) || now < 0) return state
-      const previous = state.sanctuary.alchemy
-      const current = demoAlchemyData.outputs.find(item => item.id === previous?.outputId && item.unlocked)
-      const next = demoAlchemyData.outputs.find(item => item.id === outputId && item.unlocked)
-      if (!next || (previous && now < previous.startedAt)) return state
-      const elapsed = current ? Math.min(43200000, now - previous.startedAt) : 0
-      const units = current ? Math.floor(elapsed / (current.rateSeconds * 1000)) : 0
-      const resource = resources.find(item => item.id === current?.id)
-      if (current && !resource) return state
-      if (current?.id === next.id && !collect) return state
-      const balance = resource ? (state.resources[resource.resourceKey] ?? 0) + units : 0
-      if (!Number.isSafeInteger(balance)) return state
-      return { ...state,
-        resources: resource ? { ...state.resources, [resource.resourceKey]: balance } : state.resources,
-        sanctuary: { ...state.sanctuary, alchemy: { outputId: next.id, startedAt: current?.id === next.id ? now - elapsed % (current.rateSeconds * 1000) : now } },
-      }
-    }
 
     case 'bestiary/discover': {
       if (!Array.isArray(action.payload)) return state
