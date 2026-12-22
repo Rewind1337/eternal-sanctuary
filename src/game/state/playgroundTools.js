@@ -20,13 +20,13 @@ export function createPlaygroundScenario(scenario, now = Date.now()) {
     profile: { ...state.profile, showcaseHeroId: null },
     account: { ...state.account, createdAt: now, stats: { totalPower: 0, sanctuaryDays: 1 } },
     resources: Object.fromEntries(Object.keys(state.resources).map(key => [
-      key, key === 'expeditionEnergyCap' ? state.resources[key] : key === 'summonToken' ? 1 : 0,
+      key, key === 'expeditionEnergyCap' ? 5 : key === 'summonToken' ? 1 : 0,
     ])),
     acquiredResources: ['summonToken'],
     equipment: emptyEquipment(),
     heroes: { ownedHeroIds: [], levels: {}, experience: {}, upgradePreviews: {} },
     teams: { ...state.teams, presets: Object.fromEntries(Object.keys(state.teams.presets).map(id => [id, Array(5).fill(null)])) },
-    campaign: { ...state.campaign, clearedStages: [], maxUnlockedStage: 1 },
+    campaign: { ...state.campaign, clearedStages: [], maxUnlockedStage: 1, idle: { ...state.campaign.idle, aetherPerMinute: 12 } },
     mailbox: { readMessageIds: [], claimedMessageIds: [] },
   }
 }
