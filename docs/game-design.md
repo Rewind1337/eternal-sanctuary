@@ -1285,3 +1285,6 @@ ability icon/name. The cut-in begins with the cast and spans the actual
 approach/impact sequence, vanishing before the next action. Playback speed,
 pause, phase stepping and reduced-motion behaviour share the existing visual
 timeline; no extra action delay is added. No combat formulas have changed.
+
+## Feature unlock progression
+Basic tabs and building upgrades open with their building. Tutorial gift claim unlocks Summoning History and Workspaces, Forge Salvage and Harbour Workspaces. Clear 1-5: Hero Equipment; 1-10: Hero Skills and Forge Crafting; 2-10: Forge Enhancement (including item leveling); 3-10: Archive Reference; 4-10: Expeditions; 5-10: Boss Challenges and Forge Rarity Upgrade. Endless Descent, Aspect Towers, Harbour Events and Laboratory Conversion remain locked in fresh saves. Demo bypass retained. Shared featureAccess gates navigation and reducer actions; existing expedition claims remain accessible at reducer level to preserve earned rewards. Regression tests added; execution and browser QA pending.
