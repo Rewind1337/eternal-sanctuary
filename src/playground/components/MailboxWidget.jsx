@@ -23,6 +23,8 @@ function MailboxWidget({tutorialTarget=false}) {
 
   const unreadCount = messages.filter((message) => message.unread).length
 
+  const readyCount = messages.filter(message=>message.rewardPayload?.length&&!message.claimed).length
+
   function markAllRead() {
     dispatch({ type: 'mailbox/mark-all-read', payload: messages.map(message => message.id) })
   }
@@ -42,10 +44,10 @@ function MailboxWidget({tutorialTarget=false}) {
         variant="hud"
         size="medium"
         icon={<Sprite name={"interface_rewards:mail_"+(unreadCount?"unread":"read")} size={25} />}
-        trailingIcon={unreadCount ? String(unreadCount) : undefined}
+        trailingIcon={readyCount ? <span className="hud-ready-count">{readyCount}</span> : unreadCount ? String(unreadCount) : undefined}
         onClick={() => setIsOpen(true)}
         aria-haspopup="dialog"
-        aria-label={unreadCount ? 'Mailbox, unread messages' : 'Mailbox'}
+        aria-label={readyCount ? `Mailbox, ${readyCount} gifts ready` : unreadCount ? 'Mailbox, unread messages' : 'Mailbox'}
       >
         {state.playground.scenario==='fresh'&&state.campaign.clearedStages.includes(2)&&!state.mailbox.claimedMessageIds.includes('keepers-gift')?'Mailbox · Claim gift':'Mailbox'}
       </Button>
@@ -72,6 +74,7 @@ function MailboxWidget({tutorialTarget=false}) {
           </div>
 
           <div className="mailbox-drawer__messages">
+            {!messages.length&&<p>No correspondence yet.</p>}
             {messages.map((message) => (
               <Paper
                 className={[
