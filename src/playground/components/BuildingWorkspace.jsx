@@ -19,16 +19,13 @@ import {
   Shield,
   Leaf,
   Gem,
-  Hammer,
   PawPrint,
   BookOpen,
   Lightbulb,
-  Heart,
   Sprout,
   ShoppingBag,
   Compass,
   Crown,
-  Target,
 } from 'lucide-react'
 import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
@@ -41,7 +38,7 @@ import { enemyRoster } from '../../game/data/enemyRoster.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import Forge, { HeroEquipment } from './EquipmentPanel.jsx'
 import { equipmentRoster, equipmentWeaponEffects } from '../../game/data/equipmentRoster.js'
-import { demoPlants } from '../data/demoPlants.js'
+import { demoPlants, plantSpriteIds } from '../data/demoPlants.js'
 import { demoHarbourActivities, campaignChapters, chapterClears, chapterAvailable, chapterStageLimit } from '../data/demoHarbourActivities.js'
 import { demoArchiveEntries } from '../data/demoArchiveEntries.js'
 import { demoAlchemyData } from '../data/demoAlchemyData.js'
@@ -158,7 +155,7 @@ function HeroHall({ tab }) {
       if (sortBy === 'Primary stat') return b[b.primary.toLowerCase()] - a[a.primary.toLowerCase()]
       return a.name.localeCompare(b.name)
     })
-  }, [heroStates, ownedHeroIds, gameState.heroes.levels, gameState.heroes.upgradePreviews, gameState.heroes.ranks, gameState.equipment, search, rank, aspect, sortBy])
+  }, [heroStates, ownedHeroIds, gameState, search, rank, aspect, sortBy])
 
   function updateTeamSlot(slotIndex, heroId) {
     dispatch({

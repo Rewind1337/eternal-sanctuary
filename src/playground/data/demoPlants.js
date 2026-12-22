@@ -36,3 +36,6 @@ export const demoPlants = [
     "description": "A sturdy coastal reed with mineral-rich fibres."
   }
 ]
+
+// Artwork numbering follows the four authored crop entries in prompting.txt.
+export const plantSpriteIds = Object.freeze({moonleaf: 1, 'glass-orchid': 2, sunroot: 3, 'tide-reed': 4})

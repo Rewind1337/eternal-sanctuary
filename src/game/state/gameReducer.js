@@ -30,7 +30,6 @@ import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { resources } from '../../data/resources.js'
 import { playgroundReducer, createPlaygroundScenario } from './playgroundTools.js'
 import { getTimestamp } from '../../utility/time.js'
-import { createInitialGameState } from './initialGameState.js'
 
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0
