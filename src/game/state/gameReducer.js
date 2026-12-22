@@ -1,3 +1,4 @@
+import { reduceGarden, accrueGarden, gardenSpeed } from '../data/conservatory.js'
 import { reduceSelectable, settleSelectable } from '../data/selectableProduction.js'
 import { expeditionDefinition, expeditionPackage, grantExpeditionPackage, normalizeExpeditionPackage } from '../data/expeditionRewards.js'
 import { actionFeatureAllowed } from '../data/featureUnlocks.js'
@@ -480,13 +481,14 @@ function gameReducer(state, action) {
  if(action.type==='energy/tick')return regenerateEnergy(state,now)
  const original=state
  if(action.type==='expedition/dispatch')state=regenerateEnergy(state,now)
- let next=reduceGameState(state,action)
+ let next=action.type.startsWith('garden/')?reduceGarden(state,action,now):reduceGameState(state,action)
  if(next===state)return original
  if(action.type==='playground/advance-time')next=regenerateEnergy(next,getTimestamp(next.playground.clockOffsetMs))
  if(!replacing&&state.resources.expeditionEnergy>=state.resources.expeditionEnergyCap&&next.resources.expeditionEnergy<next.resources.expeditionEnergyCap)next={...next,energyUpdatedAt:now}
  next=recordQuestProgress(state,next,action,getTimestamp(state.playground.clockOffsetMs))
  if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type)&&next.forgeProduction===state.forgeProduction&&forgeDustRate(next)!==forgeDustRate(state))next={...next,forgeProduction:accruedForgeDust(state,getTimestamp(state.playground.clockOffsetMs))}
  if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type))next=settleSelectable(state,settlePassiveChanges(state,next,getTimestamp(state.playground.clockOffsetMs)),getTimestamp(state.playground.clockOffsetMs))
+ if(!replacing&&gardenSpeed(state)!==gardenSpeed(next))next={...next,garden:accrueGarden(state,now)}
  if(!replacing&&energyInterval(next)!==energyInterval(state))next={...next,energyUpdatedAt:now-Math.max(0,now-state.energyUpdatedAt)/energyInterval(state)*energyInterval(next)}
  const prior=['game/reset','game/replace','playground/load-scenario'].includes(action.type)?[]:[...(state.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>state.resources[key]>0)]
  return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>next.resources[key]>0)])]}
