@@ -57,8 +57,8 @@ function HeroOverviewPanel({
           <h4>{hero.title}</h4>
           <p>{hero.role}</p>
           <div className="hero-overview-level">
-            <div><span>LEVEL</span><strong>{hero.level} <small>/ 100</small></strong></div>
-            <ProgressBar value={hero.level} max={100} label={'Hero level ' + hero.level + ' of 100'} />
+            <div><span>LEVEL</span><strong>{hero.level} <small>/ 180</small></strong></div>
+            <ProgressBar value={hero.level} max={180} label={'Hero level ' + hero.level + ' of 180'} />
           </div>
           <div className="hero-overview-affinity">
             <span className="hero-overview-affinity__symbol"><Sprite name={'aspects:' + hero.aspect} size={18} /></span>
@@ -127,7 +127,7 @@ function HeroOverviewPanel({
         </div>
       </section>
       <p className="hero-overview-disclaimer">
-        The 25-hero working roster is the current content baseline. Character artwork follows the canonical hero roster. Base values and progression previews are not yet recalculated from level, rank, equipment or upgrades.
+        The 25-hero working roster is the current content baseline. Character artwork follows the canonical hero roster. Displayed combat attributes include progression and equipment.
       </p>
     </div>
   )
