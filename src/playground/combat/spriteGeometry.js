@@ -25,7 +25,7 @@ export function getCombatPoseGeometry(idleKey, poseKey, { rear = false, mirrored
   // Never stretch a collapsed body to standing height.
   const reference = poseKey.endsWith('_defeat') ? spriteMetrics[idleKey+'_ultimate'] : null
   const calibrationKey = reference ? idleKey+'_ultimate' : poseKey
-  const scale = uprightHeight/(reference ? reference[5]-reference[3] : bottom-top) * (poseScaleCorrections[poseKey] ?? poseScaleCorrections[calibrationKey] ?? 1)
+  const scale = uprightHeight/(reference ? reference[5]-reference[3] : bottom-top) * (pose[7] ?? poseScaleCorrections[poseKey] ?? reference?.[7] ?? poseScaleCorrections[calibrationKey] ?? 1)
   const visibleHeight=(bottom-top)*scale
   return {
     width: width*scale,
