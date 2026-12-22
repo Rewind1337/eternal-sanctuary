@@ -943,7 +943,7 @@ export const roadmapSections = [
       },
       {
         "id": "garden-production-rules",
-        "label": "Persistent crop growth and workforce modifiers implemented; finalize crop balance and catalogue",
+        "label": "Persistent crop growth, stock, market sales and workforce modifiers implemented; finalize crop balance and catalogue",
         "done": false
       }
     ]
@@ -1130,12 +1130,12 @@ export const roadmapSections = [
       {
         "id": "alchemy-production-persistence",
         "label": "Persist selected output, elapsed production time and accumulated amount",
-        "done": false
+        "done": true
       },
       {
         "id": "alchemy-inventory-delivery",
         "label": "Collect selected Laboratory output into shared resources with storage validation",
-        "done": false
+        "done": true
       },
       {
         "id": "alchemy-recipes-connected",
@@ -1502,7 +1502,7 @@ export const roadmapSections = [
       },
       {
         "id": "save-migration-tests",
-        "label": "Add versioned-save migration tests as new persistent hero / building systems are added",
+        "label": "Verify current-version save validation and persistence; obsolete formats unsupported",
         "done": false
       },
       {
