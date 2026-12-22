@@ -224,6 +224,7 @@ export function normalizeGameState(savedState) {
     resources: resourceState,
     equipment: normalizeEquipment(savedState.equipment,ownedHeroIds),
     bossChallenges: normalizeBossProgress(savedState.bossChallenges),
+    energyUpdatedAt: Number.isFinite(savedState.energyUpdatedAt)&&savedState.energyUpdatedAt>=0?savedState.energyUpdatedAt:Date.now()+(Number.isSafeInteger(playground.clockOffsetMs)?Math.max(0,Math.min(MAX_CLOCK_OFFSET_MS,playground.clockOffsetMs)):0),
     passiveProduction: normalizePassiveProduction(savedState.passiveProduction,Date.now()+(Number.isSafeInteger(playground.clockOffsetMs)?Math.max(0,Math.min(MAX_CLOCK_OFFSET_MS,playground.clockOffsetMs)):0)),
     forgeProduction: {
       lastUpdatedAt:Number.isSafeInteger(savedState.forgeProduction?.lastUpdatedAt)&&savedState.forgeProduction.lastUpdatedAt>=0?savedState.forgeProduction.lastUpdatedAt:Date.now()+(Number.isSafeInteger(playground.clockOffsetMs)?Math.max(0,Math.min(MAX_CLOCK_OFFSET_MS,playground.clockOffsetMs)):0),
