@@ -16,7 +16,7 @@ const ranks=['C','B','A','S']
 function random(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
 export function simulateProgression(start,profile,seed=1,days=14){
  const rng=random(seed),[name,hours,budget]=profile,epoch=Date.now()
- let state=createPlaygroundScenario('fresh',epoch),chapter=1,stage=1,attempts=0,wins=0,now=epoch
+ let state=createPlaygroundScenario('fresh',epoch),chapter=1,stage=1,attempts=0,wins=0
  const failures={},milestones=[],breakthroughBlocks={}
  const dispatch=(type,payload)=>{state=gameReducer(state,{type,payload})}
  function summon(){
@@ -51,7 +51,7 @@ export function simulateProgression(start,profile,seed=1,days=14){
   for(const id of ['forge','grand-archive','conservatory','lighthouse','alchemical-laboratory'])if(buildingAccess(state,id).eligible)dispatch('sanctuary/unlock-building',id)
  }
  for(let session=0;session<days*24/hours&&chapter<=5;session++){
-  now=epoch+session*hours*3600000
+  const now=epoch+session*hours*3600000
   if(session)dispatch('playground/advance-time',{milliseconds:hours*3600000})
   dispatch('campaign/collect-idle',{now})
   for(const id of Object.keys(passiveOutputs))state=collectPassive(state,id,now)
