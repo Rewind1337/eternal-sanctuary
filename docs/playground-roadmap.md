@@ -337,3 +337,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - Shared selectable production ledger, Shrine fragments, Archive manuals and Laboratory pool connected to Sanctuary and building workspaces. Legacy Laboratory timer migration, full rate-table confirmation and regression verification pending.
 
 - Conservatory persistent plots, stock, hourly market and atomic resource sales implemented; workforce growth +20% per effective workspace, settling progress before rate changes. Current-save validation retained; obsolete profile migration removed. CI and broader legacy cleanup pending.
+
+- CI #84: 191 tests passed, build and lint passed. Removed obsolete expedition aliases, Laboratory reducer and save field; updated current expedition test IDs and crop descriptions. Added midnight and settled crop growth tests. Follow-up CI pending; full repository compatibility and economy audit not complete.
