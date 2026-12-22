@@ -98,10 +98,16 @@
 
 .battle-unit[data-boss="true"] .battle-unit__hud {width:160%;left:50%;transform:translateX(-50%)}
 
-/* The rails share the live display frame and gauges with each battlefield unit.
-   They occupy dedicated columns rather than covering the formation or VFX. */
-.battle-preview__arena {display:grid;grid-template-columns:clamp(112px,11vw,168px) minmax(0,1fr) clamp(112px,11vw,168px);align-items:start;gap:10px;width:100%;max-width:1800px;margin-inline:auto;}
+/* Wide-screen roster rails overlay the battlefield edges. */
+.battle-preview__arena {position:relative;display:grid;grid-template-columns:minmax(0,1fr);align-items:start;width:100%;max-width:1800px;margin-inline:auto;}
 .battle-preview__arena .battlefield {min-width:0;max-width:none;align-self:start;}
+@media (min-width:901px) {
+  .battle-preview__arena > .battle-roster-rail {position:absolute;top:8px;bottom:auto;width:clamp(100px,10%,168px);max-height:calc(100% - 16px);overflow-y:auto;box-sizing:border-box;z-index:350;background:#101c29d9;}
+  .battle-preview__arena > .battle-roster-rail[data-side="ally"] {left:8px;}
+  .battle-preview__arena > .battle-roster-rail[data-side="enemy"] {right:8px;}
+  .battle-preview__arena .battle-ultimate-cutin {left:12%;width:36%;}
+  .battle-preview__arena .battle-ultimate-cutin[data-side="enemy"] {left:auto;right:12%;}
+}
 .battle-roster-rail {display:grid;gap:7px;min-width:0;padding:8px;background:var(--surface-deep,#101c29);border:1px solid #bba16b44;border-radius:8px;}
 .battle-roster-rail h3 {margin:0;color:var(--accent-gold,#e8c77d);font-family:var(--font-accent);font-weight:400;font-size:clamp(11px,1vw,15px);}
 .battle-roster-rail__slots {display:grid;grid-template-rows:repeat(6,minmax(0,auto));gap:5px;}
