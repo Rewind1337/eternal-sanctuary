@@ -165,3 +165,5 @@ Remaining art: shared banner replacement (269), conditional special banner
 
 ## Pose calibration follow-up
 Pip Ultimate and paired defeat use a provisional 0.75 runtime scale correction based on playtest screenshots. Audit script supports --contact-sheets and --corrections JSON; all other anatomical calibrations and browser verification remain pending. No source artwork changed.
+
+- Visual audit of 125 uploaded hero combat poses: 50 new explicit calibration entries across 19 heroes; existing six ultimate corrections retained. Estimates based on contact sheets, not automated landmark detection. Enemy artwork audit and browser verification pending.
