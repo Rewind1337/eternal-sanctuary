@@ -292,3 +292,7 @@
 .tutorial-hud {pointer-events:none!important;}
 .tutorial-hud .tutorial-mail-target {pointer-events:auto!important;position:relative;z-index:61;outline:2px solid #e8c77d;box-shadow:0 0 22px #e8c77d;}
 .tutorial-action {outline:2px solid #e8c77d;outline-offset:4px;box-shadow:0 0 16px #e8c77d80;}
+
+button,.town-hud,.building-marker,.ui-modal__header,.hero-roster-grid,.ui-tabs,.ui-segmented-control{user-select:none;}
+input,textarea,[contenteditable=true]{user-select:text;}
+.hero-detail-layer{z-index:10002;}
