@@ -18,4 +18,5 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  { files: ['src/data/spriteDatabase.jsx'], rules: { 'react-refresh/only-export-components': ['error', {allowExportNames:['enemySpriteKey','getSpriteUrl']}] } },
 ])
