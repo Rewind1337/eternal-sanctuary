@@ -117,13 +117,17 @@ sprite-only alpha, scenery and crop restrictions do not apply.
 1. TOWN AND ENVIRONMENT BACKGROUNDS
 ===================================================================
 
-These are separate wide background images, not transparent sprites. Use 16:9
-or wider landscape composition. Leave useful negative space for UI overlays.
+Status: GENERATED and exported (2026-12-22). All 18 backgrounds are delivered
+as individual opaque 1024x512 PNGs, each derived from a 1774x887 source.
+Repository import, conversion to runtime WebP if needed, asset catalogue
+registration and live UI visual QA remain pending. Do not regenerate.
+These are separate wide background images, not transparent sprites. Use a 2:1
+landscape composition (1024x512 final export). Leave useful negative space for UI overlays.
 No text, labels, characters in the foreground or interface-like symbols.
 
 BUILDING INTERIOR MASTER STYLESHEET — append to prompts 09–18
 -------------------------------------------------------------
-Create one wide 16:9 or wider opaque background illustration matching the
+Create one wide 2:1 opaque background illustration (1024x512 final export) matching the
 existing Eternal Sanctuary town panorama, building exterior sprite and
 cel-shaded fantasy comic-book style. Supply the actual building exterior
 sprite as a visual reference whenever available; carry its materials,
@@ -139,8 +143,11 @@ are rendered by React/CSS. Apply the Global Negative Prompt's environment
 exception. Each of the ten actual buildings gets one unique reusable
 interior. The outdoor expedition chart at 02 is a separate activity view;
 09 also serves as the Summoning Hall's interior, not a second banner asset.
-The Lighthouse interior is lower priority while its function is undecided.
+The Lighthouse manages expedition energy capacity and regeneration.
 The Quest Board is an outdoor marker, not an additional interior.
+For all five-Aspect decorations: Verdant green/leaf, Tidal aqua-blue/water,
+Machine muted brown-grey or copper/gear (never a red fire Aspect), Hollow
+purple, Radiant bright gold.
 
 01. Campaign World — Chapter Select Background
 Prompt:
@@ -224,13 +231,13 @@ Wide open windows overlook the sheltered harbour, moored vessels and the
 separate lighthouse beside it. Leave an uncluttered area for activity and
 campaign navigation. Sunlit teal sea, warm wood, no people, no readable text."
 
-15. Lighthouse — Beacon Tower Interior (later, purpose TBD)
+15. Lighthouse — Beacon Tower Interior (Expedition Energy Management)
 Prompt:
 "A serene circular stone lighthouse interior with a spiral staircase,
 aged brass fittings, arched windows overlooking the sea, and a softly lit
 beacon mechanism suggested high above. Weathered coastal materials and warm
 lantern light. Keep the floor and surrounding space visually quiet so it can
-support a future unspecified building function. No characters or implied UI."
+support expedition energy capacity and regeneration management. No characters or implied UI."
 
 16. Alchemical Laboratory — Material Production and Transmutation Interior
 Prompt:
@@ -244,9 +251,9 @@ characters, written formulae or readable labels."
 Prompt:
 "A peaceful timber-and-stone spirit sanctuary with sheltered grassy nooks,
 soft cushions, little perches, carved wooden alcoves, indoor greenery and a
-subtle magical hatching alcove. Gentle sunlight and muted pastel Aspect
+subtle magical resting alcove (no nests, eggs or hatching imagery). Gentle sunlight and muted pastel Aspect
 accents evoke a nurturing home. Leave quiet space for companion management
-panels; do not illustrate any actual companion or invent a new hatch system."
+panels; do not illustrate any actual companion or depict a hatch system."
 
 18. Shrine — Remembrance and Fragment Exchange Interior
 Prompt:
@@ -1038,7 +1045,7 @@ Required Defeat exports and optional unused Ultimate exports remain pending.
 Gleamwing has minor low-alpha edge residue to check during export.
 
 ACTIVITY ENVIRONMENT MASTER STYLESHEET — append to prompts 01–08
-Create one opaque 16:9 landscape illustration matching the existing Eternal
+Create one opaque 2:1 landscape illustration (1024x512 final export) matching the existing Eternal
 Sanctuary cel-shaded comic-book fantasy environments. Use bold clean contours,
 large readable shapes, flat colours, restrained hard-edged shadows, atmospheric
 depth and quiet negative space for React UI. No characters, text, interface,
@@ -1052,8 +1059,10 @@ Existing assets are reused for prototype Boss challenges, quests, reward chests,
 fragment overlays and production. No additional mandatory art is identified.
 Optional victory poses, expanded gear and new modes remain deferred.
 
-Revised generation audit (2026-12-22): 27 source designs remain to generate
-(18 backgrounds, 9 equipment designs), yielding 27 final assets. All 50
+Revised generation audit (2026-12-22): All 18 environment backgrounds
+(01–18) have been generated and exported as 1024x512 opaque PNGs. Only 9
+starter equipment source designs (19–27) remain to generate, yielding 9
+final assets. The 18 background exports are not yet imported into the repo. All 50
 paired combat sheets are generated, totaling 100 poses: 90 required poses
 (50 hero, 30 Elite/Boss, 10 Regular Defeat) and 10 optional Regular Ultimate
 poses. Cropping and integration remain pending. 117 required final asset
