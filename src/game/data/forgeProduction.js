@@ -1,8 +1,9 @@
-import { rewardBonus } from './prototypeEconomy.js'
+import { demoHeroes } from '../../playground/data/demoHeroes.js'
+import { economy, rewardBonus } from './prototypeEconomy.js'
 export function forgeDustRate(state) {
   const forge=state.sanctuary?.buildings?.find(b=>b.buildingId==='forge')
   const workspaces=forge?.workspaces??[]
-  return workspaces.reduce((sum,w)=>sum+(w.assignedHeroId?1:.5),0)*rewardBonus(state.account.level)
+  return workspaces.reduce((sum,w)=>sum+(w.assignedHeroId?(demoHeroes.find(h=>h.id===w.assignedHeroId)?.workplace?.includes('Forge —')?1.5:1):.5),0)*economy.forgePerHour/60*(1+economy.buildingGrowth*((forge?.level??1)-1))*rewardBonus(state.account.level)
 }
 export function accruedForgeDust(state,now) {
   const prior=state.forgeProduction??{lastUpdatedAt:now,pending:0}
