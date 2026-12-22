@@ -1,3 +1,4 @@
+import { normalizePassiveProduction } from '../data/passiveProduction.js'
 import {emptyBossProgress} from '../data/bossChallenges.js'
 import { demoEquipmentState } from '../data/equipment.js'
 import { resources } from '../../data/resources.js'
@@ -44,6 +45,7 @@ export function createInitialGameState(now = Date.now()) {
     },
     acquiredResources: ["aether","experienceWisp","experienceTome","experienceCodex","expeditionEnergy","temperingDust","remembranceSigil","heroShard","companionFeed","summonToken","verdantEssence","tidalEssence"],
     equipment: demoEquipmentState(),
+    passiveProduction: normalizePassiveProduction(null,now),
     forgeProduction: {lastUpdatedAt:now,pending:0},
     heroes: {
       ownedHeroIds: ['tessa', 'corin', 'dorian', 'serin', 'solenne'],
