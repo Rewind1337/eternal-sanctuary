@@ -2111,7 +2111,7 @@ export const roadmapSections = [
       },
       {
         "id": "quest-real-tracking",
-        "label": "Real objectives and reset periods; progression-aware replacements and period snapshots implemented; CI and browser QA pending",
+        "label": "Progression-aware quests, validated snapshots and building eligibility; diversity and new CI pending",
         "done": false
       },
       {
