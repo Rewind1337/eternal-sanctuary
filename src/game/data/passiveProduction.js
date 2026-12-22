@@ -3,6 +3,7 @@ import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { economy, rewardBonus } from './prototypeEconomy.js'
 
 export const passiveOutputs = Object.freeze({
+  'summoning-hall': {resource:'summonToken', perHour:1/24, name:'Summoning Hall'},
   'hero-hall': {resource:'aether', perHour:120, name:'Hero Hall'},
   'grand-archive': {resource:'experienceWisp', perHour:6, name:'Grand Archive'},
   'spirit-sanctuary': {resource:'companionFeed', perHour:economy.companionFeedPerHour, name:'Spirit Sanctuary'},
@@ -25,12 +26,12 @@ export function normalizePassiveProduction(raw,now) {
 export function accruedPassive(state,id,now) {
   const prior=state.passiveProduction?.[id]??{lastUpdatedAt:now,pending:0}
   const rate=passiveRate(state,id), elapsed=Math.max(0,Math.min(12,(now-prior.lastUpdatedAt)/3600000))
-  return {lastUpdatedAt:Math.max(now,prior.lastUpdatedAt),pending:Math.min(Math.max(prior.pending,12*rate),prior.pending+elapsed*rate)}
+  return {lastUpdatedAt:Math.max(now,prior.lastUpdatedAt),pending:Math.min(Math.max(prior.pending,Math.ceil(12*rate)),prior.pending+elapsed*rate)}
 }
 export function collectPassive(state,id,now) {
   if(!Object.hasOwn(passiveOutputs,id)||!buildingAccess(state,id).unlocked||!Number.isFinite(now))return state
   const next=accruedPassive(state,id,now),amount=Math.floor(next.pending),key=passiveOutputs[id].resource
-  if(amount<=0)return state
+  if(amount<=0)return {...state,passiveProduction:{...state.passiveProduction,[id]:next}}
   return {...state,passiveProduction:{...state.passiveProduction,[id]:{...next,pending:next.pending-amount}},resources:{...state.resources,[key]:(state.resources[key]??0)+amount}}
 }
 export function settlePassiveChanges(before,after,now) {
