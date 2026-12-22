@@ -45,7 +45,7 @@ function MailboxWidget() {
         aria-haspopup="dialog"
         aria-label={unreadCount ? 'Mailbox, unread messages' : 'Mailbox'}
       >
-        Mailbox
+        {state.playground.scenario==='fresh'&&state.campaign.clearedStages.includes(2)&&!state.mailbox.claimedMessageIds.includes('keepers-gift')?'Mailbox · Claim gift':'Mailbox'}
       </Button>
 
       <SideDrawer
