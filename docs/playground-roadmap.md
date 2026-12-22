@@ -314,3 +314,5 @@ Pip Ultimate and paired defeat use a provisional 0.75 runtime scale correction b
 - Battle roster rails overlay battlefield edges on wide screens; training prototype heading removed; shared building upgrade panel moved to dedicated final tab after Workspaces. Browser verification pending.
 
 - HUD: claimable daily/weekly reward and achievement-entry counts, mailbox unclaimed gift indicator independent of unread state, empty mailbox state and disabled locked Quests shortcut. Completed activity indicators and browser verification remain pending.
+
+- Shared passive production: Hero Hall 120 Aether/h and Archive 6 Wisps/h (provisional), Spirit Sanctuary 15 Feed/h; saved fractional storage, 12h cap, workforce modifiers, manual collection. Sanctuary overview shows live rates and stored quantities including Forge. Expedition Energy regenerates every 30 minutes at baseline, dispatch costs one (provisional), Lighthouse adds 20% rate per effective workspace (provisional). Regression/build/browser checks pending; other workforce services and expedition rewards remain incomplete.
