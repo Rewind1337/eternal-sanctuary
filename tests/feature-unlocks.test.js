@@ -31,3 +31,19 @@ test('demo bypasses gates and skill upgrades are distinct from training',()=>{
  assert.equal(actionFeatureAllowed(s,{type:'hero/purchase-upgrade',payload:{track:'enhancements'}}),true)
  assert.equal(featureAccess(createPlaygroundScenario('demo',0),'harbour','Expeditions').unlocked,true)
 })
+
+test('unrelated actions and inherited names do not accidentally resolve feature rules',()=>{
+ const s=fresh()
+ assert.equal(actionFeatureAllowed(s,{type:'toString'}),true)
+ assert.equal(featureAccess(s,'forge','constructor').unlocked,true)
+})
+test('workspace assignments remain gated even when accessed outside the building',()=>{
+ const s=fresh()
+ for(const buildingId of ['summoning-hall','harbour']){
+   assert.equal(actionFeatureAllowed(s,{type:'sanctuary/assign-hero',payload:{buildingId}}),false)
+ }
+ s.mailbox.claimedMessageIds=['keepers-gift']
+ for(const buildingId of ['summoning-hall','harbour']){
+   assert.equal(actionFeatureAllowed(s,{type:'sanctuary/assign-hero',payload:{buildingId}}),true)
+ }
+})
