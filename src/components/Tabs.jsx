@@ -33,9 +33,10 @@ function Tabs({
             aria-selected={active}
             tabIndex={active ? 0 : -1}
             disabled={tab.disabled}
+            title={tab.reason || undefined}
             onClick={() => onChange?.(tab.value)}
           >
-            {tab.icon}
+            {tab.disabled && tab.reason ? <span aria-hidden="true">🔒</span> : tab.icon}
             {tab.label}
           </Button>
         )
