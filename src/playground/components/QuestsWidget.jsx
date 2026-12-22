@@ -1,7 +1,7 @@
 import ItemSlot from '../../components/ItemSlot.jsx'
 import { getResource } from '../../data/resources.js'
 import { useState } from 'react'
-import {questRows} from '../../game/data/quests.js'
+import {questRows,completionRewards} from '../../game/data/quests.js'
 import {usePlaygroundClock} from '../../game/state/usePlaygroundClock.js'
 import { useGame } from '../../game/state/GameContext.js'
 import Button from '../../components/Button.jsx'
@@ -67,6 +67,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
             </strong>
           </div>
 
+          {activeTab!=='achievements'&&<Paper tone="soft"><ProgressBar value={quests[activeTab].filter(q=>q.progress>=q.goal).length} max={quests[activeTab].length}/><div className="quest-completion-track">{completionRewards(state,activeTab,now).map(r=><div key={r.id}><strong>{r.percent}%</strong><ItemSlot view="compact" item={{...getResource(r.resource),amount:r.amount}}/><Button size="small" disabled={!r.ready||r.claimed} onClick={()=>claimQuest(r.id)}>{r.claimed?'Claimed':'Claim'}</Button></div>)}</div></Paper>}
           <div className="quests-modal__list">
             {quests[activeTab].map((quest) => {
               const isComplete = quest.progress >= quest.goal
@@ -79,7 +80,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
                       <h3>{quest.title}</h3>
                       <p>{activeTab==='achievements'?'Milestone '+(quest.tier+1):'Complete '+quest.goal+' this '+(activeTab==='daily'?'day':'week')}</p>
                     </div>
-                    <div className="quest-card__reward"><Sprite name={"interface_rewards:chest_"+(activeTab==="achievements"?"ornate":activeTab==="weekly"?"silver":"bronze")} size={26}/>{quest.resource ? <ItemSlot view="compact" item={{...getResource(quest.resource),amount:quest.amount}}/> : quest.reward}</div>
+                    {activeTab==='achievements'&&<div className="quest-card__reward"><Sprite name={"interface_rewards:chest_"+(activeTab==="achievements"?"ornate":activeTab==="weekly"?"silver":"bronze")} size={26}/>{quest.resource ? <ItemSlot view="compact" item={{...getResource(quest.resource),amount:quest.amount}}/> : quest.reward}</div>}
                   </div>
 
                   <div className="quest-card__progress">
@@ -92,7 +93,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
                     </span>
                   </div>
 
-                  <div className="quest-card__actions">
+                  {activeTab==='achievements'?<div className="quest-card__actions">
 
                     <Button
                       size="small"
@@ -102,7 +103,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
                     >
                       {isClaimed ? 'Claimed' : isComplete ? 'Claim reward' : 'In progress'}
                     </Button>
-                  </div>
+                  </div>:<small>{isComplete?'Completed':'In progress'}</small>}
                 </Paper>
               )
             })}
