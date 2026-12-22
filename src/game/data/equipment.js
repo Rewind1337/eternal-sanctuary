@@ -189,11 +189,11 @@ export function demoEquipmentState() {
   for(const id of ['militia-greatsword','apprentice-staff','hunters-bow','recruits-cuirass','copper-amulet','trail-talisman','ironwake','astral-conduit','windpiercer'])state=addItem(state,id,1,equipmentById[id].baseRarity,seededRandom(state.equipment.nextId))
   return state.equipment
 }
-export function grantEquipmentRewards(state,level,seed,mode='campaign',difficulty=level,chapter=state.campaign?.selectedChapter??1) {
+export function grantEquipmentRewards(state,level,seed,mode='campaign',difficulty=level,chapter=state.campaign?.selectedChapter??1,dropPolicy) {
   const rng=seededRandom(seed),boss=mode==='boss'
   const tier=boss?Math.max(1,Math.min(4,Math.ceil(difficulty/3))):level<=3?1:level<=6?2:level<=8?3:4
   let next=changeResources(state,{[rng()<0.5?'equipmentAlloy':'enchantedFibre']:boss?5:1,[dustKey(tier)]:boss?5:1},1)
-  const policy=equipmentDropRules[boss?'boss':'campaign']
+  const policy=dropPolicy??equipmentDropRules[boss?'boss':'campaign']
   if(rng()<policy.chance){
     const family=rng()<policy.namedChance?'named':'starter',pool=equipmentRoster.filter(d=>d.family===family),d=pool[Math.floor(rng()*pool.length)]
     next=addItem(next,d.id,boss?Math.max(1,Math.min(maxEquipmentItemLevel,level)):campaignDropItemLevel(chapter),d.baseRarity,rng)
