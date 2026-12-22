@@ -355,3 +355,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - Comparative run #4: 591 unique records observed, still running without reported errors. Baseline day-seven active median Aether 1874219, equipment 504, repeat victories 2470; ramp results not available. Retain live balance pending complete comparison and real playtests.
 
 - Comparative #4 cancelled after 800 unique baseline records (days 1, 3, 7, 14 complete); all 200 accounts cleared chapter 5 by day 14. Active median Aether 3943721, gear 999, repeat wins 4990. No ramp results. New workflow limited to 200 three-day scenarios (2 variants, 4 profiles, 5 heroes, 5 seeds). Live balance unchanged.
+
+- Simulation #5 completed 200 unique records; CI #122 passed 196 tests/build/lint. Baseline/ramp identical progression and economy aggregates, but trace confirms tutorial enemy Power 18 vs 15.3 and damage 19 vs 16. Difficulty affects combat duration; no live balance changes approved. Retain 200-scenario batches.
