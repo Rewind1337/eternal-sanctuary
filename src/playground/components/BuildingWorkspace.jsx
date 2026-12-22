@@ -821,9 +821,10 @@ function Harbour({ tab }) {
   const isBossStage = stageInfo.boss
   const canPreviewFormation = stageInfo.formationKnown
   if (battleOpen) {
-    return <BattlePreview stage={stageInfo} teamIds={activeTeamIds.map(id => activeTeam.includes(id) ? id : null)} sandbox={battleOpen === "sandbox"} onExit={() => setBattleOpen(false)} onClear={seed => {
+    return <BattlePreview key={`${chapterNumber}:${selectedStage}:${battleOpen}`} canNext={! (battleOpen === 'sandbox') && selectedStage < chapter.stages.length} stage={stageInfo} teamIds={activeTeamIds.map(id => activeTeam.includes(id) ? id : null)} sandbox={battleOpen === "sandbox"} onExit={() => setBattleOpen(false)} onClear={(seed, next = false) => {
       dispatch({ type: 'campaign/clear-stage', payload: {stage:selectedStage,chapter:chapterNumber,teamIds:activeTeam,seed} })
-      setBattleOpen(false)
+      if(next && selectedStage < chapter.stages.length) setSelectedStage(selectedStage + 1)
+      else setBattleOpen(false)
       addToast({ title: 'Stage cleared', description: 'Stage ' + selectedStage + ' was won in prototype combat.' })
     }} />
   }
