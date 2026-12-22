@@ -44,7 +44,7 @@ import { equipmentRoster, equipmentWeaponEffects } from '../../game/data/equipme
 import { demoPlants, plantSpriteIds } from '../data/demoPlants.js'
 import { demoHarbourActivities, campaignChapters, chapterClears, chapterAvailable, chapterStageLimit } from '../data/demoHarbourActivities.js'
 import { demoArchiveEntries } from '../data/demoArchiveEntries.js'
-import { demoAlchemyData } from '../data/demoAlchemyData.js'
+import SelectableProductionPanel from './SelectableProductionPanel.jsx'
 import { demoCompanions } from '../data/demoCompanions.js'
 import { useGame } from '../../game/state/GameContext.js'
 import BattlePreview from './BattlePreview.jsx'
@@ -1010,90 +1010,8 @@ function Archive({ tab }) {
   )
 }
 
-function Alchemy({ tab }) {
-  const addToast = useToast()
-  const { now, readNow } = usePlaygroundClock()
-  const { state: gameState, dispatch } = useGame()
-  const production = gameState.sanctuary.alchemy
-  const productionStartedAt = production?.startedAt
-  const selectedOutputId = production?.outputId ?? 'experience-wisp'
-  const stored = Object.fromEntries(resources.map(item => [item.id, gameState.resources[item.resourceKey] ?? 0]))
-  useEffect(() => {
-    if (!production) dispatch({ type: 'production/alchemy', payload: { outputId: 'experience-wisp', now: readNow() } })
-  }, [production, dispatch, readNow])
-  const [selectedRecipeId, setSelectedRecipeId] = useState(demoAlchemyData.recipes[0].id)
-  const selectedOutput = demoAlchemyData.outputs.find(item => item.id === selectedOutputId) ?? demoAlchemyData.outputs[0]
-  const selectedRecipe = demoAlchemyData.recipes.find(item => item.id === selectedRecipeId) ?? demoAlchemyData.recipes[0]
-  const rateMilliseconds = selectedOutput.rateSeconds * 1000
-  const elapsed = Math.min(43200000, Math.max(0, now - (productionStartedAt ?? now)))
-  const produced = productionStartedAt ? Math.floor(elapsed / rateMilliseconds) : 0
-  const nextUnitProgress = productionStartedAt ? (elapsed % rateMilliseconds) / rateMilliseconds * 100 : 0
-  const nextUnitRemaining = productionStartedAt ? rateMilliseconds - (elapsed % rateMilliseconds) : rateMilliseconds
-
-
-
-  function formatDuration(milliseconds) {
-    const seconds = Math.max(0, Math.ceil(milliseconds / 1000))
-    const minutes = Math.floor(seconds / 60)
-    return minutes ? minutes + 'm ' + String(seconds % 60).padStart(2, '0') + 's' : seconds + 's'
-  }
-
-  function selectOutput(nextId) {
-    if (nextId === selectedOutputId) return
-    dispatch({ type: 'production/alchemy', payload: { outputId: nextId, now: readNow() } })
-  }
-
-  function collectProduction() {
-    if (!produced) return
-    dispatch({ type: 'production/alchemy', payload: { outputId: selectedOutputId, now: readNow(), collect: true } })
-    addToast({ title: 'Production collected', description: produced + ' ' + selectedOutput.name + ' added to your inventory.' })
-  }
-
-  if (tab === 'Conversion') {
-    return (
-      <div className="building-stack">
-        <SectionHeading title="Transmutation recipes" detail="The Laboratory will convert resource materials, not craft potions. Recipe inputs and outputs are still being designed." />
-        <div className="alchemy-recipe-list">{demoAlchemyData.recipes.map(recipe => (
-          <button type="button" className={selectedRecipeId === recipe.id ? 'alchemy-recipe is-selected' : 'alchemy-recipe'} key={recipe.id} onClick={() => setSelectedRecipeId(recipe.id)}>
-            <span className="building-eyebrow">RECIPE FAMILY</span><strong>{recipe.name}</strong><small>{recipe.description}</small><Badge>{recipe.status}</Badge>
-          </button>
-        ))}</div>
-        <Paper tone="soft" className="alchemy-recipe-detail">
-          <span className="building-eyebrow">RECIPE DETAILS</span><h3 className="font-accent">{selectedRecipe.name}</h3>
-          <p>{selectedRecipe.description}</p>
-          <div className="alchemy-recipe-io"><div><small>INPUTS</small><strong>{selectedRecipe.inputs}</strong></div><span>→</span><div><small>OUTPUT</small><strong>{selectedRecipe.output}</strong></div></div>
-          <Button disabled>Recipe not yet defined</Button>
-        </Paper>
-        <p className="building-note">No recipe costs or conversion ratios are invented here. This screen establishes the recipe browsing structure only.</p>
-      </div>
-    )
-  }
-
-  return (
-    <div className="building-stack">
-      <SectionHeading title="Passive production" detail="Choose one unlocked material or resource. Only the selected output accumulates at its own rate." />
-      <div className="alchemy-output-grid">{demoAlchemyData.outputs.map(output => (
-        <button type="button" key={output.id} disabled={!output.unlocked}
-          className={selectedOutputId === output.id ? 'alchemy-output is-selected' : 'alchemy-output'}
-          onClick={() => selectOutput(output.id)}>
-          <span className="alchemy-output__icon"><Sprite name={'resources:'+output.id} size={46} /></span>
-          <strong>{output.name}</strong><small>{output.unlocked ? output.rateLabel : 'Unlock later'}</small>
-          <Badge variant={output.unlocked ? 'neutral' : 'gold'}>{output.unlocked ? 'Available' : 'Locked'}</Badge>
-          <span className="alchemy-output__stored">Stored: {(stored[output.id] ?? 0).toLocaleString()}</span>
-        </button>
-      ))}</div>
-      <Paper tone="raised" className="alchemy-production-panel">
-        <div className="hero-selected-panel__header"><div><span className="building-eyebrow">CURRENT PRODUCTION TARGET</span><h3 className="font-accent">{selectedOutput.name}</h3></div><Badge variant="gold">Active</Badge></div>
-        <p>{selectedOutput.description}</p>
-        <div className="alchemy-production-panel__rate"><span>{selectedOutput.rateLabel}</span><strong>{produced.toLocaleString()} ready to collect</strong></div>
-        <ProgressBar value={nextUnitProgress} max={100} />
-        <small>Next unit in {formatDuration(nextUnitRemaining)}</small>
-        <Button disabled={!produced} onClick={collectProduction}>Collect {produced} {selectedOutput.name}</Button>
-      </Paper>
-      <div className="building-stat-grid">{demoAlchemyData.outputs.filter(output => output.unlocked).map(output => <StatCard key={output.id} label={output.name} value={(stored[output.id] ?? 0).toLocaleString()} icon={<Sprite name={'resources:'+output.id} size={24}/>} />)}</div>
-      <p className="building-note">Production rates shown here are example values for the local prototype. Timers and collection persist with a 12-hour cap. Final rates, unlocks and workforce modifiers remain pending.</p>
-    </div>
-  )
+function Alchemy() {
+  return <SelectableProductionPanel id="alchemical-laboratory"/>
 }
 
 function Spirits({ tab }) {
