@@ -9,7 +9,7 @@ export function gardenSpeed(state){
 }
 export function normalizeGarden(raw,now){
  return {plots:Array.from({length:4},(_,i)=>{
- const p=raw?.plots?.find(p=>p.id===i+1),plant=plantById(p?.plantId)
+ const p=(Array.isArray(raw?.plots)?raw.plots:[]).find(p=>p?.id===i+1),plant=plantById(p?.plantId)
  return {id:i+1,plantId:plant?.id??null,progress:plant&&Number.isFinite(p.progress)?Math.max(0,Math.min(plant.growthSeconds*1000,p.progress)):0,updatedAt:Number.isSafeInteger(p?.updatedAt)?Math.max(0,Math.min(now,p.updatedAt)):now}
  }),stock:Object.fromEntries(demoPlants.map(p=>[p.id,Number.isSafeInteger(raw?.stock?.[p.id])?Math.max(0,raw.stock[p.id]):0])),marketFactors:Object.fromEntries(demoPlants.map(p=>[p.id,Number.isFinite(raw?.marketFactors?.[p.id])?Math.max(.5,Math.min(2,raw.marketFactors[p.id])):1])),marketUpdatedAt:Number.isSafeInteger(raw?.marketUpdatedAt)?Math.max(0,Math.min(now,raw.marketUpdatedAt)):now}
 }
