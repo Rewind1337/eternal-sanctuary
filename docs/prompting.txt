@@ -540,19 +540,19 @@ Numbered checklist: 127 distinct asset design entries:
   and one Boss per Aspect; see enemy-roster.md for draft gameplay kits.
 - 25 hero Ultimate + Defeat sheets (57–81), 15 Elite/Boss Ultimate + Defeat
   sheets (82–96), 21 reaction combat effects (97–117), and 10 Regular enemy
-  Defeat-only sprites (118–127).
+  optional Ultimate + Defeat sheets (118–127).
 All 25 enemy base designs, four crop designs and 21 reaction effects are
 completed; retain their prompts for reference. All 25 hero Ultimate + Defeat
-source sheets (57–81) and all 15 Elite/Boss sheets (82–96) were generated
-on 2026-12-22; cropping and runtime integration remain pending. Regular enemy defeat art is
-approved as a backlog item, not for immediate generation. See the current
+source sheets (57–81), all 15 Elite/Boss sheets (82–96), and all 10 Regular
+optional Ultimate + Defeat sheets (118–127) were generated on 2026-12-22.
+Cropping and runtime integration remain pending. Regular optional Ultimates
+are spare artwork and do not change gameplay rules. See the current
 repository art audit below for the outstanding totals; distinguish generated
 source sheets from integrated runtime exports.
 
-Generate only on explicit request. Do not regenerate the 40 completed hero
-and Elite/Boss Ultimate + Defeat sheets; next are the 10 Regular Defeat
-sprites when requested. Opening building interiors, Campaign map, expedition chart and
-starter gear remain ready. Before generating, check current src/assets and
+Generate only on explicit request. Do not regenerate the 50 completed
+Ultimate + Defeat sheets. Opening building interiors, Campaign map,
+expedition chart and starter gear remain ready. Before generating, check current src/assets and
 saved artwork for duplicates.
 
 Additional resources to define before generating (not counted above):
@@ -569,7 +569,7 @@ Additional resources to define before generating (not counted above):
 - Companion progression materials: reuse existing companion feed initially.
 - Special summon banners and event artwork: one per approved event/banner.
 - Hero and Elite/Boss Ultimate + Defeat poses, reaction effects, and Regular
-  enemy Defeat poses: individual prompts are defined in sections 6–9.
+  enemy optional Ultimate + Defeat poses: individual prompts are defined in sections 6–9.
   Existing attack/recoil poses remain valid runtime fallbacks until integration.
 - The existing five Aspect fragment backgrounds and foreground borders plus
   hero portraits are the approved final fragment presentation; no separate
@@ -911,73 +911,71 @@ Placement: affected target.
 Prompt: Deep crimson angular rupture with bright red center and sharp outward energy shards, stronger than ordinary Bleed; reuse for tick and reapplication burst.
 
 ===================================================================
-9. REGULAR ENEMY DEFEAT — 10 SPRITES (118–127) — DO NOT GENERATE YET
+9. REGULAR ENEMY OPTIONAL ULTIMATE + DEFEAT — 10 SHEETS / 20 SPRITES (118–127) — GENERATED
 ===================================================================
 
-REGULAR ENEMY DEFEAT MASTER STYLESHEET — append to prompts 118–127
-----------------------------------------------------------------
-Create ONE isolated 887 × 887 px RGBA PNG combat keyframe per Regular enemy,
-matching one cell of the established 1774 × 887 px paired combat sheets.
-Use the exact original right-facing side-profile idle and attack/recoil
-sprites as identity, material, scale and anatomy references; do not mirror.
-Regular enemies have no Ultimate, so do not design or include a second
-pose. Match the master artwork style: bold clean dark contours, flat
-cel-shaded colours, one or two hard-edged shadows, simplified readable
-silhouettes and true alpha=0 outside the creature and in natural gaps.
-Retain full silhouette, original appendage counts, grounded baseline,
-safety margins and recognizable identity; the defeated body is naturally
-lower/shorter, not rescaled larger. A grounded creature rests or slumps;
-a floating creature loses its stable orientation and settles lower.
-Keep all artwork opaque within its silhouette; runtime will apply partial
-opacity so units remain visible and potentially revivable. No blood,
-wounds, dismemberment, dissolution, ghosting, detached debris, new limbs,
-floor, contact shadow, scenery, text or baked-in VFX. Append Global
-Negative Prompt with the single-pose enemy layout taking precedence.
-Export using the established crop conventions, with six-pixel transparent
-safety margin, as <enemy_id>_side_defeat.webp.
+REGULAR ENEMY OPTIONAL ULTIMATE + DEFEAT MASTER STYLESHEET — append to prompts 118–127
+-----------------------------------------------------------------------------------
+Use the Ultimate + Defeat Combat Sheet Master Stylesheet and Global Negative
+Prompt, with the following Regular enemy-specific rules. Create ONE 1774 ×
+887 px landscape RGBA PNG per creature, two 887 × 887 cells: future optional
+Ultimate/special attack on the LEFT, Defeat on the RIGHT. The optional special
+attack is spare artwork ONLY: Regular enemies still have one Basic Attack,
+no Ultimate skill or gauge, and no new combat abilities are implied.
+Use exact original right-facing side-profile idle, Basic Attack and recoil
+references; preserve non-humanoid anatomy, appendage count, relative scale,
+original materials and linework. The special attack's peak posture must
+differ substantially from both Basic Attack and recoil. Keep compact Regular
+enemy identity and do not invent extra parts. Both views fully visible with
+transparent center gutter and safety margin; keep defeat body naturally lower
+rather than enlarging it. A grounded creature rests or slumps; a hovering
+creature loses its orientation and settles lower. Match bold contours, flat
+cel shading, hard-edged shadows and real alpha=0 outside silhouettes.
+No wounds, debris, fading, scenery, new appendages, contact shadows, labels
+or baked-in VFX. Runtime applies partial defeat opacity.
+Export six-pixel-padded crops as <enemy_id>_side_defeat.webp and optionally
+<enemy_id>_side_ultimate.webp. The optional pose must remain unused by the
+Regular enemy engine unless a later gameplay decision explicitly enables it.
 
-118. Mossmunch — Defeat
-Prompt: Lower round moss-green carapace to rest; fold all six stubby legs
-naturally under the body, antennae and ochre mandibles slack. Keep leaf plates intact.
+118. Mossmunch — Optional Ultimate + Defeat
+Prompt (future optional Ultimate): Raise the front half of the familiar moss-green beetle body into a dramatically reared strike posture, head lifted and ochre mandibles wide, front pair of the same six legs lifted and reaching up/right while rear legs firmly brace; original overlapping leaf shell plates flare and angle upward slightly at their natural joints. Do not copy the flat horizontal basic bite or tiny recoil. No new leaf plates, appendages, particles, or growth.
+Defeat: Lower round moss-green carapace to rest; fold all six stubby legs naturally under the body, antennae and ochre mandibles slack. Keep leaf plates intact.
 
-119. Thornsnout — Defeat
-Prompt: Rest on folded legs, wedge-shaped boar head lowered, ivory tusks
-visible, thorny back crest intact, compact non-graphic exhausted posture.
+119. Thornsnout — Optional Ultimate + Defeat
+Prompt (future optional Ultimate): An unmistakable heavy charging windup: boar fully rears, both original front hooves raised high off the ground in a compact kick posture, head and original ivory tusks lifted diagonally toward right, thorny bristle crest sweeping back, hind legs planted. Preserve snout and coat precisely; not the basic running lunge or mild recoil.
+Defeat: Rest on folded legs, wedge-shaped boar head lowered, ivory tusks visible, thorny back crest intact, compact non-graphic exhausted posture.
 
-120. Foamclaw — Defeat
-Prompt: Settle low on the original teal shell, walking legs folded, both
-unequal pincers resting limply, eyestalks lowered and intact.
+120. Foamclaw — Optional Ultimate + Defeat
+Prompt (future optional Ultimate): Raise the giant original coral-tipped claw high over the head with pincers opened at maximum spread, second smaller claw also opens in a low guarding angle, original teal shell held high on firmly braced walking legs in a tall powerful threatening pose. Show claw mechanics and retain original unequal claws, eyestalks and legs; distinctly different from forward pinch.
+Defeat: Settle low on the original teal shell, walking legs folded, both unequal pincers resting limply, eyestalks lowered and intact.
 
-121. Riptide Skimmer — Defeat
-Prompt: Lower gliding manta-like body into a soft resting tilt, original
-wing fins relaxed downward and ribbon tail curved close. No new anatomy.
+121. Riptide Skimmer — Optional Ultimate + Defeat
+Prompt (future optional Ultimate): A dramatic banking dive preparation: the original manta-like creature pitches diagonally down/right with its two existing broad wing fins raised and fully fanned upward like an open sail, tail curves into a tight upward loop behind, recognizable flat blue body and original wave markings. Distinct from ordinary shallow gliding dart and curved recoil; all appendages intact, no extra fins or water effects.
+Defeat: Lower gliding manta-like body into a soft resting tilt, original wing fins relaxed downward and ribbon tail curved close. No new anatomy.
 
-122. Rivet Skitter — Defeat
-Prompt: Deactivate the triangular riveted chassis, three spring-loaded feet
-folded low beneath it, copper coils intact and amber viewing lens dimmed.
+122. Rivet Skitter — Optional Ultimate + Defeat
+Prompt (future optional Ultimate): Fully compress the three original spring-loaded legs in a tense vault launch posture: chassis sharply tilted upward toward right, forward original leg lifted high and cocked, other two original feet braced low and spread, brass lens facing upper right, visible spring compression and angular joints. A strong triangular jumping silhouette, not the normal low lunge; no new parts.
+Defeat: Deactivate the triangular riveted chassis, three spring-loaded feet folded low beneath it, copper coils intact and amber viewing lens dimmed.
 
-123. Gyro Sentry — Defeat
-Prompt: Settle the floating core in a low tilted inactive orientation,
-original two brass rings aligned loosely around it, stabilizers intact and
-central amber lens dimmed; do not detach any parts.
+123. Gyro Sentry — Optional Ultimate + Defeat
+Prompt (future optional Ultimate): Unmistakable open gyroscopic charge configuration: turn the original two interlocking brass rings to extreme perpendicular angles so the original faceted iron core and bright amber lens are exposed in a widely opened, asymmetric three-dimensional-looking circular silhouette with natural transparent gaps; stabilizer plates remain attached. Right-facing orientation, no added ring or emitters, no beam; distinctive versus merely rotating a few degrees in Basic Attack.
+Defeat: Settle the floating core in a low tilted inactive orientation, original two brass rings aligned loosely around it, stabilizers intact and central amber lens dimmed; do not detach any parts.
 
-124. Gloam Creep — Defeat
-Prompt: Settle the elongated black-violet shell low over folded hooked legs,
-head and violet slit lowered, all six original legs and chitin segments intact.
+124. Gloam Creep — Optional Ultimate + Defeat
+Prompt (future optional Ultimate): Raise the front of the black-violet creature sharply, front two original hooked legs lifted up and spread toward right in a broad scything rake prep while the remaining original legs brace low beneath the chitin shell. Head raised and original violet slit visible, spikes and shell unchanged. Not just a taller recoil curl; exaggerate the actual hooked-limb reach and distinct posture.
+Defeat: Settle the elongated black-violet shell low over folded hooked legs, head and violet slit lowered, all six original legs and chitin segments intact.
 
-125. Null Shard — Defeat
-Prompt: Lower the hovering three-plate obsidian cluster into an inactive
-slanted arrangement, intact transparent fissure and gaps, central violet
-glimmer dimmed without disintegration or falling debris.
+125. Null Shard — Optional Ultimate + Defeat
+Prompt (future optional Ultimate): Reshape the original three floating dark obsidian plates into a tall open triangular crown: two existing portions held apart vertically left/right, third original plate angled diagonally above the empty central fissure, original purple glimmer clearly centered in the enlarged transparent negative space. Right-facing attack charge arrangement rather than the ordinary horizontal three-shard spread. Keep exact three discrete pieces and faceted material, no new shards, aura or beam.
+Defeat: Lower the hovering three-plate obsidian cluster into an inactive slanted arrangement, intact transparent fissure and gaps, central violet glimmer dimmed without disintegration or falling debris.
 
-126. Suncap Snail — Defeat
-Prompt: Settle ivory foot flat and relaxed, retract the head and sensory
-stalks slightly toward the intact gold sunburst spiral shell, amber core dimmed.
+126. Suncap Snail — Optional Ultimate + Defeat
+Prompt (future optional Ultimate): Lift and arch the original ivory snail foot into a dramatically extended upright coil-like stance, head and two sensory stalks held high to upper-right, the same intact golden spiral shell tilted slightly forward over the curve, original amber core visibly bright as local shell coloration only. Show an unusual height and arched posture distinct from flat gliding normal attack and retracted recoil; no added limbs, rays, floating plates or background.
+Defeat: Settle ivory foot flat and relaxed, retract the head and sensory stalks slightly toward the intact gold sunburst spiral shell, amber core dimmed.
 
-127. Gleamwing — Defeat
-Prompt: Rest in a low collapsed birdlike posture, wings folded close and
-lowered, beak bowed and forked tail intact. Preserve every original
-ivory-and-gold crystal feather plate and avoid broken or detached parts.
+127. Gleamwing — Optional Ultimate + Defeat
+Prompt (future optional Ultimate): A dramatic diving-strike windup: original ivory-and-gold crystal bird points beak diagonally down/right, wings extend high into a tall steep angular V over the body, feather plates splayed, forked tail fans upward behind as a counterbalance. Strong diagonal forward dive silhouette clearly unlike its horizontal gliding attack and upward recoil pose. Retain the same two wings, tail and crystal plates, no emitted projectiles.
+Defeat: Rest in a low collapsed birdlike posture, wings folded close and lowered, beak bowed and forked tail intact. Preserve every original ivory-and-gold crystal feather plate and avoid broken or detached parts.
 
 ===================================================================
 10. OPTIONAL ADDITIONAL POSES — NOT APPROVED FOR GENERATION
@@ -1034,7 +1032,10 @@ off-centre crop boundaries; Rootcoil and Elder Wildwood have narrow gaps.
 Abyssfang's semi-transparent lure glow reaches the right canvas edge;
 Zenith Oculus has very low-alpha background color residue. Check alpha,
 sprite scale and anchoring during export. Preserve the full source sheets
-for visual QA.
+for visual QA. All 10 Regular enemy optional Ultimate + Defeat sheets
+are generated at 1774 × 887 RGBA and have a clear central split at alpha > 16.
+Required Defeat exports and optional unused Ultimate exports remain pending.
+Gleamwing has minor low-alpha edge residue to check during export.
 
 ACTIVITY ENVIRONMENT MASTER STYLESHEET — append to prompts 01–08
 Create one opaque 16:9 landscape illustration matching the existing Eternal
@@ -1046,13 +1047,15 @@ For towers preserve identical architectural composition across all five Aspects.
 
 Master prompt routing: 01–08 Activity Environment; 09–18 Building Interior;
 19–27 Equipment; 57–96 Ultimate + Defeat Combat Sheet; 118–127 Regular
-Enemy Defeat. Append Global Negative Prompt to each.
+Enemy Optional Ultimate + Defeat. Append Global Negative Prompt to each.
 Existing assets are reused for prototype Boss challenges, quests, reward chests,
 fragment overlays and production. No additional mandatory art is identified.
 Optional victory poses, expanded gear and new modes remain deferred.
 
-Revised generation audit (2026-12-22): 37 source designs remain to generate
-(10 Regular enemy Defeat sprites, 18 backgrounds, 9 equipment designs),
-yielding 37 final assets. The 40 generated hero and Elite/Boss sheets contain
-80 poses pending cropping and integration; 117 total final asset exports
-remain absent from the repository at this audit. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until their dedicated defeat art is generated and integrated.
+Revised generation audit (2026-12-22): 27 source designs remain to generate
+(18 backgrounds, 9 equipment designs), yielding 27 final assets. All 50
+paired combat sheets are generated, totaling 100 poses: 90 required poses
+(50 hero, 30 Elite/Boss, 10 Regular Defeat) and 10 optional Regular Ultimate
+poses. Cropping and integration remain pending. 117 required final asset
+exports remain absent from the repository at this audit; optional Regular
+Ultimate exports are extra and are not gameplay requirements. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until their generated dedicated defeat art is cropped and integrated.
