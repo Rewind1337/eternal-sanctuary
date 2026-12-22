@@ -1,4 +1,3 @@
-import { applyExperience } from '../src/game/data/progression.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { createInitialGameState } from '../src/game/state/initialGameState.js'
@@ -24,7 +23,7 @@ test('campaign records owned participation only on first clear while repeat rewa
   assert.deepEqual(normalizeGameState(next).campaign.heroUsage,{tessa:1})
   const repeat=gameReducer(next,action)
   assert.deepEqual(repeat.campaign.heroUsage,next.campaign.heroUsage)
-  assert.deepEqual(repeat.account,next.account)
+  assert.deepEqual(repeat.account,{...next.account,experience:next.account.experience+2})
   assert.equal(repeat.resources.buildingSupplies,next.resources.buildingSupplies)
   assert.equal(repeat.resources.summonToken,next.resources.summonToken)
   assert.equal(repeat.resources.aether-next.resources.aether,138)
