@@ -2111,7 +2111,7 @@ export const roadmapSections = [
       },
       {
         "id": "quest-real-tracking",
-        "label": "Connect real objectives, reset periods and final reward grants",
+        "label": "Real objectives and reset periods; progression-aware replacements and period snapshots implemented; CI and browser QA pending",
         "done": false
       },
       {
@@ -2146,7 +2146,7 @@ export const roadmapSections = [
       },
       {
         "id": "quality-checks-20261222",
-        "label": "Automated quality workflow: tests and build passed on follow-up; final lint and browser QA pending",
+        "label": "Automated quality workflow: previous tests, build and lint passed; new quest checks pending",
         "status": "partial",
         "done": false
       },
