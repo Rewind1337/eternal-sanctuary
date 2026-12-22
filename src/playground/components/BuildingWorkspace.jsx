@@ -24,7 +24,7 @@ import {
   Gem,
   PawPrint,
   BookOpen,
-  Lightbulb,
+
   Sprout,
   ShoppingBag,
   Compass,
@@ -670,11 +670,11 @@ function Conservatory({ tab }) {
 function Harbour({ tab, tutorialActive=false }) {
   const addToast = useToast()
   const { now, readNow } = usePlaygroundClock()
-  const [selectedStage, setSelectedStage] = useState(1)
+  const [requestedStage, setSelectedStage] = useState(1)
   const [selectedWave, setSelectedWave] = useState(0)
   const { state: gameState, dispatch } = useGame()
   const [chapterNumber,setChapterNumber]=useState(1)
-  useEffect(()=>{if(tutorialActive)setSelectedStage(gameState.campaign.clearedStages.includes(1)?2:1)},[tutorialActive,gameState.campaign.clearedStages])
+  const selectedStage=tutorialActive?(gameState.campaign.clearedStages.includes(1)?2:1):requestedStage
   const chapter=campaignChapters[chapterNumber-1]
   const maxUnlockedStage=chapterStageLimit(gameState.campaign,chapterNumber)
   const clearedStages=chapterClears(gameState.campaign,chapterNumber)
@@ -901,7 +901,6 @@ function Lighthouse() {
   return <div className="building-stack"><Paper tone="soft"><Sprite name="resources:expedition-energy" size={48}/><h3>Expedition Energy</h3><strong>{state.resources.expeditionEnergy} / {state.resources.expeditionEnergyCap}</strong><p>Regenerates 1 Energy every {(energyInterval(state)/60000).toFixed(1)} minutes. Assign workers to improve the regeneration rate.</p></Paper></div>
 }
 
-function BadgeLike({label}) { return <span className="building-badge">{label}</span> }
 
 function archiveArtwork(category, entry) {
   if (!entry.discovered) return 'interface_rewards:lock'
