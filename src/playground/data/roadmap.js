@@ -287,16 +287,19 @@ export const roadmapSections = [
       {
         "id": "workplace-preference-bonus",
         "label": "Apply ideal-workplace productivity modifier from each hero's current working-roster data",
+        "status": "partial",
         "done": false
       },
       {
         "id": "workplace-production-rates",
         "label": "Implement actual output rates for resource-producing buildings",
+        "status": "partial",
         "done": false
       },
       {
         "id": "workplace-offline-time",
         "label": "Persist elapsed production time, accumulation caps and output storage",
+        "status": "partial",
         "done": false
       },
       {
@@ -307,6 +310,7 @@ export const roadmapSections = [
       {
         "id": "sanctuary-output-collection",
         "label": "Connect collected building output to the shared inventory and resource state",
+        "status": "partial",
         "done": false
       }
     ]
