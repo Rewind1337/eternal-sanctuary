@@ -14,7 +14,7 @@ export const buildingWorkspaceDefinitions = [
     roleTitle: 'Ritual Attendant',
     description: 'Maintains the summoning hall and prepares its rituals.',
     productionLabel: 'Summoning Scrolls',
-    productionDescription: 'The Hall handles banners, summons and duplicate conversion. A separate passive resource output has not been decided.',
+    productionDescription: 'Produces one regular Summoning Scroll per 24 hours per normally staffed workspace, before productivity modifiers.',
     outputType: 'service',
   },
   {
@@ -23,7 +23,7 @@ export const buildingWorkspaceDefinitions = [
     roleTitle: 'Expedition Quartermaster',
     description: 'Prepares supplies and coordinates journeys beyond the coast.',
     productionLabel: 'Expedition dispatch',
-    productionDescription: 'Coordinates expedition teams and dispatch. Expedition Energy capacity and regeneration belong to the Lighthouse.',
+    productionDescription: 'Coordinates expedition teams and improves bonus reward probability. Expedition Energy capacity and regeneration belong to the Lighthouse.',
     outputType: 'service',
   },
   {
@@ -50,7 +50,7 @@ export const buildingWorkspaceDefinitions = [
     roleTitle: 'Research Scribe',
     description: 'Catalogues discoveries and preserves the sanctuary’s knowledge.',
     productionLabel: 'Selected skill manual',
-    productionDescription: 'The Archive contributes Experience Wisps. Its catalogue remains primarily an information and collection interface.',
+    productionDescription: 'Produces a selected Power, Magic or Focus skill manual; higher volumes unlock with building levels.',
     outputType: 'passive-resource',
   },
   {
@@ -59,7 +59,7 @@ export const buildingWorkspaceDefinitions = [
     roleTitle: 'Seed Cultivator',
     description: 'Tends the garden plots and prepares botanical harvests.',
     productionLabel: 'Harvestable plant stock',
-    productionDescription: 'Output comes from the selected crops and timed garden plots. The Conservatory does not generate a generic passive resource.',
+    productionDescription: 'Output comes from the selected crops and timed garden plots. Each effective workspace adds 20% growth speed.',
     outputType: 'harvest',
   },
   {
@@ -77,7 +77,7 @@ export const buildingWorkspaceDefinitions = [
     roleTitle: 'Reagent Finder',
     description: 'Sources and prepares materials for alchemical work.',
     productionLabel: 'Selected resource or material',
-    productionDescription: 'The Laboratory accumulates one player-selected unlocked output at a material-specific rate. Current prototype rates are fixed; workforce modifiers remain pending.',
+    productionDescription: 'The Laboratory accumulates one player-selected unlocked output at a material-specific rate. Workforce, building and account productivity modify the base rate.',
     outputType: 'selected-resource',
   },
   {
@@ -86,7 +86,7 @@ export const buildingWorkspaceDefinitions = [
     roleTitle: 'Lantern Keeper',
     description: 'Maintains the shrine and prepares its remembrance rituals.',
     productionLabel: 'Selected hero fragments',
-    productionDescription: 'Sigils come from the player’s manual Hero Shard conversion. The Shrine’s separate passive output is undecided.',
+    productionDescription: 'Sigils come from the player’s manual Hero Shard conversion. Targeted hero fragment production has a shared daily ceiling of 100 fragments.',
     outputType: 'manual-exchange',
   },
 ]
