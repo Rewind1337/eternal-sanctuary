@@ -543,15 +543,15 @@ Numbered checklist: 127 distinct asset design entries:
   Defeat-only sprites (118–127).
 All 25 enemy base designs, four crop designs and 21 reaction effects are
 completed; retain their prompts for reference. All 25 hero Ultimate + Defeat
-source sheets (57–81) were generated on 2026-12-22; cropping and runtime
-integration remain pending. Regular enemy defeat art is
+source sheets (57–81) and all 15 Elite/Boss sheets (82–96) were generated
+on 2026-12-22; cropping and runtime integration remain pending. Regular enemy defeat art is
 approved as a backlog item, not for immediate generation. See the current
 repository art audit below for the outstanding totals; distinguish generated
 source sheets from integrated runtime exports.
 
-Generate only on explicit request. Do not regenerate the 25 completed hero
-Ultimate + Defeat sheets; next are the 15 Elite/Boss sheets and 10 Regular
-Defeat sprites when requested. Opening building interiors, Campaign map, expedition chart and
+Generate only on explicit request. Do not regenerate the 40 completed hero
+and Elite/Boss Ultimate + Defeat sheets; next are the 10 Regular Defeat
+sprites when requested. Opening building interiors, Campaign map, expedition chart and
 starter gear remain ready. Before generating, check current src/assets and
 saved artwork for duplicates.
 
@@ -606,6 +606,9 @@ reference. Preserve right-facing lateral camera, original body scale,
 anatomy, costume, equipment, handedness, appendages, bold outlines,
 flat cel-shaded colours and hard-edged shadows. Never mirror the reference.
 Ultimate: distinctive peak action, protective/restorative where appropriate.
+It must be unmistakable even without VFX: compare actual Basic Attack and
+recoil references, change body geometry, gesture and silhouette rather than
+merely intensifying the normal attack. Preserve existing identity and gear.
 Defeat: inactive, collapsed, exhausted or deactivated, non-graphic and
 potentially revivable; retain recognizable identity and equipment. Do not
 draw fading, translucency, dissolution, blood or dismemberment. Runtime
@@ -719,73 +722,79 @@ Prompt: Lift original staff in reference hand high on diagonal, extend free arm 
 Defeat: Kneel with staff lowered, shoulders relaxed.
 
 ===================================================================
-7. ELITE AND BOSS ULTIMATE + DEFEAT — 15 SHEETS / 30 SPRITES (82–96)
+7. ELITE AND BOSS ULTIMATE + DEFEAT — 15 SHEETS / 30 SPRITES (82–96) — GENERATED
 ===================================================================
 
 Append Ultimate + Defeat Combat Sheet Master Stylesheet and Global Negative Prompt to each.
-Use exact enemy idle and attack sprites; preserve non-humanoid anatomy,
-original scale, silhouette and materials. No new humanoid hands, weapons,
+Use exact enemy idle, attack and recoil sprites as identity and comparison
+references; preserve non-humanoid anatomy, original scale and materials.
+Ultimate pose must have a unique, immediately readable silhouette and
+mechanically distinct posture/configuration from the Basic Attack AND
+recoil references. Prefer an unmistakable peak/windup (rearing, tightly
+coiling, dramatically raising or spreading existing limbs, or opening
+existing mechanical/crystal structures); a slightly stronger Basic Attack
+is not sufficient. No new anatomy, equipment or baked-in VFX. No new humanoid hands, weapons,
 armor or appendages. Regular enemies have no Ultimate; Boss passives do
 not require separate poses.
 
 82. Briar Maw — Pitcher Devour
-Prompt: Lean giant pitcher forward with thorn-lined opening spread wide, walking roots braced and leaves drawn inward; no prey.
+Prompt: Completely unlike its horizontal ordinary bite, the pitcher rises into a tall upright bloom, jaws opening almost vertically towards the upper-right in a tremendous gaping crown; its whole root mass splays into a powerful spread stance, rear hanging pitchers and leaves swept back. The lower roots anchor firmly. Exaggerate the open jaw silhouette, not the size of the creature; no prey.
 Defeat: Pitcher droops sideways, walking roots folded beneath body.
 
 83. Rootcoil — Coiling Sweep
-Prompt: Compress original vine body into low coil, head and forward section sweeping right, tail counterbalancing in broad curve.
+Prompt: Unlike the normal long horizontal lunge or simple recoil S-curve, compress the entire vine-serpent into a dramatically tall tight looping spiral: tail curls closely at the bottom, middle arches in a large vertical loop, head and top neck swing strongly to the upper-right over that coil, as if uncoiling a sweeping strike. One continuous readable body, all leaf fins intact.
 Defeat: Vine body rests in loose low coil, head lowered.
 
 84. The Elder Wildwood — The Forest Reclaims
-Prompt: Raise antlered head and front root legs slightly in monumental forward surge, remaining legs braced beneath original canopy.
+Prompt: Monumental telegraph for a rootquake: raise BOTH front root legs high off the ground in a clearly rearing posture, remaining legs firmly planted and supporting the heavy tree-covered body; arch head and antlers upward, crest lifted, entire leafy canopy tilting visibly back before the slam. Do not copy the near-horizontal ordinary headbutt.
 Defeat: Root legs fold beneath canopy, antlered head lowered.
 
 85. Reefbreaker — Reef Shatter
-Prompt: Lower armored shell and thrust beaked head and front flippers forward in heavy crashing posture, rear flippers supporting body.
+Prompt: Distinct heavy shell-slam windup: lift the huge front shell edge high in a dramatic upward diagonal, head craned up/right and front flippers drawn high and spread outward, rear flippers bracing under the weight; visually convey the instant before crashing the entire reef-armored shell down. Keep coral formations and shell plates intact.
 Defeat: Shell rests low, flippers relaxed, beak lowered.
 
 86. Abyssfang — Abyssal Current
-Prompt: Pronounced S-curve with original eel body, head angled sharply forward, lure and fins aligned in rapid strike, entire tail visible.
+Prompt: Instead of the shallow horizontal dart or ordinary recoil S, create a tight, near-complete vertical loop of the original eel body like a coiled tidal cyclone, body wrapping around a large transparent central hole, head at upper right snapping diagonally down-right through the loop opening, tail visibly distinct and finned. No disconnected duplicate tail.
 Defeat: Eel body lies in loose curve, fins relaxed, lure lowered.
 
 87. The Tidevault Kraken — Tidevault Deluge
-Prompt: Lift and fan original eight tentacles into broad forward-reaching surge, mantle tilted right; preserve shell crown.
+Prompt: Huge majestic deluge charge: hold the mantle taller and tilt it upper-right, fan all eight original squid/octopus tentacles high into a dramatic spreading arcing crown with several curled upward over the head and the rest planted low/outward to brace the surge. Show the pale suction-cup undersides, no new appendages. Much more vertically expanded than the normal horizontal sweep.
 Defeat: Mantle rests low with eight relaxed tentacles spread compactly.
 
 88. Piston Ram — Pressure Crash
-Prompt: Compress hydraulic legs and lower wedge-shaped front plate into powerful forward impact stance, rear pads braced.
+Prompt: Pressure Crash: unmistakable high-pressure pile-driver pose, front wedge pointed sharply down and planted near the ground, entire rear chassis and rear pair of piston legs elevated as hydraulic power compresses the front suspension; rear legs brace on pads farther left, pipes angled diagonally. Use existing articulated joints only; no new parts, no repeated normal low charge.
 Defeat: Hydraulic legs collapse into resting position, front plate lowered.
 
 89. Crucible Strider — Crucible Vent
-Prompt: Spread and brace all four original legs, tilt furnace body forward so existing exhaust flanges face target; no smoke.
+Prompt: Maximum venting before the blast: all four original angular legs fully splayed into a low wide and symmetrical brace, central crucible body held high between them, its original top flanges opened slightly outward as far as mechanically plausible, golden existing furnace slots brilliantly lit as surface colours only. Whole furnace cants toward target. No smoke, emission or new exhaust.
 Defeat: Four legs fold into inactive crouch, furnace body lowered.
 
 90. The Iron Foundry — Pressure Vent
-Prompt: Angle original pressure chamber and exhaust structures into release posture, chassis low and treads planted; no new turrets.
+Prompt: Ultimate pressure release: tank treads are solidly planted and chassis remains broad, but the original central pressure chamber is exposed by its existing upper collar lifting and its existing vent shutters opening outward. Show the bright furnace-orange chamber and extended pressure mechanism, no emitted fire/steam, weapon or invented turret. Clearly identifiable open-versus-closed body configuration unlike basic chassis motion.
 Defeat: Chassis settles low on treads, pressure structures inactive.
 
 91. Veilweaver — Scythe Tangle
-Prompt: Raise original forward scythe-shaped legs in compact strike-ready arrangement, remaining limbs supporting body; preserve limb count.
+Prompt: Lift and open the two large original front scythe-shaped legs high in a dramatic arch, widely separated with tips curling toward the upper-right like two poised scythes. Remaining original limbs braced underneath; torso raised in a tense lifted attack preparation. Keep total appendage count and carapace recognizable; don't replicate normal single horizontal reaching leg.
 Defeat: Original scythe legs fold beneath lowered body.
 
 92. The Hushbell — Hushwave
-Prompt: Tilt hollow bell forward and spread original tendrils outward from open rim, retain hovering posture and empty interior.
+Prompt: Tilt the bell strongly toward the right while flaring the original solid shadow tendrils outward into a dramatic broad radial fan around the open rim, pointing up/right and down/right as a hollow mouth about to sound. The bell's existing folds and violet eye remain intact; no emitted rings or added holes. Distinct from ordinary streaming horizontal tendrils.
 Defeat: Bell tilts low with limp tendrils, intact empty interior.
 
 93. The Unbound Gate — Aperture Collapse
-Prompt: Angle existing arch plates inward around suspended pupil, tendrils drawn into braced hover; retain transparent aperture.
+Prompt: Compress the existing segmented arch into a tightly angled near-circular closing aperture: original upper stone segments fold inward at their natural joints around the suspended pupil, transparent aperture noticeably narrower and pupil centered; original tendrils anchor wide and brace low. Dramatic tilt upper-right unlike ordinary open arch. Do not merge or detach pieces, don't fill aperture with an effect.
 Defeat: Arch plates settle into inactive low arrangement, pupil lowered, aperture intact.
 
 94. Prism Stag — Prismatic Cleave
-Prompt: Lower original crystal antlers into powerful lateral sweeping lunge, front legs braced, rear legs extended.
+Prompt: Prismatic Cleave: a dramatic deeply bowed sweeping stance, both front feet planted far forward and spread, long neck tucked down so the original branching gold antlers sweep laterally low near the ground pointing to the right, rear hind legs extended tall and body diagonally pitched down. Unlike normal running lunge or upright rearing hurt sprite, this is a powerful low scything slash.
 Defeat: Stag rests on folded legs, crystal antlers lowered.
 
 95. Heliolith — Heliostat Renewal
-Prompt: Open original floating ivory plates outward around upright golden prism in calm restorative posture; no offensive beam.
+Prompt: Distinct restorative transformation: the existing ivory side plates unfold widely away from the single upright golden prism like large petals spreading around its exposed bright amber core; the original short angular facets move outward with them, suspended in a symmetrical open structure with intentional transparent gaps. No new plate, beam, aura or body. Keep upright gold prism and recognizable original geometry, not simple rotation.
 Defeat: Ivory plates fold inward around lowered prism, inactive hover.
 
 96. The Zenith Oculus — Crown of Daybreak
-Prompt: Fan all six original crystalline wings into commanding forward-reaching crown, core oriented right; preserve apertures and wing count.
+Prompt: Crown of Daybreak: fan the six original feathered wings into a spectacular vertical circular crown, upper pair raised almost straight up, middle pair extended laterally backward, lower pair spread diagonally down; the golden eye corona oriented right, entire wing assembly opened to its fullest in a radial crown formation rather than swept backward as in the basic pose. No additional wings or emitted rays, not a humanoid.
 Defeat: Six crystalline wings fold downward around lowered core, apertures intact.
 
 ===================================================================
@@ -1018,7 +1027,14 @@ Outstanding repository art: 77 design entries (01–18, 19–27, 57–96,
 The 25 hero Ultimate + Defeat source sheets are generated (2026-12-22),
 all 1774 × 887 RGBA PNGs. Cropping and runtime asset integration are pending.
 Moss, Sable and Rook require non-centred or silhouette-aware cuts; Serin has
-tight canvas margins. Preserve the full source sheets for visual QA.
+tight canvas margins. All 15 Elite/Boss Ultimate + Defeat source sheets
+are also generated (2026-12-22), matching 1774 × 887 RGBA. Rootcoil, Elder
+Wildwood, Tidevault Kraken, Piston Ram, Crucible Strider and Veilweaver need
+off-centre crop boundaries; Rootcoil and Elder Wildwood have narrow gaps.
+Abyssfang's semi-transparent lure glow reaches the right canvas edge;
+Zenith Oculus has very low-alpha background color residue. Check alpha,
+sprite scale and anchoring during export. Preserve the full source sheets
+for visual QA.
 
 ACTIVITY ENVIRONMENT MASTER STYLESHEET — append to prompts 01–08
 Create one opaque 16:9 landscape illustration matching the existing Eternal
@@ -1035,8 +1051,8 @@ Existing assets are reused for prototype Boss challenges, quests, reward chests,
 fragment overlays and production. No additional mandatory art is identified.
 Optional victory poses, expanded gear and new modes remain deferred.
 
-Revised generation audit (2026-12-22): 52 source designs remain to generate
-(15 paired Elite/Boss sheets, 10 Regular enemy Defeat sprites, 18 backgrounds,
-9 equipment designs), yielding 67 final assets. The 25 generated hero sheets
-contain 50 poses pending cropping and integration; 117 total final asset
-exports remain absent from the repository at this audit. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until their dedicated defeat art is generated and integrated.
+Revised generation audit (2026-12-22): 37 source designs remain to generate
+(10 Regular enemy Defeat sprites, 18 backgrounds, 9 equipment designs),
+yielding 37 final assets. The 40 generated hero and Elite/Boss sheets contain
+80 poses pending cropping and integration; 117 total final asset exports
+remain absent from the repository at this audit. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until their dedicated defeat art is generated and integrated.
