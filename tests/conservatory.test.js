@@ -1,0 +1,21 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createInitialGameState} from '../src/game/state/initialGameState.js'
+import {accrueGarden,gardenSpeed,reduceGarden} from '../src/game/data/conservatory.js'
+import {serializeGameSave,parseGameSave} from '../src/game/state/saveService.js'
+test('garden growth uses effective workspace productivity and survives save',()=>{
+ let s=createInitialGameState(0)
+ const speed=gardenSpeed(s)
+ s=reduceGarden(s,{type:'garden/plant',payload:{plotId:1,plantId:'moonleaf'}},0)
+ assert.equal(accrueGarden(s,10000).plots[0].progress,10000*speed)
+ const settled=accrueGarden(s,10000)
+ s={...s,garden:settled}
+ assert.equal(parseGameSave(serializeGameSave(s)).garden.plots[0].progress,settled.plots[0].progress)
+ assert.equal(reduceGarden(s,{type:'garden/harvest',payload:{plotId:1}},10000),s)
+ const harvested=reduceGarden(s,{type:'garden/harvest',payload:{plotId:1}},60000)
+ assert.equal(harvested.garden.stock.moonleaf,2)
+ assert.equal(reduceGarden(harvested,{type:'garden/harvest',payload:{plotId:1}},60000),harvested)
+ const sold=reduceGarden(harvested,{type:'garden/sell',payload:{plantId:'moonleaf',amount:2}},60000)
+ assert.equal(sold.resources.aether,harvested.resources.aether+72)
+ assert.equal(sold.garden.stock.moonleaf,0)
+})
