@@ -41,7 +41,7 @@ function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0
 }
 
-function reduceGameState(state, action) {
+function reduceGameState(state, action, simulationPolicy) {
   if (!actionFeatureAllowed(state,action)) return state
   if (action.type?.startsWith('equipment/') || action.type==='playground/grant-equipment') return reduceEquipment(state,action)
   if (typeof action.type === 'string' && action.type.startsWith('playground/')) return playgroundReducer(state, action)
@@ -399,7 +399,7 @@ function reduceGameState(state, action) {
       if (elapsedMinutes < 15) return state
 
       const minutes=Math.min(720,elapsedMinutes)
-      const reward = Math.round(minutes * economy.idleAetherPerMinute * 1.25**(idle.chapter-1) * rewardBonus(state.account.level))
+      const reward = Math.round(minutes * economy.idleAetherPerMinute * (simulationPolicy?.idleAetherMultiplier??1) * 1.25**(idle.chapter-1) * rewardBonus(state.account.level))
       if (!Number.isSafeInteger(reward) || reward <= 0) return state
 
       return {
@@ -433,7 +433,7 @@ function reduceGameState(state, action) {
       const usage = { ...state.campaign.heroUsage }
       const team = Array.isArray(action.payload?.teamIds) ? action.payload.teamIds : []
       if(first) for (const id of new Set(team.filter(id => state.heroes.ownedHeroIds.includes(id)))) usage[id] = (usage[id] ?? 0) + 1
-      const reward=campaignBaseReward(chapter,stage), multiplier=first?1:0.25, bonus=rewardBonus(state.account.level)
+      const reward=campaignBaseReward(chapter,stage), multiplier=first?1:(simulationPolicy?.repeatRewardMultiplier??0.25), bonus=rewardBonus(state.account.level)
       const materialKey=resources.find(item=>item.id===aspectMaterialId(campaignChapters[chapter-1].aspect,1)).resourceKey
       return grantEquipmentRewards({
         ...state,
@@ -447,7 +447,7 @@ function reduceGameState(state, action) {
           heroUsage: usage,
           maxUnlockedStage: chapter===1?Math.max(state.campaign.maxUnlockedStage, Math.min(10, stage + 1)):state.campaign.maxUnlockedStage,
         },
-      },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31,'campaign',stage,chapter)
+      },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31,'campaign',stage,chapter,simulationPolicy?{chance:first?simulationPolicy.firstDropChance:simulationPolicy.repeatDropChance,namedChance:simulationPolicy.namedChance}:undefined)
     }
 
     default:
@@ -455,13 +455,13 @@ function reduceGameState(state, action) {
   }
 }
 
-function gameReducer(state, action) {
+function gameReducer(state, action, simulationPolicy) {
  const now=getTimestamp(state.playground.clockOffsetMs)
  const replacing=['game/replace','game/reset','playground/load-scenario'].includes(action.type)
  if(action.type==='energy/tick')return regenerateEnergy(state,now)
  const original=state
  if(action.type==='expedition/dispatch')state=regenerateEnergy(state,now)
- let next=action.type.startsWith('garden/')?reduceGarden(state,action,now):reduceGameState(state,action)
+ let next=action.type.startsWith('garden/')?reduceGarden(state,action,now):reduceGameState(state,action,simulationPolicy)
  if(next===state)return original
  if(action.type==='playground/advance-time')next=regenerateEnergy(next,getTimestamp(next.playground.clockOffsetMs))
  if(!replacing&&state.resources.expeditionEnergy>=state.resources.expeditionEnergyCap&&next.resources.expeditionEnergy<next.resources.expeditionEnergyCap)next={...next,energyUpdatedAt:now}
