@@ -1,0 +1,25 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {createInitialGameState} from '../src/game/state/initialGameState.js'
+import {reduceSelectable,productionOptions} from '../src/game/data/selectableProduction.js'
+const hour=3600000
+test('archive preserves separate fractional balances when switching',()=>{
+ let s=createInitialGameState(0)
+ s=reduceSelectable(s,'grand-archive',0,'powerSkillManualVol1')
+ s=reduceSelectable(s,'grand-archive',hour/2,'magicSkillManualVol1')
+ assert.equal(s.selectableProduction['grand-archive'].bank.powerSkillManualVol1,.5)
+ s=reduceSelectable(s,'grand-archive',hour,'powerSkillManualVol1')
+ assert.equal(s.selectableProduction['grand-archive'].bank.magicSkillManualVol1,.5)
+ assert.equal(reduceSelectable(s,'grand-archive',hour,'powerSkillManualVol4'),s)
+})
+test('shrine collection ceiling is shared across targets',()=>{
+ let s=createInitialGameState(0)
+ const options=productionOptions(s,'shrine'),id=options[0].id
+ s=reduceSelectable(s,'shrine',0,id)
+ s.selectableProduction.shrine.bank[id]=150
+ s=reduceSelectable(s,'shrine',0,null,true)
+ assert.equal(s.selectableProduction.shrine.claimed,100)
+ assert.equal(s.selectableProduction.shrine.bank[id],50)
+ const next=reduceSelectable(s,'shrine',0,null,true)
+ assert.equal(next.heroes.fragments[id],s.heroes.fragments[id])
+})
