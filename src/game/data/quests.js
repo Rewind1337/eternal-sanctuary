@@ -1,4 +1,4 @@
-import {grantAccountXp,accountActivityXp} from './prototypeEconomy.js'
+
 
 const definitions = [
  ['wins','Win campaign stages',3,20],['summons','Summon heroes',1,10],
@@ -8,8 +8,8 @@ const definitions = [
  ['buildings','Upgrade sanctuary buildings',0,1],['bosses','Win boss challenges',0,3],
 ]
 const standard=[1,5,10,20,30,40,50,75,100]
-const milestones={summons:[1,10,20,30,40,50,75,100],wins:[2,5,10,20,30,40,50,75,100,125,150,175,200]}
-const increment=key=>key==='wins'?25:100
+const milestones={summons:[1,10,20,30,40,50,75,100],wins:[2,5,10,20,30,40,50],idleMinutes:[15,60,120,240,480,720,1080,1440,2160,2880,4320],breakthroughs:[1,2,3,4,6,8,10,12,14],upgrades:[1,2,3,4,6,8,10,12,14],buildings:[1,2,3,4,6,8,10,12,14],bosses:[1,2,3,4,5,10,15,20,25,30,35,40,45,50,60]}
+const increment=key=>({wins:10,summons:100,idleMinutes:1440,breakthroughs:2,upgrades:2,buildings:2,bosses:10}[key]??25)
 export function achievementGoal(key,tier){
  const list=milestones[key]??standard
  return list[tier]??(list.at(-1)+(tier-list.length+1)*increment(key))
@@ -35,7 +35,9 @@ export function questRows(state,group,now){
  const q=normalizeQuests(state.quests,state)
  const p=current(q,group,now)
  const rows=definitions.map(([key,title,d,w])=>{
- const achievement=group==='achievements',tier=q.tiers[key]??0
+ const achievement=group==='achievements'
+ if(achievement){key=({training:'heroLevels',idle:'idleMinutes',equipment:'equipmentLevels'}[key]??key);title=({heroLevels:'Level up heroes',idleMinutes:'Collect idle time (minutes)',equipmentLevels:'Level up equipment'}[key]??title)}
+ const tier=q.tiers[key]??0
  const goal=achievement?achievementGoal(key,tier):group==='daily'?d:w
  return {id:group+':'+key,key,title,goal,progress:achievement?q.lifetime[key]??0:p.counts[key]??0,claimed:!achievement&&p.claimed.includes(key),tier,amount:100,resource:'starseal'}
  }).filter(row=>row.goal>0)
@@ -57,8 +59,11 @@ export function recordQuestProgress(before,after,action,now){
  if(['hero/purchase-upgrade','hero/preview-upgrade'].includes(type))add('upgrades')
  if(['sanctuary/upgrade-building','sanctuary/upgrade-forge'].includes(type))add('buildings')
  if(type==='boss/clear')add('bosses')
- if(!Object.keys(events).length)return after
+ if(!Object.keys(events).length&&type!=='campaign/clear-stage')return after
  for(const [k,n] of Object.entries(events))q.lifetime[k]=(q.lifetime[k]??0)+n
+ const sumLevels=s=>Object.values(s.heroes.levels).reduce((a,b)=>a+b,0)
+ const extra={heroLevels:Math.max(0,sumLevels(after)-sumLevels(before)-(after.heroes.ownedHeroIds.length-before.heroes.ownedHeroIds.length)),idleMinutes:type==='campaign/collect-idle'?Math.min(720,Math.floor((after.campaign.idle.lastCollectedAt-before.campaign.idle.lastCollectedAt)/60000)):0,equipmentLevels:type==='equipment/level-up'?after.equipment.instances.reduce((n,i)=>n+Math.max(0,i.itemLevel-(before.equipment.instances.find(j=>j.id===i.id)?.itemLevel??i.itemLevel)),0):0}
+ for(const [k,n] of Object.entries(extra))q.lifetime[k]=(q.lifetime[k]??0)+n
  for(const group of ['daily','weekly']){
  const p=current(q,group,now)
  for(const [k,n] of Object.entries(events))p.counts[k]=(p.counts[k]??0)+n
@@ -66,14 +71,24 @@ export function recordQuestProgress(before,after,action,now){
  }
  return {...after,quests:q}
 }
+export function completionRewards(state,group,now){
+ if(!['daily','weekly'].includes(group))return []
+ const rows=questRows(state,group,now), done=rows.filter(r=>r.progress>=r.goal).length
+ const p=current(normalizeQuests(state.quests,state),group,now)
+ const weekly=group==='weekly'
+ return [['aether',weekly?2500:500],['experienceWisp',weekly?25:5],['experienceTome',weekly?5:1],['summonToken',weekly?3:1],['starseal',weekly?500:100]].map(([resource,amount],i)=>({id:group+':reward-'+(i+1),resource,amount,percent:(i+1)*20,ready:done*5>=rows.length*(i+1),claimed:p.claimed.includes('reward-'+(i+1))}))
+}
 export function claimQuest(state,id,now){
  if(typeof id!=='string')return state
- const group=id.split(':')[0]
- if(!['daily','weekly','achievements'].includes(group))return state
+ const group=id.split(':')[0],q=normalizeQuests(state.quests,state)
+ if(group==='achievements'){
  const row=questRows(state,group,now).find(r=>r.id===id)
- if(!row||row.claimed||row.progress<row.goal)return state
- const q=normalizeQuests(state.quests,state)
- if(group==='achievements')q.tiers[row.key]=row.tier+1
- else {const p=current(q,group,now);p.claimed.push(row.key);q[group]=p}
- return {...state,quests:q,resources:{...state.resources,starseal:(state.resources.starseal??0)+row.amount},account:group==='achievements'?state.account:grantAccountXp(state.account,group==='daily'?accountActivityXp.dailyQuest:accountActivityXp.weeklyQuest)}
+ if(!row||row.progress<row.goal)return state
+ q.tiers[row.key]=row.tier+1
+ return {...state,quests:q,resources:{...state.resources,starseal:(state.resources.starseal??0)+100}}
+ }
+ const reward=completionRewards(state,group,now).find(r=>r.id===id)
+ if(!reward||!reward.ready||reward.claimed)return state
+ const p=current(q,group,now);p.claimed.push(id.split(':')[1]);q[group]=p
+ return {...state,quests:q,resources:{...state.resources,[reward.resource]:(state.resources[reward.resource]??0)+reward.amount}}
 }
