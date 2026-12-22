@@ -1,3 +1,7 @@
+import { passiveOutputs, passiveRate, accruedPassive } from '../../game/data/passiveProduction.js'
+import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
+import { getResource } from '../../data/resources.js'
+import ItemSlot from '../../components/ItemSlot.jsx'
 import Button from '../../components/Button.jsx'
 import AvatarOrb from './AvatarOrb.jsx'
 import Paper from '../../components/Paper.jsx'
@@ -96,6 +100,9 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
 
 function WorkspaceAssignmentPanel({ building, compact = false }) {
   const { state, dispatch } = useGame()
+  const {now}=usePlaygroundClock()
+  const output=passiveOutputs[building.id]
+  const pending=output?Math.floor(accruedPassive(state,building.id,now).pending):0
   const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
   const definition = workspaceDefinitionFor(building.id)
   const workspaceCards = (buildingState?.workspaces ?? []).map(workspace => ({ workspace, definition }))
@@ -118,6 +125,7 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
       )}
 
       
+      {output&&<Paper tone="soft"><strong>Stored production</strong><p>{passiveRate(state,building.id).toLocaleString(undefined,{maximumFractionDigits:2})} / hour · 12-hour storage</p><ItemSlot view="compact" item={{...getResource(output.resource),amount:pending}}/><Button disabled={!pending} onClick={()=>dispatch({type:'production/collect-passive',payload:building.id})}>Collect</Button></Paper>}
       <div className="workspace-assignment__slots">
         {workspaceCards.map(({ workspace, definition }, index) => (
           <WorkspaceSlotCard
