@@ -13,15 +13,20 @@ export function productionOptions(state,id){
 export function normalizeSelectable(raw,now){
  return Object.fromEntries(selectableBuildings.map(id=>{
  const p=raw?.[id]??{}
- return [id,{selected:typeof p.selected==='string'?p.selected:null,lastUpdatedAt:Number.isSafeInteger(p.lastUpdatedAt)&&p.lastUpdatedAt>=0?Math.min(now,p.lastUpdatedAt):now,bank:Object.fromEntries(Object.entries(p.bank??{}).filter(([k,v])=>typeof k==='string'&&Number.isFinite(v)&&v>=0&&v<=1e9)),day:typeof p.day==='string'?p.day:null,claimed:Number.isSafeInteger(p.claimed)&&p.claimed>=0?Math.min(100,p.claimed):0}]
+ return [id,{selected:typeof p.selected==='string'?p.selected:null,lastUpdatedAt:Number.isSafeInteger(p.lastUpdatedAt)&&p.lastUpdatedAt>=0?Math.min(now,p.lastUpdatedAt):now,bank:Object.fromEntries(Object.entries(p.bank??{}).filter(([k,v])=>typeof k==='string'&&Number.isFinite(v)&&v>=0&&v<=1e9)),day:typeof p.day==='string'?p.day:null,generated:Number.isFinite(p.generated)&&p.generated>=0?Math.min(100,p.generated):0,claimed:Number.isSafeInteger(p.claimed)&&p.claimed>=0?Math.min(100,p.claimed):0}]
  }))
 }
 export function accrueSelectable(state,id,now){
  const p=normalizeSelectable(state.selectableProduction,now)[id], options=productionOptions(state,id), o=options.find(o=>o.id===p.selected)
+ const day=new Date(now).toISOString().slice(0,10)
+ if(p.day!==day){p.day=day;p.claimed=0;p.generated=0}
  const bank=Object.fromEntries(Object.entries(p.bank).filter(([k])=>options.some(o=>o.id===k)))
  if(o&&buildingAccess(state,id).unlocked){
  const rate=o.rate*workforceMultiplier(state,id,names[id]),prior=bank[o.id]??0
- bank[o.id]=Math.min(Math.max(prior,12*rate+prior%1),prior+Math.min(12,Math.max(0,(now-p.lastUpdatedAt)/3600000))*rate)
+ const elapsed=Math.min(12,Math.max(0,(now-p.lastUpdatedAt)/3600000))
+ const gain=Math.max(0,Math.min(Math.max(prior,12*rate+prior%1)-prior,elapsed*rate,id==='shrine'?100-p.generated:Infinity))
+ bank[o.id]=prior+gain
+ if(id==='shrine')p.generated+=gain
  }
  return {...p,selected:o?.id??null,bank,lastUpdatedAt:now}
 }
