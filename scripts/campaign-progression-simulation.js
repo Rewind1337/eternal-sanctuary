@@ -35,14 +35,8 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
   if(seed===1&&traces.length<2)traces.push({chapter:c.number,stage,status:battle.status,duration,logs:[...battle.completedLogs,battle.battle.log]})
   return battle
  }
- const dispatch=(type,payload)=>{
-  const before=state
-  const repeat=type==='campaign/clear-stage'&&(state.campaign.clearedByChapter?.[payload.chapter]??(payload.chapter===1?state.campaign.clearedStages:[])).includes(payload.stage)
-  state=gameReducer(state,{type,payload})
-  if(!experimental||state===before)return
-  if(type==='campaign/collect-idle')state={...state,resources:{...state.resources,aether:state.resources.aether+Math.round((state.resources.aether-before.resources.aether)*0.25)}}
-  if(repeat){const resources={...state.resources};for(const key of ['aether','experienceWisp','faintVerdantShard','faintTidalShard','faintMachineShard','faintHollowShard','faintRadiantShard'])resources[key]-=Math.floor(Math.max(0,resources[key]-before.resources[key])*0.2);state={...state,resources};if(state.equipment.instances.length>before.equipment.instances.length&&((payload.seed>>>8)&1)===0)state={...state,equipment:{...state.equipment,instances:state.equipment.instances.filter(i=>before.equipment.instances.some(old=>old.id===i.id))}}}
- }
+ const policy=experimental?{repeatRewardMultiplier:0.20,firstDropChance:0.20,repeatDropChance:0.10,namedChance:0.10,idleAetherMultiplier:1.25}:undefined
+ const dispatch=(type,payload)=>{state=gameReducer(state,{type,payload},policy)}
  function summon(){
   while(state.resources.summonToken>0){
    const n=state.gacha.totalSummons+1
