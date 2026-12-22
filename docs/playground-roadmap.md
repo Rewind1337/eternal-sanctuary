@@ -351,3 +351,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - Simulation comparison: baseline and chapter ramp variants, repeat farming charged against attempt budgets, post-chapter-5 farming, combat clock totals, resource-specific breakthrough shortages and representative traces added; comparative CI pending. No live balance changes.
 
 - CI #117 verified 196/196 tests, build and lint passed. Comparative run #4 still in progress (391/2000 records observed); baseline day-one median stages 50/50/20/5, active median Aether 243904 and 75 equipment. No experimental results verified; no live balance changes.
+
+- Comparative run #4: 591 unique records observed, still running without reported errors. Baseline day-seven active median Aether 1874219, equipment 504, repeat victories 2470; ramp results not available. Retain live balance pending complete comparison and real playtests.
