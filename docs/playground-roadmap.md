@@ -339,3 +339,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - Conservatory persistent plots, stock, hourly market and atomic resource sales implemented; workforce growth +20% per effective workspace, settling progress before rate changes. Current-save validation retained; obsolete profile migration removed. CI and broader legacy cleanup pending.
 
 - CI #84: 191 tests passed, build and lint passed. Removed obsolete expedition aliases, Laboratory reducer and save field; updated current expedition test IDs and crop descriptions. Added midnight and settled crop growth tests. Follow-up CI pending; full repository compatibility and economy audit not complete.
+
+- Quality checks run #84 passed. Current expedition identifiers and selectable Laboratory reducer replace obsolete compatibility paths. Current-version saves remain validated. Production collection rejects unsafe balances and backwards timestamps; visible Laboratory persistence/delivery tasks marked complete. Economy QA remains ongoing.
