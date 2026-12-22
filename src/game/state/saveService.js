@@ -262,7 +262,7 @@ export function normalizeGameState(savedState) {
       readMessageIds: cleanStringIds(mailbox.readMessageIds, initial.mailbox.readMessageIds),
       claimedMessageIds: cleanStringIds(mailbox.claimedMessageIds, initial.mailbox.claimedMessageIds),
     },
-    quests: normalizeQuests(quests,savedState),
+    quests: normalizeQuests(quests,{...savedState,campaign:{...campaign,clearedStages}}),
   }
 }
 
