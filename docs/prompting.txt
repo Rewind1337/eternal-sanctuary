@@ -5,8 +5,8 @@ PURPOSE
 -------
 
 This is the outstanding and historical visual-asset checklist for Eternal Sanctuary.
-The numbered checklist covers environments, existing Playground equipment,
-new Ultimate poses and reaction VFX, and completed crop and enemy designs
+The numbered checklist covers environments, the canonical 36-item equipment roster,
+Ultimate poses and reaction VFX, and completed crop and enemy designs
 retained for reference.
 Enemy art is planned independently of combat-stat and encounter design.
 This document is a backlog, not an instruction to start generation immediately.
@@ -23,6 +23,7 @@ Completed generation work (not part of the remaining checklist):
 - Hero-fragment layer sheet: five Aspect backgrounds and five matching
   foreground borders, replacing the former 25 individual fragment prompts.
 - The Aspect-advantage diagram in both requested sizes.
+- All 36 canonical equipment sprites (128–163), exported as three 4x4 atlases and individual 256x256 transparent WebP files; repository import pending.
 
 Generated art may still need cropping, export or integration into src/assets;
 that is implementation work, not a reason to regenerate the art.
@@ -264,16 +265,21 @@ A calm contemplative atmosphere, clear negative space for fragment conversion
 and exchange UI, no worshippers, readable text or interface graphics."
 
 ===================================================================
-2. EQUIPMENT — STARTER SPRITES
+2. EQUIPMENT — CANONICAL 36 SPRITES (COMPLETED; REFERENCE ONLY)
 ===================================================================
 
-Four slots are planned: Weapon, Armour, Accessory and Relic. The current
-Playground already defines nine named sample pieces in
-src/playground/data/demoEquipment.js, used by Forge / Armory, Hero Hall and
-Grand Archive. Entries 19–27 below are their actual existing concepts, not
-a new equipment system or final item-stat catalogue. Final rarities,
-main/secondary stat rolls, set bonuses, upgrade rules and crafting remain
-subject to design. Do not generate a full tier-by-tier catalogue yet.
+The canonical four-slot equipment roster is docs/item-roster.md: 36 item
+definitions, 12 per Primary Attribute; 18 weapons have one unique passive
+each. The nine old Playground sample concepts (historical IDs 19–27) are
+retired and not required for generation. Keep their old IDs reserved to
+avoid renumbering crop, creature, environment and combat pose references.
+
+All 36 canonical item sprites were generated and exported on 2026-12-22.
+The saved package eternal-sanctuary-equipment-sprites.zip contains three
+1024x1024 PNG atlases (Power, Magic, Focus), all 36 256x256 RGBA lossless
+WebP sprites, and an ID-to-cell manifest. Intended runtime location:
+src/assets/equipment/<id>.webp. Import and asset-catalogue wiring remain
+pending; do not generate these again.
 
 EQUIPMENT MASTER STYLESHEET — append to equipment prompts
 -------------------------------------------------------
@@ -287,56 +293,160 @@ cast shadow. No labels, numbers, rarity borders, item slot backgrounds,
 watermarks or UI; game data supplies rarity and stats. Use the existing
 resource sprites as rendering and scale references. True RGBA transparency.
 Produce one square final sprite per item (256x256 px export, retain a larger
-source when possible). Prefer one large 3x3 atlas containing entries 19–27
-in order, one item per equally sized cell, substantial transparent gutters,
-no grid lines or overlaps. If batching compromises consistency or detail,
-generate individual isolated images instead. Include the Global Negative
-Prompt. Reuse the same artwork in inventory, equipment slots, item details
-and Archive; no additional detail drawing is required for these starter items.
+source when possible). Use one square 4x4 atlas per attribute, 1024x1024
+final export, equally sized 256x256 cells, one item per cell in the listed
+row-major order. First three rows occupied, fourth row entirely transparent.
+Substantial transparent gutters; no grid lines or overlaps. Orient long
+weapons diagonally lower-left to upper-right; paired daggers share one cell;
+garments are complete unworn three-quarter/front views; compact accessories
+and relics are enlarged for readability. Same archetype variants need
+distinct material, palette and silhouette. A required attribute is not an
+Aspect and does not impose an Aspect palette. If batching compromises
+consistency, generate isolated sprites instead. Include the Global Negative
+Prompt. Reuse the same artwork in inventory, equipment slots, item details,
+rewards and Archive; do not create rarity/level/enhancement variants.
 
-19. Dawnthread Blade (Weapon)
-Prompt: A light elegant single-edged blade, slender pale steel, simple gold
-hilt and fine sun-catching golden threads woven around the grip.
+Unique weapon effects are gameplay metadata in item-roster.md. Effect names
+below are mapping references, not visual instructions: no baked auras, damage
+numbers, text, proc effects or status overlays on the item. Existing primary
+status icons, reaction art, combat effect sprites and generic modifier icons
+are reused during combat. No additional proc VFX generation is required for
+the first implementation.
 
-20. Tideglass Spear (Weapon)
-Prompt: A well-balanced coastal spear with translucent aqua-blue glass-like
-spearhead on a weathered timber shaft and restrained marine metal fittings.
+POWER — 4x4 atlas, 12 items in row-major order
+-------------------------------------------------------
 
-21. Copperbound Tool (Weapon)
-Prompt: A practical compact workshop tool repurposed for precise strikes,
-with a solid copper/brass mechanical head, simple steel contact surface
-and dark wrapped handle.
+128. Ironwake (Weapon / Greatsword; ironwake)
+Prompt: Broad dark-steel greatsword, straight grooved blade, bronze crossguard, worn brown wrapped grip.
+Gameplay reference only: Rending Edge. See item-roster.md.
 
-22. Warden Mantle (Armour)
-Prompt: A layered protective shoulder mantle and short cape, sturdy warm
-neutral fabric, subtle reinforced leather and muted gold clasps, presented
-as a complete wearable garment without a body.
+129. Mountaincleaver (Weapon / Greatsword; mountaincleaver)
+Prompt: Oversized angular greatsword with a broad slate-stone-like spine and bright steel cutting edges, squared rugged profile.
+Gameplay reference only: Stonebreak. See item-roster.md.
 
-23. Harbourguard Coat (Armour)
-Prompt: A weatherproof coastal crew coat, thick deep teal cloth, practical
-brown leather cuffs and toggles, reinforced seams and recognizable shape,
-presented as a complete garment without a body.
+130. Bastionbreaker (Weapon / Warhammer; bastionbreaker)
+Prompt: Rectangular steel warhammer, reinforced brass corners, rear spike, narrow iron-banded shaft.
+Gameplay reference only: Disrupting Blow. See item-roster.md.
 
-24. Glasswing Charm (Accessory)
-Prompt: A delicate wing-shaped translucent glass charm, pale aqua and
-lavender reflections, fine silver or brass rim, small original clasp.
+131. Earthshaker (Weapon / Warhammer; earthshaker)
+Prompt: Huge cylindrical grey stone hammer head with thick bronze rings and chunky brown wrapped shaft.
+Gameplay reference only: Earthen Guard. See item-roster.md.
 
-25. Tidepool Pendant (Accessory)
-Prompt: A polished blue-green tidepool stone pendant, smooth rounded form,
-subtle wave-like coloration, simple metal setting and short cord.
+132. Bloodthorn (Weapon / Battleaxe; bloodthorn)
+Prompt: Single curved dark steel axe with thorn-shaped blade edge and crimson leather wrapping.
+Gameplay reference only: Bloodletting. See item-roster.md.
 
-26. Quiet Ember (Relic)
-Prompt: A small magical ember with a compact golden-orange core resting
-inside a dark charcoal-like mineral shell, crisp warm highlights, no broad
-glow or open flame effects extending beyond its silhouette.
+133. Ironfang (Weapon / Battleaxe; ironfang)
+Prompt: Double-headed axe with two fang-shaped silver crescent blades, riveted dark wooden handle.
+Gameplay reference only: Ravenous Edge. See item-roster.md.
 
-27. Old Root Token (Relic)
-Prompt: A palm-sized carved heartwood token, rich warm wood grain suggested
-by a few bold shapes, simple root spiral motif and restrained moss-green
-accent, no readable text.
+134. Warden's Carapace (Armour / Plate Armour; wardens-carapace)
+Prompt: Heavy polished steel breastplate, broad layered shoulders, warm bronze trims, complete torso armour without wearer.
 
-Additional gear concepts (including a dedicated magical weapon) should
-only be added when needed for the real equipment catalogue or testing.
+135. Ironroot Bulwark (Armour / Plate Armour; ironroot-bulwark)
+Prompt: Rugged overlapping dark iron plate armour, leather underlayer, root-like embossed grooves and blocky shape, no wearer.
+
+136. Titan's Signet (Accessory / Signet; titans-signet)
+Prompt: Chunky bronze-gold ring around a large inset deep red gem, broad band.
+
+137. Vanguard's Crest (Accessory / Signet; vanguards-crest)
+Prompt: Square shield-shaped polished steel signet emblem on golden band, distinct from red gemstone ring.
+
+138. Oathstone (Relic / Totem; oathstone)
+Prompt: Miniature upright carved standing stone held by black metal bands, abstract incised geometric motifs, no writing.
+
+139. Heart of the Colossus (Relic / Totem; heart-of-the-colossus)
+Prompt: Faceted heart-shaped russet mineral held by angular dark iron framework.
+
+MAGIC — 4x4 atlas, 12 items in row-major order
+-------------------------------------------------------
+
+140. Astral Conduit (Weapon / Staff; astral-conduit)
+Prompt: Long slender silver staff crowned by a blue-violet crystal embraced by curved silver prongs.
+Gameplay reference only: Astral Mark. See item-roster.md.
+
+141. Starweaver (Weapon / Staff; starweaver)
+Prompt: Dark blue staff with a large circular gold celestial crown and a star-shaped pale gem suspended inside.
+Gameplay reference only: Starlit Charge. See item-roster.md.
+
+142. Codex of Echoes (Weapon / Grimoire; codex-of-echoes)
+Prompt: Hefty warm leather-bound grimoire with bronze corners, central turquoise gem and engraved concentric circle motif.
+Gameplay reference only: Resonant Curse. See item-roster.md.
+
+143. Tome of the Unseen (Weapon / Grimoire; tome-of-the-unseen)
+Prompt: Closed deep-purple cloth-bound book with silver clasp, pale pages, embossed eye motif, no readable letters.
+Gameplay reference only: Unbinding. See item-roster.md.
+
+144. Soulglass (Weapon / Catalyst; soulglass)
+Prompt: Round translucent teal orb cradled by two intersecting narrow silver rings.
+Gameplay reference only: Soul Mending. See item-roster.md.
+
+145. Aether Prism (Weapon / Catalyst; aether-prism)
+Prompt: Tall multifaceted pale-violet crystal within an angular open golden frame, pointed and geometric.
+Gameplay reference only: Prismatic Purge. See item-roster.md.
+
+146. Veilwoven Mantle (Armour / Enchanted Robes; veilwoven-mantle)
+Prompt: Fitted layered indigo robes with angular reinforced shoulders, silver embroidery and high collar, no wearer.
+
+147. Moonthread Vestment (Armour / Enchanted Robes; moonthread-vestment)
+Prompt: Flowing ivory and midnight-blue cloth robe with sweeping crescent motifs and draped sleeves, no wearer.
+
+148. Aetherheart (Accessory / Amulet; aetherheart)
+Prompt: Heart-shaped blue-pink crystal in a silver setting with short silver chain.
+
+149. Astral Pendant (Accessory / Amulet; astral-pendant)
+Prompt: Sharp star-shaped gold frame containing a sapphire jewel and short dark cord.
+
+150. Seal of Resonance (Relic / Arcane Seal; seal-of-resonance)
+Prompt: Circular bronze arcane disc with concentric engraved rings around bright teal centre; solid disc.
+
+151. Everlight Sigil (Relic / Arcane Seal; everlight-sigil)
+Prompt: Open interlocking golden metal loops surrounding a luminous amber gemstone, compact sculpted emblem with negative space, no halo.
+
+FOCUS — 4x4 atlas, 12 items in row-major order
+-------------------------------------------------------
+
+152. Windpiercer (Weapon / Bow; windpiercer)
+Prompt: Slender recurved polished wood bow with silver tips, dark green grip and fine bowstring.
+Gameplay reference only: Pinning Shot. See item-roster.md.
+
+153. Horizon's Reach (Weapon / Bow; horizons-reach)
+Prompt: Tall angular composite longbow with reinforced dark limbs, bronze fittings, tan wrapped grip and bowstring.
+Gameplay reference only: Interrupted Momentum. See item-roster.md.
+
+154. Twin Whispers (Weapon / Daggers; twin-whispers)
+Prompt: One crossed pair of slim curved polished silver daggers with blue-green grips, both in the same sprite.
+Gameplay reference only: Twin Tempo. See item-roster.md.
+
+155. Silent Fangs (Weapon / Daggers; silent-fangs)
+Prompt: One pair of dark sharply pointed daggers with hooked guards and crimson-black wraps, splayed in compact V.
+Gameplay reference only: Disorienting Cut. See item-roster.md.
+
+156. Dawnneedle (Weapon / Spear; dawnneedle)
+Prompt: Long slender spear with narrow leaf-shaped bright silver head, golden collar and light wood shaft.
+Gameplay reference only: Dawnward. See item-roster.md.
+
+157. Stormpoint (Weapon / Spear; stormpoint)
+Prompt: Angular long spear with forked angular dark blue-steel elongated head and segmented gray shaft.
+Gameplay reference only: Conductive Strike. See item-roster.md.
+
+158. Wayfarer's Vest (Armour / Light Armour; wayfarers-vest)
+Prompt: Brown leather sleeveless travel vest with broad shoulder straps, buckles and reinforced seams, complete garment without wearer.
+
+159. Windwoven Guard (Armour / Light Armour; windwoven-guard)
+Prompt: Light torso armour of flexible layered blue-gray metal scales and shoulder guards, no wearer.
+
+160. Silverthread (Accessory / Bracelet; silverthread)
+Prompt: Round braided silver bracelet with several tiny blue-green gems, bright delicate profile.
+
+161. Swiftbind (Accessory / Bracelet; swiftbind)
+Prompt: Narrow dark leather bracelet with articulated bronze wing-shaped metal ornaments, different silhouette from braided bangle.
+
+162. Pathfinder's Eye (Relic / Talisman; pathfinders-eye)
+Prompt: Open almond-eye-shaped compact antique bronze talisman framing a green gemstone, engraved abstract detailing.
+
+163. Wanderer's Compass (Relic / Talisman; wanderers-compass)
+Prompt: Round ornate brass compass with prominent suspended blue needle and dark reinforced circular casing, no letters or numbers.
 
 ===================================================================
 3. RESOURCE AND ITEM SPRITES — STARTER CROPS AND DEFERRED MATERIALS
@@ -537,10 +647,12 @@ Prompt:
 5. ADDITIONAL RESOURCE NEEDS AND GENERATION ORDER
 ===================================================================
 
-Numbered checklist: 127 distinct asset design entries:
+Numbered checklist: 163 historical ID positions, including nine retired
+prototype items (154 active asset design entries):
 - 18 environment backgrounds (01–18): all ten building interiors plus eight
   activity/world backgrounds, including five separate Aspect towers.
-- 9 starter equipment sprites (19–27): existing Playground item concepts.
+- 9 retired prototype equipment IDs (19–27): no generation required.
+- 36 canonical equipment sprites (128–163): completed and exported, import pending.
 - 4 crop concepts (28–31): the existing Conservatory crops, now represented
   by the completed 16-sprite growth-stage atlas; do not generate again.
 - 25 non-hero enemy sheets (32–56): two Regular enemies, two Elites,
@@ -558,8 +670,8 @@ repository art audit below for the outstanding totals; distinguish generated
 source sheets from integrated runtime exports.
 
 Generate only on explicit request. Do not regenerate the 50 completed
-Ultimate + Defeat sheets. Opening building interiors, Campaign map,
-expedition chart and starter gear remain ready. Before generating, check current src/assets and
+Ultimate + Defeat sheets, 18 exported environment backgrounds or 36 exported
+canonical equipment sprites. Before generating, check current src/assets and
 saved artwork for duplicates.
 
 Additional resources to define before generating (not counted above):
@@ -571,8 +683,10 @@ Additional resources to define before generating (not counted above):
   new items.
 - Enemy and boss gameplay: define Chapter rosters, encounter placement and
   combat kits separately. Do not infer fixed mechanics from visual tiers.
-- Expanded equipment: define final loot catalogue and gear mechanics before
-  expanding beyond entries 19–27.
+- Equipment: the 36-item catalogue is defined, including unique weapon passives.
+  Import the existing sprites before expanding the catalogue. Equipment Alloy
+  and Enchanted Fibre are provisional crafting-material names; confirm their
+  final visual identities before generating any material artwork.
 - Companion progression materials: reuse existing companion feed initially.
 - Special summon banners and event artwork: one per approved event/banner.
 - Hero and Elite/Boss Ultimate + Defeat poses, reaction effects, and Regular
@@ -1011,7 +1125,7 @@ Keep generated artwork separate from game data. Use stable asset IDs such as:
 - background.battle.verdant
 - background.tower.radiant
 - background.building.hero-hall
-- equipment.dawnthread-blade
+- equipment:ironwake
 - crop.moonleaf
 
 Hero-specific fragments use the same three-layer composition for each hero:
@@ -1027,8 +1141,10 @@ resources, equipment or other subjects that benefit from unique illustration.
 ===================================================================
 CURRENT REPOSITORY ART AUDIT — 2026-12-21
 ===================================================================
-Outstanding repository art: 77 design entries (01–18, 19–27, 57–96,
-118–127). All 21 reaction effects 97–117 are present; do not regenerate.
+Historical repository art audit (before the canonical gear roster):
+01–18, 57–96 and 118–127 required exports/integration. Entries 19–27 were
+prototype gear and are retired. All 21 reaction effects 97–117 are present;
+do not regenerate. See updated generation audit below.
 The 25 hero Ultimate + Defeat source sheets are generated (2026-12-22),
 all 1774 × 887 RGBA PNGs. Cropping and runtime asset integration are pending.
 Moss, Sable and Rook require non-centred or silhouette-aware cuts; Serin has
@@ -1053,18 +1169,21 @@ labels or watermarks. Apply the Global Negative Prompt environment exception.
 For towers preserve identical architectural composition across all five Aspects.
 
 Master prompt routing: 01–08 Activity Environment; 09–18 Building Interior;
-19–27 Equipment; 57–96 Ultimate + Defeat Combat Sheet; 118–127 Regular
+128–163 Equipment; 57–96 Ultimate + Defeat Combat Sheet; 118–127 Regular
 Enemy Optional Ultimate + Defeat. Append Global Negative Prompt to each.
 Existing assets are reused for prototype Boss challenges, quests, reward chests,
 fragment overlays and production. No additional mandatory art is identified.
-Optional victory poses, expanded gear and new modes remain deferred.
+Optional victory poses, further gear beyond the 36-item roster and new modes remain deferred.
 
-Revised generation audit (2026-12-22): All 18 environment backgrounds
-(01–18) have been generated and exported as 1024x512 opaque PNGs. Only 9
-starter equipment source designs (19–27) remain to generate, yielding 9
-final assets. The 18 background exports are not yet imported into the repo. All 50
-paired combat sheets are generated, totaling 100 poses: 90 required poses
-(50 hero, 30 Elite/Boss, 10 Regular Defeat) and 10 optional Regular Ultimate
-poses. Cropping and integration remain pending. 117 required final asset
-exports remain absent from the repository at this audit; optional Regular
-Ultimate exports are extra and are not gameplay requirements. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until their generated dedicated defeat art is cropped and integrated.
+Revised generation audit (2026-12-22): all 18 environment backgrounds
+(01–18) have been generated and exported as 1024x512 backgrounds. The 36
+canonical equipment sprites (128–163) have also been generated and exported
+in three 1024x1024 atlases and individual 256x256 WebP files. The expected
+repository environment and equipment directories are not present at this
+check. All 50 paired combat sheets are generated, totaling 100 poses:
+90 required (50 hero, 30 Elite/Boss, 10 Regular Defeat) and 10 optional
+Regular Ultimate poses. The prior pose audit still lists cropping and
+integration as pending; verify current paths before importing. If that
+pose audit is unchanged, 144 required final exports/imports remain (18
+backgrounds, 36 gear sprites, 90 poses); optional Regular Ultimate exports
+are extra, and retired gear entries are not requirements. Defeated units remain visible at partial opacity; no baked transparency inside the silhouette. Regular enemies reuse recoil until their generated dedicated defeat art is cropped and integrated.

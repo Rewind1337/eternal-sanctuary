@@ -187,3 +187,15 @@ Upgrade unlocks now occur individually every 20 levels through 160 on all three 
 ## Prototype regression pass
 
 Dedicated Bestiary now records canonical enemy IDs on actual wave entry, persists discoveries and excludes sandbox fights. Tutorial waits for summon reveal dismissal and restricts building tabs. Updated initial pity and Laboratory state and obsolete XP/Scroll test expectations. Added progression and Bestiary regression tests; execution and browser verification remain outstanding.
+
+## Equipment catalogue and unique weapon effects — 2026-12-22
+
+- [x] Define 36 canonical equipment items, primary-attribute eligibility, four slots, rarity/stat/upgrade model and six sets in [item-roster.md](item-roster.md); numerical balance is provisional.
+- [x] Generate and export all 36 256x256 transparent gear sprites in three 4x4 atlases and individual WebP files; revise [prompting.txt](prompting.txt) and retire the nine prototype prompts.
+- [x] Specify one unique automatic effect for each of the 18 weapons; define trigger, hit-count limits, targeting, status/reaction integration and first-pass values in the item roster and [game design](game-design.md).
+- [ ] Import the exported equipment assets and register the canonical definitions; replace the demo equipment catalogue in existing Forge, Hero Hall, Inventory and Archive components.
+- [ ] Implement owned item instances, strict equipment transactions, sets, crafting, enhancement, drop rewards, dismantling and save migration; snapshot derived stats and equipped passive definitions at combat entry.
+- [ ] Implement the shared weapon-proc resolver and proc combat events without replacing the headless engine; show effect text, chance and existing status/effect visuals in item tooltips and combat playback.
+- [ ] Add deterministic tests for all 18 effects (including status chance, guaranteed Bleed after activation, shield/zero damage, single/AoE/multi-hit/bounce, lethal hits, target validity, reactions, non-recursion, gauge and shield limits, timed modifiers, save persistence and playback). Add weapon choice and proc metrics to Combat Lab; balance against the starter/endgame strength targets.
+
+This is a documentation and exported-art milestone only. The runtime checklist, test execution and browser QA remain pending; do not mark the prototype equipment system or weapon effects implemented.

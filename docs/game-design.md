@@ -67,7 +67,7 @@ A hero with 150 Focus therefore starts with 300 base damage before Aspect matchu
 
 The values are additive percentage points. For example, a skill with a 40% base chance, used by a hero with +5% Effect Accuracy against a target with 0% Effect Resistance, has a 45% chance to apply its status. A target with 5% Effect Resistance would reduce that chance to 40%.
 
-This chance formula applies to chance-based status applications. **Bleed is guaranteed whenever a skill specifies it** and does not use a chance roll, Effect Accuracy or Effect Resistance.
+This chance formula applies to chance-based status applications. **Bleed is guaranteed whenever a skill specifies it** and does not use a chance roll, Effect Accuracy or Effect Resistance. A weapon passive may itself have a fixed chance to activate; if an activated weapon effect applies Bleed, Bleed remains guaranteed without a second roll. Other chance-based primary statuses from weapons use the same formula as skills.
 
 All attacks hit their selected targets in the current design. Effect Accuracy and Effect Resistance only affect chance-based status application, not whether an attack hits.
 
@@ -153,7 +153,7 @@ All attacks hit their selected targets in the current design. Effect Accuracy an
 - Nodes 1 and 5 are data-driven: the node definition is shared and the affected stat is resolved from the hero's Primary Attribute. For example, a Focus-primary hero receives +10% Focus from each node.
 - Nodes 2, 3, 4, 6, 7 and 8 are identical across the full roster. The data should store shared node-template IDs rather than copying the same effect description into 25 separate hero definitions.
 - The listed +10% stat values and +10 percentage-point Effect Accuracy/Resistance values are the current proposed template values. The duration and Ultimate-gauge effects, stacking rules and final balance values still require playtesting.
-- Hero identity remains primarily defined by each hero's fixed kit. This path is universal progression rather than a branching build system; equipment is the intended future source of additional build variety.
+- Hero identity remains primarily defined by each hero's fixed kit. This path is universal progression rather than a branching build system; equipment provides additional build variety through attribute-restricted gear, set bonuses and automatic unique weapon effects.
 - Store the eight node definitions once. Each hero needs only a reference to the shared path and its Primary Attribute. Add a hero-specific override only if a future character has a deliberate exception.
 
 **Progression workload note:** Each hero has 24 total upgrade slots (eight hero nodes, eight Basic Attack nodes and eight Ultimate nodes), but the effects are designed as shared templates. The intended authoring workload is eight shared hero-node definitions plus eight shared skill-node definitions, with a small number of conditional variants and exceptional overrides rather than 24 bespoke entries for every hero.
@@ -167,7 +167,7 @@ Every hero has two required skills:
 2. **Ultimate** — automatically replaces the Basic Attack when the gauge is full.
 
 - No other active skills. The player never has to choose, trigger or time a skill.
-- Passives may exist later, including passives gained through a hero's kit, Promotion or equipment. The first 25-hero batch has no passives.
+- The first 25-hero batch has no intrinsic kit passives. Each equipped weapon adds one automatic, definition-specific damage-triggered passive (see §1.15 and [item-roster.md](item-roster.md)); this does not add another active skill, change the canonical skill kits or require manual input. Other intrinsic hero/Promotion passives may exist later.
 - Combat must always be fully idle-able.
 - During active play, the player may optionally override an eligible **enemy** target for a skill that supports direct enemy selection. The player can never manually select an ally target; ally effects are resolved automatically using `all-allies`, `lowest-health-ally`, optional `random-ally` or `self`.
 
@@ -295,7 +295,8 @@ Use one consistent resolution sequence for all player and enemy skills:
 4. **Apply direct statuses.** After all damage hits against a target have resolved, make each listed status application attempt once for that target. A failed chance does not apply the status or trigger a reaction.
 5. **Resolve reactions.** Resolve any reaction caused by a successful status application immediately after that application. Each target resolves its own reaction independently. Reaction-generated statuses do not chain into further reactions during the same original skill action.
 6. **Resolve secondary effects.** Apply explicitly defined follow-up healing, shields, cleansing, buff removal, gauge changes, damage reduction and other non-damage effects at their stated timing. Effects based on damage dealt use the actual damage dealt by this skill, after mitigation and shields, and state whether that means damage to shields, Health, or both.
-7. **Finish the action.** Apply gauge gains and other end-of-action triggers, then return the acting unit to the action queue. Status durations on the acting unit or other units are reduced only when that affected unit completes its own action, according to the existing duration rules.
+7. **Resolve the equipped weapon effect.** If the living attacker dealt positive direct skill damage to an enemy's Health or shield, perform at most one weapon-proc opportunity following the shared rules in §1.15 and item-roster.md. Resolve its payload and any resulting primary-status reaction before the end of the action; weapon/reaction damage cannot recursively trigger another weapon effect.
+8. **Finish the action.** Apply gauge gains and other end-of-action triggers, then return the acting unit to the action queue. Status durations on the acting unit or other units are reduced only when that affected unit completes its own action, according to the existing duration rules.
 
 - A skill may explicitly override this order when its effect requires a different timing, but the override must be stated in its definition.
 - Status applications are made after the skill's damage hits by default. This prevents a status newly applied by the same skill from retroactively enabling that skill's own pre-hit damage bonus. Existing statuses can still be consumed or transformed by reactions after damage.
@@ -431,7 +432,7 @@ These six statuses operate on different combat mechanics: Speed, Defence, Ultima
 
 ### Shared trigger rules
 
-- A reaction triggers when the second status application is successful. A failed chance roll does not trigger a reaction; Bleed has no chance roll and is always successfully applied when specified.
+- A reaction triggers when the second status application is successful, including a primary status from an activated weapon effect. A failed chance roll does not trigger a reaction; Bleed has no status-application chance roll and is always successfully applied when specified by a skill or an activated weapon effect.
 - For two different statuses, the affected unit must already have one status when the other is successfully applied.
 - For same-status reactions, the affected unit must already have that status when another successful application of the same status is attempted.
 - Both triggering applications are consumed. **No copy of either status remains** after the reaction.
@@ -543,7 +544,7 @@ The five-hero team size is decided. Exact bonus values, how the mixed-Aspect bon
 | Building | Main purpose | Main activity and output |
 |---|---|---|
 | **Hero Hall / Adventurer's Lodge** | Hero management | View and organize heroes; level and promote heroes; manage skills, teams and equipped gear. Generates **Aether** (the main general-purpose currency, currently serving the Gold role). |
-| **Forge / Armory** | Equipment management | Manage, craft, enhance, refine and dismantle equipment. Generates **Tempering Dust** (working name), used for equipment improvements. The intended material economy is deliberately compact: Dust, Aether and possibly duplicate/unused equipment or salvage, rather than many separate crafting materials. |
+| **Forge / Armory** | Equipment management | Manage, craft, enhance and dismantle equipment (refinement deferred). Generates **Tempering Dust**, used alongside Aether for guaranteed enhancement. Crafting uses dedicated provisional materials as specified in [item-roster.md](item-roster.md). |
 | **Conservatory / Greenhouse** | Cultivation and commodity market | Grow plants and herbs in timed plots, then harvest them into stored stock. It does **not** generate a generic passive resource. Each plant has a base value and a reward type, such as Aether, hero experience items or another material. |
 | **Harbour** | Main adventure hub | The player's main destination for Campaign combat, expeditions, missions / operations, The Endless Descent, Aspect Towers and events. Generates **Expedition Energy**; upgrades can improve capacity, idle regeneration and simultaneous expedition slots. |
 | **Lighthouse** | Future coastal landmark | A separate building beside the Harbour. Its eventual gameplay purpose is intentionally undecided and reserved for a later phase. |
@@ -759,7 +760,7 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 
 - Rank Promotion requires Hero Shards, rank-promotion materials and Aether.
 - The hero-specific enhancement path requires its own enhancement materials and Aether; the exact material name and tier structure remain open.
-- Equipment will eventually use its own crafting and upgrade materials, but its resource economy is intentionally deferred.
+- Equipment uses Aether, four tiers of Tempering Dust for enhancement, and dedicated crafting materials (provisional Equipment Alloy and Enchanted Fibre). The first numerical model is in [item-roster.md](item-roster.md); acquisition rates and costs require balancing.
 - Most resource families may have multiple tiers. The aim is to keep the total number of currencies understandable and give each material a clear source and purpose.
 
 ## 1.12 Gacha and hero acquisition
@@ -861,7 +862,7 @@ The player can choose **one owned hero to showcase on their profile**. This show
 - The Hero Hall contains the hero roster, hero details and team-management interface.
 - The roster is displayed as a grid of hero cards showing portrait, Rank, Aspect and level, with sorting and filters.
 - The core hero detail interface uses four tabs: **Overview**, **Skills**, **Training** and **Equipment**. Training replaces the earlier working label "Progression". The current Playground expands this with separate **Roster**, **Teams**, **Showcase** and **Workspaces** surfaces so each prototype interaction can be inspected without combining unrelated controls.
-- The Overview should prioritize a large character-art area (or an explicit placeholder while artwork is pending), Rank / Aspect / level identity, grouped primary and secondary stats, concise Basic Attack and Ultimate cards, preferred / current workplace information and a clear summary of the hero's improvement tracks. Equipment should show all four slots, item rarity, main / secondary stats and the resulting stat comparison; unequipped or unavailable assets must have clear placeholders.
+- The Overview should prioritize a large character-art area (or an explicit placeholder while artwork is pending), Rank / Aspect / level identity, grouped primary and secondary stats, concise Basic Attack and Ultimate cards, preferred / current workplace information and a clear summary of the hero's improvement tracks. Equipment should show all four slots, item rarity, main / secondary stats, the weapon's unique effect (including its base chance, duration and targeting), set bonuses and the resulting stat comparison; unequipped or unavailable assets must have clear placeholders.
 - Training separates experience and levels, 10-level stat breakthroughs, the shared eight-node hero enhancement path and Rank Promotion. Skills presents independent eight-node tracks for Basic Attack and Ultimate. Equipment presents the four planned slots: Weapon, Armour, Accessory and Relic.
 - Team formation uses the five existing positions (F1, F2, B1, B2, B3) with drag-and-drop editing.
 - The player has three saved team presets initially. Additional presets may be considered later.
@@ -902,6 +903,26 @@ Potential backend directions:
 - **Supabase:** a general backend providing Postgres, authentication, server functions, Realtime and row-level access controls; game-specific Arena, friend-gifting and leaderboard rules would be implemented as custom game logic.
 
 No backend provider, account system or online feature is locked for the first version.
+## 1.15 Equipment
+
+**Approved structure:** The canonical item definitions, individual weapon effects, provisional formulas, crafting tables and test cases live in [item-roster.md](item-roster.md). These replace the nine sample Playground item concepts and supersede the earlier deferral of unique equipment effects. They are design decisions, not a claim of runtime implementation.
+
+- Four slots: Weapon, Armour, Accessory, Relic. Every item requires exactly one Primary Attribute (Power, Magic or Focus), matching the hero's declared primary rather than their highest current stat. No Aspect, hero rank or level requirement. Equipment artwork is independent of hero combat art.
+- 36 definitions: twelve per attribute, including two variants of each of three weapon archetypes and two items for each other slot. All named items exist at Common, Uncommon, Rare, Epic and Legendary rarities. Item level and enhancement level are separate. Main stat is fixed, secondary stats roll randomly (0–4 initially by rarity), and each owned copy is an independent instance.
+- Enhancement is guaranteed up to +15, with linear main-stat growth and secondary upgrades at every third level (unlock missing secondary stats, then improve existing ones). Costs Aether and four tiers of Tempering Dust; refinement and enhancement transfer are deferred. Two-/four-piece sets provide additional stats, not triggered passives initially.
+- Crafted at the Forge or dropped from campaign stages and Boss reward claims; crafting selects a named item, with random rarity and secondaries. Inventory is unlimited initially; equip/unequip free outside active combat, with confirmation for moving an equipped item between heroes. Dismantle unlocked, unequipped items for Dust, including a partial return of invested Dust. New accounts start without equipment.
+- Use the 36 generated transparent 256x256 equipment sprites in inventory, Hero Hall, Forge, rewards and the Grand Archive, with shared rarity/attribute UI and item tooltips. The same sprite represents a named item at all rarities and levels; all effect and stat data are rendered by the interface. Images are exported but not yet imported into the repository.
+
+### Unique weapon effects
+
+Each of the 18 weapons carries its own fixed automatic passive, usually a 15–20% base chance on dealing damage (including support, gauge, bonus-damage and primary status effects). These are not intrinsic hero passives, are not random secondary stats, and do not change with rarity, item level or enhancement. Armour, Accessories and Relics stay stat-based. Examples: Ironwake can apply Soaked; Bloodthorn can apply Bleed; Starweaver can gain Ultimate gauge; Dawnneedle can shield the lowest-Health ally.
+
+- At most one proc opportunity per damaging Basic Attack or Ultimate, regardless of hit count, bounces or number of enemies. Positive actual direct Health or shield damage qualifies; turn-start damage, reaction damage, weapon-generated damage, zero damage and support-only actions do not. Resolve after ordinary skill effects and before end-of-action gauge gains. Only a living wearer can proc.
+- Enemy-targeted effects use the first still-living enemy directly damaged by the action in resolved hit order; no new enemy target and no reroll if none survives. Self/ally effects may trigger on lethal hits. The base proc chance is fixed for ordinary effects; chance-based enemy status applications use the normal Effect Accuracy/Resistance formula for one roll. Bloodletting uses a fixed activation roll, then guaranteed Bleed. Hero skill upgrades and the skill-status duration node do not extend weapon procs.
+- Weapon primary statuses share the existing reaction matrix, duration and reapplication rules; use the weapon's required attribute for any reaction scaling reference. No new Aspect, damage type, primary status or recursive proc chain. Non-primary weapon buff/debuff modifiers are removable and do not react. Detailed payload, shield, gauge and timing rules are canonical in item-roster.md.
+- Use the headless engine's injected RNG, combat snapshots and resolved event playback; expose the unique effect in item details and Combat Lab results. Reuse existing combat effects/status icons and generic modifier icons; no extra artwork generation is needed.
+- **Balance pending:** include the passive's expected contribution in the full starter-set target of 20–30% combat strength and the fully enhanced endgame target. Compare proc-adjusted damage, reaction rate, sustain, control and Ultimate cycle impact across archetypes, ranks and encounter sizes before confirming numerical values.
+
 # 2. Thematic Notes
 
 ## 2.1 Setting and atmosphere
@@ -1028,7 +1049,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 14. **Resource tuning:** Are Aether, Experience Wisp/Tome/Codex and the five Aspect material names suitable final names? What are their exact drop rates, values, costs and sources?
 15. **Experience income:** How much experience should heroes gain from active combat and from the designated idle team? Does the idle team always earn experience or only when assigned to campaign activity?
 16. **Hero-specific enhancement materials:** What is the material family and acquisition route for the eight-node hero enhancement path?
-17. **Equipment (deferred):** What exact item rarities, main/secondary stats, set effects, upgrade caps, refinement and crafting rules should be designed when equipment becomes a current implementation priority?
+17. **Equipment balancing:** The 36-item roster, five rarities, +15 enhancement, four slots, sets and fixed unique weapon effects are specified in [item-roster.md](item-roster.md). Validate the provisional stat budgets, costs, rarity/drop weights, proc chances, reaction frequency and support/gauge effects in the Combat Lab. Refinement and enhancement transfer remain deferred.
 18. **Team resonance and companion:** What are the exact five-hero resonance values and mixed-Aspect bonuses? What role does the possible sixth-slot companion play, and does it act on the continuous action queue?
 
 ## 3.3 Sanctuary, campaign and recurring content
@@ -1103,8 +1124,8 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Aspect level materials:** Five tiers for each of five Aspects (25 variants), with a new tier every 20 levels.
 - **Hero enhancement:** One shared eight-node path used by every hero: +10% Primary Attribute, +10 percentage points Effect Accuracy, +10% Health, +1 Turn to statuses applied, +10% Primary Attribute, +10 percentage points Effect Resistance, +10% Defence and increased Ultimate gauge gain. Values/edge cases remain subject to tuning.
 - **Skill progression:** Basic Attack and Ultimate each have their own eight sequential nodes, using shared templates. Nodes 1/5 improve coefficients; 3/7 improve status chance or a numerical fallback; 2/4/6/8 adjust Ultimate gauge gained or required. Attribute-specific skill manuals have four volumes, each covering two nodes.
-- **Equipment:** Four planned slots—Weapon, Armour, Accessory and Relic—with rarity, main/secondary stats, crafting and upgrades. Detailed design is deferred.
-- **Hero specialization:** Fixed hero identity and kits; no separate branching build system at this stage. Future equipment may provide build variety.
+- **Equipment:** 36 named items across Weapon, Armour, Accessory and Relic; strict Primary Attribute matching, five rarities, fixed main/random secondary stats, +15 guaranteed enhancement, two-/four-piece sets and one fixed unique chance-based damage-triggered effect per weapon. See [item-roster.md](item-roster.md) for all 18 weapon effects, acquisition and provisional numbers. Runtime integration is pending.
+- **Hero specialization:** Fixed hero identity and kits; no separate branching build system at this stage. Equipment provides passive build variety without changing the hero's two active skills.
 - **Currency:** Aether is the working name replacing Gold.
 - **Hero XP items:** Experience Wisp (1 unit), Experience Tome (25 units), Experience Codex (625 units). Item use also costs Aether; excess XP at a breakthrough cap is wasted.
 - **Rank Promotion:** Costs Aether, rank materials and Hero Shards. Duplicate summons become Hero Shards, but duplicates are not mandatory. At the Shrine, the player decides freely when and how many Hero Shards to convert into Remembrance Sigils, which can buy shards for a selected hero.
