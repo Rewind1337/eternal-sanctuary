@@ -40,7 +40,7 @@ function appendRoll(instance,rng) {
 }
 export function createEquipmentInstance(definitionId,id,itemLevel=1,rarity=equipmentById[definitionId]?.baseRarity,rng=seededRandom(1)) {
   if(!isEquipmentRarityAllowed(definitionId,rarity)||!Number.isInteger(itemLevel)||itemLevel<1||itemLevel>maxEquipmentItemLevel)return null
-  let item={id,definitionId,itemLevel,rarity,enhancement:0,rolls:[],dustSpent:[0,0,0,0],locked:false,equippedHeroId:null}
+  let item={id,definitionId,itemLevel,rarity,enhancement:0,rolls:[],dustSpent:[0,0,0,0],materialSpent:0,locked:false,equippedHeroId:null}
   for(let i=0;i<equipmentRarities[rarity].initialSecondaryCount;i++)item=appendRoll(item,rng)
   return item
 }
@@ -99,7 +99,7 @@ export function itemLevelUpgradeCost(state,item,targetLevel=item?.itemLevel+1) {
 }
 export function salvageReward(item) {
   const l=item.itemLevel,r=equipmentRarities[item.rarity].factor
-  const result={[materialFor(equipmentById[item.definitionId])]:Math.max(1,Math.floor(l*r))}
+  const result={[materialFor(equipmentById[item.definitionId])]:Math.max(1,Math.floor(l*r))+Math.floor((item.materialSpent??0)/2)}
   for(let i=0;i<4;i++){const value=Math.floor((item.dustSpent[i]??0)/2)+(i===0?Math.ceil(2*l*r):0);if(value)result[dustKey(i+1)]=value}
   return result
 }
@@ -151,13 +151,13 @@ export function reduceEquipment(state,action) {
     case 'equipment/level-up': {
       const cost=itemLevelUpgradeCost(state,item,p.itemLevel)
       if(!canAfford(state.resources,cost))return state
-      return changeResources(replace({...item,itemLevel:p.itemLevel??item.itemLevel+1}),cost,-1)
+      return changeResources(replace({...item,itemLevel:p.itemLevel??item.itemLevel+1,materialSpent:(item.materialSpent??0)+(cost[materialFor(d)]??0)}),cost,-1)
     }
     case 'equipment/enhance':
     case 'equipment/rarity': {
       const enhance=action.type==='equipment/enhance',cost=enhance?enhancementCost(item):rarityCost(item)
       if(!canAfford(state.resources,cost))return state
-      let next={...item,enhancement:item.enhancement+Number(enhance),rarity:enhance?item.rarity:getNextEquipmentRarity(d.id,item.rarity),dustSpent:item.dustSpent.map((n,i)=>n+(cost[dustKey(i+1)]??0))}
+      let next={...item,materialSpent:(item.materialSpent??0)+(cost[materialFor(d)]??0),enhancement:item.enhancement+Number(enhance),rarity:enhance?item.rarity:getNextEquipmentRarity(d.id,item.rarity),dustSpent:item.dustSpent.map((n,i)=>n+(cost[dustKey(i+1)]??0))}
       if(!enhance||next.enhancement%3===0)next=appendRoll(next,rng)
       return changeResources(replace(next),cost,-1)
     }
@@ -179,7 +179,7 @@ export function normalizeEquipment(value,ownedIds=[]) {
       if(!roll||!Object.hasOwn(statBase,roll.stat)||roll.stat===d.mainStat||!Number.isFinite(roll.multiplier)||roll.multiplier<0.8||roll.multiplier>1.2||(!seen.has(roll.stat)&&seen.size>=4))continue
       rolls.push({stat:roll.stat,multiplier:roll.multiplier});seen.add(roll.stat)
     }
-    ids.add(raw.id);instances.push({id:raw.id,definitionId:d.id,itemLevel:raw.itemLevel,rarity:raw.rarity,enhancement,rolls,dustSpent:Array.from({length:4},(_,i)=>Number.isSafeInteger(raw.dustSpent?.[i])?Math.max(0,raw.dustSpent[i]):0),locked:raw.locked===true,equippedHeroId})
+    ids.add(raw.id);instances.push({id:raw.id,definitionId:d.id,itemLevel:raw.itemLevel,rarity:raw.rarity,enhancement,rolls,dustSpent:Array.from({length:4},(_,i)=>Number.isSafeInteger(raw.dustSpent?.[i])?Math.max(0,raw.dustSpent[i]):0),materialSpent:Number.isSafeInteger(raw.materialSpent)?Math.max(0,raw.materialSpent):0,locked:raw.locked===true,equippedHeroId})
   }
   return {instances,nextId:Math.max(1,Number.isSafeInteger(value?.nextId)?value.nextId:1,...instances.map(i=>Number(i.id.slice(5))+1)),discoveredDefinitionIds:[...new Set([...(Array.isArray(value?.discoveredDefinitionIds)?value.discoveredDefinitionIds.filter(id=>Object.hasOwn(equipmentById,id)):[]),...instances.map(i=>i.definitionId)])]}
 }
