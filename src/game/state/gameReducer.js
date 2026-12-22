@@ -1,3 +1,4 @@
+import { expeditionDefinition, expeditionPackage, grantExpeditionPackage, normalizeExpeditionPackage } from '../data/expeditionRewards.js'
 import { actionFeatureAllowed } from '../data/featureUnlocks.js'
 import { regenerateEnergy, energyInterval } from '../data/expeditionEnergy.js'
 import { collectPassive, settlePassiveChanges } from '../data/passiveProduction.js'
@@ -28,7 +29,7 @@ function grantHeroXp(state,ids,amount) {
 }
 import { enemyRoster } from '../data/enemyRoster.js'
 import { applyExperience, progression, upgradeLevels } from '../data/progression.js'
-import { demoHarbourActivities, campaignChapters, chapterClears, chapterAvailable, chapterStageLimit } from '../../playground/data/demoHarbourActivities.js'
+import { campaignChapters, chapterClears, chapterAvailable, chapterStageLimit } from '../../playground/data/demoHarbourActivities.js'
 import { demoAlchemyData } from '../../playground/data/demoAlchemyData.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { resources } from '../../data/resources.js'
@@ -367,20 +368,24 @@ function reduceGameState(state, action) {
     case 'expedition/dispatch': {
       if(state.resources.expeditionEnergy<1)return state
       const { expeditionId, heroIds, now } = action.payload ?? {}
-      const definition = demoHarbourActivities.expeditions.find(item=>item.id===expeditionId)
+      const definition = expeditionDefinition(expeditionId)
       const active = state.expeditions ?? []
-      if (!definition || !Number.isSafeInteger(now) || now < 0 || !Array.isArray(heroIds) || heroIds.length < 1 || heroIds.length > 5 || new Set(heroIds).size !== heroIds.length) return state
+      if (!definition || !Number.isSafeInteger(now) || now < 0 || !Array.isArray(heroIds) || heroIds.length < definition.minHeroes || heroIds.length > definition.maxHeroes || new Set(heroIds).size !== heroIds.length) return state
       const busy = new Set([...active.flatMap(item=>item.heroIds), ...state.sanctuary.buildings.flatMap(b=>b.workspaces.map(w=>w.assignedHeroId))])
       if (heroIds.some(id=>!state.heroes.ownedHeroIds.includes(id) || busy.has(id))) return state
       const id = expeditionId+':'+now+':'+heroIds.join(',')
       if (active.some(item=>item.id===id)) return state
-      return { ...state, resources:{...state.resources,expeditionEnergy:state.resources.expeditionEnergy-1}, expeditions: [...active,{id,expeditionId,heroIds:[...heroIds],readyAt:now+definition.durationSeconds*1000}] }
+      return { ...state, resources:{...state.resources,expeditionEnergy:state.resources.expeditionEnergy-1}, expeditions: [...active,{id,expeditionId,heroIds:[...heroIds],rewardPackage:expeditionPackage(state,definition,heroIds.length),readyAt:now+definition.durationSeconds*1000}] }
     }
 
     case 'expedition/claim-preview': {
       const { id, now } = action.payload ?? {}
       if (!Number.isSafeInteger(now) || !(state.expeditions ?? []).some(item=>item.id===id && now>=item.readyAt)) return state
-      return { ...state, expeditions: state.expeditions.filter(item=>item.id!==id) }
+      const entry=state.expeditions.find(item=>item.id===id)
+      const definition=expeditionDefinition(entry.expeditionId)
+      if(!definition)return state
+      const paid=grantExpeditionPackage(state,normalizeExpeditionPackage(definition,entry.rewardPackage))
+      return paid===state?state:{...paid,expeditions:state.expeditions.filter(item=>item.id!==id)}
     }
 
     case 'campaign/collect-idle': {
