@@ -1646,3 +1646,6 @@ sheets, 45 independent 256x256 transparent WebP ability icons, and five
 Do not regenerate. Shared banner 269, special banner 270 (design pending),
 and optional utility icons 271–274 remain outstanding. New Ultimate cut-ins
 reuse the existing dedicated poses; no additional art required.
+
+271 — ACCOUNT XP ICON (PENDING)
+256x256 transparent WebP target. A small ornate golden sanctuary crest with a luminous rising star and subtle teal enamel, distinct from Aether coins, Starseals and hero experience wisps. Match existing cel-shaded fantasy resource icons, bold clean outline, centered silhouette, no text, no background. Apply global negative prompt.
