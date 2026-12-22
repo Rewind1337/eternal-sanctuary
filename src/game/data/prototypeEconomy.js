@@ -6,7 +6,7 @@ export const economy = Object.freeze({
   forgePerHour:30, companionFeedPerHour:15, buildingGrowth:0.20,
   buildingCap:10, workforceLevels:Object.freeze([1,4,7,10]), unstaffedProductivity:0.5, preferredProductivity:1.5,
   energyRegenMinutes:30, energyCap:5, expeditionBonusBase:0.1, expeditionBonusExtra:0.1,
-  accountStageXp:50, accountBuildingXp:50, accountRewardGrowth:0.01,
+  accountStageXp:10, accountBuildingXp:50, accountRewardGrowth:0.01,
 })
 export function breakthroughCost(level) {
   if (!Number.isInteger(level)||level<10||level>180||level%10) return null
