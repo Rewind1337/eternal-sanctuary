@@ -9,45 +9,12 @@ import SideDrawer from '../../components/SideDrawer.jsx'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import './MailboxWidget.scss'
 
-const initialMessages = [
-  {
-    id: 'welcome',
-    sender: 'Sanctuary Keepers',
-    title: 'Welcome to your sanctuary',
-    body: 'A little place by the water is waiting to become your home. We are glad you are here.',
-    age: 'Just now',
-    reward: '250 Aether',
-    rewardPayload: { resource: 'aether', amount: 250 },
-    claimed: false,
-    unread: true,
-  },
-  {
-    id: 'supplies',
-    sender: 'The Harbourmaster',
-    title: 'A care package from the harbour',
-    body: 'A few supplies for your first expeditions. Keep an eye on the lighthouse as you venture out.',
-    age: '2 hours ago',
-    reward: '3 Experience Wisps',
-    rewardPayload: { resource: 'experienceWisp', amount: 3 },
-    claimed: false,
-    unread: true,
-  },
-  {
-    id: 'notice',
-    sender: 'The Grand Archive',
-    title: 'A note about discoveries',
-    body: 'New entries will appear in the Archive as you meet heroes, creatures and materials.',
-    age: 'Yesterday',
-    reward: null,
-    claimed: false,
-    unread: false,
-  },
-]
+const initialMessages = [{id:'keepers-gift',sender:'Sanctuary Keepers',title:'A gift for your journey',body:'You have taken your first steps as Keeper. Please accept these gifts to help your sanctuary grow.',age:'Welcome gift',reward:'500 Aether and 3 Summoning Scrolls',rewardPayload:[{resource:'aether',amount:500},{resource:'summonToken',amount:3}]}]
 
 function MailboxWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
-  const messages = initialMessages.map(message => ({
+  const messages = initialMessages.filter(()=>state.campaign.clearedStages.includes(2)||state.playground.scenario!=='fresh').map(message => ({
     ...message,
     unread: !state.mailbox.readMessageIds.includes(message.id),
     claimed: state.mailbox.claimedMessageIds.includes(message.id),
@@ -130,7 +97,7 @@ function MailboxWidget() {
                   <span>{message.age}</span>
                   {message.reward && (
                     <div className="mail-message__reward">
-                      <ItemSlot view="list" item={{...getResource(message.rewardPayload.resource),amount:message.rewardPayload.amount}}/>
+                      {message.rewardPayload.map(r=><ItemSlot key={r.resource} view="list" item={{...getResource(r.resource),amount:r.amount}}/>)}
                       <Button
                         size="small"
                         variant={message.claimed ? 'quiet' : 'primary'}
