@@ -64,6 +64,20 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
     }
   }, [tutorialActive, tutorialBuilding, summonRevealPending])
 
+  useEffect(()=>{
+    if(!tutorialActive)return
+    function guard(event){
+      const target=event.target
+      if(!(target instanceof Element))return
+      if(target.closest('.ui-modal-layer,.battle-preview,.side-drawer') && (selectedBuilding||tutorialBuilding==='mailbox'))return
+      if(target.closest('[data-tutorial-target="building"],.tutorial-mail-target'))return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    document.addEventListener('click',guard,true)
+    return ()=>document.removeEventListener('click',guard,true)
+  },[tutorialActive,selectedBuilding,tutorialBuilding])
+
   function openBuilding(building, initialTab = null) {
     if(tutorialActive && building.id!==tutorialBuilding)return
     if (building.eligible) { dispatch({type:'sanctuary/unlock-building',payload:building.id}); return }
