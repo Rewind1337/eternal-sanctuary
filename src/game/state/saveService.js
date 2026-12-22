@@ -1,3 +1,4 @@
+import {normalizeQuests} from '../data/quests.js'
 import {normalizeBossProgress} from '../data/bossChallenges.js'
 import { createPlaygroundScenario } from './playgroundTools.js'
 import { normalizeEquipment } from '../data/equipment.js'
@@ -188,9 +189,6 @@ export function normalizeGameState(savedState) {
     expeditions.push({id:entry.id,expeditionId:entry.expeditionId,heroIds,readyAt:entry.readyAt})
   }
 
-  const progress = isRecord(quests.progress)
-    ? Object.fromEntries(Object.entries(quests.progress).filter(([, value]) => Number.isFinite(value) && value >= 0))
-    : {}
 
   return {
     playground: {
@@ -260,10 +258,7 @@ export function normalizeGameState(savedState) {
       readMessageIds: cleanStringIds(mailbox.readMessageIds, initial.mailbox.readMessageIds),
       claimedMessageIds: cleanStringIds(mailbox.claimedMessageIds, initial.mailbox.claimedMessageIds),
     },
-    quests: {
-      progress,
-      claimedIds: cleanStringIds(quests.claimedIds, initial.quests.claimedIds),
-    },
+    quests: normalizeQuests(quests,savedState),
   }
 }
 
