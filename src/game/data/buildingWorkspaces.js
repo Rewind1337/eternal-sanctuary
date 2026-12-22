@@ -103,3 +103,25 @@ export function createInitialSanctuaryState() {
     })),
   }
 }
+
+// Permanent unlocks are persisted separately from temporary tutorial access.
+export const buildingUnlockRules = Object.freeze({
+ 'hero-hall':{start:true}, 'summoning-hall':{start:true}, harbour:{summons:1},
+ forge:{chapter:1,stage:3,level:2}, 'grand-archive':{chapter:1,stage:5,level:3},
+ conservatory:{chapter:1,stage:10}, lighthouse:{chapter:2,stage:10},
+ 'alchemical-laboratory':{chapter:3,stage:10}, 'quest-board':{summons:2},
+ 'spirit-sanctuary':{deferred:true}, shrine:{deferred:true},
+})
+export function buildingAccess(state,id) {
+ const rule=buildingUnlockRules[id]; if(!rule)return {unlocked:false,eligible:false,reason:'Unavailable'}
+ if(state.playground?.scenario==='demo')return {unlocked:true,eligible:false,reason:''}
+ const summons=state.gacha.totalSummons
+ const tutorial=summons<2
+ const introduced=id==='summoning-hall'||(summons>=1&&['hero-hall','harbour'].includes(id))
+ if(tutorial&&!introduced)return {unlocked:false,eligible:false,reason:'Complete the tutorial'}
+ if(rule.start|| (rule.summons&&summons>=rule.summons)||state.sanctuary.unlockedBuildingIds?.includes(id))return {unlocked:true,eligible:false,reason:''}
+ if(rule.deferred)return {unlocked:false,eligible:false,reason:'Future content'}
+ const cleared=rule.chapter===1?state.campaign.clearedStages:state.campaign.clearedByChapter?.[rule.chapter]??[]
+ const eligible=Boolean(rule.stage&&cleared.includes(rule.stage)&&state.account.level>=(rule.level??1))
+ return {unlocked:false,eligible,reason:eligible?'Ready to unlock':rule.stage?'Clear '+rule.chapter+'-'+rule.stage+(rule.level?', account level '+rule.level:''):'Complete the tutorial'}
+}
