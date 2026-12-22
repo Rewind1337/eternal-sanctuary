@@ -1,3 +1,4 @@
+import { actionFeatureAllowed } from '../data/featureUnlocks.js'
 import { regenerateEnergy, energyInterval } from '../data/expeditionEnergy.js'
 import { collectPassive, settlePassiveChanges } from '../data/passiveProduction.js'
 import {claimQuest,recordQuestProgress} from '../data/quests.js'
@@ -39,6 +40,7 @@ function isNonEmptyString(value) {
 }
 
 function reduceGameState(state, action) {
+  if (!actionFeatureAllowed(state,action)) return state
   if (action.type?.startsWith('equipment/') || action.type==='playground/grant-equipment') return reduceEquipment(state,action)
   if (typeof action.type === 'string' && action.type.startsWith('playground/')) return playgroundReducer(state, action)
   switch (action.type) {
