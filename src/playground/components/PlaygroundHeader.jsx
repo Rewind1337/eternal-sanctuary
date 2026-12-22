@@ -2,7 +2,7 @@ import appIcon from '../../assets/branding/app-icon-192.webp'
 import Button from '../../components/Button.jsx'
 import './PlaygroundHeader.scss'
 
-function PlaygroundHeader({ isRoadmapOpen, onToggleRoadmap, onOpenAssets, onOpenCombatLab, onOpenDeveloperTools }) {
+function PlaygroundHeader({ isRoadmapOpen, onToggleRoadmap, onOpenAssets, onOpenCombatLab }) {
   return (
     <header className="playground-header">
       <div className="playground-brand">
