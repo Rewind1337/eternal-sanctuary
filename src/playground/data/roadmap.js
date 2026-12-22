@@ -117,6 +117,7 @@ export const roadmapSections = [
       {
         "id": "visual-responsive-audit",
         "label": "Verify responsive layouts, keyboard focus, modal focus return and narrow-screen tabs",
+        "status": "partial",
         "done": false
       },
       {
