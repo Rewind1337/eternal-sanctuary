@@ -32,7 +32,7 @@ export const buildingWorkspaceDefinitions = [
     roleTitle: 'Beacon Keeper',
     description: 'Tends the beacon and keeps its guiding light steady.',
     productionLabel: 'Expedition Energy management',
-    productionDescription: 'Manages Expedition Energy capacity and regeneration. Workforce effects are not connected yet.',
+    productionDescription: 'Manages Expedition Energy capacity and regeneration. Workforce productivity increases energy regeneration speed.',
     outputType: 'service',
   },
   {
@@ -77,7 +77,7 @@ export const buildingWorkspaceDefinitions = [
     roleTitle: 'Reagent Finder',
     description: 'Sources and prepares materials for alchemical work.',
     productionLabel: 'Selected resource or material',
-    productionDescription: 'The Laboratory accumulates one player-selected unlocked output at a material-specific rate. Recipes and rates remain under design.',
+    productionDescription: 'The Laboratory accumulates one player-selected unlocked output at a material-specific rate. Current prototype rates are fixed; workforce modifiers remain pending.',
     outputType: 'selected-resource',
   },
   {
