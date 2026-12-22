@@ -301,3 +301,5 @@ deferred work. No images generated in this pass.
 - Connected five daily and ten weekly objectives to successful gameplay actions, with UTC daily/Monday resets, 100 Starseals per claim and permanent repeatable achievement tiers. Legacy preview claims are not carried forward. Existing summons and unique stage clears seed lifetime counters.
 - Account XP HUD now displays actual progress; repeat campaign clears grant 2 XP. Starseals replace Wisps in the currency HUD, with 32px icons.
 - Manual and automated regression verification pending; quest targets and reward economy provisional.
+
+- Revised recurring quests: automatic completion contributes to five 20% reward milestones; daily final reward 100 Starseals, weekly 500. Achievements use revised uncapped increments, actual hero/equipment level gains and capped collected idle minutes. Welcome gift becomes available after 1-2, with mailbox hint and one-time 500 Aether + 3 Scrolls claim. Verification pending.
