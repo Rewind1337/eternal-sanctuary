@@ -335,3 +335,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - Run 51179177192: 185/187 tests, build/lint passed. Updated legacy expedition timer assertion, separate duration/resource selectors, fractional passive collection carry and no-op guard, Sanctuary fractional collection display and scroll regression. Shrine, Archive and Laboratory redesign pending; follow-up CI pending.
 
 - Shared selectable production ledger, Shrine fragments, Archive manuals and Laboratory pool connected to Sanctuary and building workspaces. Legacy Laboratory timer migration, full rate-table confirmation and regression verification pending.
+
+- Conservatory persistent plots, stock, hourly market and atomic resource sales implemented; workforce growth +20% per effective workspace, settling progress before rate changes. Current-save validation retained; obsolete profile migration removed. CI and broader legacy cleanup pending.
