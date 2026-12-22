@@ -5,7 +5,7 @@ import Modal from '../../components/Modal.jsx'
 import Tabs from '../../components/Tabs.jsx'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import { useGame } from '../../game/state/GameContext.js'
-import { buildingWorkspaceDefinitions } from '../../game/data/buildingWorkspaces.js'
+import { buildingAccess, workspaceDefinitionFor } from '../../game/data/buildingWorkspaces.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { buildings } from '../data/buildings.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
@@ -19,18 +19,14 @@ function SanctuaryWidget() {
   const buildingSummaries = buildings.map(building => {
     const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
     const slots = (buildingState?.workspaces ?? []).map(workspace => {
-      const definition = buildingWorkspaceDefinitions.find(entry => entry.workspaceId === workspace.id) ?? {
-        workspaceId: workspace.id,
-        roleTitle: 'Additional Workspace',
-        productionLabel: 'Additional workplace contribution',
-      }
+      const definition = workspaceDefinitionFor(building.id)
       const hero = demoHeroes.find(entry => entry.id === workspace.assignedHeroId)
       return { workspace, definition, hero }
     })
-    return { building, buildingState, slots }
+    return { building, buildingState, slots, access: buildingAccess(state, building.id) }
   })
-  const totalWorkspaces = buildingSummaries.reduce((total, entry) => total + entry.slots.length, 0)
-  const staffedWorkspaces = buildingSummaries.reduce((total, entry) => total + entry.slots.filter(slot => slot.hero).length, 0)
+  const totalWorkspaces = buildingSummaries.reduce((total, entry) => total + (entry.access.unlocked ? entry.slots.length : 0), 0)
+  const staffedWorkspaces = buildingSummaries.reduce((total, entry) => total + (entry.access.unlocked ? entry.slots.filter(slot => slot.hero).length : 0), 0)
   const activeTabBuilding = buildings.find(building => building.id === activeTab)
 
   function openSanctuary() {
@@ -70,7 +66,7 @@ function SanctuaryWidget() {
               <span>Vacant workspaces</span>
             </Paper>
             <Paper tone="soft" className="sanctuary-stat">
-              <strong>{buildings.length}</strong>
+              <strong>{buildingSummaries.filter(entry => entry.access.unlocked).length}</strong>
               <span>Buildings available</span>
             </Paper>
           </div>
@@ -100,7 +96,7 @@ function SanctuaryWidget() {
               </div>
 
               <div className="sanctuary-overview__grid">
-                {buildingSummaries.map(({ building, buildingState, slots }) => (
+                {buildingSummaries.map(({ building, buildingState, slots, access }) => (
                   <button
                     className="sanctuary-overview__building"
                     style={{'--facility-accent':building.color}}
@@ -109,11 +105,11 @@ function SanctuaryWidget() {
                     onClick={() => setActiveTab(building.id)}
                   >
                     <div className="sanctuary-overview__building-header">
-                      <span className="sanctuary-overview__icon"><Sprite name={'buildings:' + building.id} size={40} /></span>
+                      <span className="sanctuary-overview__icon"><Sprite name={'jobs:' + building.id} size={40} /></span>
                       <strong>{building.name}</strong>
-                      <span className="sanctuary-overview__level">Lv. {buildingState?.level ?? 1}</span>
+                      <span className="sanctuary-overview__level">{access.unlocked ? 'Lv. ' + (buildingState?.level ?? 1) : 'Locked'}</span>
                     </div>
-                    {slots.map(({ workspace, definition, hero }, index) => (
+                    {!access.unlocked ? <p>{access.reason}</p> : slots.map(({ workspace, definition, hero }, index) => (
                       <div className="sanctuary-overview__slot" key={workspace.id}>
                         <span className="sanctuary-overview__slot-title">Workspace {index + 1} · {definition?.roleTitle ?? 'Workplace'}</span>
                         <span className={hero ? 'sanctuary-overview__worker is-staffed' : 'sanctuary-overview__worker'}>
@@ -131,7 +127,7 @@ function SanctuaryWidget() {
           ) : activeTabBuilding ? (
             <section className="sanctuary-building-detail">
               <div className="sanctuary-building-detail__heading">
-                <span className="sanctuary-overview__icon"><Sprite name={'buildings:' + activeTabBuilding.id} size={22} /></span>
+                <span className="sanctuary-overview__icon"><Sprite name={'jobs:' + activeTabBuilding.id} size={22} /></span>
                 <div>
                   <span className="building-eyebrow">SANCTUARY BUILDING</span>
                   <h3>{activeTabBuilding.name}</h3>
@@ -143,7 +139,7 @@ function SanctuaryWidget() {
           ) : null}
 
           <p className="sanctuary-modal__note">
-            Hero assignments and building levels are saved locally. Production labels show each staffed workspace’s focus; timed resource generation and production rates are not connected yet. Each hero can work in one building at a time, and preferred workplaces are recommendations rather than restrictions.
+            Hero assignments and building levels are saved locally. Forge dust production is connected; other workplace-specific production effects remain incomplete. Each hero can work in one building at a time, and preferred workplaces are recommendations rather than restrictions.
           </p>
         </div>
       </Modal>

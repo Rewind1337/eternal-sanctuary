@@ -1351,3 +1351,35 @@ All nine are registered through automatic asset discovery and used in game.
 
 
 Integration audit follow-up: all 50 paired sheets exported as 100 transparent WebP sprites (90 required, 10 optional) and all 18 environment backgrounds exported as 1024×512 WebP; imported and mapped. The nine utility/crafting icons (198–206) were subsequently generated, exported and imported. No remaining mandatory icon generation is identified.
+
+
+WORKFORCE AND ACTION ICON MASTER STYLESHEET — 207–222 (GENERATED/IMPORTED)
+Use Global Artwork Master (visual direction above) and Global Negative Prompt.
+One square 4x4 atlas, final 1024x1024, each icon a transparent 256x256 WebP.
+Ten job icons are perfectly circular pictorial medallions like skill icons,
+with a uniform dark contour and the building's existing color token. Remaining
+six are isolated silhouettes. No tools in Building Supplies. No labels,
+numbers, grid lines, matte backgrounds, or overlap between cells.
+Row-major order:
+207. Hero Hall Training Mentor — manual and practice sword, amber #d7a94f.
+208. Summoning Hall Ritual Attendant — summoning altar and violet crystal, #b59be8.
+209. Harbour Expedition Quartermaster — anchor and map, sea teal #72b9c9.
+210. Lighthouse Beacon Keeper — beacon lantern, pale gold #e8d39b.
+211. Forge Workshop Artisan — anvil and hammer, coral copper #d77f62.
+212. Grand Archive Research Scribe — book and quill, antique gold #c4b77a.
+213. Conservatory Seed Cultivator — seedling, leaf green #83b77f.
+214. Spirit Sanctuary Companion Keeper — paw and spirit wisp, sky blue #91b7d8.
+215. Alchemical Laboratory Reagent Finder — potion flask and crystal, #bd8bc9.
+216. Shrine Lantern Keeper — shrine lantern, warm gold #e6d49b.
+217. Building Supplies — stack of wooden planks alongside reddish bricks;
+     only two types of materials, no tools. resources/building-supplies.webp.
+218. Hero Team — three adventurer silhouettes in triangular formation. actions/hero-team.webp.
+219. Equipment Level Up — breastplate with blue upward chevron. actions/equipment-level-up.webp.
+220. Equipment Enhancement — hammer and blue gem spark. actions/equipment-enhancement.webp.
+221. Equipment Crafting — anvil and newly forged blade. actions/equipment-crafting.webp.
+222. Skill Upgrade — arcane tome with violet upward chevron. actions/skill-upgrade.webp.
+Job paths: jobs/<building-id>.webp. Generated 2026-12-22 as one square RGBA
+atlas; exported as 16 isolated 256x256 WebP files. All ten buildings have
+workspace definitions, so the two additional jobs were included instead of
+regenerating existing hero Training, Promotion, Basic/Ultimate Skill,
+Breakthrough, Equipment Dismantle or Rarity Upgrade icons.

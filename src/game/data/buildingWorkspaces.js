@@ -22,18 +22,18 @@ export const buildingWorkspaceDefinitions = [
     workspaceId: 'harbour-workspace-1',
     roleTitle: 'Expedition Quartermaster',
     description: 'Prepares supplies and coordinates journeys beyond the coast.',
-    productionLabel: 'Expedition Energy',
-    productionDescription: 'The Harbour contributes Expedition Energy. Capacity, regeneration and expedition slots can be improved through building progression.',
-    outputType: 'passive-resource',
+    productionLabel: 'Expedition dispatch',
+    productionDescription: 'Coordinates expedition teams and dispatch. Expedition Energy capacity and regeneration belong to the Lighthouse.',
+    outputType: 'service',
   },
   {
     buildingId: 'lighthouse',
     workspaceId: 'lighthouse-workspace-1',
     roleTitle: 'Beacon Keeper',
     description: 'Tends the beacon and keeps its guiding light steady.',
-    productionLabel: 'Future Lighthouse system',
-    productionDescription: 'The Lighthouse is a later landmark. Its gameplay purpose and any resource output remain undecided.',
-    outputType: 'undecided',
+    productionLabel: 'Expedition Energy management',
+    productionDescription: 'Manages Expedition Energy capacity and regeneration. Workforce effects are not connected yet.',
+    outputType: 'service',
   },
   {
     buildingId: 'forge',
@@ -41,7 +41,7 @@ export const buildingWorkspaceDefinitions = [
     roleTitle: 'Workshop Artisan',
     description: 'Maintains the workshop and prepares equipment improvements.',
     productionLabel: 'Tempering Dust',
-    productionDescription: 'Collect Tier 1 Tempering Dust in the Forge. Each staffed workspace produces 1/min, unstaffed 0.5/min, before Account reward bonus. Rates are provisional.',
+    productionDescription: 'Collect Tier 1 Tempering Dust in the Forge. Base output is 30/hour per staffed slot; vacant slots produce half and preferred workers increase output by 50%, before building and account bonuses.',
     outputType: 'passive-resource',
   },
   {
@@ -113,7 +113,7 @@ export const buildingUnlockRules = Object.freeze({
  'spirit-sanctuary':{deferred:true}, shrine:{deferred:true},
 })
 export function buildingAccess(state,id) {
- const rule=buildingUnlockRules[id]; if(!rule)return {unlocked:false,eligible:false,reason:'Unavailable'}
+ const rule=Object.hasOwn(buildingUnlockRules,id)?buildingUnlockRules[id]:null; if(!rule)return {unlocked:false,eligible:false,reason:'Unavailable'}
  if(state.playground?.scenario==='demo')return {unlocked:true,eligible:false,reason:''}
  const summons=state.gacha.totalSummons
  const tutorial=summons<2
@@ -124,4 +124,11 @@ export function buildingAccess(state,id) {
  const cleared=rule.chapter===1?state.campaign.clearedStages:state.campaign.clearedByChapter?.[rule.chapter]??[]
  const eligible=Boolean(rule.stage&&cleared.includes(rule.stage)&&state.account.level>=(rule.level??1))
  return {unlocked:false,eligible,reason:eligible?'Ready to unlock':rule.stage?'Clear '+rule.chapter+'-'+rule.stage+(rule.level?', account level '+rule.level:''):'Complete the tutorial'}
+}
+
+// Additional unlocked slots perform the same building-specific job.
+export const workspaceDefinitionFor = buildingId => buildingWorkspaceDefinitions.find(definition => definition.buildingId === buildingId)
+
+export function preferredWorkplaceRole(hero, buildingName) {
+  return (hero?.workplace ?? '').split(';').map(entry => entry.trim().replace(/\.$/, '')).find(entry => entry.startsWith(buildingName + ' — '))?.slice(buildingName.length + 3) ?? null
 }

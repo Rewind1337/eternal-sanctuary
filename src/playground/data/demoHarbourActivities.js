@@ -61,42 +61,42 @@ export const demoHarbourActivities = {
     {
       "stage": 2,
       "waves": 3,
-      "enemiesPerWave": 2,
+      "enemiesPerWave": 1,
       "boss": false,
       "formationKnown": true
     },
     {
       "stage": 3,
       "waves": 3,
-      "enemiesPerWave": 2,
+      "enemiesPerWave": 1,
       "boss": false,
       "formationKnown": true
     },
     {
       "stage": 4,
       "waves": 3,
-      "enemiesPerWave": 3,
+      "enemiesPerWave": 2,
       "boss": false,
       "formationKnown": true
     },
     {
       "stage": 5,
       "waves": 3,
-      "enemiesPerWave": 3,
+      "enemiesPerWave": 2,
       "boss": true,
       "formationKnown": true
     },
     {
       "stage": 6,
       "waves": 3,
-      "enemiesPerWave": 3,
+      "enemiesPerWave": 2,
       "boss": false,
       "formationKnown": true
     },
     {
       "stage": 7,
       "waves": 3,
-      "enemiesPerWave": 3,
+      "enemiesPerWave": 2,
       "boss": false,
       "formationKnown": true
     },
@@ -110,14 +110,14 @@ export const demoHarbourActivities = {
     {
       "stage": 9,
       "waves": 3,
-      "enemiesPerWave": 4,
+      "enemiesPerWave": 3,
       "boss": false,
       "formationKnown": true
     },
     {
       "stage": 10,
       "waves": 3,
-      "enemiesPerWave": 4,
+      "enemiesPerWave": 3,
       "boss": true,
       "formationKnown": true
     }

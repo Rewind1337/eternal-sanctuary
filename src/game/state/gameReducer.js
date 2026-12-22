@@ -392,7 +392,7 @@ function reduceGameState(state, action) {
       const definition = demoHarbourActivities.expeditions.find(item=>item.id===expeditionId)
       const active = state.expeditions ?? []
       if (!definition || !Number.isSafeInteger(now) || now < 0 || !Array.isArray(heroIds) || heroIds.length < 1 || heroIds.length > 5 || new Set(heroIds).size !== heroIds.length) return state
-      const busy = new Set(active.flatMap(item=>item.heroIds))
+      const busy = new Set([...active.flatMap(item=>item.heroIds), ...state.sanctuary.buildings.flatMap(b=>b.workspaces.map(w=>w.assignedHeroId))])
       if (heroIds.some(id=>!state.heroes.ownedHeroIds.includes(id) || busy.has(id))) return state
       const id = expeditionId+':'+now+':'+heroIds.join(',')
       if (active.some(item=>item.id===id)) return state

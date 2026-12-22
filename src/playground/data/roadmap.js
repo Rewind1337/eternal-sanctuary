@@ -271,12 +271,17 @@ export const roadmapSections = [
       {
         "id": "building-upgrade-ui",
         "label": "Add building-level upgrade preview, cost summary and next-level benefits",
-        "done": false
+        "done": true
       },
       {
         "id": "workspace-unlocks",
         "label": "Define how building levels unlock additional workforce slots",
-        "done": false
+        "done": true
+      },
+      {
+        "id": "workforce-art",
+        "label": "Building-specific circular job icons and Building Supplies art, wired into the shared UI",
+        "done": true
       },
       {
         "id": "workplace-preference-bonus",
@@ -296,7 +301,7 @@ export const roadmapSections = [
       {
         "id": "worker-combat-rule",
         "label": "Enforce worker exclusion from expeditions while retaining combat availability",
-        "done": false
+        "done": true
       },
       {
         "id": "sanctuary-output-collection",
@@ -963,7 +968,7 @@ export const roadmapSections = [
       },
       {
         "id": "campaign-stage-progression",
-        "label": "Chapter 1 stage unlocks and local clear-preview progression",
+        "label": "Ten prototype chapters with sequential stage and chapter unlocks",
         "done": true
       },
       {
@@ -983,7 +988,7 @@ export const roadmapSections = [
       },
       {
         "id": "campaign-enemy-data",
-        "label": "Chapter 1 prototype creature formations and Elite milestone waves",
+        "label": "Ten chapters: revised 1/2/3 Chapter 1 wave ramp, increasing formations and Elite milestones",
         "done": true
       },
       {

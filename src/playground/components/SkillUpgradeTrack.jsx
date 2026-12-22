@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { Sprite } from '../../data/spriteDatabase.jsx'
 import { ArrowUpRight, Lock, Check } from 'lucide-react'
 import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
@@ -15,7 +16,7 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
       <div className="skill-upgrade-track__header">
         <div>
           <span className="building-eyebrow">{isBasic ? 'BASIC ATTACK' : 'ULTIMATE'} · DEVELOPMENT TRACK</span>
-          <h4>{skill.name}</h4>
+          <h4><Sprite name="actions:skill-upgrade" size={24}/> {skill.name}</h4>
           <p>Eight sequential nodes · level gates at 40, 60, 80 and 100.</p>
         </div>
         <Badge>{unlockedNodes.length} / 8 previewed</Badge>

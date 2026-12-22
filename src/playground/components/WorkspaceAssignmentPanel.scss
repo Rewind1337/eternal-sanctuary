@@ -46,9 +46,11 @@
   letter-spacing: 0.1em;
 }
 
+.workspace-assignment__heading { flex: 1; min-width: 0; }
+
 .workspace-assignment__header h3 {
   margin: 5px 0 4px;
-  color: #eee5cf;
+  color: var(--facility-accent, var(--text-primary));
   font-size: 14px;
 }
 

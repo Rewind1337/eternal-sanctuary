@@ -650,17 +650,18 @@ The Hero Hall handles **which gear a hero wears**; the Forge handles **the gear 
 - Each Stage contains **1–3 Waves** of enemies.
 - Each Wave can contain up to **five enemies**.
 - Chapter, Stage, Wave and enemy layouts are predefined authored content, not randomly generated encounters.
-- The initial plan is for **Chapter 1 to contain 10 Stages**. The structure and stage count of later Chapters remain open.
+- The prototype contains **10 Chapters**. Chapters 1–5 have 10 stages each, Chapters 6–10 have 15; all stages have 3 waves. The chapter limit is temporary and future difficulty tiers are possible.
 - The player's five-hero team may face fewer than five enemies in early campaign content; this is an intentional early-game ramp.
 
 ### Chapter 1 — initial enemy ramp
 
 | Stages | Enemies per Wave | Waves per Stage | Status |
 |---|---:|---:|---|
-| Stage 1 | 1 | 3 | Decided |
-| Stages 2–3 | 2 | 3 | Decided |
-| Stages 4–8 | 3 | 3 | Working interpretation of the stated five-stage ramp |
-| Stages 9–10 | Not yet specified | Not yet specified | Open; Stage 10 is still a Boss Stage |
+| Stages 1–3 | 1 | 3 | Approved |
+| Stages 4–7 | 2 | 3 | Approved |
+| Stages 8–10 | 3 | 3 | Approved |
+
+Chapters rotate Verdant → Machine → Tidal → Hollow → Radiant, repeating indefinitely. Enemies are not restricted to the chapter Aspect. Chapter 2 ramps from 3 to 4, Chapter 3 uses 4 earlier, Chapter 4 ramps from 4 to 5, Chapter 5 reaches consistent 5-enemy waves during the chapter, and Chapters 6–10 have five enemies on every wave. First clears grant 10 Account XP and five Building Supplies; repeat clears grant neither.
 
 Every fifth Stage (5, 10, 15, and so on) is intended to be a **Boss Stage**:
 - One enemy on the final Wave is designated as the boss.
@@ -1056,7 +1057,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 
 19. **Sanctuary production and building loops:** What are the exact rates, caps and assignment rules for Aether, Tempering Dust, Expedition Energy, Experience Wisps, selected Laboratory materials, Companion Feed and Remembrance Sigils? What are the Greenhouse crop lists, growth times, stock rules and hourly 50–200% market-price behaviour?
 20. **Building progression and collection tracks:** Which buildings unlock at which milestones, what do their upgrade paths cost, how do building levels affect production or activity capacity, what Archive collection milestones grant town boons, and what Shrine shard-conversion milestones grant?
-21. **Campaign content:** What are the exact enemy formations for Chapter 1 Stages 9–10, later Chapter lengths, boss identities and final boss modifiers?
+21. **Campaign content:** What are the final authored enemy levels and Elite milestone strength modifiers? Chapter lengths and formation sizes are approved.
 22. **Campaign idle rewards:** What are the exact reward rates for each selected completed Chapter? Can the player change the selected Chapter at any time? Is the proposed 12-hour accumulation cap correct?
 23. **Expeditions:** What are the expedition durations, assignment limits, reward tables, hero effectiveness rules and failure conditions?
 24. **The Endless Descent:** How does Depth difficulty scale, how are rewards distributed, can players repeat cleared depths, and do they resume from their best depth or start at Depth 1 on a new run?
@@ -1198,3 +1199,7 @@ Working Dust economy: Tier 1 passive Forge production is collectable (0.5/min em
 
 ### Approved equipment follow-up
 20% equipment drop per campaign victory: conditional starter/named 90/10, base rarity only. All ten Aspect stats are eligible; 75% reduction cap and attacker-Aspect damage math confirmed. Forge level × 10 is the independent crafting and item-level upgrade cap (10–100). Campaign drops equal the chapter number, not stage or Forge level. Other acquisition levels remain unchanged pending balancing. Existing gear can be leveled to a chosen higher item level for a provisional marginal cost (500 Aether + 5 matching materials per level), preserving rarity, enhancement and rolls. Life Leech is accepted as an existing combat rate stat, distinct from Soulmarked. Forge upgrade uses the shared building cost. Bulk salvage supports filtered multi-selection, exact refunds and atomic validation. Rotating Boss challenge tab uses one canonical Boss, ten difficulties, first clears with triple rewards, and a provisional shared three repeat reward claims per UTC day. First-clear loot gets three ordinary equipment rolls. Boss scaling, repeat quantities and daily quota need visual/economic QA. All nine utility/crafting icons, 100 recovered new combat poses and 18 environments are integrated; the ten Regular optional Ultimate sprites are unused because Regulars have no gauge. Defeat uses same-sheet relative size and partial opacity so fallen units remain visible.
+
+
+### Current workforce and icon implementation (2026-12-22)
+All ten buildings have assignable workplaces, including the Summoning Hall and Lighthouse; assignment availability follows building unlocks. Quest Board is not a building. Each unlocked building begins with one slot; building levels 4, 7 and 10 add slots. A hero can occupy one workplace and may fight, but cannot go on expeditions until unassigned. Forge preferred-workplace bonus and locked-building production behaviour are implemented; other production modifiers remain open. Lighthouse manages Expedition Energy capacity and regeneration; Harbour manages dispatch. Round job icons use building color tokens, and Building Supplies is represented by wooden planks and bricks.
