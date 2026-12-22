@@ -261,7 +261,7 @@ export function normalizeGameState(savedState) {
     },
     expeditions,
     garden: normalizeGarden(savedState.garden,Date.now()+(Number.isSafeInteger(playground.clockOffsetMs)?Math.max(0,Math.min(MAX_CLOCK_OFFSET_MS,playground.clockOffsetMs)):0)),
-    sanctuary: { unlockedBuildingIds: cleanStringIds(sanctuary.unlockedBuildingIds, []).filter(id=>Object.hasOwn(buildingUnlockRules,id)), buildings: normalizedSanctuaryBuildings, alchemy: isRecord(sanctuary.alchemy) && typeof sanctuary.alchemy.outputId === 'string' && Number.isSafeInteger(sanctuary.alchemy.startedAt) && sanctuary.alchemy.startedAt >= 0 ? { outputId: sanctuary.alchemy.outputId, startedAt: sanctuary.alchemy.startedAt } : null },
+    sanctuary: { unlockedBuildingIds: cleanStringIds(sanctuary.unlockedBuildingIds, []).filter(id=>Object.hasOwn(buildingUnlockRules,id)), buildings: normalizedSanctuaryBuildings },
     mailbox: {
       readMessageIds: cleanStringIds(mailbox.readMessageIds, initial.mailbox.readMessageIds),
       claimedMessageIds: cleanStringIds(mailbox.claimedMessageIds, initial.mailbox.claimedMessageIds),
