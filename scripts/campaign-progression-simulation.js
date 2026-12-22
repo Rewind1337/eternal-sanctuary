@@ -4,7 +4,9 @@ import { campaignChapters } from '../src/playground/data/demoHarbourActivities.j
 import { createPlaygroundScenario } from '../src/game/state/playgroundTools.js'
 import gameReducer from '../src/game/state/gameReducer.js'
 import { deriveOwnedHeroStats } from '../src/game/data/progression.js'
-import { createRosterEncounter, advanceCombatSession } from '../src/game/combat/battleSession.js'
+import { createCombatSession, createEncounterWaves, advanceCombatSession } from '../src/game/combat/battleSession.js'
+import { heroBreakthroughRequirements } from '../src/game/data/prototypeEconomy.js'
+import { getResource } from '../src/data/resources.js'
 import { buildingAccess } from '../src/game/data/buildingWorkspaces.js'
 import { collectPassive, passiveOutputs } from '../src/game/data/passiveProduction.js'
 import { completionRewards, questRows } from '../src/game/data/quests.js'
@@ -15,10 +17,23 @@ import { fileURLToPath } from 'node:url'
 export const profiles=[['active',2,30],['moderate',6,15],['balanced',12,10],['idle',24,5]]
 const ranks=['C','B','A','S']
 function random(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
-export function simulateProgression(start,profile,seed=1,days=14){
+export function simulateProgression(start,profile,seed=1,days=14,variant='baseline'){
+ const multiplier=chapter=>variant==='ramp'?1+0.1*(chapter-1):1
  const rng=random(seed),[name,hours,budget]=profile,epoch=Date.now()
  let state=createPlaygroundScenario('fresh',epoch),chapter=1,stage=1,attempts=0,wins=0
- const failures={},milestones=[],breakthroughBlocks={}
+ const failures={},milestones=[],breakthroughBlocks={},shortages=new Set(),traces=[]
+ let combatMs=0,repeatWins=0
+ function fight(c,stage,teamIds){
+  const roster=demoHeroes.map(h=>({...deriveOwnedHeroStats(h,state),level:state.heroes.levels[h.id]??1}))
+  const allies=teamIds.flatMap((id,index)=>id?[{id:'ally:'+id,hero:roster.find(h=>h.id===id),position:['F1','F2','B1','B2','B3'][index]}]:[])
+  const waves=createEncounterWaves({...c.stages[stage-1],chapter:c}).map(w=>w.map(e=>({...e,stats:Object.fromEntries(Object.entries(e.stats).map(([k,v])=>[k,['health','power','magic','focus','defence'].includes(k)?v*multiplier(c.number)*(variant==='ramp'&&c.number===1&&stage===1&&['power','magic','focus'].includes(k)?0.85:1):v]))})))
+  let battle=createCombatSession({allies,waves,seed:Math.floor(rng()*4294967296)})
+  let duration=0
+  while(battle.status==='ongoing'){const old=battle;battle=advanceCombatSession(battle);if(old.waveIndex!==battle.waveIndex)duration+=old.battle.currentTime}
+  duration+=battle.battle.currentTime;combatMs+=duration
+  if(seed===1&&traces.length<2)traces.push({chapter:c.number,stage,status:battle.status,duration,logs:[...battle.completedLogs,battle.battle.log]})
+  return battle
+ }
  const dispatch=(type,payload)=>{state=gameReducer(state,{type,payload})}
  function summon(){
   while(state.resources.summonToken>0){
@@ -40,7 +55,7 @@ export function simulateProgression(start,profile,seed=1,days=14){
    for(let i=0;i<200;i++){
     const before=state
     dispatch('hero/purchase-breakthrough',h.id)
-    if(state===before&&state.heroes.levels[h.id]%10===0&&state.heroes.levels[h.id]/10>(state.heroes.upgradePreviews[h.id]?.breakthroughs??0))breakthroughBlocks[h.aspect]=(breakthroughBlocks[h.aspect]??0)+1
+    if(state===before&&state.heroes.levels[h.id]%10===0&&state.heroes.levels[h.id]/10>(state.heroes.upgradePreviews[h.id]?.breakthroughs??0)){breakthroughBlocks[h.aspect]=(breakthroughBlocks[h.aspect]??0)+1;for(const req of heroBreakthroughRequirements(h,state.heroes.levels[h.id])??[]){const key=getResource(req.id)?.resourceKey;if(key&&(state.resources[key]??0)<req.amount)shortages.add(h.id+':'+state.heroes.levels[h.id]+':'+key)}}
     for(const resource of ['experienceWisp','experienceTome','experienceCodex'])if(state.resources[resource]>0){dispatch('hero/use-experience',{heroId:h.id,resource});break}
     if(state===before)break
    }
@@ -60,19 +75,20 @@ export function simulateProgression(start,profile,seed=1,days=14){
   if(state.resources.aether>5000)for(const h of team){const d=equipmentRoster.find(d=>d.family==='starter'&&d.primary===h.primary&&!state.equipment.instances.some(i=>equipmentById[i.definitionId].slot===d.slot&&i.equippedHeroId===h.id));if(d)dispatch('equipment/craft',{definitionId:d.id})}
   if(state.resources.aether>5000)for(const item of state.equipment.instances.filter(i=>i.equippedHeroId))dispatch('equipment/level-up',{id:item.id,itemLevel:item.itemLevel+1})
  }
- for(let session=0;session<days*24/hours&&chapter<=5;session++){
+ for(let session=0;session<days*24/hours;session++){
   const now=epoch+session*hours*3600000
   if(session)dispatch('playground/advance-time',{milliseconds:hours*3600000})
   dispatch('campaign/collect-idle',{now})
   for(const id of Object.keys(passiveOutputs))state=collectPassive(state,id,now)
-  for(let a=0;a<budget&&chapter<=5;a++){
+  const sessionStart=combatMs
+  for(let a=0;a<budget&&combatMs-sessionStart<hours*3600000;a++){
    prepare()
    const teamIds=state.teams.presets.Campaign
-   const c=campaignChapters[chapter-1]
-   let battle=createRosterEncounter({roster:demoHeroes.map(h=>({...deriveOwnedHeroStats(h,state),level:state.heroes.levels[h.id]??1})),teamIds,stage:{...c.stages[stage-1],chapter:c},seed:Math.floor(rng()*4294967296)})
-   while(battle.status==='ongoing')battle=advanceCombatSession(battle)
+   const finished=chapter>5,c=campaignChapters[finished?4:chapter-1]
+   const battle=fight(c,finished?10:stage,teamIds)
    attempts++
-   if(battle.status!=='victory'){const key=chapter+'-'+stage;failures[key]=(failures[key]??0)+1;if(stage>1||chapter>1){const fc=stage>1?c:campaignChapters[chapter-2],fs=stage>1?stage-1:fc.stages.length;let farm=createRosterEncounter({roster:demoHeroes.map(h=>deriveOwnedHeroStats(h,state)),teamIds,stage:{...fc.stages[fs-1],chapter:fc},seed:Math.floor(rng()*4294967296)});while(farm.status==='ongoing')farm=advanceCombatSession(farm);attempts++;if(farm.status==='victory')dispatch('campaign/clear-stage',{chapter:fc.number,stage:fs,teamIds,seed:Math.floor(rng()*4294967296)})}continue}
+   if(finished){if(battle.status==='victory'){dispatch('campaign/clear-stage',{chapter:5,stage:10,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}continue}
+   if(battle.status!=='victory'){const key=chapter+'-'+stage;failures[key]=(failures[key]??0)+1;if(a+1<budget&&(stage>1||chapter>1)){const fc=stage>1?c:campaignChapters[chapter-2],fs=stage>1?stage-1:fc.stages.length;const farm=fight(fc,fs,teamIds);attempts++;a++;if(farm.status==='victory'){dispatch('campaign/clear-stage',{chapter:fc.number,stage:fs,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}}continue}
    const before=state
    dispatch('campaign/clear-stage',{chapter,stage,teamIds,seed:Math.floor(rng()*4294967296)})
    if(state===before)throw Error('Victory rejected '+chapter+'-'+stage)
@@ -81,10 +97,10 @@ export function simulateProgression(start,profile,seed=1,days=14){
    if(stage===c.stages.length){milestones.push({chapter,day:session*hours/24,attempts,levels:teamIds.filter(Boolean).map(id=>state.heroes.levels[id])});chapter++;stage=1}else stage++
   }
  }
- return {profile:name,start:start.id,seed,days,wins,attempts,nextStage:chapter+'-'+stage,milestones,failures,breakthroughBlocks,summons:state.gacha.totalSummons,gear:state.equipment.instances.length,aether:state.resources.aether,levels:state.heroes.levels}
+ return {variant,combatMs,repeatWins,shortages:[...shortages],traces,profile:name,start:start.id,seed,days,wins,attempts,nextStage:chapter+'-'+stage,milestones,failures,breakthroughBlocks,summons:state.gacha.totalSummons,gear:state.equipment.instances.length,aether:state.resources.aether,levels:state.heroes.levels}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const days=Number(process.argv[2]??14),seeds=Number(process.argv[3]??1)
  if(!Number.isInteger(days)||days<1||days>90||!Number.isInteger(seeds)||seeds<1||seeds>100)throw Error('Usage: script [days 1–90] [seeds 1–100]')
- for(const profile of profiles)for(const hero of demoHeroes.filter(h=>h.rank==='C'))for(let seed=1;seed<=seeds;seed++)console.log(JSON.stringify(simulateProgression(hero,profile,seed,days)))
+ for(const profile of profiles)for(const hero of demoHeroes.filter(h=>h.rank==='C'))for(let seed=1;seed<=seeds;seed++)console.log(JSON.stringify(simulateProgression(hero,profile,seed,days,process.argv[4]??'baseline')))
 }
