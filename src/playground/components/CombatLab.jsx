@@ -2,6 +2,7 @@ import { useGame } from '../../game/state/GameContext.js'
 import { getLoadout } from '../../game/data/equipment.js'
 import { useEffect, useRef, useState } from 'react'
 import { FlaskConical, Play, RotateCcw, ArrowLeftRight, Skull } from 'lucide-react'
+import BattlePreview from './BattlePreview.jsx'
 import Modal from '../../components/Modal.jsx'
 import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
@@ -10,7 +11,7 @@ import ProgressBar from '../../components/ProgressBar.jsx'
 import Tabs from '../../components/Tabs.jsx'
 import { Sprite, getSpriteUrl, enemySpriteKey } from '../../data/spriteDatabase.jsx'
 import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
-import { createLabConfig, LAB_DEFAULT_MODIFIERS, LAB_RUN_COUNTS, LAB_STAT_FIELDS, validateLabConfig, labRoster } from '../../game/combat/combatLab.js'
+import { createLabSession, createLabConfig, LAB_DEFAULT_MODIFIERS, LAB_RUN_COUNTS, LAB_STAT_FIELDS, validateLabConfig, labRoster } from '../../game/combat/combatLab.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { enemyRoster } from '../../game/data/enemyRoster.js'
 import { UnitAbilityIcons } from './HeroPresentation.jsx'
@@ -92,6 +93,8 @@ function EventTrace({ result }) {
 
 export default function CombatLab({ onClose }) {
   const {state:gameState}=useGame()
+  const [watch,setWatch]=useState(null)
+  const [field,setFieldAspect]=useState('Verdant')
   const [useGear,setUseGear]=useState(false)
   const [config, setConfig] = useState(createLabConfig)
   const [result, setResult] = useState(null)
@@ -107,6 +110,11 @@ export default function CombatLab({ onClose }) {
     worker.current?.terminate()
     worker.current = null
     setProgress(null)
+  }
+  function snapshot(){return {...config,gearLoadouts:useGear?Object.fromEntries(gameState.heroes.ownedHeroIds.map(id=>[id,getLoadout(gameState,id)])):{}}}
+  function watchBattle(){
+    setError('')
+    try {setWatch(createLabSession(snapshot()))} catch(issue){setError(issue.message)}
   }
   function start() {
     setError('')
@@ -129,7 +137,7 @@ export default function CombatLab({ onClose }) {
         setError(event.message || 'Simulation worker failed.')
         cancel()
       }
-      active.postMessage({...config,gearLoadouts:useGear?Object.fromEntries(gameState.heroes.ownedHeroIds.map(id=>[id,getLoadout(gameState,id)])):{}})
+      active.postMessage(snapshot())
     } catch (issue) { setError(issue.message); cancel() }
   }
   function swap() {
@@ -143,12 +151,14 @@ export default function CombatLab({ onClose }) {
     link.click()
     window.setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
+  if(watch)return <BattlePreview initialSession={watch} sandbox stage={{stage:1,chapter:{number:1,name:'Combat Lab',aspect:field}}} onExit={()=>setWatch(null)}/>
   return <Modal isOpen onClose={onClose} eyebrow="Playground tools" title="Combat lab" description="Configure opposing formations, run seeded combat simulations and inspect the real resolver events. No save data is changed." size="screen">
     <div className="combat-lab">
       <div className="combat-lab__formations"><FormationEditor side="ally" config={config} onChange={setConfig} disabled={running}/><FormationEditor side="enemy" config={config} onChange={setConfig} disabled={running}/></div>
       <Paper tone="ornate" className="combat-lab__run">
         <label><input type="checkbox" checked={useGear} disabled={running} onChange={e=>setUseGear(e.target.checked)}/> Include currently equipped gear on roster heroes</label><div className="combat-lab__run-fields"><label>Trials<select disabled={running} value={config.runs} onChange={event => setField('runs',Number(event.target.value))}>{LAB_RUN_COUNTS.map(count => <option key={count} value={count}>{count}</option>)}</select></label><label>Creature test level<input type="number" min={1} max={100} disabled={running} value={config.creatureLevel} onChange={event => setField('creatureLevel',event.target.value === '' ? '' : Number(event.target.value))}/></label><label>Random seed<input type="number" min={0} max={4294967295} disabled={running} value={config.seed} onChange={event => setField('seed',event.target.value === '' ? '' : Number(event.target.value))}/></label><label>Action limit<input type="number" min={1} max={1000} disabled={running} value={config.maximumActions} onChange={event => setField('maximumActions',event.target.value === '' ? '' : Number(event.target.value))}/></label></div>
-        <div className="combat-lab__buttons"><Button size="small" disabled={running} icon={<ArrowLeftRight size={14}/>} onClick={swap}>Swap sides</Button><Button size="small" disabled={running} icon={<RotateCcw size={14}/>} onClick={() => setConfig(createLabConfig())}>Reset setup</Button>{running ? <Button onClick={cancel}>Cancel</Button> : <Button variant="primary" icon={<Play size={14}/>} onClick={start}>Run simulation</Button>}</div>
+        <label>Playback battlefield<select disabled={running} value={field} onChange={e=>setFieldAspect(e.target.value)}>{['Verdant','Tidal','Machine','Hollow','Radiant'].map(aspect=><option key={aspect}>{aspect}</option>)}</select></label>
+        <div className="combat-lab__buttons"><Button size="small" disabled={running} icon={<ArrowLeftRight size={14}/>} onClick={swap}>Swap sides</Button><Button size="small" disabled={running} icon={<RotateCcw size={14}/>} onClick={() => setConfig(createLabConfig())}>Reset setup</Button>{running ? <Button onClick={cancel}>Cancel</Button> : <Button variant="primary" icon={<Play size={14}/>} onClick={start}>Run simulation</Button>}{!running&&<Button icon={<Play size={14}/>} onClick={watchBattle}>Watch battle</Button>}</div>
         {running && <div className="combat-lab__progress" role="status"><ProgressBar value={progress.completed} max={progress.total} label="Simulation progress"/><span>{progress.completed} / {progress.total} trials</span></div>}
         {error && <p role="alert" className="combat-lab__error">{error}</p>}
       </Paper>
