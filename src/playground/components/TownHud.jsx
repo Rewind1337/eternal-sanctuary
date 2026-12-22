@@ -13,7 +13,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests }) {
   const { state } = useGame()
   const currencies = [
     { id: 'aether', label: 'Aether', value: state.resources.aether.toLocaleString(), icon: 'aether' },
-    { id: 'wisps', label: 'Experience Wisps', value: state.resources.experienceWisp.toLocaleString(), icon: 'experience-wisp' },
+    { id: 'starseals', label: 'Starseals', value: (state.resources.starseal??0).toLocaleString(), icon: 'starseal' },
     { id: 'scrolls', label: 'Summoning Scrolls', value: state.resources.summonToken.toLocaleString(), icon: 'summoning-scroll' },
     { id: 'energy', label: 'Expedition Energy', value: state.resources.expeditionEnergy + ' / ' + state.resources.expeditionEnergyCap, icon: 'expedition-energy' },
   ]
