@@ -23,6 +23,7 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
   const { state, dispatch } = useGame()
   const {now}=usePlaygroundClock()
   const quests=Object.fromEntries(['daily','weekly','achievements'].map(group=>[group,questRows(state,group,now)]))
+  const readyCount = ['daily','weekly'].reduce((count,group)=>count+completionRewards(state,group,now).filter(r=>r.ready&&!r.claimed).length,0)+quests.achievements.filter(q=>q.progress>=q.goal).length
   function claimQuest(id){dispatch({type:'quest/claim',payload:id})}
 
   return (
@@ -31,7 +32,9 @@ function QuestsWidget({ isOpen, onOpen, onClose }) {
         className="quests-widget"
         variant="hud"
         icon={<Sprite name="interface_rewards:daily_quests" size={26} />}
-        trailingIcon="›"
+        trailingIcon={readyCount ? <span className="hud-ready-count">{readyCount}</span> : "›"}
+        aria-label={readyCount ? `Quests, ${readyCount} rewards ready` : "Quests"}
+        disabled={!onOpen}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         onClick={onOpen}
