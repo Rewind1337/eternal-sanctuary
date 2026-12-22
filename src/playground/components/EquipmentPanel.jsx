@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useGame } from '../../game/state/GameContext.js'
 import { useToast } from '../../components/ToastContext.js'
 import { equipmentById, equipmentRoster, equipmentRarityOrder, equipmentSets, equipmentWeaponEffects, getNextEquipmentRarity, getEquipmentWeaponProcChance } from '../../game/data/equipmentRoster.js'
-import { equipmentSlots, equipmentStats, getLoadout, getSetCounts, equipmentBonuses, craftingCost, enhancementCost, rarityCost, salvageReward, bulkSalvagePreview, isSalvageEligible, canAfford, levelCap, itemLevelUpgradeCost, statLabel, statValue, statSprite } from '../../game/data/equipment.js'
+import { equipmentSlots, equipmentStats, getLoadout, getSetCounts, equipmentBonuses, craftingCost, craftingLevel, enhancementCost, rarityCost, salvageReward, bulkSalvagePreview, isSalvageEligible, canAfford, levelCap, itemLevelUpgradeCost, statLabel, statValue, statSprite } from '../../game/data/equipment.js'
 import { deriveHeroStats } from '../../game/data/progression.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { getResource } from '../../data/resources.js'
@@ -61,7 +61,7 @@ export function HeroEquipment({hero}){
 export default function Forge({tab}){
  const {state,dispatch}=useGame(),toast=useToast()
  const {now}=usePlaygroundClock(),dustReady=Math.floor(accruedForgeDust(state,now).pending)
- const all=state.equipment?.instances??[],[selectedId,setSelectedId]=useState(''),[search,setSearch]=useState(''),[slot,setSlot]=useState('All'),[primary,setPrimary]=useState('All'),[family,setFamily]=useState('All'),[definitionId,setDefinitionId]=useState('militia-greatsword'),[level,setLevel]=useState(1),[confirm,setConfirm]=useState(null),[rarityFilter,setRarityFilter]=useState("All"),[chosen,setChosen]=useState([])
+ const all=state.equipment?.instances??[],[selectedId,setSelectedId]=useState(''),[search,setSearch]=useState(''),[slot,setSlot]=useState('All'),[primary,setPrimary]=useState('All'),[family,setFamily]=useState('All'),[definitionId,setDefinitionId]=useState('militia-greatsword'),[confirm,setConfirm]=useState(null),[rarityFilter,setRarityFilter]=useState("All"),[chosen,setChosen]=useState([])
  const [upgradeTarget,setUpgradeTarget]=useState(null)
  const matches=d=>(slot==='All'||slot===d.slot)&&(primary==='All'||primary===d.primary)&&(family==='All'||family===d.family)&&d.name.toLowerCase().includes(search.toLowerCase())
  const recipes=equipmentRoster.filter(d=>matches(d)&&(rarityFilter==='All'||rarityFilter===d.baseRarity)),visible=all.filter(i=>matches(equipmentById[i.definitionId])&&(rarityFilter==='All'||rarityFilter===i.rarity))
@@ -75,7 +75,7 @@ export default function Forge({tab}){
  const toggleSelected=id=>{setChosen(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);setConfirm(null)}
 
  const selected=visible.find(i=>i.id===selectedId)??visible[0],definition=recipes.find(d=>d.id===definitionId)??recipes[0]
- const craftLevel=Math.min(levelCap(state),level),cost=definition?craftingCost(definition,craftLevel):null
+ const craftLevel=craftingLevel(state),cost=definition?craftingCost(definition,craftLevel):null
  const act=(type,payload,title)=>{dispatch({type,payload:{...payload,seed:seed()}});toast({title});setConfirm(null)}
  const targetLevel=selected?Math.max(selected.itemLevel+1,Math.min(levelCap(state),upgradeTarget?.id===selected.id?upgradeTarget.level:selected.itemLevel+1)):1
  const levelPurchase=itemLevelUpgradeCost(state,selected,targetLevel)
