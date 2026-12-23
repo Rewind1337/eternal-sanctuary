@@ -376,3 +376,7 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 ## Verification sequence
 
 See [verification roadmap](verification-roadmap.md) for V01–V12 acceptance criteria, evidence and dependencies. Previous campaign simulations are outdated after wave and formation changes.
+
+### Tutorial accessibility evidence
+
+Baseline a818004: 202 tests, build and lint passed (run 51344822352). 100 starting scenarios: stages 1–3 100%, stage 4 86%, stage 5 20%; only Pip cleared 1-5. No compatible equipment equipped by 1-3; no XP wisps after 1-2. Guaranteed Common reward and 200-scenario C/B comparison committed; new CI pending.
