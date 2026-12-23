@@ -1,4 +1,5 @@
 export const roadmapSections = [
+  { id: "formation-progression", title: "Formation progression", description: "Campaign milestone slot unlocks", items: [{ id: "formation-state", label: "Formation milestone state restrictions and save normalization (CI pending)", done: true }, { id: "formation-ui", label: "Locked slot indicators and combat entry enforcement", done: false }] },
   { id: "deployment-readiness", title: "Deployment readiness", description: "Prototype playtest and static hosting checks.", items: [
     { id: "campaign-wave-policy", label: "Chapter 1: one wave; chapter 2: two; later chapters: three (implemented; playtest pending)", done: true },
     { id: "pages-relative-base", label: "Relative Vite asset base configured", done: true },
