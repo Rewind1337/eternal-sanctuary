@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { townShopOffers, shopPeriodKey, purchaseShopOffer, normalizeShopPurchases } from '../src/game/data/townShop.js'
+import { townShopOffers, shopResourceChoices, shopPeriodKey, purchaseShopOffer, normalizeShopPurchases } from '../src/game/data/townShop.js'
 import { createInitialGameState } from '../src/game/state/initialGameState.js'
 import { demoHeroes } from '../src/playground/data/demoHeroes.js'
 
@@ -9,8 +9,9 @@ test('approved Trading Post catalogue retains exact quantities, prices, limits a
  const expected = [
  ['wisps',5,500,5,1],['alloy',5,400,3,1],['fibre',5,400,3,1],
  ['dust',10,600,3,1],['feed',10,500,3,3],['supplies',10,2500,3,1],
- ['tomes',2,3000,3,2],['scroll',1,100,5,1],['shards-c',10,100,5,1],
+ ['tomes',2,3000,3,2],['scroll',1,100,5,1],['breakthrough',5,100,3,2],['manuals',3,75,3,3],['shards-c',10,100,5,1],
  ['shards-b',10,150,5,2],['shards-a',10,250,5,3],['shards-s',10,400,5,4]]
+ assert.equal(townShopOffers.length,expected.length)
  for(const row of expected){
   const o=townShopOffers.find(o=>o.id===row[0])
   assert.ok(o)
@@ -97,4 +98,22 @@ test('invalid shop transactions leave state unchanged',()=>{
  assert.equal(purchaseShopOffer(s,{offerId:'wisps'},NaN),s)
  const future=purchaseShopOffer(s,{offerId:'wisps'},now+1)
  assert.equal(purchaseShopOffer(future,{offerId:'wisps'},now),future)
+})
+
+test('weekly selectable offers enforce gates, valid choices, shared stock and persistence',()=>{
+ for(const id of ['breakthrough','manuals']){
+  const o=townShopOffers.find(o=>o.id===id),choices=shopResourceChoices(o)
+  assert.equal(choices.length,id==='breakthrough'?5:3)
+  const base=createInitialGameState(now)
+  const buy=(s,r,t=now)=>purchaseShopOffer(s,{offerId:id,resourceId:r},t)
+  assert.equal(buy(base,choices[0].id),base)
+  let s={...base,resources:{...base.resources,starseal:1000},sanctuary:{...base.sanctuary,buildings:base.sanctuary.buildings.map(b=>b.buildingId==='trading-post'?{...b,level:o.minBuildingLevel}:b)}}
+  assert.equal(buy(s,'aether'),s)
+  assert.equal(buy(s,undefined),s)
+  for(let i=0;i<3;i++){const r=choices[i];const before=s.resources[r.resourceKey]??0;s=buy(s,r.id);assert.equal(s.resources[r.resourceKey],before+o.quantity)}
+  assert.equal(s.resources.starseal,1000-3*o.price)
+  s=parseGameSave(serializeGameSave(s))
+  assert.equal(buy(s,choices[0].id),s)
+  assert.notEqual(buy(s,choices[0].id,now+1),s)
+ }
 })
