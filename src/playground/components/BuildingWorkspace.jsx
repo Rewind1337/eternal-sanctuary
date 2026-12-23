@@ -1,5 +1,5 @@
 import { townShopOffers, shopOfferAvailability } from '../../game/data/townShop.js'
-import { accrueGarden, gardenSpeed } from '../../game/data/conservatory.js'
+import { accrueGarden, gardenSpeed, gardenPlotCapacity } from '../../game/data/conservatory.js'
 import { featureTabs } from '../../game/data/featureUnlocks.js'
 import { energyInterval } from '../../game/data/expeditionEnergy.js'
 import BuildingUpgradePanel from './BuildingUpgradePanel.jsx'
@@ -540,6 +540,7 @@ function Conservatory({ tab }) {
   const [sellQuantities,setSellQuantities]=useState({})
   const {now}=usePlaygroundClock()
   const {plots:storedPlots,stock,marketFactors,marketUpdatedAt}=accrueGarden(gameState,now)
+  const capacity=gardenPlotCapacity(gameState.sanctuary.buildings.find(b=>b.buildingId==='conservatory')?.level)
   const plots=storedPlots.map(p=>({...p,readyAt:p.plantId?now+(demoPlants.find(x=>x.id===p.plantId).growthSeconds*1000-p.progress)/gardenSpeed(gameState):null}))
   const wallet={Aether:gameState.resources.aether,'Experience Wisp':gameState.resources.experienceWisp,'Experience Tome':gameState.resources.experienceTome,'Tempering Dust':gameState.resources.temperingDust}
   const [selectedPlantId, setSelectedPlantId] = useState('moonleaf')
@@ -554,7 +555,7 @@ function Conservatory({ tab }) {
   }
 
   function plantSeed(plotId) {
-    const plant = demoPlants.find(item => item.id === selections[plotId]) ?? demoPlants[0]
+    const plant = demoPlants.find(item => item.id === (selections[plotId]??plots.find(p=>p.id===plotId)?.lastPlantId)) ?? demoPlants[0]
     dispatch({type:'garden/plant',payload:{plotId,plantId:plant.id}})
     addToast({title:plant.name+' planted'})
   }
@@ -621,10 +622,10 @@ function Conservatory({ tab }) {
 
   return (
     <div className="building-stack">
-      <SectionHeading title="Garden plots" detail="Choose a crop for an empty plot, watch its growth timer and harvest it when ready." />
+      <SectionHeading title="Garden plots" detail={`${capacity} of 6 plots unlocked`} action={<div className="garden-bulk-actions"><Button size="small" disabled={!plots.some(p=>p.plantId&&now>=p.readyAt)} onClick={()=>dispatch({type:"garden/collect-all"})}>Collect All</Button><Button size="small" disabled={!plots.some(p=>p.id<=capacity&&!p.plantId&&p.lastPlantId)} onClick={()=>dispatch({type:"garden/replant-all"})}>Replant All</Button></div>} />
       <div className="garden-plant-catalogue">
         {demoPlants.map(plant => <button type="button" key={plant.id} className={selectedPlantId === plant.id ? 'garden-plant-card is-selected' : 'garden-plant-card'} onClick={() => setSelectedPlantId(plant.id)}>
-          <span className="garden-plant-icon"><PlantArt plant={plant} stage="mature" size={78}/></span><strong>{plant.name}</strong><small>{plant.rewardType}</small><span>{plant.growthSeconds}s base growth</span>
+          <span className="garden-plant-icon"><PlantArt plant={plant} stage="mature" size={78}/></span><strong>{plant.name}</strong><small>{plant.rewardType}</small><span>{formatRemaining(plant.growthSeconds*1000)} base growth</span>
         </button>)}
       </div>
       <Paper tone="soft" className="garden-selected-plant">
@@ -635,19 +636,20 @@ function Conservatory({ tab }) {
         {plots.map(plot => {
           const plant = demoPlants.find(item => item.id === plot.plantId)
           const ready = plant && now >= plot.readyAt
-          return <Paper tone="soft" className="garden-plot" key={plot.id}>
+          const locked=plot.id>capacity
+          return <Paper tone="soft" className={'garden-plot'+(locked&&!plant?' is-locked':'')} key={plot.id}>
             <span className="garden-plot__icon">{plant ? <PlantArt plant={plant} stage={plantStage(plant,now+plant.growthSeconds*1000-plot.progress,now)} size={88}/> : <Sprout size={36}/>}</span><strong>Plot {plot.id}</strong>
-            <span>{plant?.name ?? 'Empty plot'}</span>
+            <span>{plant?.name ?? (locked?'Locked plot':'Empty plot')}</span>
             {plant ? <><small>{ready ? 'Ready to harvest' : 'Growing · ' + formatRemaining(plot.readyAt - now)}</small>
               {ready ? <Button size="small" onClick={() => harvest(plot)}>Harvest · +{plant.yield}</Button> : <ProgressBar value={plot.progress} max={plant.growthSeconds * 1000} />}
-            </> : <>
-              <label className="building-field">Choose crop<select value={selections[plot.id]} onChange={event => setSelections(current => ({ ...current, [plot.id]: event.target.value }))}>{demoPlants.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+            </> : locked ? <small>Requires Conservatory level {(plot.id-1)*2}</small> : <>
+              <label className="building-field">Choose crop<select value={selections[plot.id]??plot.lastPlantId??demoPlants[0].id} onChange={event => setSelections(current => ({ ...current, [plot.id]: event.target.value }))}>{demoPlants.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
               <Button size="small" onClick={() => plantSeed(plot.id)}>Plant crop</Button>
             </>}
           </Paper>
         })}
       </div>
-      <p className="building-note">Crop names, yields, base values, growth durations and plot count are example data because the final crop list and growth rules remain open.</p>
+      <p className="building-note">Harvested crops can be sold in the Market. Replant All restores the last crop in each empty unlocked plot.</p>
     </div>
   )
 }
