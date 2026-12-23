@@ -885,7 +885,10 @@ function Harbour({ tab, tutorialActive=false }) {
 
 function Lighthouse() {
   const {state}=useGame()
-  return <div className="building-stack"><Paper tone="soft"><Sprite name="resources:expedition-energy" size={48}/><h3>Expedition Energy</h3><strong>{state.resources.expeditionEnergy} / {state.resources.expeditionEnergyCap}</strong><p>Regenerates 1 Energy every {(energyInterval(state)/60000).toFixed(1)} minutes. Assign workers to improve the regeneration rate.</p></Paper></div>
+  const {now}=usePlaygroundClock()
+  const interval=energyInterval(state),full=state.resources.expeditionEnergy>=state.resources.expeditionEnergyCap
+  const seconds=Math.ceil(Math.max(0,interval-Math.max(0,now-(state.energyUpdatedAt??now)))/1000)
+  return <div className="building-stack"><Paper tone="soft"><Sprite name="resources:expedition-energy" size={48}/><h3>Expedition Energy</h3><strong>{state.resources.expeditionEnergy} / {state.resources.expeditionEnergyCap}</strong><progress max={state.resources.expeditionEnergyCap} value={state.resources.expeditionEnergy}/><p>{full?'Storage full':`Next Energy in ${Math.floor(seconds/60)}m ${String(seconds%60).padStart(2,'0')}s`}</p><p>Regenerates 1 Energy every {(interval/60000).toFixed(1)} minutes, including offline time up to capacity. Assign workers to improve the regeneration rate.</p></Paper></div>
 }
 
 
