@@ -1,6 +1,7 @@
 export const TOWN_WIDTH = 2500
 
 export const buildings = [
+  {id:'trading-post',name:'Trading Post',x:1650,y:'30%',color:'#b99a63',size:150,unlock:'Clear 1-5',description:'Purchase recurring stock with Aether and Starseals.'},
   {
     id: 'hero-hall',
     name: 'Hero Hall',
