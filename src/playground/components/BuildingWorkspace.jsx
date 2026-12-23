@@ -1,3 +1,4 @@
+import { townShopOffers, shopOfferAvailability } from '../../game/data/townShop.js'
 import { accrueGarden, gardenSpeed } from '../../game/data/conservatory.js'
 import { featureTabs } from '../../game/data/featureUnlocks.js'
 import { energyInterval } from '../../game/data/expeditionEnergy.js'
@@ -61,6 +62,7 @@ import { CompactHero, BreakthroughStars, HeroFragment } from './HeroPresentation
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
+  'trading-post':['Daily','Weekly','Monthly'],
   'hero-hall': ['Roster', 'Teams'],
   'summoning-hall': ['Banners', 'History', 'Rates'],
   forge: ['Inventory', 'Crafting', 'Enhancement', 'Rarity Upgrade', 'Salvage'],
@@ -1077,6 +1079,20 @@ function Shrine({ tab }) {
   </div>
 }
 
+function TradingPost({tab}){
+ const {state,dispatch}=useGame()
+ const {now}=usePlaygroundClock()
+ const [targets,setTargets]=useState({})
+ const level=state.sanctuary.buildings.find(b=>b.buildingId==='trading-post')?.level??1
+ return <div className="building-stack"><SectionHeading title={tab+' stock'} detail="Resets at 00:00 UTC. Weekly on Monday; monthly on the first."/>
+ <div className="building-stat-grid"><StatCard label="Aether" value={state.resources.aether}/><StatCard label="Starseals" value={state.resources.starseal}/></div>
+ {townShopOffers.filter(o=>o.period===tab.toLowerCase()).map(o=>{
+ const item=resources.find(r=>r.resourceKey===o.resource),heroes=demoHeroes.filter(h=>h.rank===o.rank&&state.heroes.ownedHeroIds.includes(h.id)),heroId=targets[o.id]??heroes[0]?.id
+ const a=shopOfferAvailability(o,state.resources,state.shopPurchases,now,level)
+ return <Paper key={o.id} tone="soft"><div className="building-section-heading"><div><Sprite name={item?.sprite??'resources:hero-shard'} size={40}/><strong>{item?.name??o.rank+' hero shards'} ×{o.quantity}</strong><p>{level<o.minBuildingLevel?'Requires building level '+o.minBuildingLevel:a.remaining+' / '+o.limit+' purchases remaining'}</p></div><Button disabled={!a.affordable||(o.rank&&!heroId)} onClick={()=>dispatch({type:'shop/purchase',payload:{offerId:o.id,heroId}})}><Sprite name={'resources:'+o.currency} size={20}/> {o.price}</Button></div>{o.rank&&<select value={heroId??''} onChange={e=>setTargets(old=>({...old,[o.id]:e.target.value}))}>{!heroes.length&&<option value="">No eligible owned heroes</option>}{heroes.map(h=><option key={h.id} value={h.id}>{h.name}</option>)}</select>}</Paper>
+ })}</div>
+}
+
 function environmentStyle(path, fallback) {
   const url = findAssetUrl('background/environments/' + path) ?? fallback
   return url ? {'--environment-art': `url("${url}")`} : {}
@@ -1097,6 +1113,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     content = <BuildingUpgradePanel buildingId={building.id}/>
   } else {
     switch(building.id) {
+    case 'trading-post': content=<TradingPost tab={activeTab}/>; break
     case 'hero-hall': content=<HeroHall tab={activeTab}/>; break
     case 'summoning-hall': content=<SummoningHall tab={activeTab} onSummonRevealChange={onSummonRevealChange}/>; break
     case 'forge': content=<Forge tab={activeTab}/>; break
