@@ -31,7 +31,7 @@ test('prototype chapter order, capacity, availability and campaign XP remain con
   assert.equal(economy.accountStageXp,10)
 })
 
-test('all ten buildings have real workspace assignments, with bidirectional expedition exclusion', async () => {
+test('all sanctuary buildings have real workspace assignments, with bidirectional expedition exclusion', async () => {
   const { buildingWorkspaceDefinitions, workspaceDefinitionFor, preferredWorkplaceRole } = await import('../src/game/data/buildingWorkspaces.js')
   const { createInitialGameState } = await import('../src/game/state/initialGameState.js')
   const { default: reducer } = await import('../src/game/state/gameReducer.js')
@@ -39,7 +39,7 @@ test('all ten buildings have real workspace assignments, with bidirectional expe
   const { forgeDustRate } = await import('../src/game/data/forgeProduction.js')
   const { createPlaygroundScenario } = await import('../src/game/state/playgroundTools.js')
   const state = createInitialGameState(1000)
-  assert.equal(buildingWorkspaceDefinitions.length,10)
+  assert.deepEqual(state.sanctuary.buildings.map(b => b.buildingId).sort(), [...new Set(buildingWorkspaceDefinitions.map(d => d.buildingId))].sort())
   for (const building of state.sanctuary.buildings) {
     assert.ok(workspaceDefinitionFor(building.buildingId))
     assert.equal(building.workspaces.length,1)
