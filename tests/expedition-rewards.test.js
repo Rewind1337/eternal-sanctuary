@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {createInitialGameState} from '../src/game/state/initialGameState.js'
 import {parseGameSave,serializeGameSave} from '../src/game/state/saveService.js'
 import reduce from '../src/game/state/gameReducer.js'
-import {expeditionDefinition,expeditionPackage,normalizeExpeditionPackage} from '../src/game/data/expeditionRewards.js'
+import {expeditionDefinition,expeditionPackage,normalizeExpeditionPackage,expeditionGearPreview,grantExpeditionGear} from '../src/game/data/expeditionRewards.js'
 import {demoHarbourActivities} from '../src/playground/data/demoHarbourActivities.js'
 test('all six durations have twelve selectable packages',()=>{
  assert.equal(demoHarbourActivities.expeditions.length,72)
@@ -31,4 +31,17 @@ test('dispatch spends one energy, survives reload and pays only once',()=>{
  assert.equal(paid.equipment.instances.at(-1).rarity,'Common')
  assert.equal(paid.expeditions.length,0)
  assert.equal(reduce(paid,claim).resources.aether,paid.resources.aether)
+})
+
+test('all expedition ranks grant deterministic equipment matching the reveal',()=>{
+ const s=createInitialGameState()
+ for(const [minutes,rank,rarity] of [[15,'C','Common'],[60,'B','Common'],[120,'A','Uncommon'],[480,'S','Uncommon']]){
+  const d=expeditionDefinition(minutes+'-aether'),id=d.id+':123:hero'
+  assert.equal(d.rank,rank)
+  const preview=expeditionGearPreview(d,id),paid=grantExpeditionGear(s,d,id)
+  assert.equal(preview.rarity,rarity)
+  assert.equal(paid.equipment.instances.at(-1).definitionId,preview.definitionId)
+  assert.equal(paid.equipment.instances.at(-1).rarity,rarity)
+  assert.deepEqual(grantExpeditionGear(s,d,id),paid)
+ }
 })
