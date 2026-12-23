@@ -1,6 +1,6 @@
 import process from 'node:process'
 import { demoHeroes } from '../src/playground/data/demoHeroes.js'
-import { campaignChapters } from '../src/playground/data/demoHarbourActivities.js'
+import { campaignChapters, demoHarbourActivities } from '../src/playground/data/demoHarbourActivities.js'
 import { createPlaygroundScenario } from '../src/game/state/playgroundTools.js'
 import gameReducer from '../src/game/state/gameReducer.js'
 import { deriveOwnedHeroStats } from '../src/game/data/progression.js'
@@ -36,7 +36,7 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
   if(seed===1&&traces.length<2)traces.push({chapter:c.number,stage,status:battle.status,duration,logs:[...battle.completedLogs,battle.battle.log]})
   return battle
  }
- const policy=experimental?{repeatRewardMultiplier:0.20,firstDropChance:0.20,repeatDropChance:0.10,namedChance:0.10,idleAetherMultiplier:1.25,idleHeroXpMultiplier:1.25,passiveMultiplier:1.15}:undefined
+ const policy=experimental?{repeatRewardMultiplier:0.20,firstDropChance:0.20,repeatDropChance:0.10,namedChance:0.10,idleAetherMultiplier:1.25,idleHeroXpMultiplier:1.25,passiveMultiplier:1.15,expeditionMultiplier:1.15,rng}:undefined
  const dispatch=(type,payload)=>{state=gameReducer(state,{type,payload},policy)}
  function summon(){
   while(state.resources.summonToken>0){
@@ -84,8 +84,15 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
   if(session)dispatch('playground/advance-time',{milliseconds:hours*3600000})
   dispatch('campaign/collect-idle',{now})
   for(const id of Object.keys(passiveOutputs))state=collectPassive(state,id,now,policy?.passiveMultiplier)
+  for(const entry of state.expeditions??[])if(entry.readyAt<=now)dispatch('expedition/claim-preview',{id:entry.id,now})
   if(session>0&&session*hours%24===0)checkpoints.push({day:session*hours/24,wins,aether:state.resources.aether,gear:state.equipment.instances.length,repeatWins,levels:{...state.heroes.levels}})
   if(session*hours===days*24)break
+  if(chapter>=5){
+   const busy=new Set([...state.sanctuary.buildings.flatMap(b=>b.workspaces.map(w=>w.assignedHeroId)),...(state.expeditions??[]).flatMap(e=>e.heroIds)])
+   const available=state.heroes.ownedHeroIds.filter(id=>!busy.has(id))
+   const definition=demoHarbourActivities.expeditions.filter(d=>d.minHeroes<=available.length&&d.durationSeconds<=hours*3600).sort((a,b)=>b.durationSeconds-a.durationSeconds)[0]
+   if(definition)dispatch('expedition/dispatch',{expeditionId:definition.id,heroIds:available.slice(0,definition.maxHeroes),now})
+  }
   const sessionStart=combatMs
   for(let a=0;a<budget&&combatMs-sessionStart<hours*3600000;a++){
    prepare()
