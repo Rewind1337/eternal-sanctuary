@@ -30,3 +30,8 @@ Campaign comparison b332c0a: run 51357435443 completed 200/200 through 2-10, zer
 ## Expanded campaign simulation
 
 Verified 228c98d: run 51358378059, 200 scenarios, 100 reached 10-15; active and optimizer all completed without progression defeats. Beginner 1-5 live 76%, elite 96%. Quality run 51358378117 passed 202 tests, build and lint. Ten seeded profiles committed in d6ed2aa; expanded 30-day verification pending. No live balancing changes.
+
+
+## Thirty-day simulation verification
+
+Run 51361464646 verified: population 174/200 final clears; paired live 87/100, elite 95/100. Active day-one upper median 100, optimizer 125; beginner live paired 4/10, elite 8/10. Favourite-hero population 16,740 repeat wins. Quality run 51361502401 passed 202 tests, build and lint. a33e6f0 separates estimated animation time from initiative and bounds recovery farming; rerun pending. No live balancing changes.
