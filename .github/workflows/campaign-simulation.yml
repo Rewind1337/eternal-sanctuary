@@ -1,10 +1,5 @@
 name: Campaign progression simulation
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'scripts/campaign-progression-simulation.js'
-      - '.github/workflows/campaign-simulation.yml'
   workflow_dispatch:
 jobs:
   simulate:
