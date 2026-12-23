@@ -38,6 +38,10 @@ test('tutorial accessibility matrix: five introductory heroes, two strategies, t
       const remainingHealth = session.battle.units.find(unit => unit.side === 'ally')?.health ?? 0
       if (won) {
         state = reducer(state, { type: 'campaign/clear-stage', payload: { chapter: 1, stage: stage.stage, teamIds, seed } })
+        if (stage.stage === 3) {
+          const guaranteed = state.equipment.instances.filter(item => item.rarity === 'Common' && equipmentById[item.definitionId]?.primary === hero.primary)
+          assert.ok(guaranteed.length > 0, 'compatible Common equipment must exist after 1-3')
+        }
         if (stage.stage === 2) {
           const before = state.heroes.levels[hero.id]
           while (state.resources.experienceWisp > 0 && state.heroes.levels[hero.id] === before) {
@@ -50,6 +54,7 @@ test('tutorial accessibility matrix: five introductory heroes, two strategies, t
           if (equipmentById[item.definitionId]?.primary === hero.primary && !item.equippedHeroId) state = reducer(state, { type: 'equipment/equip', payload: { id: item.id, heroId: hero.id } })
         }
       }
+      if (won && stage.stage === 3) assert.ok(state.equipment.instances.some(item => item.equippedHeroId === hero.id), 'equipment must be assignable immediately after 1-3')
       rows.push({ hero: starter.id, deployedHero: hero.id, strategy, seed, stage: stage.stage, won, remainingHealth, actions, level: state.heroes.levels[hero.id], equipment: state.equipment.instances.filter(item => item.equippedHeroId === hero.id).map(item => item.definitionId), resources: state.resources, failedAttempts: Number(!won), blocked: !won })
       if (!won) break
     }
