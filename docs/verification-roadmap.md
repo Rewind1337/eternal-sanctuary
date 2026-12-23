@@ -25,3 +25,8 @@ Baseline a818004: 202 tests, build and lint passed (run 51344822352). 100 starti
 ### Campaign comparison verification
 
 Campaign comparison b332c0a: run 51357435443 completed 200/200 through 2-10, zero defeats, both encounter variants 100%; quality run 51357435499 passed 202 tests, build and lint. Equipment assignment after 1-3 verified 200/200. Timing and shared preparation policy limit interpretation; e86e53e adds combat elapsed time, stage/formation records and profile preparation cadence; rerun pending. No live encounter change.
+
+
+## Expanded campaign simulation
+
+Verified 228c98d: run 51358378059, 200 scenarios, 100 reached 10-15; active and optimizer all completed without progression defeats. Beginner 1-5 live 76%, elite 96%. Quality run 51358378117 passed 202 tests, build and lint. Ten seeded profiles committed in d6ed2aa; expanded 30-day verification pending. No live balancing changes.
