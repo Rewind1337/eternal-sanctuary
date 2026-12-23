@@ -408,3 +408,12 @@ A new Sanctuary building, Trading Post, provides gameplay-only spending of Aethe
 
 
 Trading Post catalogue approved at 100% prices: daily wisps 5/500 Aether (5 purchases), alloy and fibre 5/400 each (3 each), dust 10/600 (3), feed 10/500 (3, level 3). Weekly supplies 10/2500 (3), tomes 2/3000 (3, level 2), scroll 1/100 Starseals (5). Monthly 10 shards per purchase, C/B/A/S prices 100/150/250/400 Starseals, five shared purchases per original rank, building levels 1/2/3/4. Breakthrough and manual selection and special scrolls deferred. Reducer, save normalization, town marker and stock tabs implemented; CI and visual verification pending.
+
+
+### Conservatory, Trading Post and Forge — implementation checkpoint
+
+Conservatory: six persistent plots, unlocked at building levels 1/2/4/6/8/10. Base growth: Moonleaf 5m, Glass Orchid 10m, Tide Reed 15m, Sunroot 30m. Collect All harvests mature crops; Replant All restores remembered crops in empty unlocked plots. Legacy planted crops remain harvestable. Existing yields and market values unchanged.
+
+Trading Post: 12 approved offers implemented; monthly full stock costs 4,500 Starseals. Responsive reward cards and original-rank owned hero selection implemented. Weekly breakthrough/manual selection and special scrolls remain deferred. Full unlock/upgrade/save integration coverage and visual review outstanding.
+
+Forge: Alloy/Fibre production sprites, shared equipment identity, rich effect descriptions and crafting resource tooltips implemented. Workflow #274 passed before the latest Forge detail changes; latest visual and CI review pending. F03 remains gated on Trading Post verification.
