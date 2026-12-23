@@ -22,14 +22,14 @@ export function normalizePassiveProduction(raw,now) {
     return [id,{lastUpdatedAt:Number.isSafeInteger(p?.lastUpdatedAt)&&p.lastUpdatedAt>=0?p.lastUpdatedAt:now,remainder:Number.isFinite(p?.remainder)&&p.remainder>=0&&p.remainder<1?p.remainder:0,pending:Number.isFinite(p?.pending)&&p.pending>=0?Math.min(p.pending,1e9):0}]
   }))
 }
-export function accruedPassive(state,id,now) {
+export function accruedPassive(state,id,now,multiplier=1) {
   const prior=state.passiveProduction?.[id]??{lastUpdatedAt:now,pending:0}
-  const rate=passiveRate(state,id), elapsed=Math.max(0,Math.min(12,(now-prior.lastUpdatedAt)/3600000))
+  const rate=passiveRate(state,id)*multiplier, elapsed=Math.max(0,Math.min(12,(now-prior.lastUpdatedAt)/3600000))
   return {remainder:prior.remainder??0,lastUpdatedAt:Math.max(now,prior.lastUpdatedAt),pending:Math.min(Math.max(prior.pending,12*rate+(prior.remainder??0)),prior.pending+elapsed*rate)}
 }
-export function collectPassive(state,id,now) {
+export function collectPassive(state,id,now,multiplier=1) {
   if(!Object.hasOwn(passiveOutputs,id)||!buildingAccess(state,id).unlocked||!Number.isFinite(now))return state
-  const next=accruedPassive(state,id,now),amount=Math.floor(next.pending),key=passiveOutputs[id].resource
+  const next=accruedPassive(state,id,now,multiplier),amount=Math.floor(next.pending),key=passiveOutputs[id].resource
   if(amount<=0&&next.pending===(state.passiveProduction?.[id]?.pending??0))return state
   if(amount<=0)return {...state,passiveProduction:{...state.passiveProduction,[id]:{...next,remainder:next.pending}}}
   if(!Number.isSafeInteger((state.resources[key]??0)+amount))return state
