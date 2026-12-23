@@ -1,4 +1,5 @@
 export const buildingWorkspaceDefinitions = [
+  {buildingId:'trading-post',workspaceId:'trading-post-workspace-1',roleTitle:'Merchant',description:'Manages recurring stock.',productionLabel:'Shop offers',productionDescription:'Building upgrades unlock additional offers.',outputType:'service'},
   {
     buildingId: 'hero-hall',
     workspaceId: 'hero-hall-workspace-1',
