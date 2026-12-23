@@ -1,6 +1,6 @@
 import { buildingAccess } from './buildingWorkspaces.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
-import { getResource } from '../../data/resources.js'
+import { getResource, resources } from '../../data/resources.js'
 const offer=(id,period,resource,quantity,currency,price,limit,minBuildingLevel=1,rank)=>Object.freeze({id,period,resource,quantity,currency,price,limit,minBuildingLevel,rank})
 export const townShopOffers=Object.freeze([
  offer('wisps','daily','experienceWisp',5,'aether',500,5),
@@ -11,6 +11,8 @@ export const townShopOffers=Object.freeze([
  offer('supplies','weekly','buildingSupplies',10,'aether',2500,3),
  offer('tomes','weekly','experienceTome',2,'aether',3000,3,2),
  offer('scroll','weekly','summonToken',1,'starseal',100,5),
+ Object.freeze({...offer('breakthrough','weekly',null,5,'starseal',100,3,2),selection:'aspects'}),
+ Object.freeze({...offer('manuals','weekly',null,3,'starseal',75,3,3),selection:'manuals'}),
  offer('shards-c','monthly',null,10,'starseal',100,5,1,'C'),
  offer('shards-b','monthly',null,10,'starseal',150,5,2,'B'),
  offer('shards-a','monthly',null,10,'starseal',250,5,3,'A'),
@@ -47,6 +49,7 @@ export function normalizeShopPurchases(raw){
   return typeof p?.period==='string'&&/^\d{4}-\d{2}(-\d{2})?$/.test(p.period)&&Number.isSafeInteger(p.quantity)&&p.quantity>=0?[[o.id,{period:p.period,quantity:p.quantity}]]:[]
  }))
 }
+export const shopResourceChoices=o=>o.selection?resources.filter(r=>r.category===o.selection&&r.tier===1):[]
 export function purchaseShopOffer(state,payload,now){
  if(!buildingAccess(state,'trading-post').unlocked)return state
  const o=townShopOffers.find(o=>o.id===payload?.offerId)
@@ -56,10 +59,11 @@ export function purchaseShopOffer(state,payload,now){
  if(!a?.affordable||state.shopPurchases?.[o.id]?.period>a.period)return state
  const heroId=payload.heroId
  if(o.rank&&(!eligibleShardTargets(state).includes(heroId)||demoHeroes.find(h=>h.id===heroId)?.rank!==o.rank))return state
- if(!o.rank&&!getResource(o.resource))return state
- const held=o.rank?(state.heroes.fragments?.[heroId]??0):(state.resources[o.resource]??0)
+ const resource=o.selection?shopResourceChoices(o).find(r=>r.id===payload.resourceId)?.resourceKey:o.resource
+ if(!o.rank&&!getResource(resource))return state
+ const held=o.rank?(state.heroes.fragments?.[heroId]??0):(state.resources[resource]??0)
  if(!Number.isSafeInteger(held+o.quantity))return state
  const resources={...state.resources,[o.currency]:state.resources[o.currency]-o.price}
- if(!o.rank)resources[o.resource]=held+o.quantity
+ if(!o.rank)resources[resource]=held+o.quantity
  return {...state,resources,heroes:o.rank?{...state.heroes,fragments:{...state.heroes.fragments,[heroId]:held+o.quantity}}:state.heroes,shopPurchases:{...state.shopPurchases,[o.id]:{period:a.period,quantity:o.limit-a.remaining+1}}}
 }
