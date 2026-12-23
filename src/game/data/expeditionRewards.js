@@ -26,7 +26,12 @@ export function grantExpeditionPackage(state,pkg){
  return {...state,resources:balances}
 }
 
-export function grantExpeditionGear(state,definition,id){
+export function expeditionGearPreview(definition,id){
  const rng=seededRandom([...id].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),0)),pool=equipmentRoster.filter(d=>d.family==='starter'),d=pool[Math.floor(rng()*pool.length)]
- return addItem(state,d.id,1,['A','S'].includes(definition.rank)?'Uncommon':'Common',rng)
+ return {definitionId:d.id,name:d.name,spriteId:d.spriteId,rarity:['A','S'].includes(definition.rank)?'Uncommon':'Common'}
+}
+export function grantExpeditionGear(state,definition,id){
+ const gear=expeditionGearPreview(definition,id)
+ const rng=seededRandom([...id].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),0));rng()
+ return addItem(state,gear.definitionId,1,gear.rarity,rng)
 }
