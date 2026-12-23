@@ -1,3 +1,4 @@
+import { restrictFormation } from '../data/formationUnlocks.js'
 import { normalizeGarden } from '../data/conservatory.js'
 import { normalizeSelectable } from '../data/selectableProduction.js'
 import { expeditionDefinition, normalizeExpeditionPackage } from '../data/expeditionRewards.js'
@@ -116,7 +117,7 @@ export function normalizeGameState(savedState) {
       usedHeroIds.add(heroId)
       return heroId
     })
-    return [presetId, slots]
+    return [presetId, restrictFormation({ playground: { scenario: playground.scenario === 'fresh' ? 'fresh' : 'demo' }, campaign }, slots)]
   }))
   const activePresetId = Object.hasOwn(normalizedTeamPresets, teams.activePresetId)
     ? teams.activePresetId
