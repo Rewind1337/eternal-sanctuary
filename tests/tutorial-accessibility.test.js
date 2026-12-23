@@ -31,6 +31,14 @@ test('tutorial accessibility matrix: five introductory heroes, twenty seeds each
       const remainingHealth = session.battle.units.find(unit => unit.side === 'ally')?.health ?? 0
       if (won) {
         state = reducer(state, { type: 'campaign/clear-stage', payload: { chapter: 1, stage: stage.stage, teamIds, seed } })
+        if (stage.stage === 2) {
+          const before = state.heroes.levels[hero.id]
+          while (state.resources.experienceWisp > 0 && state.heroes.levels[hero.id] === before) {
+            const next = reducer(state, { type: 'hero/use-experience', payload: { heroId: hero.id, resource: 'experienceWisp' } })
+            if (next === state) break
+            state = next
+          }
+        }
         for (const item of state.equipment.instances) {
           if (equipmentById[item.definitionId]?.primary === hero.primary && !item.equippedHeroId) state = reducer(state, { type: 'equipment/equip', payload: { id: item.id, heroId: hero.id } })
         }
