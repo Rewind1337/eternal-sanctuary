@@ -49,6 +49,7 @@ export function createInitialGameState(now = Date.now()) {
     equipment: demoEquipmentState(),
     energyUpdatedAt: now,
     selectableProduction: normalizeSelectable(null,now),
+    shopPurchases: {},
     passiveProduction: normalizePassiveProduction(null,now),
     forgeProduction: {lastUpdatedAt:now,pending:0},
     heroes: {
