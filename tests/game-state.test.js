@@ -264,8 +264,7 @@ test('team formations swap duplicate selections and reject unowned heroes', () =
 test('initializes one Level 1 workspace for every sanctuary building', () => {
   const state = createInitialGameState()
 
-  assert.equal(state.sanctuary.buildings.length, 10)
-  assert.equal(buildingWorkspaceDefinitions.length, 10)
+  assert.deepEqual(state.sanctuary.buildings.map(b => b.buildingId).sort(), [...new Set(buildingWorkspaceDefinitions.map(d => d.buildingId))].sort())
 
   for (const building of state.sanctuary.buildings) {
     assert.equal(building.level, 1)
