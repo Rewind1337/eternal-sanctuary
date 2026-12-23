@@ -370,3 +370,5 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 
 - Implemented chapter wave policy: chapter 1 has one wave, chapter 2 has two, and chapters 3 onward have three. Enemy counts per wave, stats and reward definitions are unchanged. Regression coverage added; CI and fresh-account playtesting must verify the correction.
 - Vite relative base configured for GitHub Pages subdirectory hosting; deployed browser smoke test remains pending.
+
+- Formation progression: F1 initially, F2 after 1-5, B1 after 1-10, B2 after 4-10, B3 after 7-15. State assignment and save normalization implemented; visual locks, combat entry enforcement and CI verification pending. Demo scenario exempt.
