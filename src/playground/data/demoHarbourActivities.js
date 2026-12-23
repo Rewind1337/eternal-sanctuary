@@ -2,7 +2,7 @@ export const demoHarbourActivities = {
   "expeditions": [
     ...[[15,1,2,300,200,2,3,2],[30,1,3,650,500,5,7,5],[60,2,3,1500,1200,12,16,12],[120,2,4,3500,2500,28,36,25],[240,3,5,8000,6000,65,80,55],[480,3,5,18000,15000,150,180,120]].flatMap(([minutes,minHeroes,maxHeroes,aether,xp,supplies,materials,aspect])=>
       [['aether','Aether',aether],['experience-wisp','Experience Wisps',xp/100],['building-supplies','Building Supplies',supplies],['equipment-alloy','Equipment Alloy',materials],['enchanted-fibre','Enchanted Fibre',materials],['summon-token','Summoning Scrolls',Math.max(1,Math.floor(minutes/120))],['starseal','Starseals',Math.max(1,Math.floor(minutes/15)*5)],...['verdant','tidal','machine','hollow','radiant'].map(a=>['faint-'+a+'-shard',a+' shards',aspect])].map(([resource,name,quantity])=>({
-        id:minutes+'-'+resource,name:name+' expedition',durationSeconds:minutes*60,minHeroes,maxHeroes,rewards:[{id:resource,quantity}],rewardPreview:quantity+' '+name,description:minutes+' minutes · 1 Energy'
+        id:minutes+'-'+resource,name:name+' expedition',durationSeconds:minutes*60,rank:minutes<=30?'C':minutes<=60?'B':minutes<=240?'A':'S',minHeroes,maxHeroes,rewards:[{id:resource,quantity},...([{id:'aether',quantity:Math.floor(aether/4)},{id:'experience-wisp',quantity:Math.max(1,Math.floor(xp/400))},{id:'equipment-alloy',quantity:Math.max(1,Math.floor(materials/4))},{id:'enchanted-fibre',quantity:Math.max(1,Math.floor(materials/4))},{id:'summon-token',quantity:1},{id:'starseal',quantity:Math.max(1,Math.floor(minutes/30))}].filter(r=>r.id!==resource))],rewardPreview:quantity+' '+name,description:minutes+' minutes · 1 Energy'
       }))),
   ],
   "operations": [
