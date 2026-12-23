@@ -17,4 +17,12 @@ jobs:
           node-version: '24'
       - name: Run campaign scenarios
         run: |
-          npm run simulate:campaign -- 3 1 tutorial-comparison
+          npm run simulate:campaign -- 30 1 population > population.jsonl
+          npm run simulate:campaign -- 30 1 paired > paired.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campaign-results
+          path: '*.jsonl'
+      - name: Summarize scenarios
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; for(const file of ["population.jsonl","paired.jsonl"]){const rows=fs.readFileSync(file,"utf8").trim().split("\n").filter(l=>l.startsWith("{" )).map(JSON.parse);if(rows.length!==200)throw Error(file+": "+rows.length);for(const r of rows)console.log(JSON.stringify({batch:file,variant:r.variant,profile:r.profile,start:r.start,seed:r.seed,wins:r.wins,attempts:r.attempts,repeatWins:r.repeatWins,levels:r.levels,resources:r.resources,formationUnlocks:r.formationUnlocks,checkpoints:[.25,1,24,48,72,168,336,720].map(h=>r.stageResults.filter(s=>s.elapsedHours<=h).length)}))}'
