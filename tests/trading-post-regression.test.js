@@ -60,7 +60,7 @@ import {serializeGameSave,parseGameSave} from '../src/game/state/saveService.js'
 
 test('fresh campaign unlocks Trading Post automatically after 1-5',()=>{
  const base=createInitialGameState(now)
- let s={...base,playground:{...base.playground,scenario:'fresh'},gacha:{...base.gacha,totalSummons:2},campaign:{...base.campaign,clearedStages:[1,2,3,4]},sanctuary:{...base.sanctuary,unlockedBuildingIds:[]}}
+ let s={...base,playground:{...base.playground,scenario:'fresh'},gacha:{...base.gacha,totalSummons:2},campaign:{...base.campaign,clearedStages:[1,2,3,4],clearedByChapter:{1:[1,2,3,4]},maxUnlockedStage:5},sanctuary:{...base.sanctuary,unlockedBuildingIds:[]}}
  assert.equal(buildingAccess(s,'trading-post').unlocked,false)
  assert.equal(purchaseShopOffer(s,{offerId:'wisps'},now),s)
  s=gameReducer(s,{type:'campaign/clear-stage',payload:{chapter:1,stage:5,teamIds:[]}})
