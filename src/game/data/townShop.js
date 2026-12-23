@@ -12,12 +12,15 @@ export function shopPeriodKey(period,now){
  }
  return null
 }
-// UTC periods are provisional; no active purchase action uses them yet.
-export function shopOfferAvailability(offer,resources,purchases,now){
+// Approved UTC reset periods.
+export function shopOfferAvailability(offer,resources,purchases,now,buildingLevel=1){
  const period=shopPeriodKey(offer?.period,now)
  if(!period||!['aether','starseal'].includes(offer.currency)||!Number.isSafeInteger(offer.price)||offer.price<=0||!Number.isSafeInteger(offer.limit)||offer.limit<=0)return null
  const used=purchases?.[offer.id]?.period===period?purchases[offer.id].quantity:0
  if(!Number.isSafeInteger(used)||used<0)return null
- const remaining=Math.max(0,offer.limit-used)
+ const remaining=buildingLevel>=(offer.minBuildingLevel??1)?Math.max(0,offer.limit-used):0
  return {period,remaining,affordable:remaining>0&&(resources[offer.currency]??0)>=offer.price}
 }
+
+export const tradingPostDesign=Object.freeze({buildingId:'trading-post',unlockChapter:1,unlockStage:5,catalogue:'fixed',resetTimezone:'UTC',shardTarget:'owned-hero',upgradeEffect:'unlock-offers'})
+export const eligibleShardTargets=state=>[...new Set(state.heroes?.ownedHeroIds??[])]
