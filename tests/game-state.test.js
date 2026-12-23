@@ -610,7 +610,7 @@ test('all five avatar borders can be preview-equipped, saved and removed; invali
   assert.deepEqual(initial,snapshot)
   assert.deepEqual(gameReducer(initial,action).resources,live.resources)
   assert.ok(experimental.resources.aether<=live.resources.aether)
-  assert.notEqual(live,initial)
+  assert.equal(live,initial)
  })
 
 test('idle simulation multiplier is opt-in and does not change subsequent live rewards', () => {
