@@ -15,7 +15,7 @@ test('experience consumption saves a hero balance atomically', () => {
   assert.equal(normalizeGameState(next).heroes.levels.tessa,10)
   assert.equal(gameReducer(next,{type:'hero/use-experience',payload:{heroId:'invalid',resource:'experienceTome'}}),next)
 })
-test('campaign records owned participation only on first clear while repeat rewards remain available', () => {
+test('campaign records owned participation only on first clear and rejects repeat rewards', () => {
   const state=createInitialGameState()
   const action={type:'campaign/clear-stage',payload:{stage:2,teamIds:['tessa','tessa','invalid']}}
   const next=gameReducer(state,action)
@@ -23,10 +23,10 @@ test('campaign records owned participation only on first clear while repeat rewa
   assert.deepEqual(normalizeGameState(next).campaign.heroUsage,{tessa:1})
   const repeat=gameReducer(next,action)
   assert.deepEqual(repeat.campaign.heroUsage,next.campaign.heroUsage)
-  assert.deepEqual(repeat.account,{...next.account,experience:next.account.experience+2})
+  assert.equal(repeat,next)
   assert.equal(repeat.resources.buildingSupplies,next.resources.buildingSupplies)
   assert.equal(repeat.resources.summonToken,next.resources.summonToken)
-  assert.equal(repeat.resources.aether-next.resources.aether,138)
+  assert.equal(repeat.resources.aether,next.resources.aether)
   assert.deepEqual(repeat.campaign.clearedStages,next.campaign.clearedStages)
 })
 test('all ten chapter-one stages share one valid preview wave',()=>{
