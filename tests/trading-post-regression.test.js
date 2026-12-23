@@ -53,3 +53,48 @@ test('monthly shard stock is shared across owned heroes of original rank', () =>
  assert.equal(state.heroes.fragments[heroes[1].id],20)
  assert.equal(buy(state,heroes[1]),state)
 })
+
+import gameReducer from '../src/game/state/gameReducer.js'
+import {buildingAccess} from '../src/game/data/buildingWorkspaces.js'
+import {serializeGameSave,parseGameSave} from '../src/game/state/saveService.js'
+
+test('fresh campaign unlocks Trading Post automatically after 1-5',()=>{
+ const base=createInitialGameState(now)
+ let s={...base,playground:{...base.playground,scenario:'fresh'},gacha:{...base.gacha,totalSummons:2},campaign:{...base.campaign,clearedStages:[1,2,3,4]},sanctuary:{...base.sanctuary,unlockedBuildingIds:[]}}
+ assert.equal(buildingAccess(s,'trading-post').unlocked,false)
+ assert.equal(purchaseShopOffer(s,{offerId:'wisps'},now),s)
+ s=gameReducer(s,{type:'campaign/clear-stage',payload:{chapter:1,stage:5,teamIds:[]}})
+ assert.equal(buildingAccess(s,'trading-post').unlocked,true)
+ assert.ok(s.sanctuary.unlockedBuildingIds.includes('trading-post'))
+ assert.equal(buildingAccess(parseGameSave(serializeGameSave(s)),'trading-post').unlocked,true)
+})
+test('building upgrade unlocks level two offers without resetting stock',()=>{
+ let s=createInitialGameState(now)
+ s={...s,account:{...s.account,level:100},resources:{...s.resources,aether:1000000,buildingSupplies:100000}}
+ s=purchaseShopOffer(s,{offerId:'wisps'},now)
+ assert.equal(purchaseShopOffer(s,{offerId:'tomes'},now),s)
+ const next=gameReducer(s,{type:'sanctuary/upgrade-building',payload:'trading-post'})
+ assert.equal(next.sanctuary.buildings.find(b=>b.buildingId==='trading-post').level,2)
+ assert.deepEqual(next.shopPurchases,s.shopPurchases)
+ assert.notEqual(purchaseShopOffer(next,{offerId:'tomes'},now),next)
+})
+test('save round trip retains purchase stock and balances; missing legacy fields normalize',()=>{
+ const base=createInitialGameState(now)
+ const s=purchaseShopOffer(base,{offerId:'wisps'},now)
+ const loaded=parseGameSave(serializeGameSave(s))
+ assert.deepEqual(loaded.shopPurchases,s.shopPurchases)
+ assert.equal(loaded.resources.aether,s.resources.aether)
+ assert.equal(loaded.resources.experienceWisp,s.resources.experienceWisp)
+ const legacy={...base,sanctuary:{...base.sanctuary,buildings:base.sanctuary.buildings.filter(b=>b.buildingId!=='trading-post')}}
+ delete legacy.shopPurchases
+ const migrated=parseGameSave(serializeGameSave(legacy))
+ assert.deepEqual(migrated.shopPurchases,{})
+ assert.equal(migrated.sanctuary.buildings.find(b=>b.buildingId==='trading-post').level,1)
+})
+test('invalid shop transactions leave state unchanged',()=>{
+ const s=createInitialGameState(now)
+ for(const payload of [null,{}, {offerId:'unknown'}, {offerId:'shards-c'}, {offerId:'shards-c',heroId:'unknown'}])assert.equal(purchaseShopOffer(s,payload,now),s)
+ assert.equal(purchaseShopOffer(s,{offerId:'wisps'},NaN),s)
+ const future=purchaseShopOffer(s,{offerId:'wisps'},now+1)
+ assert.equal(purchaseShopOffer(future,{offerId:'wisps'},now),future)
+})
