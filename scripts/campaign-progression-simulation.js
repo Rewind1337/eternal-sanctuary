@@ -96,7 +96,7 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
   for(const entry of state.expeditions??[])if(entry.readyAt<=now)dispatch('expedition/claim-preview',{id:entry.id,now})
   if(session>0&&session*hours%24===0)checkpoints.push({day:session*hours/24,wins,aether:state.resources.aether,gear:state.equipment.instances.length,repeatWins,levels:{...state.heroes.levels}})
   if(session*hours===days*24)break
-  if(chapter>=5){
+  if(chapter>=3){
    const busy=new Set([...state.sanctuary.buildings.flatMap(b=>b.workspaces.map(w=>w.assignedHeroId)),...(state.expeditions??[]).flatMap(e=>e.heroIds)])
    const available=state.heroes.ownedHeroIds.filter(id=>!busy.has(id))
    const definition=demoHarbourActivities.expeditions.filter(d=>d.minHeroes<=available.length&&d.durationSeconds<=hours*3600).sort((a,b)=>b.durationSeconds-a.durationSeconds)[0]
@@ -109,19 +109,10 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
    const teamIds=restrictFormation(state,state.teams.presets.Campaign)
    const finished=chapter>(tutorialComparison?campaignChapters.length:5),c=campaignChapters[finished?4:chapter-1]
    const signature=JSON.stringify([chapter,stage,teamIds,teamIds.filter(Boolean).map(id=>deriveOwnedHeroStats(demoHeroes.find(h=>h.id===id),state))])
-   if(!finished&&signature===blockedSignature){
-    if(blockedFarms>=recoveryBudget)break
-    blockedFarms++
-    if(stage===1&&chapter===1)break
-    const fc=stage>1?c:campaignChapters[chapter-2],fs=stage>1?stage-1:fc.stages.length
-    const farm=fight(fc,fs,teamIds);attempts++
-    if(farm.status==='victory'){dispatch('campaign/clear-stage',{chapter:fc.number,stage:fs,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}else break
-    continue
-   }
-   const battle=fight(c,finished?10:stage,teamIds)
+   if(finished||signature===blockedSignature)break
+   const battle=fight(c,stage,teamIds)
    attempts++
-   if(finished){if(battle.status==='victory'){dispatch('campaign/clear-stage',{chapter:5,stage:10,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}continue}
-   if(battle.status!=='victory'){blockedSignature=signature;const key=chapter+'-'+stage;failures[key]=(failures[key]??0)+1;if(blockedFarms<recoveryBudget&&a+1<budget&&(stage>1||chapter>1)){const fc=stage>1?c:campaignChapters[chapter-2],fs=stage>1?stage-1:fc.stages.length;const farm=fight(fc,fs,teamIds);attempts++;a++;blockedFarms++;if(farm.status==='victory'){dispatch('campaign/clear-stage',{chapter:fc.number,stage:fs,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}}continue}
+   if(battle.status!=='victory'){blockedSignature=signature;const key=chapter+'-'+stage;failures[key]=(failures[key]??0)+1;continue}
    const before=state
    dispatch('campaign/clear-stage',{chapter,stage,teamIds,seed:Math.floor(rng()*4294967296)})
    if(state===before)throw Error('Victory rejected '+chapter+'-'+stage)
