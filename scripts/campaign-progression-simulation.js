@@ -27,7 +27,8 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
  let state=createPlaygroundScenario('fresh',epoch),chapter=1,stage=1,attempts=0,wins=0
  const failures={},milestones=[],breakthroughBlocks={},shortages=new Set(),traces=[]
  let combatMs=0,repeatWins=0
- const checkpoints=[]
+ const checkpoints=[], stageResults=[], formationUnlocks=[]
+ const decisionInterval={beginner:4,casual:2,active:1,optimizer:1}[name]??1
  function fight(c,stage,teamIds){
   const roster=demoHeroes.map(h=>({...deriveOwnedHeroStats(h,state),level:state.heroes.levels[h.id]??1}))
   const allies=teamIds.flatMap((id,index)=>id?[{id:'ally:'+id,hero:roster.find(h=>h.id===id),position:['F1','F2','B1','B2','B3'][index]}]:[])
@@ -98,7 +99,7 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
   }
   const sessionStart=combatMs
   for(let a=0;a<budget&&combatMs-sessionStart<hours*3600000;a++){
-   prepare()
+   if(a===0||a%decisionInterval===0)prepare()
    const teamIds=restrictFormation(state,state.teams.presets.Campaign)
    const finished=chapter>5,c=campaignChapters[finished?4:chapter-1]
    const signature=JSON.stringify([chapter,stage,teamIds,teamIds.filter(Boolean).map(id=>deriveOwnedHeroStats(demoHeroes.find(h=>h.id===id),state))])
@@ -117,12 +118,14 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
    dispatch('campaign/clear-stage',{chapter,stage,teamIds,seed:Math.floor(rng()*4294967296)})
    if(state===before)throw Error('Victory rejected '+chapter+'-'+stage)
    wins++
-   if(tutorialComparison&&wins===20)return {variant,profile:name,start:start.id,seed,days,wins,attempts,repeatWins,combatMs,elapsedHours:session*hours,failures,milestones,levels:state.heroes.levels,resources:state.resources,nextStage:'3-1'}
+   stageResults.push({chapter,stage,firstAttempt:!failures[chapter+'-'+stage],elapsedHours:session*hours+(combatMs-sessionStart)/3600000,failures:failures[chapter+'-'+stage]??0})
+   if(chapter===1&&[5,10].includes(stage))formationUnlocks.push({slot:stage===5?'F2':'B1',elapsedHours:session*hours+(combatMs-sessionStart)/3600000})
+   if(tutorialComparison&&wins===20)return {variant,profile:name,start:start.id,seed,days,wins,attempts,repeatWins,combatMs,elapsedHours:session*hours+(combatMs-sessionStart)/3600000,stageResults,formationUnlocks,failures,milestones,levels:state.heroes.levels,resources:state.resources,nextStage:'3-1'}
    if(chapter===1&&stage===2)dispatch('mailbox/claim',{messageId:'keepers-gift'})
    if(stage===c.stages.length){milestones.push({chapter,day:session*hours/24,attempts,levels:teamIds.filter(Boolean).map(id=>state.heroes.levels[id])});chapter++;stage=1}else stage++
   }
  }
- return {variant,resources:state.resources,checkpoints,combatMs,repeatWins,shortages:[...shortages],traces,profile:name,start:start.id,seed,days,wins,attempts,nextStage:chapter+'-'+stage,milestones,failures,breakthroughBlocks,summons:state.gacha.totalSummons,gear:state.equipment.instances.length,aether:state.resources.aether,levels:state.heroes.levels}
+ return {variant,stageResults,formationUnlocks,resources:state.resources,checkpoints,combatMs,repeatWins,shortages:[...shortages],traces,profile:name,start:start.id,seed,days,wins,attempts,nextStage:chapter+'-'+stage,milestones,failures,breakthroughBlocks,summons:state.gacha.totalSummons,gear:state.equipment.instances.length,aether:state.resources.aether,levels:state.heroes.levels}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const days=Number(process.argv[2]??14),seeds=Number(process.argv[3]??1)
