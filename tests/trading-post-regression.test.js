@@ -117,3 +117,21 @@ test('weekly selectable offers enforce gates, valid choices, shared stock and pe
   assert.notEqual(buy(s,choices[0].id,now+1),s)
  }
 })
+
+import {energyInterval,regenerateEnergy} from '../src/game/data/expeditionEnergy.js'
+test('special summoning scroll is a persistent developer-grantable resource',()=>{
+ const s=createInitialGameState(now)
+ assert.equal(s.resources.specialSummoningScroll,0)
+ const next=gameReducer(s,{type:'playground/resource',payload:{resource:'specialSummoningScroll',amount:3,operation:'add'}})
+ assert.equal(next.resources.specialSummoningScroll,3)
+ assert.equal(parseGameSave(serializeGameSave(next)).resources.specialSummoningScroll,3)
+})
+test('Lighthouse accrues energy at interval boundaries and caps offline storage',()=>{
+ const s=createInitialGameState(now), interval=energyInterval(s)
+ assert.equal(regenerateEnergy(s,now+interval-1),s)
+ assert.equal(regenerateEnergy(s,now+interval+1).resources.expeditionEnergy,9)
+ const full=regenerateEnergy(s,now+86400000)
+ assert.equal(full.resources.expeditionEnergy,10)
+ assert.equal(full.energyUpdatedAt,now+86400000)
+ assert.equal(regenerateEnergy(full,now),full)
+})
