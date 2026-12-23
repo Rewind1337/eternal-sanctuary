@@ -1085,14 +1085,22 @@ function TradingPost({tab}){
  const {state,dispatch}=useGame()
  const {now}=usePlaygroundClock()
  const [targets,setTargets]=useState({})
+ const [selecting,setSelecting]=useState(null)
  const level=state.sanctuary.buildings.find(b=>b.buildingId==='trading-post')?.level??1
- return <div className="building-stack"><SectionHeading title={tab+' stock'} detail="Resets at 00:00 UTC. Weekly on Monday; monthly on the first."/>
- <div className="building-stat-grid"><StatCard label="Aether" value={state.resources.aether}/><StatCard label="Starseals" value={state.resources.starseal}/></div>
- {townShopOffers.filter(o=>o.period===tab.toLowerCase()).map(o=>{
- const item=resources.find(r=>r.resourceKey===o.resource),heroes=demoHeroes.filter(h=>h.rank===o.rank&&state.heroes.ownedHeroIds.includes(h.id)),heroId=targets[o.id]??heroes[0]?.id
+ const eligible=o=>demoHeroes.filter(h=>h.rank===o.rank&&state.heroes.ownedHeroIds.includes(h.id))
+ return <div className="building-stack trading-post-stock"><SectionHeading title={tab+' stock'} detail="Resets at 00:00 UTC. Weekly on Monday; monthly on the first."/>
+ <RewardItems compact rewards={[{id:'aether',amount:state.resources.aether},{id:'starseal',amount:state.resources.starseal}]}/>
+ <div className="trading-post-grid">{townShopOffers.filter(o=>o.period===tab.toLowerCase()).map(o=>{
+ const item=resources.find(r=>r.resourceKey===o.resource),heroes=eligible(o),hero=heroes.find(h=>h.id===targets[o.id])??heroes[0]
  const a=shopOfferAvailability(o,state.resources,state.shopPurchases,now,level)
- return <Paper key={o.id} tone="soft"><div className="building-section-heading"><div><Sprite name={item?.sprite??'resources:hero-shard'} size={40}/><strong>{item?.name??o.rank+' hero shards'} ×{o.quantity}</strong><p>{level<o.minBuildingLevel?'Requires building level '+o.minBuildingLevel:a.remaining+' / '+o.limit+' purchases remaining'}</p></div><Button disabled={!a.affordable||(o.rank&&!heroId)} onClick={()=>dispatch({type:'shop/purchase',payload:{offerId:o.id,heroId}})}><Sprite name={'resources:'+o.currency} size={20}/> {o.price}</Button></div>{o.rank&&<select value={heroId??''} onChange={e=>setTargets(old=>({...old,[o.id]:e.target.value}))}>{!heroes.length&&<option value="">No eligible owned heroes</option>}{heroes.map(h=><option key={h.id} value={h.id}>{h.name}</option>)}</select>}</Paper>
+ return <Paper key={o.id} tone="soft" className="trading-post-offer"><strong>{item?.name??o.rank+' hero shards'}</strong>
+ {item?<RewardItems compact rewards={[{id:item.id,amount:o.quantity}]}/>:<RewardItems compact rewards={[{id:'hero-shard',amount:o.quantity}]}/>}
+ <small>{level<o.minBuildingLevel?'Requires building level '+o.minBuildingLevel:a.remaining+' / '+o.limit+' purchases remaining'}</small>
+ {o.rank&&<Button variant="quiet" disabled={!heroes.length} onClick={()=>setSelecting(o)}>{hero?<><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size={32}/> {hero.name} · Change hero</>:'No eligible owned heroes'}</Button>}
+ <Button disabled={!a.affordable||(o.rank&&!hero)} onClick={()=>dispatch({type:'shop/purchase',payload:{offerId:o.id,heroId:hero?.id}})}><Sprite name={'resources:'+o.currency} size={20}/> {o.price.toLocaleString()}</Button></Paper>
  })}</div>
+ {selecting&&<Paper tone="ornate" className="trading-post-selector"><SectionHeading title={'Choose '+selecting.rank+'-rank hero'} detail="Stock is shared across heroes of this original rank." action={<Button onClick={()=>setSelecting(null)}>Cancel</Button>}/><div className="trading-post-heroes">{eligible(selecting).map(h=><RosterHeroCard key={h.id} hero={h} showProgress={false} selected={targets[selecting.id]===h.id} onClick={()=>{setTargets(old=>({...old,[selecting.id]:h.id}));setSelecting(null)}}/>)}</div></Paper>}
+ </div>
 }
 
 function environmentStyle(path, fallback) {
@@ -1130,8 +1138,8 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     }
   }
   return <div className="building-workspace" data-building={building.id} style={{'--facility-accent':building.color,...environmentStyle('buildings/'+(building.id==='forge'?'forge-armory':building.id))}}>
-    <Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
-    <hr className="ornate-separator" />
+    {building.id!=='trading-post'&&<><Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
+    <hr className="ornate-separator" /></>}
     <Tabs tabs={availableTabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
     <div className="building-workspace__content" role="tabpanel">{content}</div>
     
