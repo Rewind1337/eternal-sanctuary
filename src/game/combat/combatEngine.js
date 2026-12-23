@@ -828,7 +828,7 @@ function applyTurnStartDamage(state, unit) {
   if (bleed) {
     const defenceMultiplier = 100 / (100 + getEffectiveDefence(unit))
     const damageTakenMultiplier = getEffectiveStats(unit).damageTakenMultiplier
-    const amount = unit.maxHealth * 0.1 * defenceMultiplier * damageTakenMultiplier
+    const amount = unit.maxHealth * 0.03 * defenceMultiplier * damageTakenMultiplier
     applyDamage(state, null, unit, amount, { bypassShield: true, kind: 'bleed' })
     appendEvent(state, { type: 'dot', targetId: unit.id, statusId: 'Bleed', amount: Math.round(amount) })
   }
