@@ -612,3 +612,14 @@ test('all five avatar borders can be preview-equipped, saved and removed; invali
   assert.ok(experimental.resources.aether<=live.resources.aether)
   assert.notEqual(live,initial)
  })
+
+test('idle simulation multiplier is opt-in and does not change subsequent live rewards', () => {
+ const initial=createInitialGameState()
+ const now=initial.campaign.idle.lastCollectedAt+3600000
+ const action={type:'campaign/collect-idle',payload:{now}}
+ const live=gameReducer(initial,action)
+ const boosted=gameReducer(initial,action,{idleAetherMultiplier:1.25,idleHeroXpMultiplier:1.25})
+ assert.ok(live.resources.aether>initial.resources.aether)
+ assert.equal(boosted.resources.aether-initial.resources.aether,Math.round((live.resources.aether-initial.resources.aether)*1.25))
+ assert.equal(gameReducer(initial,action).resources.aether,live.resources.aether)
+})
