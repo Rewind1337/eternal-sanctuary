@@ -37,9 +37,9 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
   const allies=teamIds.flatMap((id,index)=>id?[{id:'ally:'+id,hero:roster.find(h=>h.id===id),position:['F1','F2','B1','B2','B3'][index]}]:[])
   const waves=createEncounterWaves({...c.stages[stage-1],chapter:c,...(variant==='elite-1-5'&&c.number===1&&stage===5?{enemiesPerWave:1}:{})}).map(w=>w.map(e=>({...e,stats:Object.fromEntries(Object.entries(e.stats).map(([k,v])=>[k,['health','power','magic','focus','defence'].includes(k)?v*(experimental?((variant==='polynomial'?1+growth[k==='health'?'health':k==='defence'?'defence':'offence'][0]*(e.level-1)+growth[k==='health'?'health':k==='defence'?'defence':'offence'][1]*(e.level-1)**2:1.10**(e.level-1)))/(1+0.03*(e.level-1)):multiplier(c.number))*((experimental||variant==='ramp')&&c.number===1&&stage===1&&['power','magic','focus'].includes(k)?0.85:1):v]))})))
   let battle=createCombatSession({allies,waves,seed:Math.floor(combatRng()*4294967296)})
-  let duration=0
-  while(battle.status==='ongoing'){const old=battle;battle=advanceCombatSession(battle);if(old.waveIndex!==battle.waveIndex)duration+=old.battle.currentTime}
-  duration+=battle.battle.currentTime;combatMs+=Math.max(1000,duration, battle.battle.actionCount*700||0)
+  let duration=0,actions=0
+  while(battle.status==='ongoing'){const old=battle;battle=advanceCombatSession(battle);if(old.waveIndex!==battle.waveIndex){duration+=old.battle.currentTime;actions+=old.battle.actionCount}}
+  duration+=battle.battle.currentTime;actions+=battle.battle.actionCount;combatMs+=profile.length>3?3000+actions*1000+battle.waveIndex*1500:duration
   if(seed===1&&traces.length<2)traces.push({chapter:c.number,stage,status:battle.status,duration,logs:[...battle.completedLogs,battle.battle.log]})
   return battle
  }
@@ -86,7 +86,8 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
   if(state.resources.aether>5000)for(const h of team){const d=equipmentRoster.find(d=>d.family==='starter'&&d.primary===h.primary&&!state.equipment.instances.some(i=>equipmentById[i.definitionId].slot===d.slot&&i.equippedHeroId===h.id));if(d)dispatch('equipment/craft',{definitionId:d.id})}
   if(state.resources.aether>5000)for(const item of state.equipment.instances.filter(i=>i.equippedHeroId))dispatch('equipment/level-up',{id:item.id,itemLevel:item.itemLevel+1})
  }
- let blockedSignature=null
+ let blockedSignature=null,blockedFarms=0
+ const recoveryBudget={beginner:3,casual:2,'idle-collector':0,active:3,optimizer:2,hardcore:8,'hero-collector':2,'favourite-hero':4,'resource-hoarder':2,experimental:2}[name]??budget
  for(let session=0;session<=days*24/hours;session++){
   const now=epoch+session*hours*3600000
   if(session)dispatch('playground/advance-time',{milliseconds:hours*3600000})
@@ -102,12 +103,15 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
    if(definition)dispatch('expedition/dispatch',{expeditionId:definition.id,heroIds:available.slice(0,definition.maxHeroes),now})
   }
   const sessionStart=combatMs
+  blockedFarms=0
   for(let a=0;a<budget&&combatMs-sessionStart<minutes*60000;a++){
    if(a===0||a%decisionInterval===0){prepare();combatMs+=profile.length>3?5000:0}
    const teamIds=restrictFormation(state,state.teams.presets.Campaign)
    const finished=chapter>(tutorialComparison?campaignChapters.length:5),c=campaignChapters[finished?4:chapter-1]
    const signature=JSON.stringify([chapter,stage,teamIds,teamIds.filter(Boolean).map(id=>deriveOwnedHeroStats(demoHeroes.find(h=>h.id===id),state))])
    if(!finished&&signature===blockedSignature){
+    if(blockedFarms>=recoveryBudget)break
+    blockedFarms++
     if(stage===1&&chapter===1)break
     const fc=stage>1?c:campaignChapters[chapter-2],fs=stage>1?stage-1:fc.stages.length
     const farm=fight(fc,fs,teamIds);attempts++
@@ -117,19 +121,19 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
    const battle=fight(c,finished?10:stage,teamIds)
    attempts++
    if(finished){if(battle.status==='victory'){dispatch('campaign/clear-stage',{chapter:5,stage:10,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}continue}
-   if(battle.status!=='victory'){blockedSignature=signature;const key=chapter+'-'+stage;failures[key]=(failures[key]??0)+1;if(a+1<budget&&(stage>1||chapter>1)){const fc=stage>1?c:campaignChapters[chapter-2],fs=stage>1?stage-1:fc.stages.length;const farm=fight(fc,fs,teamIds);attempts++;a++;if(farm.status==='victory'){dispatch('campaign/clear-stage',{chapter:fc.number,stage:fs,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}}continue}
+   if(battle.status!=='victory'){blockedSignature=signature;const key=chapter+'-'+stage;failures[key]=(failures[key]??0)+1;if(blockedFarms<recoveryBudget&&a+1<budget&&(stage>1||chapter>1)){const fc=stage>1?c:campaignChapters[chapter-2],fs=stage>1?stage-1:fc.stages.length;const farm=fight(fc,fs,teamIds);attempts++;a++;blockedFarms++;if(farm.status==='victory'){dispatch('campaign/clear-stage',{chapter:fc.number,stage:fs,teamIds,seed:Math.floor(rng()*4294967296)});repeatWins++}}continue}
    const before=state
    dispatch('campaign/clear-stage',{chapter,stage,teamIds,seed:Math.floor(rng()*4294967296)})
    if(state===before)throw Error('Victory rejected '+chapter+'-'+stage)
-   wins++
+   wins++;blockedFarms=0
    stageResults.push({chapter,stage,firstAttempt:!failures[chapter+'-'+stage],elapsedHours:session*hours+(combatMs-sessionStart)/3600000,failures:failures[chapter+'-'+stage]??0})
    if((chapter===1&&[5,10].includes(stage))||(chapter===4&&stage===10)||(chapter===7&&stage===15))formationUnlocks.push({slot:chapter===7?'B3':chapter===4?'B2':stage===5?'F2':'B1',elapsedHours:session*hours+(combatMs-sessionStart)/3600000})
-   if(tutorialComparison&&wins===targetStages)return {variant,profile:name,start:start.id,seed,days,wins,attempts,repeatWins,combatMs,elapsedHours:session*hours+(combatMs-sessionStart)/3600000,stageResults,formationUnlocks,tutorialTimeline,failures,milestones,levels:state.heroes.levels,resources:state.resources,nextStage:null}
+   if(tutorialComparison&&wins===targetStages)return {variant,profile:name,start:start.id,seed,days,wins,attempts,repeatWins,combatMs,elapsedHours:session*hours+(combatMs-sessionStart)/3600000,stageResults,formationUnlocks,tutorialTimeline,failures,milestones,summons:state.gacha.totalSummons,gear:state.equipment.instances.length,breakthroughs:Object.fromEntries(Object.entries(state.heroes.upgradePreviews).map(([id,p])=>[id,p.breakthroughs??0])),levels:state.heroes.levels,resources:state.resources,nextStage:null}
    if(chapter===1&&stage>=2&&chance(quest))dispatch('mailbox/claim',{messageId:'keepers-gift'})
    if(stage===c.stages.length){milestones.push({chapter,day:session*hours/24,attempts,levels:teamIds.filter(Boolean).map(id=>state.heroes.levels[id])});chapter++;stage=1}else stage++
   }
  }
- return {variant,stageResults,formationUnlocks,tutorialTimeline,resources:state.resources,checkpoints,combatMs,repeatWins,shortages:[...shortages],traces,profile:name,start:start.id,seed,days,wins,attempts,nextStage:chapter+'-'+stage,milestones,failures,breakthroughBlocks,summons:state.gacha.totalSummons,gear:state.equipment.instances.length,aether:state.resources.aether,levels:state.heroes.levels}
+ return {variant,stageResults,formationUnlocks,tutorialTimeline,resources:state.resources,breakthroughs:Object.fromEntries(Object.entries(state.heroes.upgradePreviews).map(([id,p])=>[id,p.breakthroughs??0])),checkpoints,combatMs,repeatWins,shortages:[...shortages],traces,profile:name,start:start.id,seed,days,wins,attempts,nextStage:chapter+'-'+stage,milestones,failures,breakthroughBlocks,summons:state.gacha.totalSummons,gear:state.equipment.instances.length,aether:state.resources.aether,levels:state.heroes.levels}
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
  const days=Number(process.argv[2]??14),seeds=Number(process.argv[3]??1)
