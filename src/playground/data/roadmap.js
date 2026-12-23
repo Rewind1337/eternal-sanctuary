@@ -1,4 +1,9 @@
 export const roadmapSections = [
+  { id: "deployment-readiness", title: "Deployment readiness", description: "Prototype playtest and static hosting checks.", items: [
+    { id: "campaign-wave-policy", label: "Chapter 1: one wave; chapter 2: two; later chapters: three (implemented; playtest pending)", done: true },
+    { id: "pages-relative-base", label: "Relative Vite asset base configured", done: true },
+    { id: "pages-smoke-test", label: "Verify deployed build and fresh-account tutorial in browser", done: false }
+  ] },
   {
     "id": "foundations",
     "title": "Shared UI foundations",
