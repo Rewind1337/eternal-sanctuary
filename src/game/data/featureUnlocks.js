@@ -1,7 +1,7 @@
 import { buildingAccess } from './buildingWorkspaces.js'
 
 export const featureUnlockRules = Object.freeze({
- 'hero-hall': { Skills:[1,10], Equipment:[1,5] },
+ 'hero-hall': { Skills:[1,10], Equipment:[1,3] },
  'summoning-hall': { History:'tutorial', Workspaces:'tutorial' },
  forge: { Crafting:[1,10], Enhancement:[2,10], 'Rarity Upgrade':[5,10], Salvage:'tutorial' },
  'grand-archive': { Reference:[3,10] },
