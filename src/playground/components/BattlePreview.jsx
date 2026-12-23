@@ -1,3 +1,4 @@
+import { restrictFormation } from '../../game/data/formationUnlocks.js'
 import gameReducer from '../../game/state/gameReducer.js'
 import Modal from '../../components/Modal.jsx'
 import ItemSlot from '../../components/ItemSlot.jsx'
@@ -189,7 +190,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   const [preferences] = useState(readBattlePreferences)
   const [speed, setSpeed] = useState(preferences.speed)
   const [paused, setPaused] = useState(false)
-  const [playback,setPlayback] = useState(() => createPlaybackState(initialSession ?? createRosterEncounter({ roster: sandbox ? demoHeroes : roster, teamIds, stage, sandbox })))
+  const [playback,setPlayback] = useState(() => createPlaybackState(initialSession ?? createRosterEncounter({ roster: sandbox ? demoHeroes : roster, teamIds: sandbox ? teamIds : restrictFormation(gameState, teamIds).map(id => gameState.heroes.ownedHeroIds.includes(id) ? id : null), stage, sandbox })))
   const [rewardSeed]=useState(()=>Math.floor(Math.random()*4294967296))
   const [showResults, setShowResults] = useState(false)
   const [ratio,setRatio] = useState(.5625)
