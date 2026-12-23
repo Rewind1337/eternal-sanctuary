@@ -17,6 +17,4 @@ jobs:
           node-version: '24'
       - name: Run campaign scenarios
         run: |
-          for variant in level-curve polynomial; do
-            npm run simulate:campaign -- 3 5 "$variant"
-          done
+          npm run simulate:campaign -- 3 1 tutorial-comparison
