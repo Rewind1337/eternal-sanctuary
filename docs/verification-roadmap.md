@@ -20,3 +20,8 @@ Execute in dependency order; independent fixes may proceed when blocked. Never m
 ### Tutorial accessibility evidence
 
 Baseline a818004: 202 tests, build and lint passed (run 51344822352). 100 starting scenarios: stages 1–3 100%, stage 4 86%, stage 5 20%; only Pip cleared 1-5. No compatible equipment equipped by 1-3; no XP wisps after 1-2. Guaranteed Common reward and 200-scenario C/B comparison committed; new CI pending.
+
+
+### Campaign comparison verification
+
+Campaign comparison b332c0a: run 51357435443 completed 200/200 through 2-10, zero defeats, both encounter variants 100%; quality run 51357435499 passed 202 tests, build and lint. Equipment assignment after 1-3 verified 200/200. Timing and shared preparation policy limit interpretation; e86e53e adds combat elapsed time, stage/formation records and profile preparation cadence; rerun pending. No live encounter change.
