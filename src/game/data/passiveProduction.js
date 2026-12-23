@@ -3,6 +3,7 @@ import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { economy, rewardBonus } from './prototypeEconomy.js'
 
 export const passiveOutputs = Object.freeze({
+  'forge': {resource:'equipmentAlloy', perHour:6, name:'Forge / Armory'},
   'summoning-hall': {resource:'summonToken', perHour:1/24, name:'Summoning Hall'},
   'hero-hall': {resource:'aether', perHour:120, name:'Hero Hall'},
   'spirit-sanctuary': {resource:'companionFeed', perHour:economy.companionFeedPerHour, name:'Spirit Sanctuary'},
