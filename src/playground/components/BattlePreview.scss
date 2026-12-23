@@ -162,3 +162,9 @@
 .ui-modal-layer.battle-results-layer {z-index:10001;}
 .battle-results-layer .ui-modal-backdrop {backdrop-filter:none;background:rgba(5,14,17,.55);}
 .battle-result__item-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;}
+
+/* Compact aspect-tinted battlefield identity panel. */
+.battle-unit__hud {box-sizing:border-box;width:max-content;min-width:66.667%;max-width:145%;padding:4px 6px;border-radius:6px;background:color-mix(in srgb,var(--aspect-color,#bba16b) 22%,#101b29d9);border:1px solid color-mix(in srgb,var(--aspect-color,#bba16b) 40%,transparent);}
+.battle-unit__name {position:static;transform:none;display:flex;align-items:center;justify-content:center;gap:4px;font-size:clamp(8px,.85cqw,13px);}
+.battle-unit__name > span {display:flex;align-items:center;color:var(--aspect-color);}
+.battle-unit__name img,.battle-unit__name svg {width:clamp(10px,1.2cqw,16px)!important;height:auto!important;}
