@@ -16,3 +16,7 @@ Execute in dependency order; independent fixes may proceed when blocked. Never m
 | V10 | Combat presentation and UI quality | Visual and gameplay checks | Pending | Not yet verified | Complete applicable earlier gates |
 | V11 | GitHub Pages deployment compatibility | Subdirectory production smoke test | Partial | Not yet verified | Complete applicable earlier gates |
 | V12 | Final regression testing and real-player playtesting | Final CI and independent fresh-account playtests | Pending | Not yet verified | Complete applicable earlier gates |
+
+### Tutorial accessibility evidence
+
+Baseline a818004: 202 tests, build and lint passed (run 51344822352). 100 starting scenarios: stages 1–3 100%, stage 4 86%, stage 5 20%; only Pip cleared 1-5. No compatible equipment equipped by 1-3; no XP wisps after 1-2. Guaranteed Common reward and 200-scenario C/B comparison committed; new CI pending.
