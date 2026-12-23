@@ -5,8 +5,8 @@ import {parseGameSave,serializeGameSave} from '../src/game/state/saveService.js'
 import reduce from '../src/game/state/gameReducer.js'
 import {expeditionDefinition,expeditionPackage,normalizeExpeditionPackage} from '../src/game/data/expeditionRewards.js'
 import {demoHarbourActivities} from '../src/playground/data/demoHarbourActivities.js'
-test('all six durations have ten selectable packages',()=>{
- assert.equal(demoHarbourActivities.expeditions.length,60)
+test('all six durations have twelve selectable packages',()=>{
+ assert.equal(demoHarbourActivities.expeditions.length,72)
  assert.deepEqual([...new Set(demoHarbourActivities.expeditions.map(d=>d.durationSeconds))],[900,1800,3600,7200,14400,28800])
 })
 test('bonus packages are fixed and malformed bonuses are rejected',()=>{
@@ -27,6 +27,8 @@ test('dispatch spends one energy, survives reload and pays only once',()=>{
  const claim={type:'expedition/claim-preview',payload:{id:entry.id,now:entry.readyAt}}
  const paid=reduce(restored,claim)
  assert.equal(paid.resources.aether-restored.resources.aether,300+(entry.rewardPackage.bonus[0]?.quantity??0))
+ assert.equal(paid.equipment.instances.length,restored.equipment.instances.length+1)
+ assert.equal(paid.equipment.instances.at(-1).rarity,'Common')
  assert.equal(paid.expeditions.length,0)
  assert.equal(reduce(paid,claim).resources.aether,paid.resources.aether)
 })
