@@ -7,7 +7,7 @@ import { regenerateEnergy, energyInterval } from '../data/expeditionEnergy.js'
 import { collectPassive, settlePassiveChanges } from '../data/passiveProduction.js'
 import {claimQuest,recordQuestProgress} from '../data/quests.js'
 import {grantBossVictory} from '../data/bossChallenges.js'
-import {buildingAccess} from '../data/buildingWorkspaces.js'
+import {buildingAccess, buildingUnlockRules} from '../data/buildingWorkspaces.js'
 import {buildingUpgradeRequirements} from '../data/prototypeEconomy.js'
 import { accruedForgeDust,collectForgeDust,forgeDustRate } from '../data/forgeProduction.js'
 import { reduceEquipment, grantEquipmentRewards } from '../data/equipment.js'
@@ -47,6 +47,11 @@ function reduceGameState(state, action, simulationPolicy) {
   if (action.type?.startsWith('equipment/') || action.type==='playground/grant-equipment') return reduceEquipment(state,action)
   if (typeof action.type === 'string' && action.type.startsWith('playground/')) return playgroundReducer(state, action)
   switch (action.type) {
+    case 'sanctuary/visit-building': {
+      const id=action.payload
+      if(!buildingAccess(state,id).unlocked||!state.sanctuary.newBuildingIds?.includes(id))return state
+      return {...state,sanctuary:{...state.sanctuary,newBuildingIds:state.sanctuary.newBuildingIds.filter(value=>value!==id)}}
+    }
     case 'sanctuary/unlock-building': {
       const id=action.payload
       if(!buildingAccess(state,id).eligible)return state
@@ -466,6 +471,8 @@ function gameReducer(state, action, simulationPolicy) {
  const original=state
  if(action.type==='expedition/dispatch')state=regenerateEnergy(state,now)
  let next=action.type.startsWith('garden/')?reduceGarden(state,action,now):reduceGameState(state,action,simulationPolicy)
+ const newlyEligible=Object.keys(buildingUnlockRules).filter(id=>buildingAccess(next,id).eligible)
+ if(newlyEligible.length)next={...next,sanctuary:{...next.sanctuary,unlockedBuildingIds:[...new Set([...(next.sanctuary.unlockedBuildingIds??[]),...newlyEligible])],newBuildingIds:[...new Set([...(next.sanctuary.newBuildingIds??[]),...newlyEligible])]}}
  if(next===state)return original
  if(action.type==='playground/advance-time')next=regenerateEnergy(next,getTimestamp(next.playground.clockOffsetMs))
  if(!replacing&&state.resources.expeditionEnergy>=state.resources.expeditionEnergyCap&&next.resources.expeditionEnergy<next.resources.expeditionEnergyCap)next={...next,energyUpdatedAt:now}
