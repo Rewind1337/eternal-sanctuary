@@ -10,12 +10,12 @@ test('campaign gates require exact chapter and stage',()=>{
  const s=fresh()
  assert.equal(featureAccess(s,'hero-hall','Skills').unlocked,false)
  assert.equal(featureAccess(s,'hero-hall','Equipment').unlocked,false)
- s.campaign={...s.campaign,clearedStages:[3,5,10],clearedByChapter:{3:[10]}}
+ s.campaign={...s.campaign,clearedStages:[3,4,5,10],clearedByChapter:{3:[10]}}
  assert.equal(featureAccess(s,'hero-hall','Skills').unlocked,true)
  assert.equal(featureAccess(s,'hero-hall','Equipment').unlocked,true)
  assert.equal(featureAccess(s,'forge','Crafting').unlocked,true)
  assert.equal(actionFeatureAllowed(s,{type:'expedition/dispatch'}),false)
- s.campaign.clearedByChapter[4]=[10]
+ s.campaign.clearedByChapter[2]=[10]
  assert.equal(actionFeatureAllowed(s,{type:'expedition/dispatch'}),true)
  assert.equal(featureAccess(s,'harbour','Events').unlocked,false)
 })
