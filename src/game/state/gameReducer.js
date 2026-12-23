@@ -1,7 +1,7 @@
 import { unlockedFormationSlots, restrictFormation } from '../data/formationUnlocks.js'
 import { reduceGarden, accrueGarden, gardenSpeed } from '../data/conservatory.js'
 import { reduceSelectable, settleSelectable } from '../data/selectableProduction.js'
-import { expeditionDefinition, expeditionPackage, grantExpeditionPackage, normalizeExpeditionPackage } from '../data/expeditionRewards.js'
+import { expeditionDefinition, expeditionPackage, grantExpeditionPackage, grantExpeditionGear, normalizeExpeditionPackage } from '../data/expeditionRewards.js'
 import { actionFeatureAllowed } from '../data/featureUnlocks.js'
 import { regenerateEnergy, energyInterval } from '../data/expeditionEnergy.js'
 import { collectPassive, settlePassiveChanges } from '../data/passiveProduction.js'
@@ -396,7 +396,7 @@ function reduceGameState(state, action, simulationPolicy) {
       const multiplier=simulationPolicy?.expeditionMultiplier??1
       const scale=rows=>rows.map(r=>({...r,quantity:Math.floor(r.quantity*multiplier)}))
       const paid=grantExpeditionPackage(state,{...pkg,guaranteed:scale(pkg.guaranteed),bonus:scale(pkg.bonus)})
-      return paid===state?state:{...paid,expeditions:state.expeditions.filter(item=>item.id!==id)}
+      return paid===state?state:{...grantExpeditionGear(paid,definition,id),expeditions:state.expeditions.filter(item=>item.id!==id)}
     }
 
     case 'campaign/collect-idle': {
