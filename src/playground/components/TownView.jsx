@@ -85,9 +85,9 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
 
   function openBuilding(building, initialTab = null) {
     if(tutorialActive && building.id!==tutorialBuilding)return
-    if (building.eligible) { dispatch({type:'sanctuary/unlock-building',payload:building.id}); return }
-    if (building.unlocked && !zoomTarget) {
-      const finish=()=>{setZoomTarget(null);setSelectedBuilding(building);setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':initialTab)}
+    if (building.eligible) dispatch({type:'sanctuary/unlock-building',payload:building.id})
+    if ((building.unlocked || building.eligible) && !zoomTarget) {
+      const finish=()=>{dispatch({type:'sanctuary/visit-building',payload:building.id});setZoomTarget(null);setSelectedBuilding(building);setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':initialTab)}
       if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
       setZoomTarget(building)
       zoomTimer.current=window.setTimeout(finish,500)
@@ -134,6 +134,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
             <BuildingMarker
               key={building.id}
               building={building}
+              newlyUnlocked={state.sanctuary.newBuildingIds?.includes(building.id)}
               tutorialTarget={tutorialActive&&!selectedBuilding&&building.id===tutorialBuilding}
               onClick={() => openBuilding(building)}
             />
