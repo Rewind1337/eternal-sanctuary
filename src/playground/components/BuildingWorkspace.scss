@@ -917,3 +917,11 @@
 .building-workspace .environment-scene.tower-preview,
 .building-workspace .environment-scene.descent-preview { min-height: 180px; }
 @media (max-width:560px) { .building-workspace { padding: 8px; } .building-workspace .environment-scene { padding: 10px; } }
+
+.garden-bulk-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.garden-plot.is-locked { opacity: .65; }
+.trading-post-stock { min-height: min(460px, 55vh); }
+.trading-post-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: .75rem; }
+.trading-post-offer { display: flex; flex-direction: column; gap: .65rem; }
+.trading-post-offer > button:last-child { margin-top: auto; }
+.trading-post-heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .75rem; }
