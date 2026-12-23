@@ -653,11 +653,10 @@ function Conservatory({ tab }) {
 function Harbour({ tab, tutorialActive=false }) {
   const addToast = useToast()
   const { now, readNow } = usePlaygroundClock()
-  const [requestedStage, setSelectedStage] = useState(1)
   const [selectedWave, setSelectedWave] = useState(0)
   const { state: gameState, dispatch } = useGame()
-  const [chapterNumber,setChapterNumber]=useState(1)
-  const selectedStage=tutorialActive?(gameState.campaign.clearedStages.includes(1)?2:1):requestedStage
+  const chapterNumber=campaignChapters.filter(c=>chapterAvailable(gameState.campaign,c.number)).at(-1)?.number??1
+  const selectedStage=chapterStageLimit(gameState.campaign,chapterNumber)
   const chapter=campaignChapters[chapterNumber-1]
   const maxUnlockedStage=chapterStageLimit(gameState.campaign,chapterNumber)
   const clearedStages=chapterClears(gameState.campaign,chapterNumber)
@@ -814,11 +813,11 @@ function Harbour({ tab, tutorialActive=false }) {
   const waves = createEncounterWaves(stageInfo)
   const isBossStage = stageInfo.boss
   const canPreviewFormation = stageInfo.formationKnown
-  if (battleOpen) {
+  if (battleOpen && !clearedStages.includes(selectedStage)) {
     return <BattlePreview key={`${chapterNumber}:${selectedStage}:${battleOpen}`} canNext={!tutorialActive && ! (battleOpen === 'sandbox') && selectedStage < chapter.stages.length} stage={stageInfo} teamIds={activeTeamIds.map(id => activeTeam.includes(id) ? id : null)} sandbox={battleOpen === "sandbox"} onExit={() => setBattleOpen(false)} onClear={(seed, next = false) => {
+      if(battleOpen==='sandbox'){setBattleOpen(false);return}
       dispatch({ type: 'campaign/clear-stage', payload: {stage:selectedStage,chapter:chapterNumber,teamIds:activeTeam,seed} })
-      if(next && selectedStage < chapter.stages.length) setSelectedStage(selectedStage + 1)
-      else setBattleOpen(false)
+      if(!next || selectedStage===chapter.stages.length)setBattleOpen(false)
       addToast({ title: chapterNumber===1&&selectedStage===2&&!gameState.campaign.clearedStages.includes(2)?'Tutorial: Check your mailbox':'Stage cleared', description: chapterNumber===1&&selectedStage===2&&!gameState.campaign.clearedStages.includes(2)?'The Sanctuary Keepers have sent you a welcome gift. Claim it from your mailbox.':'Stage '+selectedStage+' cleared.' })
     }} />
   }
@@ -854,9 +853,9 @@ function Harbour({ tab, tutorialActive=false }) {
         <div><span className="building-eyebrow"><Sprite name={"aspects:"+chapter.aspect} size={26}/> CURRENT CHAPTER</span><h3 className="font-accent">Chapter {chapterNumber} — {chapter.name}</h3></div>
         <Badge>{clearedStages.length} / {chapter.stages.length} cleared</Badge>
       </div>
-      <label className="building-field">Chapter<select disabled={tutorialActive} value={chapterNumber} onChange={e=>{setChapterNumber(Number(e.target.value));setSelectedStage(1);setSelectedWave(0)}}>{campaignChapters.map(c=><option key={c.number} value={c.number} disabled={!chapterAvailable(gameState.campaign,c.number)}>{c.number} · {c.aspect}</option>)}</select></label><div className="campaign-stages">{chapter.stages.map(item => (
+      <label className="building-field">Chapter<select disabled value={chapterNumber}>{campaignChapters.map(c=><option key={c.number} value={c.number} disabled={!chapterAvailable(gameState.campaign,c.number)}>{c.number} · {c.aspect}</option>)}</select></label><div className="campaign-stages">{chapter.stages.map(item => (
         <Button key={item.stage} size="small" variant={selectedStage === item.stage ? 'selected' : clearedStages.includes(item.stage) ? 'primary' : 'quiet'}
-          disabled={item.stage > maxUnlockedStage || (tutorialActive&&item.stage!==(gameState.campaign.clearedStages.includes(1)?2:1))} onClick={() => { setSelectedStage(item.stage); setSelectedWave(0) }}>
+          disabled={item.stage!==selectedStage||clearedStages.includes(item.stage)} onClick={() => setSelectedWave(0)}>
           {item.stage}{item.stage > maxUnlockedStage ? <Sprite name="interface_rewards:lock" size={18}/> : item.boss ? ' ★' : ''}
         </Button>
       ))}</div>
@@ -872,7 +871,7 @@ function Harbour({ tab, tutorialActive=false }) {
           })}</div></section>)}
         </div>
         <div className="stage-rewards"><span><Sprite name={"interface_rewards:chest_"+(isBossStage?"gold":"silver")} size={36}/> Reward preview</span><RewardItems rewards={[{id:"aether"},{id:"experience-wisp"},{id:aspectMaterialId(chapter.aspect,1)},...(!clearedStages.includes(selectedStage)?[{id:'building-supplies',amount:5}]:[])]} note="Illustrative reward types; quantities TBD."/></div>
-        <Button className={tutorialActive?'tutorial-action':undefined} disabled={!canPreviewFormation || selectedStage > maxUnlockedStage || activeTeam.length === 0} onClick={() => setBattleOpen('campaign')}>{clearedStages.includes(selectedStage) ? 'Replay stage' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle'}</Button>
+        <Button className={tutorialActive?'tutorial-action':undefined} disabled={clearedStages.includes(selectedStage)||!canPreviewFormation || selectedStage > maxUnlockedStage || activeTeam.length === 0} onClick={() => setBattleOpen('campaign')}>{clearedStages.includes(selectedStage) ? 'Stage completed' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle'}</Button>
         {!tutorialActive&&<Button variant="quiet" disabled={activeTeam.length === 0} onClick={() => setBattleOpen('sandbox')}>5-enemy combat sandbox</Button>}
       </Paper>
       <p className="building-note">All ten stages have three waves. Stages 9–10 use provisional four-enemy formations; every fifth stage features an Elite in the final wave. Enemy stats and rewards remain provisional. The sandbox never advances campaign progress.</p>
