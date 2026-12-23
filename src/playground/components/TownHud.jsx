@@ -18,7 +18,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, tutorialActive=fal
     { id: 'energy', label: 'Expedition Energy', value: state.resources.expeditionEnergy + ' / ' + state.resources.expeditionEnergyCap, icon: 'expedition-energy' },
   ]
   return (
-    <div className={"town-hud"+(tutorialActive?" tutorial-hud":"")} data-town-ui aria-label="Town interface preview">
+    <div className={"town-hud"+(tutorialActive?" tutorial-hud":"")+(tutorialMailbox?" tutorial-hud--mailbox":"")} data-town-ui aria-label="Town interface preview">
       <div inert={tutorialActive?true:undefined}><ProfileWidget /></div>
 
       <section className="town-hud__currencies" aria-label="Currencies and resources">
@@ -34,7 +34,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, tutorialActive=fal
 
       <nav className="town-hud__actions" aria-label="Town shortcuts">
         <div inert={tutorialActive?true:undefined}><InventoryWidget /></div>
-        <MailboxWidget tutorialTarget={tutorialMailbox}/>
+        <div inert={tutorialActive&&!tutorialMailbox?true:undefined}><MailboxWidget tutorialTarget={tutorialMailbox}/></div>
         <div inert={tutorialActive?true:undefined}><EventsWidget/></div>
       </nav>
 
