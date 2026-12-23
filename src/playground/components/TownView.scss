@@ -290,6 +290,10 @@
 .tutorial-narration strong {color:#e8c77d;}
 .tutorial-narration p {margin:8px 0 0;line-height:1.5;}
 .tutorial-hud {pointer-events:none!important;}
+.tutorial-hud--mailbox {z-index:61;}
+.tutorial-hud--mailbox > * {pointer-events:none;}
+.tutorial-hud--mailbox .side-drawer-layer--open .side-drawer,
+.tutorial-hud--mailbox .side-drawer-layer--open .side-drawer__backdrop {pointer-events:auto;}
 .tutorial-hud .tutorial-mail-target {pointer-events:auto!important;position:relative;z-index:61;outline:2px solid #e8c77d;box-shadow:0 0 22px #e8c77d;}
 .tutorial-action {outline:2px solid #e8c77d;outline-offset:4px;box-shadow:0 0 16px #e8c77d80;}
 
