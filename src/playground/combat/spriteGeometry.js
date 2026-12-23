@@ -70,7 +70,7 @@ export function getCombatPoseGeometry(idleKey, poseKey, { rear = false, mirrored
   if (!idle || !pose) return null
   const [, , il, it, ir, ib] = idle
   const [width,height,left,top,right,bottom,anchor] = pose
-  const uprightHeight = Math.min(rear ? 11.5 : 13, 12 * (ib-it)/(ir-il)) * (boss ? 1.65 : 1)
+  const uprightHeight = Math.min(rear ? 11.5 : 13, 12 * (ib-it)/(ir-il)) * (boss ? 1.65 : 1) * (idleKey.includes('/gyro_sentry/') ? 0.8 : 1)
   // Defeat and Ultimate are paired art using the same source-sheet scale.
   // Never stretch a collapsed body to standing height.
   const reference = poseKey.endsWith('_defeat') ? spriteMetrics[idleKey+'_ultimate'] : null
