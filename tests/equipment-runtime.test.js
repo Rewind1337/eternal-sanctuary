@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { equipmentRoster,equipmentById,equipmentWeaponEffects } from '../src/game/data/equipmentRoster.js'
-import { createEquipmentInstance,equipmentStats,seededRandom,enhancementCost,rarityCost,salvageReward,getLoadout,applyEquipment,normalizeEquipment,grantEquipmentRewards,emptyEquipment,aspectStatKeys } from '../src/game/data/equipment.js'
+import { craftingCost,craftingLevel,createEquipmentInstance,equipmentStats,seededRandom,enhancementCost,rarityCost,salvageReward,getLoadout,applyEquipment,normalizeEquipment,grantEquipmentRewards,emptyEquipment,aspectStatKeys } from '../src/game/data/equipment.js'
 import { createInitialGameState } from '../src/game/state/initialGameState.js'
 import { createPlaygroundScenario } from '../src/game/state/playgroundTools.js'
 import { parseGameSave,serializeGameSave } from '../src/game/state/saveService.js'
@@ -147,4 +147,31 @@ test('Life Leech restores only a percentage of direct Health damage, not shield 
  assert.equal(result.log.filter(e=>e.type==='life-leech').reduce((n,e)=>n+e.amount,0),30)
  const fullyShielded=advanceBattle(createBattleState({allies:[actor],enemies:[unit('enemy',{shield:300})]}),{rng:()=>.99})
  assert.equal(fullyShielded.units[0].health,500)
+})
+
+test('random, slot and exact crafting charge their quoted costs atomically',()=>{
+ const s=stock(),d=equipmentById['militia-greatsword'],level=craftingLevel(s)
+ for(const mode of ['random','slot','exact']){
+  const payload={mode,slot:d.slot,definitionId:d.id,seed:42},cost=craftingCost(d,level,mode)
+  const next=action(s,'equipment/craft',payload),item=next.equipment.instances.at(-1)
+  assert.equal(next.equipment.instances.length,s.equipment.instances.length+1)
+  for(const [key,n] of Object.entries(cost))assert.equal(next.resources[key],s.resources[key]-n)
+  if(mode==='slot')assert.equal(equipmentById[item.definitionId].slot,d.slot)
+  if(mode==='exact')assert.equal(item.definitionId,d.id)
+  else assert.equal(equipmentById[item.definitionId].family,'starter')
+  assert.equal(action({...s,resources:{...s.resources,aether:0}},'equipment/craft',payload).equipment,s.equipment)
+ }
+ assert.equal(action(s,'equipment/craft',{mode:'slot',slot:'invalid'}),s)
+})
+test('Forge material outputs cap at twelve hours and persist after collection',async()=>{
+ const {passiveRate,accruedPassive,collectPassive}=await import('../src/game/data/passiveProduction.js')
+ const now=1000,s=createInitialGameState(now)
+ for(const [id,key] of [['forge','equipmentAlloy'],['forge-fibre','enchantedFibre']]){
+  const rate=passiveRate(s,id);assert.ok(rate>0)
+  const end=now+24*3600000
+  assert.equal(accruedPassive(s,id,end).pending,12*rate)
+  const next=collectPassive(s,id,end)
+  assert.equal(next.resources[key]-s.resources[key],Math.floor(12*rate))
+  assert.deepEqual(parseGameSave(serializeGameSave(next)).passiveProduction,next.passiveProduction)
+ }
 })
