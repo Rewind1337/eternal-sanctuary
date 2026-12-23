@@ -396,7 +396,7 @@ There are six primary statuses: one for each Aspect and one Physical status. The
 | Machine | **Jammed** | Ultimate resource generation | Reduces Ultimate gauge gained by the target from all sources by **50% for 1 Turn**. It does not remove gauge the target already has. |
 | Hollow | **Unravelled** | Status resistance | Reduces Effect Resistance by **20 percentage points for 1 Turn**. |
 | Radiant | **Soulmarked** | Target-linked life leech | Heroes dealing damage to the Soulmarked target restore Health equal to **10% of damage dealt for 1 Turn**. |
-| Physical | **Bleed** | Guaranteed damage over time | Bleed is always applied when a skill specifies it. At the start of each of the affected unit's Turns while Bleed is active, before it acts, it deals ordinary damage equal to **10% of the affected unit's Max Health**. It has no Aspect matchup, cannot critically hit, and bypasses shields to damage Health directly; target Defence and other applicable non-Aspect damage modifiers still apply. |
+| Physical | **Bleed** | Guaranteed damage over time | Bleed is always applied when a skill specifies it. At the start of each of the affected unit's Turns while Bleed is active, before it acts, it deals ordinary damage equal to **3% of the affected unit's Max Health**. It has no Aspect matchup, cannot critically hit, and bypasses shields to damage Health directly; target Defence and other applicable non-Aspect damage modifiers still apply. |
 
 The status names are decided. Rooted, Soaked, Jammed and Unravelled use the effects shown above as the current baseline. Soulmarked and ordinary Bleed retain their stated effects; balance values can still be revisited through playtesting.
 
@@ -414,7 +414,7 @@ The status names are decided. Rooted, Soaked, Jammed and Unravelled use the effe
 - A duration decreases after the affected unit completes a skill action, whether it used a Basic Attack or Ultimate.
 - Every direct status application in the first 25-hero roster lasts **1 Turn**.
 - A 1-Turn Bleed deals its damage at the start of the affected unit's next Turn, before that unit takes its action. It then expires after that Turn's action.
-- Ordinary Bleed is not True Damage: it is based on 10% of the affected unit's Max Health, ignores Aspect matchups and critical hits, and bypasses shields, but it is still mitigated by Defence and affected by other applicable non-Aspect damage modifiers.
+- Ordinary Bleed is not True Damage: it is based on 3% of the affected unit's Max Health, ignores Aspect matchups and critical hits, and bypasses shields, but it is still mitigated by Defence and affected by other applicable non-Aspect damage modifiers.
 - When the same ordinary status is successfully applied again outside a reaction, compare durations: the new application replaces the existing one only if its duration is longer. An equal or shorter application does not refresh, shorten or stack the existing status.
 - Same-Aspect repeats and Bleed + Bleed are handled by their reaction rules below rather than ordinary reapplication.
 - Some future effects may be explicitly non-removable, but non-removable effects are out of scope for the initial hero roster.
@@ -1107,7 +1107,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Secondary stats:** Health, Defence, Speed, Critical Rate, Critical Damage, Effect Accuracy and Effect Resistance. Attack and Accuracy are removed.
 - **Status chance:** Base chance + attacker Effect Accuracy − target Effect Resistance, clamped to 0–100% for chance-based statuses. Bleed is guaranteed and ignores this formula.
 - **Aspects:** Verdant, Tidal, Machine, Hollow, Radiant; fundamental affinities shared by multiple cultures. Apply the attacker's Aspect matchup separately to each target hit.
-- **Primary statuses:** Rooted (-10% Speed), Soaked (-10% Defence), Jammed (-50% Ultimate gauge gained), Unravelled (-20 percentage points Effect Resistance), Soulmarked (10% damage-to-Health return) and guaranteed Bleed (10% of target Max Health as ordinary damage; no Aspect matchup or critical hit; bypasses shields but still uses Defence and other applicable non-Aspect modifiers).
+- **Primary statuses:** Rooted (-10% Speed), Soaked (-10% Defence), Jammed (-50% Ultimate gauge gained), Unravelled (-20 percentage points Effect Resistance), Soulmarked (10% damage-to-Health return) and guaranteed Bleed (3% of target Max Health as ordinary damage; no Aspect matchup or critical hit; bypasses shields but still uses Defence and other applicable non-Aspect modifiers).
 - **Hemorrhage:** Bleed + Bleed creates 1-Turn Hemorrhage, dealing 10% of target Max Health as fixed True Damage directly to Health; no critical hit, Defence, shield or other modifier.
 - **Status reapplication:** Ordinary statuses replace existing ones only when the new duration is longer. Reapplying Bleed follows this rule. Reapplying Bleed to a target with Hemorrhage triggers an immediate 10% Max Health True Damage explosion and leaves 1 Turn of Hemorrhage.
 - **Reactions:** 21 total pairings. A reaction resolves at most once per original skill action. Enemy-applied statuses can trigger the same reaction rules against the player's team.
