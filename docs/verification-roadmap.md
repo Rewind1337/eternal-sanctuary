@@ -40,3 +40,8 @@ Run 51361464646 verified: population 174/200 final clears; paired live 87/100, e
 ## F00 — Campaign and renewable equipment
 
 Campaign stages are one-time victories; failed attempts may be retried. Crafting unlocks after 1-4; instant random, slot and exact recipes. Forge produces Alloy and Fibre at provisional 6/hour each before workforce modifiers, with 12-hour storage. Expeditions unlock after 2-10; reward pools include materials, Aether, XP, scrolls and Starseals; guaranteed Common gear for C/B and Uncommon for A/S is the approved design. Explicit ranks: C 15–30 min, B 60 min, A 120–240 min, S 480 min. Primary resource guaranteed; each additional resource rolls independently at 35%, followed by one shared bonus roll. Claim reveals deterministic equipment identity and rarity. Values provisional; browser verification pending. Simulator no longer farms cleared stages; simulation workflow manual only. Storage expansion by account level deferred.
+
+
+## F02 — Town Shop
+
+A new Sanctuary building, Town Shop, provides gameplay-only spending of Aether and Starseals. Daily limited stock: basic resources and consumables. Weekly limited stock: basic and progression materials. Monthly limited stock: important rewards such as hero shards and special summoning scrolls. Prices, quantities, reset timezone, unlock milestone, shard selection and special scroll mechanics require approval. Persist purchases by offer and period; validate currency, stock and grants atomically in the reducer. Reuse shared resource icons, tooltips, reward displays and building modal components. No real-money purchases. Building placement and artwork pending.
