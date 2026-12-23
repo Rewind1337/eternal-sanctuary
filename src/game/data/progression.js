@@ -13,7 +13,7 @@ export function deriveHeroStats(hero, level=1, preview={}, rank=hero.rank) {
   const nodes=preview.enhancements ?? []
   const count=Math.min(Math.floor(level/10),preview.breakthroughs ?? 0)
   const primary=hero.primary.toLowerCase()
-  const result={...hero,rank,originalRank:hero.rank,skillUpgradeNodes:{basic:preview.basicSkillUpgrades??[],ultimate:preview.ultimateSkillUpgrades??[]}}
+  const result={...hero,level,rank,originalRank:hero.rank,skillUpgradeNodes:{basic:preview.basicSkillUpgrades??[],ultimate:preview.ultimateSkillUpgrades??[]}}
   for(const [key,rate] of Object.entries({power:0.02,magic:0.02,focus:0.02,health:0.03,defence:0.02})) {
     let value=hero[key]*ratio, gain=value*rate
     for(let l=1;l<=level;l++) {
