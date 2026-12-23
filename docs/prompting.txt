@@ -1651,4 +1651,4 @@ reuse the existing dedicated poses; no additional art required.
 256x256 transparent WebP target. A small ornate golden sanctuary crest with a luminous rising star and subtle teal enamel, distinct from Aether coins, Starseals and hero experience wisps. Match existing cel-shaded fantasy resource icons, bold clean outline, centered silhouette, no text, no background. Apply global negative prompt.
 
 
-TOWN SHOP — pending building sprite prompt: a welcoming fantasy sanctuary merchant shop, ornate timber and stone storefront, fabric awning, displayed resource crates and subtle celestial seal motifs, matching existing sanctuary building perspective, lighting, scale and global negative prompt. No text or lettering. Generate only after placement and asset specifications are approved.
+TRADING POST — pending building sprite prompt: a welcoming fantasy sanctuary merchant shop, ornate timber and stone storefront, fabric awning, displayed resource crates and subtle celestial seal motifs, matching existing sanctuary building perspective, lighting, scale and global negative prompt. No text or lettering. Generate only after placement and asset specifications are approved.
