@@ -1,3 +1,4 @@
+import { purchaseShopOffer } from '../data/townShop.js'
 import { unlockedFormationSlots, restrictFormation } from '../data/formationUnlocks.js'
 import { reduceGarden, accrueGarden, gardenSpeed } from '../data/conservatory.js'
 import { reduceSelectable, settleSelectable } from '../data/selectableProduction.js'
@@ -47,6 +48,7 @@ function reduceGameState(state, action, simulationPolicy) {
   if (action.type?.startsWith('equipment/') || action.type==='playground/grant-equipment') return reduceEquipment(state,action)
   if (typeof action.type === 'string' && action.type.startsWith('playground/')) return playgroundReducer(state, action)
   switch (action.type) {
+    case 'shop/purchase': return purchaseShopOffer(state,action.payload,getTimestamp(state.playground.clockOffsetMs))
     case 'sanctuary/visit-building': {
       const id=action.payload
       if(!buildingAccess(state,id).unlocked||!state.sanctuary.newBuildingIds?.includes(id))return state
