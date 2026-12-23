@@ -451,7 +451,7 @@ function reduceGameState(state, action, simulationPolicy) {
           heroUsage: usage,
           maxUnlockedStage: chapter===1?Math.max(state.campaign.maxUnlockedStage, Math.min(10, stage + 1)):state.campaign.maxUnlockedStage,
         },
-      },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31,'campaign',stage,chapter,simulationPolicy?{chance:first?simulationPolicy.firstDropChance:simulationPolicy.repeatDropChance,namedChance:simulationPolicy.namedChance}:undefined)
+      },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31,'campaign',stage,chapter, {...(simulationPolicy?{chance:first?simulationPolicy.firstDropChance:simulationPolicy.repeatDropChance,namedChance:simulationPolicy.namedChance}:{}),tutorialHeroId:first&&chapter===1&&stage===3&&state.playground.scenario==='fresh'?team.find(id=>state.heroes.ownedHeroIds.includes(id)):undefined})
     }
 
     default:
