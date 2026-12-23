@@ -169,7 +169,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion }) {
     </div>
     <div className={'battle-unit battle-unit--'+side+' battle-unit--overlay'} style={{...position,zIndex:200+Math.round(y)}} {...common} tabIndex={unit.health>0?0:undefined} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle}>
     <div className="battle-unit__hud">
-      <strong className="battle-unit__name">{unit.name} · Lv. {unit.level}</strong>
+      <strong className="battle-unit__name"><span title={unit.aspect} aria-label={unit.aspect}><Sprite name={'aspects:'+unit.aspect} size={16}/></span>{unit.name} · Lv. {unit.level}</strong>
       <BattleMeters unit={unit}/>
       <div className="battle-unit__statuses">{unit.statuses.map(({id: status, turnsRemaining}) => <span key={status} title={status+' · '+turnsRemaining+' turn(s)'} aria-label={status+' · '+turnsRemaining+' turn(s)'}>{getSpriteUrl('status-icons',status) ? <Sprite name={'status-icons:'+status} size={20}/> : <b className="battle-status-letter">{status.slice(0,2)}</b>}<small>{turnsRemaining}</small></span>)}</div>
     </div>
