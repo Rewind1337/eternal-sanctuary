@@ -438,7 +438,8 @@ function reduceGameState(state, action, simulationPolicy) {
       const chapter=action.payload?.chapter??1
       if (!Number.isInteger(chapter)||!chapterAvailable(state.campaign,chapter)||!Number.isInteger(stage)||stage<1||stage>chapterStageLimit(state.campaign,chapter))return state
       const previous=chapterClears(state.campaign,chapter),first=!previous.includes(stage)
-      const clearedStages=first?[...previous,stage]:previous
+      if(!first)return state
+      const clearedStages=[...previous,stage]
       const usage = { ...state.campaign.heroUsage }
       const team = Array.isArray(action.payload?.teamIds) ? action.payload.teamIds : []
       if(first) for (const id of new Set(team.filter(id => state.heroes.ownedHeroIds.includes(id)))) usage[id] = (usage[id] ?? 0) + 1
