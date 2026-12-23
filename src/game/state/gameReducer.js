@@ -377,7 +377,7 @@ function reduceGameState(state, action, simulationPolicy) {
       if (heroIds.some(id=>!state.heroes.ownedHeroIds.includes(id) || busy.has(id))) return state
       const id = expeditionId+':'+now+':'+heroIds.join(',')
       if (active.some(item=>item.id===id)) return state
-      return { ...state, resources:{...state.resources,expeditionEnergy:state.resources.expeditionEnergy-1}, expeditions: [...active,{id,expeditionId,heroIds:[...heroIds],rewardPackage:expeditionPackage(state,definition,heroIds.length),readyAt:now+definition.durationSeconds*1000}] }
+      return { ...state, resources:{...state.resources,expeditionEnergy:state.resources.expeditionEnergy-1}, expeditions: [...active,{id,expeditionId,heroIds:[...heroIds],rewardPackage:expeditionPackage(state,definition,heroIds.length,simulationPolicy?.rng),readyAt:now+definition.durationSeconds*1000}] }
     }
 
     case 'expedition/claim-preview': {
@@ -386,7 +386,10 @@ function reduceGameState(state, action, simulationPolicy) {
       const entry=state.expeditions.find(item=>item.id===id)
       const definition=expeditionDefinition(entry.expeditionId)
       if(!definition)return state
-      const paid=grantExpeditionPackage(state,normalizeExpeditionPackage(definition,entry.rewardPackage))
+      const pkg=normalizeExpeditionPackage(definition,entry.rewardPackage)
+      const multiplier=simulationPolicy?.expeditionMultiplier??1
+      const scale=rows=>rows.map(r=>({...r,quantity:Math.floor(r.quantity*multiplier)}))
+      const paid=grantExpeditionPackage(state,{...pkg,guaranteed:scale(pkg.guaranteed),bonus:scale(pkg.bonus)})
       return paid===state?state:{...paid,expeditions:state.expeditions.filter(item=>item.id!==id)}
     }
 
