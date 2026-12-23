@@ -1,3 +1,4 @@
+import { unlockedFormationSlots, restrictFormation } from '../data/formationUnlocks.js'
 import { reduceGarden, accrueGarden, gardenSpeed } from '../data/conservatory.js'
 import { reduceSelectable, settleSelectable } from '../data/selectableProduction.js'
 import { expeditionDefinition, expeditionPackage, grantExpeditionPackage, normalizeExpeditionPackage } from '../data/expeditionRewards.js'
@@ -198,9 +199,9 @@ function reduceGameState(state, action, simulationPolicy) {
       const { presetId, slotIndex, heroId } = action.payload ?? {}
       const current = state.teams.presets[presetId]
       if (!Array.isArray(current) || !Number.isInteger(slotIndex) || slotIndex < 0 || slotIndex >= 5) return state
-      if (heroId !== null && (!isNonEmptyString(heroId) || !state.heroes.ownedHeroIds.includes(heroId))) return state
+      if (heroId !== null && (slotIndex >= unlockedFormationSlots(state) || !isNonEmptyString(heroId) || !state.heroes.ownedHeroIds.includes(heroId))) return state
 
-      const next = [...current]
+      const next = restrictFormation(state, current)
       const existingIndex = heroId === null ? -1 : next.indexOf(heroId)
       if (existingIndex >= 0 && existingIndex !== slotIndex) next[existingIndex] = next[slotIndex] ?? null
       next[slotIndex] = heroId
@@ -311,7 +312,7 @@ function reduceGameState(state, action, simulationPolicy) {
       return {
         ...state,
         resources: { ...state.resources, summonToken: state.resources.summonToken - count },
-        teams: state.playground.scenario === 'fresh' && state.gacha.totalSummons < 2 ? { ...state.teams, activePresetId: 'Campaign', presets: { ...state.teams.presets, Campaign: [...ownedHeroIds.slice(0,5), ...Array(5).fill(null)].slice(0,5) } } : state.teams,
+        teams: state.playground.scenario === 'fresh' && state.gacha.totalSummons < 2 ? { ...state.teams, activePresetId: 'Campaign', presets: { ...state.teams.presets, Campaign: restrictFormation(state, ownedHeroIds) } } : state.teams,
         heroes: { ...state.heroes, ownedHeroIds, levels, fragments },
         gacha: {
           ...state.gacha,
