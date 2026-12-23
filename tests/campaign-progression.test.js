@@ -10,7 +10,7 @@ test('Chapter 1 ramps from one to three opponents at stages 4 and 8', () => {
   assert.deepEqual(campaignChapters[0].stages.map(s => s.enemiesPerWave), expected)
   for (const stage of campaignChapters[0].stages) {
     const waves = createEncounterWaves({...stage, chapter: campaignChapters[0]})
-    assert.deepEqual(waves.map(w => w.length), Array(3).fill(expected[stage.stage-1]))
+    assert.deepEqual(waves.map(w => w.length), Array(1).fill(expected[stage.stage-1]))
     assert.equal(waves.flat().filter(unit => unit.hero.classification === 'Elite').length, stage.stage % 5 === 0 ? 1 : 0)
   }
 })
@@ -21,7 +21,7 @@ test('prototype chapter order, capacity, availability and campaign XP remain con
   assert.equal(campaignChapters.flatMap(c => c.stages).length,125)
   for (const chapter of campaignChapters) {
     for (const stage of chapter.stages) {
-      assert.equal(stage.waves,3)
+      assert.equal(stage.waves,Math.min(chapter.number,3))
       assert.equal(stage.boss,stage.stage%5===0)
       if (chapter.number >= 6) assert.equal(stage.enemiesPerWave,5)
     }
