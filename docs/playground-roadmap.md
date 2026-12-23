@@ -365,3 +365,8 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - Exact policy run 51201624501 verified 200 unique records; CI 196 passed. Compound median stages 37/34/20/5. Added configurable polynomial comparison, unchanged-team retry avoidance, endpoint idle collection, optional idle XP +25%, and policy isolation regression. New 200 three-day comparison pending; passive building/expedition bonuses and day-one checkpoint still pending. Live defaults unchanged.
 
 - Run 51202593369: 200 unique records; CI 197 passed. Three-day compound medians 35/34/34/15 vs polynomial 24/24/23/15; polynomial wall 3-5. Refined coefficients, daily checkpoints, optional basic passive and expedition bonuses, expedition simulation and idle isolation test committed; verification pending. Selectable production/Forge bonuses not covered; no live balance changes.
+
+### Pre-deployment playtest correction
+
+- Implemented chapter wave policy: chapter 1 has one wave, chapter 2 has two, and chapters 3 onward have three. Enemy counts per wave, stats and reward definitions are unchanged. Regression coverage added; CI and fresh-account playtesting must verify the correction.
+- Vite relative base configured for GitHub Pages subdirectory hosting; deployed browser smoke test remains pending.
