@@ -3,6 +3,9 @@ import { ToastContext } from './ToastContext.js'
 import { CheckCircle2, Info, TriangleAlert, X } from 'lucide-react'
 import './ToastProvider.scss'
 
+// Temporarily suppress all transient notifications during prototype playtesting.
+const TOASTS_ENABLED = false
+
 const icons = {
   success: CheckCircle2,
   info: Info,
@@ -22,6 +25,7 @@ function ToastProvider({ children }) {
   }, [])
 
   const addToast = useCallback(({ title, description, variant = 'success', duration = 3600 }) => {
+    if (!TOASTS_ENABLED) return undefined
     const id = ++nextId.current
     setToasts(current => [...current, { id, title, description, variant }].slice(-4))
     if (duration > 0) {
