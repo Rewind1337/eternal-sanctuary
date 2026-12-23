@@ -1,0 +1,49 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import reducer from '../src/game/state/gameReducer.js'
+import { createPlaygroundScenario } from '../src/game/state/playgroundTools.js'
+import { demoHeroes } from '../src/playground/data/demoHeroes.js'
+import { campaignChapters } from '../src/playground/data/demoHarbourActivities.js'
+import { deriveOwnedHeroStats } from '../src/game/data/progression.js'
+import { createRosterEncounter, advanceCombatSession } from '../src/game/combat/battleSession.js'
+import { restrictFormation } from '../src/game/data/formationUnlocks.js'
+import { equipmentById } from '../src/game/data/equipmentRoster.js'
+
+test('tutorial accessibility matrix: five introductory heroes, twenty seeds each', () => {
+  const starters = demoHeroes.filter(hero => hero.rank === 'C')
+  const chapter = campaignChapters[0]
+  assert.equal(starters.length, 5)
+  const rows = []
+  for (const hero of starters) for (let seed = 1; seed <= 20; seed++) {
+    let state = createPlaygroundScenario('fresh', 1000)
+    state = reducer(state, { type: 'gacha/record-pulls', payload: { count: 1, introAPlusObtained: false, introSObtained: false, pulls: [{ id: 'intro-1', pullNumber: 1, banner: 'Introduction Banner', heroId: hero.id, name: hero.name, title: hero.title, rank: hero.rank, aspect: hero.aspect, isNew: true }] } })
+    assert.equal(state.teams.presets.Campaign[0], hero.id)
+    for (const stage of chapter.stages.slice(0, 5)) {
+      const teamIds = restrictFormation(state, state.teams.presets.Campaign)
+      assert.equal(teamIds.filter(Boolean).length, 1)
+      let session = createRosterEncounter({ roster: [deriveOwnedHeroStats(hero, state)], teamIds, stage: { ...stage, chapter }, seed })
+      let actions = 0
+      while (session.status === 'ongoing' && actions < 500) {
+        session = advanceCombatSession(session)
+        actions++
+      }
+      const won = session.status === 'victory'
+      const remainingHealth = session.battle.units.find(unit => unit.side === 'ally')?.health ?? 0
+      if (won) {
+        state = reducer(state, { type: 'campaign/clear-stage', payload: { chapter: 1, stage: stage.stage, teamIds, seed } })
+        for (const item of state.equipment.instances) {
+          if (equipmentById[item.definitionId]?.primary === hero.primary && !item.equippedHeroId) state = reducer(state, { type: 'equipment/equip', payload: { id: item.id, heroId: hero.id } })
+        }
+      }
+      rows.push({ hero: hero.id, seed, stage: stage.stage, won, remainingHealth, actions, level: state.heroes.levels[hero.id], equipment: state.equipment.instances.filter(item => item.equippedHeroId === hero.id).map(item => item.definitionId), resources: state.resources, failedAttempts: Number(!won), blocked: !won })
+      if (!won) break
+    }
+  }
+  for (const hero of starters) for (let stage = 1; stage <= 5; stage++) {
+    const attempts = rows.filter(row => row.hero === hero.id && row.stage === stage)
+    const wins = attempts.filter(row => row.won).length
+    console.log('TUTORIAL_SUMMARY ' + JSON.stringify({ hero: hero.id, stage, attempts: attempts.length, wins, meanHealth: attempts.reduce((sum,row) => sum + row.remainingHealth,0)/(attempts.length || 1), meanActions: attempts.reduce((sum,row) => sum + row.actions,0)/(attempts.length || 1) }))
+  }
+  console.log('TUTORIAL_DETAILS ' + JSON.stringify(rows))
+  assert.equal(rows.filter(row => row.stage === 1).length, 100)
+})
