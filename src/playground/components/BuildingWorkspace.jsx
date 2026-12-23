@@ -1093,13 +1093,13 @@ function TradingPost({tab}){
  <div className="trading-post-grid">{townShopOffers.filter(o=>o.period===tab.toLowerCase()).map(o=>{
  const item=resources.find(r=>r.resourceKey===o.resource),heroes=eligible(o),hero=heroes.find(h=>h.id===targets[o.id])??heroes[0]
  const a=shopOfferAvailability(o,state.resources,state.shopPurchases,now,level)
- return <Paper key={o.id} tone="soft" className="trading-post-offer"><strong>{item?.name??o.rank+' hero shards'}</strong>
+ return <Paper key={o.id} tone="soft" className="trading-post-offer">{o.rank&&<strong>{o.rank} hero shards</strong>}
  {item?<RewardItems compact rewards={[{id:item.id,amount:o.quantity}]}/>:<RewardItems compact rewards={[{id:'hero-shard',amount:o.quantity}]}/>}
- <small>{level<o.minBuildingLevel?'Requires building level '+o.minBuildingLevel:a.remaining+' / '+o.limit+' purchases remaining'}</small>
- {o.rank&&<Button variant="quiet" disabled={!heroes.length} onClick={()=>setSelecting(o)}>{hero?<><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size={32}/> {hero.name} · Change hero</>:'No eligible owned heroes'}</Button>}
+ <small>{level<o.minBuildingLevel?'Requires building level '+o.minBuildingLevel:a.remaining===0?'Sold out':a.remaining+' / '+o.limit+' purchases remaining'}</small>
+ {o.rank&&<Button variant="quiet" disabled={!heroes.length} onClick={()=>setSelecting(o)}>{hero?<><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size={48}/> {hero.name} · Change hero</>:'No eligible owned heroes'}</Button>}
  <Button disabled={!a.affordable||(o.rank&&!hero)} onClick={()=>dispatch({type:'shop/purchase',payload:{offerId:o.id,heroId:hero?.id}})}><Sprite name={'resources:'+o.currency} size={20}/> {o.price.toLocaleString()}</Button></Paper>
  })}</div>
- {selecting&&<Paper tone="ornate" className="trading-post-selector"><SectionHeading title={'Choose '+selecting.rank+'-rank hero'} detail="Stock is shared across heroes of this original rank." action={<Button onClick={()=>setSelecting(null)}>Cancel</Button>}/><div className="trading-post-heroes">{eligible(selecting).map(h=><RosterHeroCard key={h.id} hero={h} showProgress={false} selected={targets[selecting.id]===h.id} onClick={()=>{setTargets(old=>({...old,[selecting.id]:h.id}));setSelecting(null)}}/>)}</div></Paper>}
+ {selecting&&tab==='Monthly'&&<Paper tone="ornate" className="trading-post-selector"><SectionHeading title={'Choose '+selecting.rank+'-rank hero'} detail="Stock is shared across heroes of this original rank." action={<Button onClick={()=>setSelecting(null)}>Cancel</Button>}/><div className="trading-post-heroes">{eligible(selecting).map(h=><RosterHeroCard key={h.id} hero={h} showProgress={false} selected={(targets[selecting.id]??eligible(selecting)[0]?.id)===h.id} onClick={()=>{setTargets(old=>({...old,[selecting.id]:h.id}));setSelecting(null)}}/>)}</div></Paper>}
  </div>
 }
 
