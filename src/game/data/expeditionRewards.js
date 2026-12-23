@@ -1,4 +1,6 @@
 import { demoHarbourActivities } from '../../playground/data/demoHarbourActivities.js'
+import { addItem, seededRandom } from './equipment.js'
+import { equipmentRoster } from './equipmentRoster.js'
 import { resources } from '../../data/resources.js'
 import { workforceMultiplier } from './passiveProduction.js'
 export const expeditionDefinition=id=>demoHarbourActivities.expeditions.find(d=>d.id===id)
@@ -19,4 +21,9 @@ export function grantExpeditionPackage(state,pkg){
   balances[key]=(balances[key]??0)+reward.quantity
  }
  return {...state,resources:balances}
+}
+
+export function grantExpeditionGear(state,definition,id){
+ const rng=seededRandom([...id].reduce((n,c)=>Math.imul(n,31)+c.charCodeAt(0),0)),pool=equipmentRoster.filter(d=>d.family==='starter'),d=pool[Math.floor(rng()*pool.length)]
+ return addItem(state,d.id,1,definition.durationSeconds>=7200?'Uncommon':'Common',rng)
 }
