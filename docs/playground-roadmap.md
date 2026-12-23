@@ -372,3 +372,7 @@ Basic tabs and building upgrades open with their building. Tutorial gift claim u
 - Vite relative base configured for GitHub Pages subdirectory hosting; deployed browser smoke test remains pending.
 
 - Formation progression: F1 initially, F2 after 1-5, B1 after 1-10, B2 after 4-10, B3 after 7-15. State assignment and save normalization implemented; visual locks, combat entry enforcement and CI verification pending. Demo scenario exempt.
+
+## Verification sequence
+
+See [verification roadmap](verification-roadmap.md) for V01–V12 acceptance criteria, evidence and dependencies. Previous campaign simulations are outdated after wave and formation changes.
