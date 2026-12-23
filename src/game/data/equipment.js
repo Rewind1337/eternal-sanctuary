@@ -91,7 +91,7 @@ export function rarityCost(item) {
   return {aether:Math.ceil(1000*l*r),[dustKey(tier)]:Math.ceil(10*l*r),[materialFor(equipmentById[item.definitionId])]:Math.ceil(5*l*r)}
 }
 export const craftingLevel=state=>Math.min(maxEquipmentItemLevel,Math.max(1,...Object.entries(state.campaign.clearedByChapter??{}).filter(([chapter,clears])=>Number.isInteger(Number(chapter))&&Array.isArray(clears)&&clears.length>0).map(([chapter])=>Number(chapter))))
-export const craftingCost=(definition,level)=>({aether:Math.ceil(500*level*(definition.baseRarity==='Rare'?10:1)),[materialFor(definition)]:Math.ceil(5*level*(definition.baseRarity==='Rare'?5:1))})
+export const craftingCost=(definition,level,mode='exact')=>mode==='random'||mode==='slot'?{aether:(mode==='random'?300:400)*level,equipmentAlloy:(mode==='random'?2:2)*level,enchantedFibre:(mode==='random'?1:2)*level}:({aether:Math.ceil(500*level*(definition.baseRarity==='Rare'?10:1)),[materialFor(definition)]:Math.ceil(5*level*(definition.baseRarity==='Rare'?5:1))})
 // Item level is independent of enhancement and rarity. Pay the marginal crafting cost.
 export function itemLevelUpgradeCost(state,item,targetLevel=item?.itemLevel+1) {
   if(!item||!Number.isInteger(targetLevel)||targetLevel<=item.itemLevel||targetLevel>levelCap(state))return null
@@ -115,7 +115,7 @@ export function bulkSalvagePreview(state,ids) {
   return {items,rewards}
 }
 export const canAfford=(resources,cost)=>!!cost&&Object.entries(cost).every(([key,n])=>(resources[key]??0)>=n)
-function addItem(state,definitionId,level,rarity,rng) {
+export function addItem(state,definitionId,level,rarity,rng) {
   const gear=state.equipment??emptyEquipment()
   const item=createEquipmentInstance(definitionId,'gear-'+gear.nextId,level,rarity,rng)
   if(!item)return state
@@ -127,9 +127,11 @@ export function reduceEquipment(state,action) {
   const rng=seededRandom(p.seed??gear.nextId+(item?.enhancement??0)*100)
   const replace=(nextItem,other=gear.instances)=>({...state,equipment:{...gear,instances:other.map(i=>i.id===p.id?nextItem:i)}})
   if(action.type==='equipment/craft'||action.type==='playground/grant-equipment'){
-    const d=equipmentById[p.definitionId],level=action.type.startsWith('playground')?p.itemLevel:craftingLevel(state)
+    const mode=p.mode??'exact',pool=equipmentRoster.filter(d=>d.family==='starter'&&(mode!=='slot'||d.slot===p.slot))
+    if(!['exact','random','slot'].includes(mode)||!pool.length)return state
+    const d=mode==='exact'?equipmentById[p.definitionId]:pool[Math.floor(rng()*pool.length)],level=action.type.startsWith('playground')?p.itemLevel:craftingLevel(state)
     if(!d||!Number.isInteger(level)||level<1||level>maxEquipmentItemLevel)return state
-    const cost=craftingCost(d,level), dev=action.type.startsWith('playground')
+    const cost=craftingCost(d,level,mode), dev=action.type.startsWith('playground')
     if(!dev&&((d.family==='named'&&!gear.discoveredDefinitionIds.includes(d.id))||!canAfford(state.resources,cost)))return state
     return addItem(dev?state:changeResources(state,cost,-1),d.id,level,dev?p.rarity??d.baseRarity:d.baseRarity,rng)
   }
