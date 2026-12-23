@@ -174,11 +174,12 @@ test('Bleed ticks before the affected unit acts, bypassing shields but respectin
   state = advanceBattle(state, { rng: () => 0.99 })
 
   const defender = state.units.find(unit => unit.id === 'bleeding-target')
-  assert.equal(defender.health, 950)
+  assert.equal(defender.health, 985)
   assert.equal(defender.shield, 150)
   const dotIndex = state.log.findIndex(event => event.type === 'dot' && event.statusId === 'Bleed')
   const laterEvents = state.log.slice(dotIndex + 1)
   assert.ok(dotIndex >= 0)
+  assert.equal(state.log[dotIndex].amount, 15)
   assert.equal(laterEvents.some(event => event.type === 'skill' && event.sourceId === 'bleeding-target'), false)
 })
 
