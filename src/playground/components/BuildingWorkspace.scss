@@ -925,3 +925,15 @@
 .trading-post-offer { display: flex; flex-direction: column; gap: .65rem; }
 .trading-post-offer > button:last-child { margin-top: auto; }
 .trading-post-heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .75rem; }
+
+.garden-plant-card { background: rgba(15,26,34,.78); }
+.garden-plot { background: rgba(15,26,34,.88); }
+.garden-plot.is-locked { opacity: 1; background: rgba(15,26,34,.72); border-style: dashed; }
+.garden-plot.is-locked .garden-plot__icon { opacity: .45; }
+.garden-plot.is-locked small { color: #b6c4bc; }
+.garden-plots { grid-template-columns: repeat(auto-fit,minmax(min(190px,100%),1fr)); }
+.trading-post-stock { min-height: min(620px,65vh); }
+.trading-post-offer { align-items: stretch; text-align: center; }
+.trading-post-offer .reward-items { justify-content: center; }
+.trading-post-offer .reward-items .item-slot { margin-inline: auto; }
+.trading-post-selector { max-height: 240px; overflow-y: auto; }
