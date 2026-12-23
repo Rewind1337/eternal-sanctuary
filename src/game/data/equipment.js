@@ -193,7 +193,15 @@ export function grantEquipmentRewards(state,level,seed,mode='campaign',difficult
   const rng=seededRandom(seed),boss=mode==='boss'
   const tier=boss?Math.max(1,Math.min(4,Math.ceil(difficulty/3))):level<=3?1:level<=6?2:level<=8?3:4
   let next=changeResources(state,{[rng()<0.5?'equipmentAlloy':'enchantedFibre']:boss?5:1,[dustKey(tier)]:boss?5:1},1)
-  const policy=dropPolicy??equipmentDropRules[boss?'boss':'campaign']
+  const policy={...equipmentDropRules[boss?'boss':'campaign'],...dropPolicy}
+  if (!boss && chapter === 1 && level === 3 && dropPolicy?.tutorialHeroId) {
+    const hero = demoHeroes.find(h => h.id === dropPolicy.tutorialHeroId)
+    const pool = equipmentRoster.filter(d => d.family === 'starter' && d.primary === hero?.primary)
+    if (pool.length) {
+      const d = pool[Math.floor(rng() * pool.length)]
+      return addItem(next, d.id, campaignDropItemLevel(chapter), 'Common', rng)
+    }
+  }
   if(rng()<policy.chance){
     const family=rng()<policy.namedChance?'named':'starter',pool=equipmentRoster.filter(d=>d.family===family),d=pool[Math.floor(rng()*pool.length)]
     next=addItem(next,d.id,boss?Math.max(1,Math.min(maxEquipmentItemLevel,level)):campaignDropItemLevel(chapter),d.baseRarity,rng)
