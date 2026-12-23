@@ -29,12 +29,12 @@ test('campaign records owned participation only on first clear while repeat rewa
   assert.equal(repeat.resources.aether-next.resources.aether,138)
   assert.deepEqual(repeat.campaign.clearedStages,next.campaign.clearedStages)
 })
-test('all ten campaign stages share three valid preview waves',()=>{
+test('all ten chapter-one stages share one valid preview wave',()=>{
   for(const entry of demoHarbourActivities.campaignStages){
     const waves=createEncounterWaves({...entry,chapter:demoHarbourActivities.chapter})
-    assert.equal(waves.length,3)
+    assert.equal(waves.length,1)
     for(const wave of waves) assert.equal(new Set(wave.map(unit=>unit.position)).size,wave.length)
-    if(entry.stage%5===0) assert.equal(waves[2][0].hero.classification,'Elite')
+    if(entry.stage%5===0) assert.equal(waves.at(-1)[0].hero.classification,'Elite')
   }
 })
 test('upgrade previews persist and obey sequential level gates',()=>{
