@@ -2179,3 +2179,5 @@ export const roadmapSections = [
 ]
 
 // Conservatory persistent growth and sales implemented; CI and remaining legacy cleanup pending.
+
+// Campaign comparison b332c0a: run 51357435443 completed 200/200 through 2-10, zero defeats, both encounter variants 100%; quality run 51357435499 passed 202 tests, build and lint. Equipment assignment after 1-3 verified 200/200. Timing and shared preparation policy limit interpretation; e86e53e adds combat elapsed time, stage/formation records and profile preparation cadence; rerun pending. No live encounter change.
