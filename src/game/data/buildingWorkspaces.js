@@ -107,7 +107,7 @@ export function createInitialSanctuaryState() {
 // Permanent unlocks are persisted separately from temporary tutorial access.
 export const buildingUnlockRules = Object.freeze({
  'hero-hall':{start:true}, 'summoning-hall':{start:true}, harbour:{summons:1},
- forge:{chapter:1,stage:3}, 'grand-archive':{chapter:1,stage:5},
+ 'trading-post':{chapter:1,stage:5}, forge:{chapter:1,stage:3}, 'grand-archive':{chapter:1,stage:5},
  conservatory:{chapter:1,stage:10}, lighthouse:{chapter:2,stage:10},
  'alchemical-laboratory':{chapter:3,stage:10}, 'quest-board':{summons:2},
  'spirit-sanctuary':{deferred:true}, shrine:{deferred:true},
