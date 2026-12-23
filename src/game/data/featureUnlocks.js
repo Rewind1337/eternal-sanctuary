@@ -3,9 +3,9 @@ import { buildingAccess } from './buildingWorkspaces.js'
 export const featureUnlockRules = Object.freeze({
  'hero-hall': { Skills:[1,10], Equipment:[1,3] },
  'summoning-hall': { History:'tutorial', Workspaces:'tutorial' },
- forge: { Crafting:[1,10], Enhancement:[2,10], 'Rarity Upgrade':[5,10], Salvage:'tutorial' },
+ forge: { Crafting:[1,4], Enhancement:[2,10], 'Rarity Upgrade':[5,10], Salvage:'tutorial' },
  'grand-archive': { Reference:[3,10] },
- harbour: { Expeditions:[4,10], 'Boss Challenges':[5,10], 'Endless Descent':'future', 'Aspect Towers':'future', Events:'future', Workspaces:'tutorial' },
+ harbour: { Expeditions:[2,10], 'Boss Challenges':[5,10], 'Endless Descent':'future', 'Aspect Towers':'future', Events:'future', Workspaces:'tutorial' },
  'alchemical-laboratory': { Conversion:'future' },
 })
 export function featureAccess(state,building,tab) {
