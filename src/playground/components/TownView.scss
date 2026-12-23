@@ -300,3 +300,5 @@
 button,.town-hud,.building-marker,.ui-modal__header,.hero-roster-grid,.ui-tabs,.ui-segmented-control{user-select:none;}
 input,textarea,[contenteditable=true]{user-select:text;}
 .hero-detail-layer{z-index:10002;}
+
+.building-marker--new {filter:drop-shadow(0 0 16px #f4d18a);outline:2px solid #f4d18a;outline-offset:8px;border-radius:20px;}
