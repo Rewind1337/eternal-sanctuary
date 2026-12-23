@@ -4,7 +4,7 @@ export const demoPlants = [
     "name": "Moonleaf",
     "rewardType": "Aether",
     "baseValue": 36,
-    "growthSeconds": 60,
+    "growthSeconds": 300,
     "yield": 2,
     "description": "A soft silver leaf that stores the last warmth of dusk."
   },
@@ -13,7 +13,7 @@ export const demoPlants = [
     "name": "Glass Orchid",
     "rewardType": "Experience Wisp",
     "baseValue": 1,
-    "growthSeconds": 90,
+    "growthSeconds": 600,
     "yield": 3,
     "description": "A translucent flower that catches pale light in its petals."
   },
@@ -22,7 +22,7 @@ export const demoPlants = [
     "name": "Sunroot",
     "rewardType": "Experience Tome",
     "baseValue": 25,
-    "growthSeconds": 120,
+    "growthSeconds": 1800,
     "yield": 1,
     "description": "A golden root cultivated near warm stones."
   },
@@ -31,7 +31,7 @@ export const demoPlants = [
     "name": "Tide Reed",
     "rewardType": "Tempering Dust",
     "baseValue": 12,
-    "growthSeconds": 75,
+    "growthSeconds": 900,
     "yield": 2,
     "description": "A sturdy coastal reed with mineral-rich fibres."
   }
