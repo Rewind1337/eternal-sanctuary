@@ -52,7 +52,7 @@ import BattlePreview from './BattlePreview.jsx'
 import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastContext.js'
-import { expeditionDefinition, normalizeExpeditionPackage } from '../../game/data/expeditionRewards.js'
+import { expeditionDefinition, normalizeExpeditionPackage, expeditionGearPreview } from '../../game/data/expeditionRewards.js'
 import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import HeroOverviewPanel from './HeroOverviewPanel.jsx'
@@ -706,7 +706,7 @@ function Harbour({ tab, tutorialActive=false }) {
   function claimExpedition(expedition) {
     if (now < expedition.readyAt) return
     dispatch({type:'expedition/claim-preview',payload:{id:expedition.id,now:readNow()}})
-    setRewardReveal({name:expedition.name,rewards:normalizeExpeditionPackage(expeditionDefinition(expedition.expeditionId),expedition.rewardPackage),note:expedition.rewardPreview})
+    setRewardReveal({name:expedition.name,gear:expeditionGearPreview(expeditionDefinition(expedition.expeditionId),expedition.id),rewards:normalizeExpeditionPackage(expeditionDefinition(expedition.expeditionId),expedition.rewardPackage),note:expedition.rewardPreview})
   }
 
   if(tab==='Boss Challenges'){
@@ -726,7 +726,7 @@ function Harbour({ tab, tutorialActive=false }) {
         <div className="expedition-board__layout"><div className="expedition-list">
           <label>Duration<select value={expedition.durationSeconds} onChange={e=>setSelectedExpeditionId(e.target.value/60+'-'+expedition.rewards[0].id)}>{[15,30,60,120,240,480].map(minutes=><option key={minutes} value={minutes*60}>{minutes<60?minutes+' min':minutes/60+' h'}</option>)}</select></label>
           <label>Resource<select value={expedition.id} onChange={e=>setSelectedExpeditionId(e.target.value)}>{demoHarbourActivities.expeditions.filter(item=>item.durationSeconds===expedition.durationSeconds).map(item=><option key={item.id} value={item.id}>{item.rewardPreview}</option>)}</select></label>
-          <RewardItems rewards={expedition.rewards} compact/>
+          <p>Rank {expedition.rank} · Guaranteed {['A','S'].includes(expedition.rank)?'Uncommon':'Common'} equipment</p><SectionHeading title="Guaranteed resource"/><RewardItems rewards={expedition.rewards.slice(0,1)} compact/><SectionHeading title="Possible additional resources (35% each)"/><RewardItems rewards={expedition.rewards.slice(1)} compact/>
         </div>
         <Paper tone="ornate" className="expedition-assignment">
           <SectionHeading title="Assign expedition team" detail={assignedHeroes.length + ' / '+expedition.maxHeroes+' selected · minimum '+expedition.minHeroes} />
@@ -740,7 +740,7 @@ function Harbour({ tab, tutorialActive=false }) {
           <div className="expedition-selected-summary"><span><strong>{expedition.name}</strong><small>{expedition.durationSeconds/60} minutes · 1 Energy · {expedition.rewardPreview}</small></span><Button disabled={gameState.resources.expeditionEnergy<1 || assignedHeroes.length<expedition.minHeroes || assignedHeroes.length>expedition.maxHeroes || assignedHeroes.some(id=>busyExpeditionHeroes.has(id)||workforceHeroes.has(id))} onClick={dispatchExpedition}>Dispatch {assignedHeroes.length} hero(es)</Button></div>
         </Paper></div>
         <SectionHeading title="Active expeditions" detail="Claim each return when its saved countdown finishes. Timers continue while away." />
-        {rewardReveal && <Modal isOpen onClose={()=>setRewardReveal(null)} title="Expedition returned" eyebrow="HARBOUR" accent="var(--building-harbour)" size="compact"><div className="expedition-reward-reveal"><Sprite name="interface_rewards:chest_silver" size={146}/><h3 className="font-accent">{rewardReveal.name}</h3><SectionHeading title="Guaranteed rewards"/><RewardItems rewards={rewardReveal.rewards.guaranteed} note={rewardReveal.note}/><SectionHeading title="Bonus materials"/>{rewardReveal.rewards.configured ? rewardReveal.rewards.bonus.length ? <RewardItems rewards={rewardReveal.rewards.bonus}/> : <p>No bonus this expedition.</p> : <p className="building-note">One shared bonus roll per expedition. Chance and material amounts are not yet authored.</p>}<Button onClick={()=>setRewardReveal(null)}>Continue</Button></div></Modal>}
+        {rewardReveal && <Modal isOpen onClose={()=>setRewardReveal(null)} title="Expedition returned" eyebrow="HARBOUR" accent="var(--building-harbour)" size="compact"><div className="expedition-reward-reveal"><Sprite name="interface_rewards:chest_silver" size={146}/><h3 className="font-accent">{rewardReveal.name}</h3><SectionHeading title="Guaranteed rewards"/><RewardItems rewards={rewardReveal.rewards.guaranteed} note={rewardReveal.note}/><SectionHeading title="Equipment received"/><div><Sprite name={rewardReveal.gear.spriteId} size={56}/><strong>{rewardReveal.gear.name}</strong> · {rewardReveal.gear.rarity} · Lv. 1</div><SectionHeading title="Bonus materials"/>{rewardReveal.rewards.configured ? rewardReveal.rewards.bonus.length ? <RewardItems rewards={rewardReveal.rewards.bonus}/> : <p>No bonus this expedition.</p> : <p className="building-note">One shared bonus roll per expedition. Chance and material amounts are not yet authored.</p>}<Button onClick={()=>setRewardReveal(null)}>Continue</Button></div></Modal>}
         {activeExpeditions.length ? activeExpeditions.map(item => {
           const ready = now >= item.readyAt
           return <Paper tone="soft" className="active-activity-row" key={item.id}>
