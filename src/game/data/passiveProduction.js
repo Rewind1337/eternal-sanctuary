@@ -3,6 +3,7 @@ import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { economy, rewardBonus } from './prototypeEconomy.js'
 
 export const passiveOutputs = Object.freeze({
+  'forge-fibre': {resource:'enchantedFibre', perHour:6, name:'Forge / Armory'},
   'forge': {resource:'equipmentAlloy', perHour:6, name:'Forge / Armory'},
   'summoning-hall': {resource:'summonToken', perHour:1/24, name:'Summoning Hall'},
   'hero-hall': {resource:'aether', perHour:120, name:'Hero Hall'},
@@ -15,7 +16,7 @@ export function workforceMultiplier(state,id,name) {
 }
 export function passiveRate(state,id) {
   const output=passiveOutputs[id]
-  return output?output.perHour*workforceMultiplier(state,id,output.name):0
+  return output?output.perHour*workforceMultiplier(state,id==='forge-fibre'?'forge':id,output.name):0
 }
 export function normalizePassiveProduction(raw,now) {
   return Object.fromEntries(Object.keys(passiveOutputs).map(id=>{
@@ -29,7 +30,7 @@ export function accruedPassive(state,id,now,multiplier=1) {
   return {remainder:prior.remainder??0,lastUpdatedAt:Math.max(now,prior.lastUpdatedAt),pending:Math.min(Math.max(prior.pending,12*rate+(prior.remainder??0)),prior.pending+elapsed*rate)}
 }
 export function collectPassive(state,id,now,multiplier=1) {
-  if(!Object.hasOwn(passiveOutputs,id)||!buildingAccess(state,id).unlocked||!Number.isFinite(now))return state
+  if(!Object.hasOwn(passiveOutputs,id)||!buildingAccess(state,id==='forge-fibre'?'forge':id).unlocked||!Number.isFinite(now))return state
   const next=accruedPassive(state,id,now,multiplier),amount=Math.floor(next.pending),key=passiveOutputs[id].resource
   if(amount<=0&&next.pending===(state.passiveProduction?.[id]?.pending??0))return state
   if(amount<=0)return {...state,passiveProduction:{...state.passiveProduction,[id]:{...next,remainder:next.pending}}}
