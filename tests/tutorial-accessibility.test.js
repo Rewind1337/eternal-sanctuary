@@ -7,7 +7,8 @@ import { campaignChapters } from '../src/playground/data/demoHarbourActivities.j
 import { deriveOwnedHeroStats } from '../src/game/data/progression.js'
 import { createRosterEncounter, advanceCombatSession } from '../src/game/combat/battleSession.js'
 import { restrictFormation } from '../src/game/data/formationUnlocks.js'
-import { equipmentById } from '../src/game/data/equipmentRoster.js'
+import { craftingCost, craftingLevel, canAfford } from '../src/game/data/equipment.js'
+import { equipmentRoster, equipmentById } from '../src/game/data/equipmentRoster.js'
 
 test('tutorial accessibility matrix: five introductory heroes, two strategies, twenty seeds each', () => {
   const starters = demoHeroes.filter(hero => hero.rank === 'C')
@@ -39,10 +40,14 @@ test('tutorial accessibility matrix: five introductory heroes, two strategies, t
       if (won) {
         state = reducer(state, { type: 'campaign/clear-stage', payload: { chapter: 1, stage: stage.stage, teamIds, seed } })
         if (stage.stage === 3) {
-          const guaranteed = state.equipment.instances.filter(item => item.rarity === 'Common' && equipmentById[item.definitionId]?.primary === hero.primary)
-          assert.ok(guaranteed.length > 0, 'compatible Common equipment must exist after 1-3')
+          const recipe = equipmentRoster.find(d => d.family === 'starter' && d.slot === 'Weapon' && d.primary === hero.primary)
+          assert.ok(recipe)
+          assert.ok(canAfford(state.resources, craftingCost(recipe, craftingLevel(state))))
+          const before = state.equipment.instances.length
+          state = reducer(state, { type: 'equipment/craft', payload: { definitionId: recipe.id } })
+          assert.equal(state.equipment.instances.length, before + 1)
         }
-        if (stage.stage === 2) {
+        if (stage.stage === 4) {
           const before = state.heroes.levels[hero.id]
           while (state.resources.experienceWisp > 0 && state.heroes.levels[hero.id] === before) {
             const next = reducer(state, { type: 'hero/use-experience', payload: { heroId: hero.id, resource: 'experienceWisp' } })
