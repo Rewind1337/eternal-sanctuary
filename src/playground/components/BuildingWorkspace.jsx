@@ -1,3 +1,4 @@
+import { introductionStep } from '../../game/data/buildingIntroductions.js'
 import { townShopOffers, shopOfferAvailability, shopResourceChoices } from '../../game/data/townShop.js'
 import { accrueGarden, gardenSpeed, gardenPlotCapacity } from '../../game/data/conservatory.js'
 import { featureTabs } from '../../game/data/featureUnlocks.js'
@@ -1114,7 +1115,8 @@ function environmentStyle(path, fallback) {
 function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutorialActive }) {
   const upgradeTab = `${building.name} Upgrade`
   const tabs = tutorialActive && building.id === 'harbour' ? ['Campaign'] : tutorialActive && building.id === 'summoning-hall' ? ['Banners'] : [...(tabDefinitions[building.id] ?? ['Overview']), 'Workspaces', upgradeTab]
-  const {state:gameState}=useGame()
+  const {state:gameState,dispatch}=useGame()
+  const introduction=introductionStep(gameState,building.id)
   const availableTabs=featureTabs(gameState,building.id,tabs)
   const [requestedTab,setActiveTab]=useState(() => initialTab ?? tabs[0])
   const activeTab=availableTabs.some(t=>t.value===requestedTab&&!t.disabled)?requestedTab:availableTabs.find(t=>!t.disabled)?.value
@@ -1143,6 +1145,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
   return <div className="building-workspace" data-building={building.id} style={{'--facility-accent':building.color,...environmentStyle('buildings/'+(building.id==='forge'?'forge-armory':building.id))}}>
     {building.id!=='trading-post'&&<><Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
     <hr className="ornate-separator" /></>}
+    {introduction&&<Paper tone="soft" className="building-contextual-intro"><h3>Sanctuary Keepers · Getting started</h3><p>{building.id==='conservatory'?(introduction==='start'?'Choose an empty Garden plot and plant a seed.':'When your plant is ready, harvest it from the Garden.'):(introduction==='start'?'Open Workspaces and choose a passive production output.':'Return when production has accumulated and select Collect production.')}</p><Button size="small" onClick={()=>setActiveTab(building.id==='conservatory'?'Garden':'Workspaces')}>Show me</Button> <Button size="small" variant="quiet" onClick={()=>dispatch({type:'introduction/dismiss',payload:{id:building.id}})}>Dismiss</Button></Paper>}
     <Tabs tabs={availableTabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
     <div className="building-workspace__content" role="tabpanel">{content}</div>
     
