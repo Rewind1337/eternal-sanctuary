@@ -427,3 +427,18 @@ The fresh-account sequence is first summon, 1-1, second summon, 1-2, Keeper's Gi
 Verification: workflow #353 passed compatibility, recovery and milestone tests. Full reducer playthrough test added in 49e5afa; CI and browser interaction verification pending. Mandatory onboarding is not signed off.
 
 Next phase (deferred until verification): optional persistent contextual building introductions, starting with planting/harvesting in the Conservatory and manual production in the Grand Archive, then other buildings at existing unlock milestones. These should not impose additional mandatory navigation restrictions.
+
+## New-user experience development priorities
+
+Prioritize the first hour and independent playtesting. Existing unfinished tasks remain in the backlog.
+
+- **UX01: Mandatory onboarding reliability.**
+- **UX02: Combat satisfaction and presentation.**
+- **UX03: Contextual building introductions.**
+- **UX04: Hero progression clarity.**
+- **UX05: Shared rewards, inventory and item tooltips.**
+- **UX06: Quests and first-hour progression.**
+- **UX07: Idle progression and returning-player experience.**
+- **UX08: Sanctuary atmosphere and visual polish.**
+
+UX01: Experience guarantee and recovery passed workflow #361; dedicated regression tests added in 92ba16e. Browser navigation and playground tool sign-off remain pending. UX02 follows with existing assets: attack impact, Ultimate anticipation, reaction feedback, viewport fit and victory presentation. Preserve gameplay values.
