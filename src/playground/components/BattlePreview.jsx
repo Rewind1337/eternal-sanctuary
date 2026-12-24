@@ -105,7 +105,7 @@ function UltimateCutIn({cutIn,reducedMotion}) {
   const enemy = actor.side==='enemy'
   const enter = Math.min(1,progress/.18)
   const exit = Math.min(1,(1-progress)/.22)
-  const opacity = reducedMotion ? 1 : Math.max(0,Math.min(1, .35+.65*enter, exit))
+  const opacity = reducedMotion ? 1 : Math.max(0,Math.min(1, enter, exit))
   const offset = reducedMotion ? 0 : (1-enter)*(enemy?36:-36)
   const ultimate = actor.ultimateSkill
   const pose = unitArtName(actor,'side_ultimate')
@@ -135,7 +135,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion, select
   const lunge = reducedMotion || !target ? 0 : frame.kind === 'approach' ? progress : Math.max(0, 1-progress*1.6)
   const distance = Math.hypot(tx-x,(ty-y)*ratio)
   const fraction = distance ? Math.min(.13,5/distance)*lunge : 0
-  const recoil = hit && !reducedMotion ? Math.sin(progress * Math.PI) * (side === 'hero' ? -.9 : .9) : 0
+  const recoil = hit && !reducedMotion ? Math.sin(Math.PI * Math.min(1,progress*1.6)) * (side === 'hero' ? -1.25 : 1.25) : 0
   const moveX = (tx-x)*fraction+recoil
   const moveY = (ty-y)*ratio*fraction
   const id = rosterSpriteId(unit)
@@ -156,17 +156,18 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion, select
     const effect = visualEffectForEvent(event, frame.profile, frame.area)
     return effect ? 'combat-effects:' + effect : null
   }).filter(Boolean))]
-  const effectOpacity = reducedMotion ? .65 : Math.max(.18,Math.sin(Math.PI * progress))
+  const effectOpacity = reducedMotion ? .85 : Math.min(1,Math.max(.25,(1-progress)*2.5))
+  const hitFlash = hit && !reducedMotion ? Math.max(0,1-progress*5)*.65 : 0
   const healthTitle = 'Health ' + format(unit.health) + ' / ' + format(unit.maxHealth) + ' · Shield ' + format(unit.shield)
   const gaugeTitle = unit.hasUltimateGauge ? 'Ultimate ' + unit.gauge + ' / 100' : 'No Ultimate'
   const position = {left:x+'%',top:y+'%'}
   const common = {'data-aspect':unit.aspect.toLowerCase(),'data-row':index < 2 ? 'front' : 'rear','data-boss':unit.classification==='Boss','data-defeated':unit.health <= 0,'data-hit':hit}
   return <>
     <div className={'battle-unit battle-unit--'+side+' battle-unit--visual'} style={{...position,zIndex:Math.round(y)}} {...common} aria-hidden="true">
-      <div className="battle-unit__art" style={{transform:'translate('+moveX+'cqw,'+moveY+'cqw)'}} data-acting={acting}>
+      <div className="battle-unit__art" style={{transform:'translate('+moveX+'cqw,'+moveY+'cqw)','--hit-flash':hitFlash}} data-acting={acting}>
         <Sprite name={group+':'+art} size="100%" className={geometry?'battle-pose-normalized':undefined} style={artStyle}/>
       </div>
-    {effects.map((effect,i) => <div key={effect} className={"battle-unit__effect" + (effect.endsWith("_area") ? " battle-unit__effect--ground" : "")} style={{opacity:effectOpacity*(i ? .75 : 1),transform:'scale('+(reducedMotion ? 1 : .85+progress*.25)+')'}}><Sprite name={effect} size="100%"/></div>)}
+    {effects.map((effect,i) => <div key={effect} className={"battle-unit__effect" + (effect.startsWith("reaction-effects:") ? " battle-unit__effect--reaction" : "") + (effect.endsWith("_area") ? " battle-unit__effect--ground" : "")} style={{opacity:effectOpacity*(i ? .75 : 1),transform:'scale('+(reducedMotion ? 1 : .85+progress*.25)+')'}}><Sprite name={effect} size="100%"/></div>)}
     </div>
     <div className={'battle-unit battle-unit--'+side+' battle-unit--overlay'} style={{...position,zIndex:200+Math.round(y)}} {...common} data-selected={selected} onClick={selectable?onSelect:undefined} onKeyDown={event=>{if(selectable&&['Enter',' '].includes(event.key)){event.preventDefault();onSelect()}}} tabIndex={unit.health>0?0:undefined} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle}>
     {selected&&<span className="battle-target-marker" aria-label="Selected target">⊕</span>}<div className="battle-unit__hud">
@@ -174,7 +175,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion, select
       <BattleMeters unit={unit}/>
       <div className="battle-unit__statuses">{unit.statuses.map(({id: status, turnsRemaining}) => <span key={status} title={status+' · '+turnsRemaining+' turn(s)'} aria-label={status+' · '+turnsRemaining+' turn(s)'}>{getSpriteUrl('status-icons',status) ? <Sprite name={'status-icons:'+status} size={20}/> : <b className="battle-status-letter">{status.slice(0,2)}</b>}<small>{turnsRemaining}</small></span>)}</div>
     </div>
-    {(feedback.length > 0 || reactions.length > 0) && <div className="battle-unit__numbers" style={{transform:'translate(-50%,'+(reducedMotion ? 0 : -progress*22)+'px)'}} aria-hidden="true">
+    {(feedback.length > 0 || reactions.length > 0) && <div className="battle-unit__numbers" style={{transform:'translate(-50%,'+(reducedMotion ? 0 : -Math.min(1,progress*1.5)*30)+'px)'}} aria-hidden="true">
       {reactions.map((event,i) => <span className="battle-unit__reaction" key={'reaction-'+i}>{event.reaction}</span>)}
       {feedback.map((event,i) => <strong key={i} data-kind={event.type} data-critical={event.critical || false}>{event.type === 'damage' ? '−' : '+'}{format(event.amount)}{event.critical ? '!' : ''}</strong>)}
     </div>}
