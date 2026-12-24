@@ -29,11 +29,11 @@ export function advanceTutorial(previous,next,action){
   if(tutorialComplete(previous)||previous===next)return next
   const step=tutorialStep(previous), heroId=next.teams.presets.Campaign[0]
   if(step==='craft'&&action.type==='equipment/craft'){
-    const hero=demoHeroes.find(h=>h.id===heroId)
-    const item=next.equipment.instances.find(i=>!previous.equipment.instances.some(p=>p.id===i.id)&&equipmentById[i.definitionId]?.slot==='Weapon'&&equipmentById[i.definitionId]?.primary===hero?.primary)
+    const primaries=new Set(demoHeroes.filter(h=>next.heroes.ownedHeroIds.includes(h.id)).map(h=>h.primary))
+    const item=next.equipment.instances.find(i=>!previous.equipment.instances.some(p=>p.id===i.id)&&equipmentById[i.definitionId]?.slot==='Weapon'&&primaries.has(equipmentById[i.definitionId]?.primary))
     if(item)t.weaponId=item.id
   }
-  if(step==='equip'&&action.type==='equipment/equip'&&next.equipment.instances.some(i=>i.id===t.weaponId&&i.equippedHeroId===heroId))t.equipped=true
+  if(step==='equip'&&action.type==='equipment/equip'&&next.equipment.instances.some(i=>i.id===t.weaponId&&next.heroes.ownedHeroIds.includes(i.equippedHeroId)))t.equipped=true
   if(step==='level'&&action.type==='hero/use-experience'&&(next.heroes.levels[heroId]??1)>(previous.heroes.levels[heroId]??1))t.leveled=true
   if(step==='team'&&action.type==='team/set-slot'&&next.teams.presets.Campaign[1]&&next.teams.presets.Campaign[1]!==heroId)t.completed=true
   return {...next,tutorial:t}
