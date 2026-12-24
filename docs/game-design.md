@@ -1337,3 +1337,5 @@ Prioritize the first hour and independent playtesting. Existing unfinished tasks
 - **UX08: Sanctuary atmosphere and visual polish.**
 
 UX01: Experience guarantee and recovery passed workflow #361; dedicated regression tests added in 92ba16e. Browser navigation and playground tool sign-off remain pending. UX02 follows with existing assets: attack impact, Ultimate anticipation, reaction feedback, viewport fit and victory presentation. Preserve gameplay values.
+
+UX01 automated quality workflows #362 and #366 passed, including experience recovery regressions. Browser sign-off remains outstanding. UX02 presentation batch 1bb7b53 / 09a8d77 adds playback-driven hit flashes, recoil, reaction readability, target markers, cut-in entrance, manual panel sizing and victory reward spacing. CI and visual QA pending; no combat mechanics changed.
