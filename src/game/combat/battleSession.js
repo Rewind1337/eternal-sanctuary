@@ -18,7 +18,7 @@ export function createCombatSession({ allies, waves, seed = 42, maximumActions =
   return { battle, waves, seed, maximumActions, waveIndex: 0, status: 'ongoing', completedLogs: [], latestEvents: [], allies: battle.units.filter(unit => unit.side === 'ally') }
 }
 
-export function advanceCombatSession(session) {
+export function advanceCombatSession(session, options = {}) {
   if (session.status !== 'ongoing') return session
   const { battle, waves, waveIndex } = session
   if (battle.status === 'victory') {
@@ -36,7 +36,8 @@ export function advanceCombatSession(session) {
     return { ...session, battle: nextBattle, waveIndex: waveIndex + 1,
       completedLogs: [...session.completedLogs, battle.log], latestEvents: [] }
   }
-  const next = advanceBattle(battle, { rng: actionRng(session.seed, waveIndex, battle.actionCount) })
+  const next = advanceBattle(battle, { ...options, rng: actionRng(session.seed, waveIndex, battle.actionCount) })
+  if (next === battle) return session
   let status = next.status
   if (status === 'victory' && waveIndex + 1 < waves.length) status = 'ongoing'
   if (next.status === 'ongoing' && next.actionCount >= session.maximumActions) status = 'timeout'
