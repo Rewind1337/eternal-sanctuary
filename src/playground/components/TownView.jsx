@@ -14,9 +14,12 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   const { state, dispatch } = useGame()
   const markers=buildings.map(b=>{const a=buildingAccess(state,b.id);return {...b,...a,unlock:a.reason}})
   const questAccess=buildingAccess(state,'quest-board')
-  const tutorialActive = state.playground.scenario === 'fresh' && !state.mailbox.claimedMessageIds.includes('keepers-gift')
-  const tutorialBuilding = state.gacha.totalSummons===0?'summoning-hall':!state.campaign.clearedStages.includes(1)?'harbour':state.gacha.totalSummons<2?'summoning-hall':!state.campaign.clearedStages.includes(2)?'harbour':'mailbox'
-  const tutorialText = tutorialBuilding==='mailbox'?'The Sanctuary Keepers have sent a gift. Open your mailbox and claim it.':tutorialBuilding==='summoning-hall'?(state.gacha.totalSummons===0?'Welcome, Keeper. Click the Summoning Hall to call your first hero.':'Your first victory! Return to the Summoning Hall to call another hero.'):'Click the Harbour and lead your heroes into Chapter 1, Stage '+(state.campaign.clearedStages.includes(1)?2:1)+'.'
+  const clears=state.campaign.clearedStages
+  const team=state.teams.presets.Campaign
+  const equipped=state.equipment.instances.some(item=>item.equippedHeroId===team[0])
+  const tutorialActive = state.playground.scenario === 'fresh' && !(clears.includes(5)&&team[1])
+  const tutorialBuilding = state.gacha.totalSummons===0?'summoning-hall':!clears.includes(1)?'harbour':state.gacha.totalSummons<2?'summoning-hall':!clears.includes(2)?'harbour':!state.mailbox.claimedMessageIds.includes('keepers-gift')?'mailbox':!clears.includes(3)?'harbour':!clears.includes(4)&&!equipped?'forge':clears.includes(5)?'hero-hall':'harbour'
+  const tutorialText = tutorialBuilding==='mailbox'?'The Sanctuary Keepers have sent a gift. Open your mailbox and claim it.':tutorialBuilding==='summoning-hall'?'Call a hero at the Summoning Hall.':tutorialBuilding==='forge'?'Craft a compatible weapon, then equip it in the Hero Hall.':tutorialBuilding==='hero-hall'?'Open Teams and assign a second hero to your Campaign formation.':'Enter the next campaign stage at the Harbour.'
   const [summonRevealPending, setSummonRevealPending] = useState(false)
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
   const [zoomTarget,setZoomTarget]=useState(null)
@@ -84,10 +87,10 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   },[tutorialActive,selectedBuilding,tutorialBuilding])
 
   function openBuilding(building, initialTab = null) {
-    if(tutorialActive && building.id!==tutorialBuilding)return
+    if(tutorialActive && building.id!==tutorialBuilding && !(tutorialBuilding==='forge'&&building.id==='hero-hall') && !(clears.includes(4)&&building.id==='hero-hall'))return
     if (building.eligible) dispatch({type:'sanctuary/unlock-building',payload:building.id})
     if ((building.unlocked || building.eligible) && !zoomTarget) {
-      const finish=()=>{dispatch({type:'sanctuary/visit-building',payload:building.id});setZoomTarget(null);setSelectedBuilding(building);setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':initialTab)}
+      const finish=()=>{dispatch({type:'sanctuary/visit-building',payload:building.id});setZoomTarget(null);setSelectedBuilding(building);setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':tutorialActive&&building.id==='forge'?'Crafting':tutorialActive&&building.id==='hero-hall'&&clears.includes(5)?'Teams':initialTab)}
       if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
       setZoomTarget(building)
       zoomTimer.current=window.setTimeout(finish,500)
@@ -158,7 +161,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
         onClose={() => { setSelectedBuilding(null); setSelectedBuildingTab(null) }}
         eyebrow="SANCTUARY BUILDING"
         title={selectedBuilding?.name ?? ''}
-        description={tutorialActive ? (selectedBuilding?.id==='harbour'?'Sanctuary Keepers: Enter the highlighted stage and confirm your victory.':'Sanctuary Keepers: Use Summon ×1, then continue after the reveal.') : selectedBuilding?.description}
+        description={tutorialActive ? tutorialText : selectedBuilding?.description}
         accent={selectedBuilding?.color}
         headerActions={!tutorialActive&&<Button size="small" variant="quiet" onClick={onOpenDeveloperTools}>Developer tools</Button>}
         icon={selectedBuilding ? "buildings:"+selectedBuilding.id : undefined}
