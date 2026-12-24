@@ -11,7 +11,7 @@ import BuildingMarker from './BuildingMarker.jsx'
 import TownHud from './TownHud.jsx'
 import './TownView.scss'
 
-function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTools }) {
+function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTools, playgroundToolsOpen }) {
   const { state, dispatch } = useGame()
   const markers=buildings.map(b=>{const a=buildingAccess(state,b.id);return {...b,...a,unlock:a.reason}})
   const questAccess=buildingAccess(state,'quest-board')
@@ -76,6 +76,8 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
     function guard(event){
       const target=event.target
       if(!(target instanceof Element))return
+      if(target.closest('.playground-header__actions'))return
+      if(playgroundToolsOpen && target.closest('.ui-modal-layer,.side-drawer,.battle-preview,.battle-screen'))return
       if(target.closest('.ui-modal-layer,.battle-preview,.side-drawer') && (selectedBuilding||tutorialBuilding==='mailbox'))return
       if(target.closest('[data-tutorial-target="building"],.tutorial-mail-target'))return
       event.preventDefault()
@@ -83,7 +85,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
     }
     document.addEventListener('click',guard,true)
     return ()=>document.removeEventListener('click',guard,true)
-  },[tutorialActive,selectedBuilding,tutorialBuilding])
+  },[tutorialActive,selectedBuilding,tutorialBuilding,playgroundToolsOpen])
 
   function openBuilding(building, initialTab = null) {
     if(tutorialActive && building.id!==tutorialBuilding)return
