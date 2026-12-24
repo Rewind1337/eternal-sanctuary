@@ -234,3 +234,18 @@
 .battle-turn-order__unit[data-active="true"]{border:2px solid #e8c77d;box-shadow:0 0 8px #e8c77d66;}
 
 .battle-aspect-guide img{display:block;width:clamp(90px,10vw,160px);height:auto;}
+
+/* Desktop combat fills the viewport; HUD overlays the arena rather than reducing its width. */
+@media (min-width: 1000px) {
+ .battle-screen {padding:0;overflow:hidden;}
+ .battle-screen .battle-preview {position:relative;height:100dvh;min-height:0;width:100%;gap:0;}
+ .battle-preview__arena {position:absolute;inset:0;max-width:none;height:100%;}
+ .battle-preview__arena .battlefield {height:100%;}
+ .battlefield__background {height:100%;object-fit:cover;}
+ .battle-preview__header {position:relative;z-index:510;max-width:none;}
+ .battle-preview__arena > .battle-roster-rail {top:80px;max-height:calc(100% - 180px);}
+ .battle-aspect-guide {top:80px;}
+ .battle-manual-skills {position:absolute;bottom:76px;left:50%;transform:translateX(-50%);width:min(640px,70%);}
+ .battle-turn-order {position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:510;}
+ .battle-preview__footer {position:absolute;bottom:0;left:0;z-index:505;max-width:none;}
+}
