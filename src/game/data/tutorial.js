@@ -3,7 +3,7 @@ import { demoHeroes } from '../../playground/data/demoHeroes.js'
 
 export function normalizeTutorial(state) {
   const saved=state.tutorial
-  if(saved?.version===1)return {version:1,weaponId:typeof saved.weaponId==='string'?saved.weaponId:null,equipped:saved.equipped===true,leveled:saved.leveled===true,completed:saved.completed===true}
+  if(saved?.version===1)return {version:1,weaponId:typeof saved.weaponId==='string'?saved.weaponId:null,equipped:saved.equipped===true,leveled:saved.leveled===true,completed:saved.completed===true,...(saved.craftingRecovery===true?{craftingRecovery:true}:{})}
   const clears=state.campaign?.clearedStages??[]
   const legacy=clears.includes(5)&&!!state.teams?.presets?.Campaign?.[1]
   return {version:1,weaponId:null,equipped:clears.includes(4),leveled:clears.includes(5),completed:legacy}
