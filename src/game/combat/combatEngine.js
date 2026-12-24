@@ -967,3 +967,16 @@ export function simulateBattle(initialState, options = {}) {
   }
   return { state, actions, reachedActionLimit: state.status === 'ongoing' && actions >= maximumActions }
 }
+
+// Forecast assumes current effective speeds remain unchanged until each projected action.
+export function previewActionOrder(state,count=5){
+ if(state.status!=='ongoing')return []
+ const queue=state.units.filter(isAlive).map(unit=>({unit,time:unit.nextActionAt}))
+ const result=[]
+ while(queue.length&&result.length<count){
+  queue.sort((a,b)=>a.time-b.time||a.unit.order-b.unit.order)
+  const entry=queue[0];result.push(entry.unit)
+  entry.time+=state.config.baseActionInterval/Math.max(1,getEffectiveStats(entry.unit).speed)
+ }
+ return result
+}
