@@ -132,7 +132,7 @@ export function reduceEquipment(state,action) {
     const d=mode==='exact'?equipmentById[p.definitionId]:pool[Math.floor(rng()*pool.length)],level=action.type.startsWith('playground')?p.itemLevel:craftingLevel(state)
     if(!d||!Number.isInteger(level)||level<1||level>maxEquipmentItemLevel)return state
     const cost=craftingCost(d,level,mode), dev=action.type.startsWith('playground')
-    if(!dev&&((d.family==='named'&&!gear.discoveredDefinitionIds.includes(d.id))||!canAfford(state.resources,cost)))return state
+    if(!dev&&((d.family==='named'&&(!gear.discoveredDefinitionIds.includes(d.id)||(state.playground?.scenario!=='demo'&&!state.campaign.clearedByChapter?.[5]?.includes(10))))||!canAfford(state.resources,cost)))return state
     return addItem(dev?state:changeResources(state,cost,-1),d.id,level,dev?p.rarity??d.baseRarity:d.baseRarity,rng)
   }
   if(action.type==='equipment/salvage-bulk'){
