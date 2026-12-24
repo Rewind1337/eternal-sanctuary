@@ -79,7 +79,7 @@ export function createEncounterWaves(stage, sandbox = false) {
     const hero = pool[((stage.stage - 1 + wave) * count + index) % pool.length]
     // Campaign enemies use two-thirds of their base combat stats; sandbox remains unmodified.
     const level = sandbox ? 1 : Math.min(100, ((stage.chapter?.number ?? 1)-1)*5 + Math.ceil(stage.stage*5/(stage.chapter?.stages?.length ?? 10)))
-    const factor = stage.chapter?.number===1 && stage.stage===5 ? 0.4 : stage.chapter?.number===1 && stage.stage===4 ? 0.5 : 2/3
+    const factor = stage.chapter?.number===1 && stage.stage===5 ? 0.4 : 2/3
     const stats = sandbox ? undefined : scaleEnemyStats(hero, level, { health: factor, power: factor, magic: factor, focus: factor, defence: factor })
     return { id: 'enemy:' + wave + ':' + hero.id, hero, level, ...(stats ? { stats } : {}), position: FORMATION_ORDER[index] }
   }))
