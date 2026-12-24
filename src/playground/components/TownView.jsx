@@ -1,3 +1,4 @@
+import { tutorialStep } from '../../game/data/tutorial.js'
 import { buildingAccess } from '../../game/data/buildingWorkspaces.js'
 import { useGame } from '../../game/state/GameContext.js'
 import Button from '../../components/Button.jsx'
@@ -14,13 +15,10 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   const { state, dispatch } = useGame()
   const markers=buildings.map(b=>{const a=buildingAccess(state,b.id);return {...b,...a,unlock:a.reason}})
   const questAccess=buildingAccess(state,'quest-board')
-  const clears=state.campaign.clearedStages
-  const team=state.teams.presets.Campaign
-  const equipped=state.equipment.instances.some(item=>item.equippedHeroId===team[0])
-  const hasUnequipped=state.equipment.instances.some(item=>!item.equippedHeroId)
-  const tutorialActive = state.playground.scenario === 'fresh' && !(clears.includes(5)&&team[1])
-  const tutorialBuilding = state.gacha.totalSummons===0?'summoning-hall':!clears.includes(1)?'harbour':state.gacha.totalSummons<2?'summoning-hall':!clears.includes(2)?'harbour':!state.mailbox.claimedMessageIds.includes('keepers-gift')?'mailbox':!clears.includes(3)?'harbour':!clears.includes(4)&&!equipped?(hasUnequipped?'hero-hall':'forge'):clears.includes(5)?'hero-hall':'harbour'
-  const tutorialText = tutorialBuilding==='mailbox'?'The Sanctuary Keepers have sent a gift. Open your mailbox and claim it.':tutorialBuilding==='summoning-hall'?'Call a hero at the Summoning Hall.':tutorialBuilding==='forge'?'Craft a compatible weapon, then equip it in the Hero Hall.':tutorialBuilding==='hero-hall'?(clears.includes(5)?'Open Teams and assign a second hero to your Campaign formation.':'Equip your weapon before continuing.'):'Enter the next campaign stage at the Harbour.'
+  const step=tutorialStep(state)
+  const tutorialActive=step!=='complete'
+  const tutorialBuilding=({summon:'summoning-hall',mailbox:'mailbox',craft:'forge',equip:'hero-hall',level:'hero-hall',team:'hero-hall'})[step]??'harbour'
+  const tutorialText=({summon:'Summon a hero.',mailbox:'Claim the Keeper’s Gift.',craft:'Craft a compatible starter weapon.',equip:'Equip the crafted weapon on your Campaign hero.',level:'Use experience items to level up your Campaign hero.',team:'Assign a second hero in Teams.'})[step]??'Clear the next campaign stage.'
   const [summonRevealPending, setSummonRevealPending] = useState(false)
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
   const [zoomTarget,setZoomTarget]=useState(null)
@@ -71,7 +69,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
       const marker=scrollRef.current?.querySelector('[data-tutorial-target="building"]')
       marker?.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'})
     }
-  }, [tutorialActive, tutorialBuilding, summonRevealPending])
+  }, [tutorialActive, tutorialBuilding, summonRevealPending, step])
 
   useEffect(()=>{
     if(!tutorialActive)return
@@ -88,10 +86,10 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   },[tutorialActive,selectedBuilding,tutorialBuilding])
 
   function openBuilding(building, initialTab = null) {
-    if(tutorialActive && building.id!==tutorialBuilding && !(tutorialBuilding==='forge'&&building.id==='hero-hall') && !(clears.includes(4)&&building.id==='hero-hall'))return
+    if(tutorialActive && building.id!==tutorialBuilding)return
     if (building.eligible) dispatch({type:'sanctuary/unlock-building',payload:building.id})
     if ((building.unlocked || building.eligible) && !zoomTarget) {
-      const finish=()=>{dispatch({type:'sanctuary/visit-building',payload:building.id});setZoomTarget(null);setSelectedBuilding(building);setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':tutorialActive&&building.id==='forge'?'Crafting':tutorialActive&&building.id==='hero-hall'?(clears.includes(5)?'Teams':'Equipment'):initialTab)}
+      const finish=()=>{dispatch({type:'sanctuary/visit-building',payload:building.id});setZoomTarget(null);setSelectedBuilding(building);setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':tutorialActive&&building.id==='forge'?'Crafting':tutorialActive&&building.id==='hero-hall'?(step==='team'?'Teams':'Roster'):initialTab)}
       if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
       setZoomTarget(building)
       zoomTimer.current=window.setTimeout(finish,500)
