@@ -44,6 +44,7 @@ function Playground() {
       <main className="playground-main">
         <TownView
           key={scenarioRevision}
+          playgroundToolsOpen={isDeveloperToolsOpen || isCombatLabOpen || isAssetsOpen || isRoadmapOpen}
           onOpenDeveloperTools={() => setIsDeveloperToolsOpen(true)}
           isQuestsOpen={isQuestsOpen}
           onOpenQuests={() => setIsQuestsOpen(true)}
