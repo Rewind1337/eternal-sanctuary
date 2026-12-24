@@ -98,3 +98,8 @@
 .mail-message__reward { color: #dfc27e; }
 .mail-message__heading > img {flex:0 0 auto;}
 .mail-message__heading > div {flex:1;min-width:0;}
+
+.mail-message__footer{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;}
+.mail-message__reward{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));align-items:stretch;}
+.mail-message__reward > button{grid-column:1/-1;width:100%;}
+.mail-message__reward > *{min-width:0;}
