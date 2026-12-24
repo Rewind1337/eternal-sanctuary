@@ -156,11 +156,11 @@ export const demoHeroes = [
     "aspect": "Tidal",
     "rank": "C",
     "primary": "Magic",
-    "power": 28,
-    "magic": 40,
-    "focus": 22,
-    "health": 880,
-    "defence": 42,
+    "power": 24,
+    "magic": 46,
+    "focus": 20,
+    "health": 920,
+    "defence": 44,
     "speed": 104,
     "role": "A cheerful dockside runner who knows every tide pool and carries messages between the harbour and the sanctuary.",
     "workplace": "Harbour — Tidepool Gatherer.",
@@ -169,14 +169,14 @@ export const demoHeroes = [
       "targeting": "single",
       "allyTargeting": null,
       "scaling": "Magic",
-      "description": "Deals 110% Magic damage to one enemy. Has a 40% chance to apply Soaked for 1 Turn."
+      "description": "Deals 125% Magic damage to one enemy. Has a 50% chance to apply Soaked for 1 Turn."
     },
     "ultimateSkill": {
       "name": "Pocket Tide",
       "targeting": "all-enemies",
       "allyTargeting": null,
       "scaling": "Magic",
-      "description": "Sends a sudden surge through the enemy line, dealing 85% Magic damage to all enemies."
+      "description": "Sends a sudden surge through the enemy line, dealing 110% Magic damage to all enemies. Soaked enemies take 25% additional damage from this attack."
     }
   },
   {
