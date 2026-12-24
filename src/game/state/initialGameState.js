@@ -11,6 +11,7 @@ export const SAVE_KEY = 'eternal-sanctuary-save'
 
 export function createInitialGameState(now = Date.now()) {
   return {
+    tutorial: {version:1,weaponId:null,equipped:false,leveled:false,completed:false},
     playground: { clockOffsetMs: 0, scenario: 'demo' },
     profile: {
       displayName: 'Sanctuary Keeper',
