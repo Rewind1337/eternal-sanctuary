@@ -461,7 +461,7 @@ function reduceGameState(state, action, simulationPolicy) {
           maxUnlockedStage: chapter===1?Math.max(state.campaign.maxUnlockedStage, Math.min(10, stage + 1)):state.campaign.maxUnlockedStage,
         },
       },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31,'campaign',stage,chapter, {...(simulationPolicy?{chance:first?simulationPolicy.firstDropChance:simulationPolicy.repeatDropChance,namedChance:simulationPolicy.namedChance}:{})})
-      if(chapter!==1||stage!==3||state.playground.scenario!=='fresh')return result
+      if(!first||chapter!==1||stage!==3||state.playground.scenario!=='fresh')return result
       const hero=demoHeroes.find(h=>h.id===state.teams.presets.Campaign?.[0])
       const balances={...result.resources}
       for(const recipe of equipmentRoster.filter(d=>d.slot==='Weapon'&&d.primary===hero?.primary&&d.family==='starter')){
