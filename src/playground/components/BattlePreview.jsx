@@ -29,7 +29,7 @@ import './BattlePreview.scss'
 function readBattlePreferences() {
   try {
     const settings = JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings') ?? '{}')
-    return { speed: ['1×','2×','3×'].includes(settings.battleSpeed) ? settings.battleSpeed : '1×', reducedMotion: Boolean(settings.reducedMotion) || window.matchMedia('(prefers-reduced-motion: reduce)').matches }
+    return { manual: typeof settings.battleManual === 'boolean' ? settings.battleManual : undefined, speed: ['1×','2×','3×'].includes(settings.battleSpeed) ? settings.battleSpeed : '1×', reducedMotion: Boolean(settings.reducedMotion) || window.matchMedia('(prefers-reduced-motion: reduce)').matches }
   } catch {
     return { speed: '1×', reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches }
   }
@@ -189,7 +189,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   const battlefieldArt = getSpriteUrl('battlefields',chapter.aspect.toLowerCase())
   const [preferences] = useState(readBattlePreferences)
   const [speed, setSpeed] = useState(preferences.speed)
-  const [manual,setManual]=useState(!lab&&!sandbox)
+  const [manual,setManual]=useState(()=>preferences.manual ?? (!lab&&!sandbox&&gameState.playground.scenario==='fresh'&&!(gameState.campaign.clearedStages.includes(5)&&gameState.teams.presets.Campaign?.[1])))
   const [targetId,setTargetId]=useState(null)
   const [paused, setPaused] = useState(false)
   const [playback,setPlayback] = useState(() => createPlaybackState(initialSession ?? createRosterEncounter({ roster: sandbox ? demoHeroes : roster, teamIds: sandbox ? teamIds : restrictFormation(gameState, teamIds).map(id => gameState.heroes.ownedHeroIds.includes(id) ? id : null), stage, sandbox })))
@@ -259,7 +259,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
     <Paper as="header" tone="ornate" className="battle-preview__header">
       <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button><div><Badge>{lab ? 'Combat Lab · seed '+session.seed : sandbox ? '5-enemy sandbox' : stage.bossChallenge?'Boss challenge':'Prototype campaign'}</Badge><Badge>{finished ? status : paused ? 'Paused' : manual ? 'Manual battle' : 'Auto battle'}</Badge></div></div>
       <div className="battle-preview__heading"><div><span className="building-eyebrow">{lab?'COMBAT LAB · SEED '+session.seed:stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
-        <div className="battle-preview__controls"><Button size="small" disabled={finished} onClick={()=>setManual(value=>!value)}>{manual?"Manual":"Auto"}</Button><Badge>Wave {waveIndex+1} / {session.waves.length}</Badge><SegmentedControl value={speed} onChange={value=>{setSpeed(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleSpeed:value}))}catch{/* storage unavailable */}}} options={['1×','2×','3×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion,manual}))}>Step phase</Button></div>
+        <div className="battle-preview__controls"><Button size="small" disabled={finished} onClick={()=>{const value=!manual;setManual(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleManual:value}))}catch{/* storage unavailable */}}}>{manual?"Manual":"Auto"}</Button><Badge>Wave {waveIndex+1} / {session.waves.length}</Badge><SegmentedControl value={speed} onChange={value=>{setSpeed(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleSpeed:value}))}catch{/* storage unavailable */}}} options={['1×','2×','3×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion,manual}))}>Step phase</Button></div>
       </div>
     </Paper>
     <div className="battle-preview__arena">
