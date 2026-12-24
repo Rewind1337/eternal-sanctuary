@@ -74,4 +74,5 @@ test('tutorial accessibility matrix: five introductory heroes, two strategies, t
   }
   console.log('TUTORIAL_DETAILS ' + JSON.stringify(rows))
   assert.equal(rows.filter(row => row.stage === 1).length, 200)
+  assert.equal(rows.filter(row => row.stage === 5 && row.won).length, 200, 'Every tested starter and strategy must clear onboarding')
 })
