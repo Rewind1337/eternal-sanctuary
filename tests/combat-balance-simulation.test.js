@@ -37,16 +37,16 @@ test('full formation compares the intended single, two-target, adjacent, bounce 
       { pattern: 'two-target', targets: 2, damage: 140 },
       { pattern: 'adjacent', targets: 4, damage: 187 },
       { pattern: 'bounce', targets: 3, damage: 230 },
-      { pattern: 'all-enemies', targets: 5, damage: 285 },
+      { pattern: 'all-enemies', targets: 5, damage: 365 },
     ]
   )
 })
 
 test('full-team damage scales with the number of one-action test actors', () => {
   const result = findResult('compact-five', 'all-enemies')
-  assert.equal(result.byTeamSize[1].totalDamage, 285)
-  assert.equal(result.byTeamSize[3].totalDamage, 855)
-  assert.equal(result.byTeamSize[5].totalDamage, 1425)
+  assert.equal(result.byTeamSize[1].totalDamage, 365)
+  assert.equal(result.byTeamSize[3].totalDamage, 1095)
+  assert.equal(result.byTeamSize[5].totalDamage, 1825)
 })
 
 test('backline-only formation allows the two-target pattern to hit two units', () => {

@@ -440,7 +440,7 @@ function SummoningHall({ tab, onSummonRevealChange }) {
   if (tab === 'Rates') {
     return (
       <div className="building-stack">
-        <SectionHeading title="Rarity rates and introductory guarantees" detail="Normal pulls use the confirmed rarity distribution. Introductory milestone pulls are fixed." />
+        <SectionHeading title="Rarity rates and introductory guarantees" detail="Discover summon chances and guaranteed heroes." />
         <div className="building-stat-grid">
           <StatCard label="C Rank" value="45%" icon={<Shield size={16} />} />
           <StatCard label="B Rank" value="35%" icon={<Shield size={16} />} />
@@ -474,16 +474,16 @@ function SummoningHall({ tab, onSummonRevealChange }) {
   return (
     <div className="building-stack">
       <SectionHeading title={bannerName} detail={introductionActive
-        ? 'The only available banner for the first 25 total summons.'
-        : 'The permanent pool contains all heroes currently in the documented roster.'} />
+        ? 'Begin your journey with 25 introductory summons.'
+        : 'Call heroes from all five Aspects.'} />
       <Paper className="summon-banner" tone="raised">
         <div className="summon-banner__heading">
           <div><span className="building-eyebrow">{introductionActive ? 'WELCOME TO THE SANCTUARY' : 'THE SANCTUARY POOL'}</span><h3 className="font-accent">{introductionActive ? 'A New Light Awakens' : 'Call of the Sanctuary'}</h3></div>
           <Badge variant="gold">{introductionActive ? remainingIntro + ' intro pulls left' : 'Permanent'}</Badge>
         </div>
         <p>{introductionActive
-          ? 'Meet the heroes of the sanctuary. A-rank heroes are fixed at pulls 10 and 20, followed by an S-rank hero at pull 25.'
-          : 'The permanent banner now includes all 25 heroes in the current roster.'}</p>
+          ? 'Meet the heroes of the sanctuary. Receive guaranteed A-rank heroes on summons 10 and 20, and an S-rank hero on summon 25.'
+          : 'Summon any of the 25 heroes of the Sanctuary.'}</p>
         <div className="summon-banner__stats">
           <StatCard label="A-rank" value="Pull 10" icon={<Shield size={16} />} />
           <StatCard label="A-rank" value="Pull 20" icon={<Shield size={16} />} />

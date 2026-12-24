@@ -94,3 +94,5 @@ Stage 1-4 scaling restored to 2/3; 1-5 remains 0.4. #401 failed strict tutorial 
 A/B/C/D tutorial comparison #409: 45/50, 50/50, 45/50, 45/50 respectively. Neri B wins 5/5 at 1-4 and 1-5; mean remaining HP at 1-4 is 126.2. No live adoption approved. 100-seed validation added in 2b8ad6f. Desktop viewport overlay layout in 8e16645 requires browser QA.
 
 Neri configuration B approved and adopted after 100/100 experimental victories; minimum HP 30.8 at 1-4 and 581.4 at 1-5. Mailbox grid and single summon sizing implemented. Trading Post artwork absent from building assets. CI/browser verification pending.
+
+Live Neri #419: 20/20 retained starter victories at 1-5. #424 and #428 fail only stale AoE fixture expectations: 110 × 100/150 rounds to 73 per target, 365 per five-target action. Historical Neri test inputs pinned; browser QA pending. Required artwork: src/assets/buildings/trading-post.webp.
