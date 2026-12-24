@@ -1,4 +1,4 @@
-import { normalizeTutorial, tutorialStep } from '../data/tutorial.js'
+import { normalizeTutorial, tutorialStep, ensureTutorialExperience } from '../data/tutorial.js'
 import { normalizeShopPurchases } from '../data/townShop.js'
 import { restrictFormation } from '../data/formationUnlocks.js'
 import { normalizeGarden } from '../data/conservatory.js'
@@ -281,7 +281,7 @@ export function normalizeGameState(savedState) {
       normalized.tutorial.craftingRecovery=true
     }
   }
-  return normalized
+  return ensureTutorialExperience(normalized)
 }
 
 export function loadGame() {
