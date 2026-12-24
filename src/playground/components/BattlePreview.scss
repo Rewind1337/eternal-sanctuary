@@ -192,3 +192,13 @@
 .battle-target-marker {bottom:85%;font-size:1.6rem;}
 .battle-aspect-guide {right:12%;z-index:330;}
 .battle-aspect-guide div,.battle-aspect-guide span {display:flex;align-items:center;gap:3px;}
+
+/* Keep decision controls accessible even when descriptions wrap. */
+.battle-manual-skills {position:sticky;bottom:0;z-index:500;box-shadow:0 -6px 24px #0006;}
+@media (min-width:901px) {
+ .battle-screen .battle-preview {width:min(100%, calc((100dvh - 340px) * 1.7778));}
+}
+.battle-target-marker {bottom:45%;font-size:clamp(28px,3cqw,48px);line-height:1;color:#ffe096;z-index:12;text-shadow:0 0 4px #000,0 0 10px #000;}
+.battle-result__item-grid {grid-template-columns:repeat(auto-fit,minmax(100px,112px));justify-content:center;gap:12px;width:100%;}
+.battle-result__item-grid > * {min-width:0;width:100%;box-sizing:border-box;}
+.battle-aspect-guide {font-size:1rem;}
