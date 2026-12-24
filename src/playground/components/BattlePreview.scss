@@ -228,3 +228,7 @@
 /* Full-width combat composition; visual verification required. */
 .battle-screen .battle-preview {width:100%;max-width:none;}
 .battle-screen .battlefield {width:100%;max-width:none;}
+
+.battle-turn-order{display:flex;justify-content:center;align-items:center;gap:8px;padding:4px;flex-shrink:0;}
+.battle-turn-order__unit{width:clamp(32px,3vw,54px);aspect-ratio:1;border:1px solid #71869b;border-radius:50%;background:#172737;overflow:hidden;}
+.battle-turn-order__unit[data-active="true"]{border:2px solid #e8c77d;box-shadow:0 0 8px #e8c77d66;}
