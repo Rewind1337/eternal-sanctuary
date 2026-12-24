@@ -1,3 +1,4 @@
+import { tutorialStep } from './tutorial.js'
 import { equipmentById, equipmentRoster, equipmentRarities, equipmentSets, equipmentWeaponEffects, equipmentMainStatBase, getNextEquipmentRarity, getEquipmentWeaponProcChance, isEquipmentRarityAllowed } from './equipmentRoster.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
 
@@ -122,17 +123,19 @@ export function addItem(state,definitionId,level,rarity,rng) {
   return {...state,equipment:{instances:[...gear.instances,item],nextId:gear.nextId+1,discoveredDefinitionIds:[...new Set([...gear.discoveredDefinitionIds,definitionId])]}}
 }
 function changeResources(state,cost,sign) { return {...state,resources:{...state.resources,...Object.fromEntries(Object.entries(cost).map(([key,n])=>[key,(state.resources[key]??0)+sign*n]))}} }
+export function weaponCraftCompatible(state,d){return d.slot!=='Weapon'||demoHeroes.some(h=>state.heroes.ownedHeroIds.includes(h.id)&&h.primary===d.primary)}
+export function namedCraftUnlocked(state,d){return d.family!=='named'||((state.playground?.scenario==='demo'||state.campaign.clearedByChapter?.[5]?.includes(10))&&state.equipment?.discoveredDefinitionIds?.includes(d.id))}
 export function reduceEquipment(state,action) {
   const p=action.payload??{}, gear=state.equipment??emptyEquipment(), item=gear.instances.find(i=>i.id===p.id)
   const rng=seededRandom(p.seed??gear.nextId+(item?.enhancement??0)*100)
   const replace=(nextItem,other=gear.instances)=>({...state,equipment:{...gear,instances:other.map(i=>i.id===p.id?nextItem:i)}})
   if(action.type==='equipment/craft'||action.type==='playground/grant-equipment'){
-    const mode=p.mode??'exact',pool=equipmentRoster.filter(d=>d.family==='starter'&&(mode!=='slot'||d.slot===p.slot))
+    const mode=p.mode??'exact',pool=equipmentRoster.filter(d=>d.family==='starter'&&weaponCraftCompatible(state,d)&&(mode!=='slot'||d.slot===p.slot))
     if(!['exact','random','slot'].includes(mode)||!pool.length)return state
     const d=mode==='exact'?equipmentById[p.definitionId]:pool[Math.floor(rng()*pool.length)],level=action.type.startsWith('playground')?p.itemLevel:craftingLevel(state)
     if(!d||!Number.isInteger(level)||level<1||level>maxEquipmentItemLevel)return state
     const cost=craftingCost(d,level,mode), dev=action.type.startsWith('playground')
-    if(!dev&&((d.family==='named'&&(!gear.discoveredDefinitionIds.includes(d.id)||(state.playground?.scenario!=='demo'&&!state.campaign.clearedByChapter?.[5]?.includes(10))))||!canAfford(state.resources,cost)))return state
+    if(!dev&&(!weaponCraftCompatible(state,d)||!namedCraftUnlocked(state,d)||!canAfford(state.resources,cost)||(tutorialStep(state)==='craft'&&(mode!=='exact'||d.slot!=='Weapon'||d.family!=='starter'))))return state
     return addItem(dev?state:changeResources(state,cost,-1),d.id,level,dev?p.rarity??d.baseRarity:d.baseRarity,rng)
   }
   if(action.type==='equipment/salvage-bulk'){
