@@ -156,3 +156,9 @@ export const campaignChapters=Array.from({length:10},(_,i)=>({number:i+1,aspect:
 export const chapterClears=(campaign,n)=>n===1?campaign.clearedStages:campaign.clearedByChapter?.[n]??[]
 export const chapterAvailable=(campaign,n)=>!!campaignChapters[n-1]&&(n===1||campaignChapters.slice(0,n-1).every(c=>chapterClears(campaign,c.number).length===c.stages.length))
 export const chapterStageLimit=(campaign,n)=>n===1?campaign.maxUnlockedStage:Math.min(campaignChapters[n-1].stages.length,Math.max(0,...chapterClears(campaign,n))+1)
+
+// Additional rank-duration combinations retain legacy definition IDs for active saves.
+for(const [rank,minutes,sourceMinutes,factor] of [['C',60,30,2],['B',90,60,1.5],['B',120,60,2]]){
+ const variants=demoHarbourActivities.expeditions.filter(d=>d.durationSeconds===sourceMinutes*60).map(d=>({...d,id:rank+'-'+minutes+'-'+d.rewards[0].id,rank,durationSeconds:minutes*60,rewards:d.rewards.map(r=>({...r,quantity:Math.floor(r.quantity*factor)})),rewardPreview:Math.floor(d.rewards[0].quantity*factor)+' '+d.name.replace(' expedition',''),description:minutes+' minutes · 1 Energy'}))
+ demoHarbourActivities.expeditions.push(...variants)
+}
