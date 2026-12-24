@@ -1,7 +1,7 @@
 import reducer from '../src/game/state/gameReducer.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { tutorialStep, advanceTutorial, normalizeTutorial } from '../src/game/data/tutorial.js'
+import { ensureTutorialExperience, tutorialStep, advanceTutorial, normalizeTutorial } from '../src/game/data/tutorial.js'
 import { normalizeGameState } from '../src/game/state/saveService.js'
 import { weaponCraftCompatible, craftingCost, craftingLevel } from '../src/game/data/equipment.js'
 import { equipmentRoster } from '../src/game/data/equipmentRoster.js'
@@ -94,4 +94,25 @@ test('deterministic reducer onboarding from fresh account through second slot',(
  act('team/set-slot',{presetId:'Campaign',slotIndex:1,heroId:second.id})
  assert.equal(tutorialStep(s),'complete')
  assert.equal(tutorialStep(normalizeGameState(s)),'complete')
+})
+
+test('level objective recovers missing experience once and permits real leveling',()=>{
+ let s=fixture('Power')
+ const id=s.heroes.ownedHeroIds[0]
+ s.campaign.clearedStages.push(4)
+ s.heroes.levels[id]=1
+ s.resources.experienceWisp=0
+ s=normalizeGameState(s)
+ assert.ok(s.resources.experienceWisp>0)
+ assert.equal(s.tutorial.levelRecovery,true)
+ const spent={...s,resources:{...s.resources,experienceWisp:0}}
+ assert.equal(normalizeGameState(spent).resources.experienceWisp,0)
+ for(let i=0;i<100&&tutorialStep(s)==='level';i++)s=reducer(s,{type:'hero/use-experience',payload:{heroId:id,resource:'experienceWisp'}})
+ assert.equal(tutorialStep(s),'stage5')
+})
+test('level objective cannot trap a breakthrough-capped hero',()=>{
+ const s=fixture('Power'),id=s.heroes.ownedHeroIds[0]
+ s.campaign.clearedStages.push(4)
+ s.heroes.levels[id]=10
+ assert.equal(tutorialStep(ensureTutorialExperience(s)),'stage5')
 })
