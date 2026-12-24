@@ -1,3 +1,4 @@
+import { tutorialComplete } from '../../game/data/tutorial.js'
 import { restrictFormation } from '../../game/data/formationUnlocks.js'
 import gameReducer from '../../game/state/gameReducer.js'
 import Modal from '../../components/Modal.jsx'
@@ -189,7 +190,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   const battlefieldArt = getSpriteUrl('battlefields',chapter.aspect.toLowerCase())
   const [preferences] = useState(readBattlePreferences)
   const [speed, setSpeed] = useState(preferences.speed)
-  const [manual,setManual]=useState(()=>preferences.manual ?? (!lab&&!sandbox&&gameState.playground.scenario==='fresh'&&!(gameState.campaign.clearedStages.includes(5)&&gameState.teams.presets.Campaign?.[1])))
+  const [manual,setManual]=useState(()=>preferences.manual ?? (!lab&&!sandbox&&!tutorialComplete(gameState)))
   const [targetId,setTargetId]=useState(null)
   const [paused, setPaused] = useState(false)
   const [playback,setPlayback] = useState(() => createPlaybackState(initialSession ?? createRosterEncounter({ roster: sandbox ? demoHeroes : roster, teamIds: sandbox ? teamIds : restrictFormation(gameState, teamIds).map(id => gameState.heroes.ownedHeroIds.includes(id) ? id : null), stage, sandbox })))
