@@ -23,8 +23,8 @@ export const heroSkillEffects = {
     ultimate: damage([100], { targetPattern: 'all-enemies', damageBonus: { targetStatus: 'Rooted', percent: 35 } }),
   },
   neri: {
-    basic: damage([110], { status: { id: 'Soaked', chance: 40 } }),
-    ultimate: damage([85], { targetPattern: 'all-enemies' }),
+    basic: damage([125], { status: { id: 'Soaked', chance: 50 } }),
+    ultimate: damage([110], { targetPattern: 'all-enemies', damageBonus: { targetStatus: 'Soaked', percent: 25 } }),
   },
   corin: {
     basic: damage([130], { ...support({ type: 'shield', target: 'self', maxHealthPercent: 10 }) }),
