@@ -1,7 +1,7 @@
 import { equipmentById, equipmentRarityOrder } from '../../game/data/equipmentRoster.js'
 import { EquipmentDetail } from './EquipmentPanel.jsx'
 import { useMemo, useState } from 'react'
-import { Search, Package } from 'lucide-react'
+import { Search } from 'lucide-react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import Modal from '../../components/Modal.jsx'
@@ -12,6 +12,8 @@ import { useToast } from '../../components/ToastContext.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { useGame } from '../../game/state/GameContext.js'
 import { resources } from '../../data/resources.js'
+import { HeroFragment } from './HeroPresentation.jsx'
+import { heroShardItems } from '../../game/data/heroShardInventory.js'
 import ItemSlot from '../../components/ItemSlot.jsx'
 import './InventoryWidget.scss'
 
@@ -22,6 +24,7 @@ const filters = [
   { value: 'summoning', label: 'Summoning' },
   { value: 'manuals', label: 'Manuals' },
   { value: 'growth', label: 'Growth' },
+  { value: 'hero-shards', label: 'Hero Shards' },
   { value: 'equipment', label: 'Equipment' },
   { value: 'activity', label: 'Activity' },
   { value: 'aspects', label: 'Aspects' },
@@ -32,7 +35,7 @@ function InventoryWidget() {
   const [isOpen, setIsOpen] = useState(false)
   const { state, dispatch } = useGame()
   const availableHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))
-  const items = useMemo(() => [...resources.map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })),...(state.equipment?.instances??[]).map(gear=>({id:gear.id,name:equipmentById[gear.definitionId].name,category:'equipment',sprite:equipmentById[gear.definitionId].spriteId,amount:1,gear,rarity:gear.rarity,tier:equipmentRarityOrder.indexOf(gear.rarity)+1,description:equipmentById[gear.definitionId].primary+' · '+equipmentById[gear.definitionId].slot+' · Level '+gear.itemLevel+' · +'+gear.enhancement,sources:'Forge crafting and combat rewards',uses:'Equip on a hero with matching Primary Attribute'}))], [state.resources,state.equipment])
+  const items = useMemo(() => [...heroShardItems(state.heroes.fragments),...resources.filter(item=>item.id!=='hero-shard').map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })),...(state.equipment?.instances??[]).map(gear=>({id:gear.id,name:equipmentById[gear.definitionId].name,category:'equipment',sprite:equipmentById[gear.definitionId].spriteId,amount:1,gear,rarity:gear.rarity,tier:equipmentRarityOrder.indexOf(gear.rarity)+1,description:equipmentById[gear.definitionId].primary+' · '+equipmentById[gear.definitionId].slot+' · Level '+gear.itemLevel+' · +'+gear.enhancement,sources:'Forge crafting and combat rewards',uses:'Equip on a hero with matching Primary Attribute'}))], [state.resources,state.equipment,state.heroes.fragments])
   const [view, setView] = useState('grid')
   const [activeFilter, setActiveFilter] = useState('all')
   const [search, setSearch] = useState('')
@@ -40,7 +43,6 @@ function InventoryWidget() {
   const [selectedId, setSelectedId] = useState('aether')
   const [targetHeroId, setTargetHeroId] = useState(demoHeroes[0].id)
   const targetHero = availableHeroes.find(hero => hero.id === targetHeroId) ?? availableHeroes[0]
-  const [xpUsed, setXpUsed] = useState(0)
   const addToast = useToast()
 
   const visibleItems = useMemo(() => items
@@ -52,8 +54,7 @@ function InventoryWidget() {
   function useExperienceItem() {
     if (!selectedItem?.xp || selectedItem.amount < 1 || !targetHero || state.heroes.levels[targetHero.id] >= 100) return
     dispatch({ type: 'hero/use-experience', payload: { heroId: targetHero.id, resource: selectedItem.resourceKey } })
-    setXpUsed(value => value + selectedItem.xp)
-    addToast({ title: selectedItem.name + ' used', description: selectedItem.xp.toLocaleString() + ' stored XP assigned to ' + targetHero.name + '. Automatic level conversion awaits the XP curve.' })
+    addToast({ title: selectedItem.name + ' used', description: selectedItem.xp.toLocaleString() + ' Hero XP assigned to ' + targetHero.name + '.' })
   }
 
   return (
@@ -72,12 +73,12 @@ function InventoryWidget() {
           <div className="inventory-layout">
             <div className={"inventory-modal__items inventory-modal__items--"+view}>
               {visibleItems.length ? visibleItems.map(item => (
-                <ItemSlot key={item.id} item={item} selected={selectedItem?.id === item.id} onClick={()=>setSelectedId(item.id)} view={view}/>
+                <ItemSlot key={item.id} item={item} selected={selectedItem?.id === item.id} onClick={()=>setSelectedId(item.id)} view={view} art={item.heroId?<HeroFragment hero={demoHeroes.find(h=>h.id===item.heroId)} size={48}/>:undefined}/>
               )) : <EmptyState icon={<Search size={18}/>} title="No items found" description="Try another search or category." size="compact"/>}
             </div>
             {selectedItem && <Paper tone="ornate" className="inventory-detail">{selectedItem.gear?<EquipmentDetail item={selectedItem.gear}/>:<>
               <span className="building-eyebrow">{selectedItem.category.toUpperCase()}</span>
-              <span className="inventory-detail__icon"><Sprite name={selectedItem.sprite} size={76}/></span>
+              <span className="inventory-detail__icon">{selectedItem.heroId?<HeroFragment hero={demoHeroes.find(h=>h.id===selectedItem.heroId)} size={76}/>:<Sprite name={selectedItem.sprite} size={76}/>}</span>
               <h3 className="font-accent">{selectedItem.name}</h3>
               <strong>{selectedItem.amount.toLocaleString()} in inventory</strong>
               <p>{selectedItem.description}</p>
@@ -85,11 +86,11 @@ function InventoryWidget() {
                 <label className="building-field">Use on hero<select value={targetHero?.id ?? ''} disabled={!availableHeroes.length} onChange={event => setTargetHeroId(event.target.value)}>{availableHeroes.map(hero => <option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
                 <div className="inventory-detail__effect">Effect preview: +{selectedItem.xp.toLocaleString()} Hero XP</div>
                 <Button size="small" disabled={selectedItem.amount < 1 || !targetHero || state.heroes.levels[targetHero.id] >= 100} onClick={useExperienceItem}>Use one item</Button>
-              </> : <p className="inventory-modal__note">No direct use action is defined for this item in the current preview.</p>}
+              </> : <p className="inventory-modal__note">{selectedItem.uses}</p>}
             </>}</Paper>}
           </div>
           
-          <div className="inventory-modal__footer"><span><Package size={14}/> Example XP used this session: {xpUsed.toLocaleString()}</span></div>
+          
         </div>
       </Modal>
     </>

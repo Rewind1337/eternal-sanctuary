@@ -1353,3 +1353,5 @@ Neri configuration B approved and adopted after 100/100 experimental victories; 
 Live Neri #419: 20/20 retained starter victories at 1-5. #424 and #428 fail only stale AoE fixture expectations: 110 × 100/150 rounds to 73 per target, 365 per five-target action. Historical Neri test inputs pinned; browser QA pending. Required artwork: src/assets/buildings/trading-post.webp.
 
 First combat guide: fresh stage 1-1 pauses before playback until the player acknowledges formation, targeting, Aspect chart, Speed, action forecast, Ultimate gauge, shields, statuses and controls. Acknowledgement persists in tutorial state; previously cleared accounts skip it. Compact Ultimate banner and stronger control contrast; regression and browser verification tracked separately.
+
+UX05 batch 1: shared portal tooltips with viewport positioning; hero-specific inventory shards project heroes.fragments; duplicate display uses existing economy C/B/A/S 10/25/50/100. No balance or save schema changes. Browser verification pending.

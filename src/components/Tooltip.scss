@@ -50,3 +50,5 @@
   color: #e7eef6;
   background: #17263b;
 }
+
+.ui-tooltip__floating {position:fixed;z-index:2147483000;left:0;top:0;bottom:auto;right:auto;transform:none;opacity:1;visibility:hidden;max-height:calc(100dvh - 16px);overflow:hidden;box-sizing:border-box;transition:none;}

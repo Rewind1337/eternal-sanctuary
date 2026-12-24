@@ -460,3 +460,5 @@ Live Neri #419: 20/20 retained starter victories at 1-5. #424 and #428 fail only
 Combat screenshot follow-up: forecast uses resolved pending action state; floating header, centered roster rails, wave/turn counter, SVG target marker, vertical manual skills and neutral queue panel. Footer removed; results remain reopenable. Browser recheck pending.
 
 First combat guide: fresh stage 1-1 pauses before playback until the player acknowledges formation, targeting, Aspect chart, Speed, action forecast, Ultimate gauge, shields, statuses and controls. Acknowledgement persists in tutorial state; previously cleared accounts skip it. Compact Ultimate banner and stronger control contrast; regression and browser verification tracked separately.
+
+UX05 batch 1: shared portal tooltips with viewport positioning; hero-specific inventory shards project heroes.fragments; duplicate display uses existing economy C/B/A/S 10/25/50/100. No balance or save schema changes. Browser verification pending.
