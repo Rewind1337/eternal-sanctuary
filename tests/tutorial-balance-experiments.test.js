@@ -21,10 +21,12 @@ for(const configuration of ['A','B','C','D']) test('isolated tutorial balancing 
     let hero = configuration==='B'&&starter.id==='neri'?{...starter,power:24,magic:46,focus:20,health:920,defence:44,speed:104}:starter
     let state = createPlaygroundScenario('fresh', 1000)
     state = reducer(state, { type: 'gacha/record-pulls', payload: { count: 1, introAPlusObtained: false, introSObtained: false, pulls: [{ id: 'intro-1', pullNumber: 1, banner: 'Introduction Banner', heroId: hero.id, name: hero.name, title: hero.title, rank: hero.rank, aspect: hero.aspect, isNew: true }] } })
+    // B-rank starters are counterfactual fixtures; live introductory summon rules remain unchanged.
+    if(starter.rank==='B')state={...state,heroes:{...state.heroes,ownedHeroIds:[hero.id],levels:{...state.heroes.levels,[hero.id]:1}},gacha:{...state.gacha,totalSummons:1},teams:{...state.teams,presets:{...state.teams.presets,Campaign:[hero.id,null]}}}
     assert.equal(state.teams.presets.Campaign[0], hero.id)
     for (const stage of chapter.stages.slice(0, 5)) {
       if (stage.stage === 2) {
-        const second = demoHeroes.filter(h => h.rank === 'B')[(seed-1)%5]
+        const second = demoHeroes.filter(h => h.rank === 'B'&&h.id!==hero.id)[(seed-1)%4]
         state = reducer(state, { type: 'gacha/record-pulls', payload: { count: 1, introAPlusObtained: false, introSObtained: false, pulls: [{ id: 'intro-2', pullNumber: 2, banner: 'Introduction Banner', heroId: second.id, name: second.name, title: second.title, rank: second.rank, aspect: second.aspect, isNew: true }] } })
         if(strategy === 'switch')hero=second
         state = reducer(state, { type: 'team/set-slot', payload: { presetId: 'Campaign', slotIndex: 0, heroId: hero.id } })
