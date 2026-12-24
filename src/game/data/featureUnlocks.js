@@ -1,3 +1,4 @@
+import { tutorialComplete } from './tutorial.js'
 import { buildingAccess } from './buildingWorkspaces.js'
 
 export const featureUnlockRules = Object.freeze({
@@ -16,7 +17,7 @@ export function featureAccess(state,building,tab) {
  const rule=rules&&Object.hasOwn(rules,tab)?rules[tab]:undefined
  if(!rule)return {unlocked:true,reason:''}
  if(rule==='future')return {unlocked:false,reason:'Future content'}
- if(rule==='tutorial')return state.mailbox?.claimedMessageIds?.includes('keepers-gift')?{unlocked:true,reason:''}:{unlocked:false,reason:'Complete the tutorial'}
+ if(rule==='tutorial')return tutorialComplete(state)?{unlocked:true,reason:''}:{unlocked:false,reason:'Complete the tutorial'}
  const [chapter,stage]=rule
  const clears=chapter===1?state.campaign.clearedStages:state.campaign.clearedByChapter?.[chapter]
  return clears?.includes(stage)?{unlocked:true,reason:''}:{unlocked:false,reason:'Clear '+chapter+'-'+stage}
