@@ -450,3 +450,5 @@ UX02 deterministic feedback checks passed #375. Final viewport and simultaneous 
 December 24: #383 showed all five C starters lost 1-5 in 20/20 retained-starter trials each. Candidate 1-5 stat multiplier 0.4 instead of 2/3; other stages unchanged. Campaign Hollow/Radiant restricted to chapter 4/5 elites at stages 5/10. Team introduction after Keeper's Gift added. UX03 initialization mismatch fixed. CI and browser QA pending; turn order, mailbox and summon polish outstanding.
 
 Stage 1-4 scaling restored to 2/3; 1-5 remains 0.4. #401 failed strict tutorial accessibility. Isolated A/B/C/D comparison added in 686e925 (200 focused cases); results pending. Five projected combat order portraits integrated; visual QA pending.
+
+A/B/C/D tutorial comparison #409: 45/50, 50/50, 45/50, 45/50 respectively. Neri B wins 5/5 at 1-4 and 1-5; mean remaining HP at 1-4 is 126.2. No live adoption approved. 100-seed validation added in 2b8ad6f. Desktop viewport overlay layout in 8e16645 requires browser QA.
