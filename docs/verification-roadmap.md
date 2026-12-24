@@ -59,3 +59,11 @@ Trading Post: 14 approved offers implemented; monthly full stock costs 4,500 Sta
 Forge: Alloy/Fibre production sprites, shared equipment identity, rich effect descriptions and crafting resource tooltips implemented. Forge detail workflow #275 and cumulative workflow #281 passed; remaining navigation and control styling pending. F03 remains gated on Trading Post verification.
 
 F02 approved catalogue verification passed workflows #294 and #298. F03 started: Lighthouse storage and regeneration countdown implemented; energy and developer scroll regression tests pending CI.
+
+## Mandatory onboarding — December 24 update
+
+The fresh-account sequence is first summon, 1-1, second summon, 1-2, Keeper's Gift, 1-3, compatible starter weapon crafting and equipping, 1-4, experience-item leveling, 1-5 and second Campaign slot assignment. Persistent tutorial milestones govern guidance and default combat mode; explicit combat preferences are preserved. Weapon crafting requires an owned hero of the matching attribute. During crafting onboarding only exact compatible starter weapons are offered; named recipes require 5-10 and discovery. Stranded crafting saves receive a one-time affordability top-up during normalization. Playground header tools remain accessible during tutorial guidance.
+
+Verification: workflow #353 passed compatibility, recovery and milestone tests. Full reducer playthrough test added in 49e5afa; CI and browser interaction verification pending. Mandatory onboarding is not signed off.
+
+Next phase (deferred until verification): optional persistent contextual building introductions, starting with planting/harvesting in the Conservatory and manual production in the Grand Archive, then other buildings at existing unlock milestones. These should not impose additional mandatory navigation restrictions.
