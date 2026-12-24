@@ -1,4 +1,4 @@
-import { advanceTutorial } from '../data/tutorial.js'
+import { advanceTutorial, ensureTutorialExperience } from '../data/tutorial.js'
 import { purchaseShopOffer } from '../data/townShop.js'
 import { unlockedFormationSlots, restrictFormation } from '../data/formationUnlocks.js'
 import { reduceGarden, accrueGarden, gardenSpeed } from '../data/conservatory.js'
@@ -493,6 +493,7 @@ function gameReducer(state, action, simulationPolicy) {
  if(!replacing&&gardenSpeed(state)!==gardenSpeed(next))next={...next,garden:accrueGarden(state,now)}
  if(!replacing&&energyInterval(next)!==energyInterval(state))next={...next,energyUpdatedAt:now-Math.max(0,now-state.energyUpdatedAt)/energyInterval(state)*energyInterval(next)}
  if(!replacing)next=advanceTutorial(state,next,action)
+ if(!replacing)next=ensureTutorialExperience(next)
  const prior=['game/reset','game/replace','playground/load-scenario'].includes(action.type)?[]:[...(state.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>state.resources[key]>0)]
  return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>next.resources[key]>0)])]}
 }
