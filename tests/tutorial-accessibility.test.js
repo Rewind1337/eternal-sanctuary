@@ -21,9 +21,10 @@ test('tutorial accessibility matrix: five introductory heroes, two strategies, t
     state = reducer(state, { type: 'gacha/record-pulls', payload: { count: 1, introAPlusObtained: false, introSObtained: false, pulls: [{ id: 'intro-1', pullNumber: 1, banner: 'Introduction Banner', heroId: hero.id, name: hero.name, title: hero.title, rank: hero.rank, aspect: hero.aspect, isNew: true }] } })
     assert.equal(state.teams.presets.Campaign[0], hero.id)
     for (const stage of chapter.stages.slice(0, 5)) {
-      if (stage.stage === 2 && strategy === 'switch') {
-        hero = demoHeroes.filter(h => h.rank === 'B')[(seed-1)%5]
-        state = reducer(state, { type: 'gacha/record-pulls', payload: { count: 1, introAPlusObtained: false, introSObtained: false, pulls: [{ id: 'intro-2', pullNumber: 2, banner: 'Introduction Banner', heroId: hero.id, name: hero.name, title: hero.title, rank: hero.rank, aspect: hero.aspect, isNew: true }] } })
+      if (stage.stage === 2) {
+        const second = demoHeroes.filter(h => h.rank === 'B')[(seed-1)%5]
+        state = reducer(state, { type: 'gacha/record-pulls', payload: { count: 1, introAPlusObtained: false, introSObtained: false, pulls: [{ id: 'intro-2', pullNumber: 2, banner: 'Introduction Banner', heroId: second.id, name: second.name, title: second.title, rank: second.rank, aspect: second.aspect, isNew: true }] } })
+        if(strategy === 'switch')hero=second
         state = reducer(state, { type: 'team/set-slot', payload: { presetId: 'Campaign', slotIndex: 0, heroId: hero.id } })
         assert.equal(state.teams.presets.Campaign[0], hero.id)
       }
