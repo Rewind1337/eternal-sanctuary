@@ -15,7 +15,7 @@ import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
 import { Sprite, getSpriteUrl, enemySpriteKey } from '../../data/spriteDatabase.jsx'
-import { FORMATION_ORDER, nextBattleActor, manualEnemyTargets } from '../../game/combat/combatEngine.js'
+import { FORMATION_ORDER, nextBattleActor, manualEnemyTargets, previewActionOrder } from '../../game/combat/combatEngine.js'
 import { createRosterEncounter, summarizeCombat } from '../../game/combat/battleSession.js'
 import { advancePlaybackPhase, createPlaybackState, currentPlaybackFrame, playbackDuration, tickPlayback, visualEffectForEvent } from '../combat/combatPlayback.js'
 import { getCombatPoseGeometry } from '../combat/spriteGeometry.js'
@@ -276,6 +276,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
         {rewardPreview&&<div className="battle-result__breakdown"><h3>Rewards</h3>{rewardPreview===gameState&&<p>No rewards available.</p>}<section className="battle-result__item-grid">{materialRewards.map(key=><ItemSlot key={key} item={{...getResource(key),amount:rewardPreview.resources[key]-gameState.resources[key],ownedAmount:gameState.resources[key]}}/>)}{drops.map(item=><ItemSlot key={item.id} item={{name:equipmentById[item.definitionId].name,sprite:equipmentById[item.definitionId].spriteId,category:'equipment',rarity:item.rarity,tier:equipmentRarityOrder.indexOf(item.rarity)+1,amount:1,description:'Level '+item.itemLevel+' · '+equipmentById[item.definitionId].slot}}/>)}</section></div>}
         <div className="battle-result__actions"><Button variant="quiet" onClick={()=>setShowResults(false)}>Back to battlefield</Button>{status === 'victory' && !sandbox && !lab ? <><Button onClick={()=>onClear(rewardSeed)}>{stage.bossChallenge?'Finish challenge':'Confirm stage clear'}</Button>{canNext&&<Button onClick={()=>onClear(rewardSeed,true)}>Confirm and next stage</Button>}</>:<Button onClick={onExit}>Return</Button>}</div>
       </Paper></Modal>}
+    {!finished&&<div className="battle-turn-order" aria-label="Projected combat order">{previewActionOrder(battle,5).map((unit,index)=><div key={unit.id+'-'+index} className="battle-turn-order__unit" data-active={index===0} style={{opacity:1-index*.15}} title={unit.name+' · '+(index===0?'Current scheduled action':'Upcoming action '+index)}><Sprite name={unitArtName(unit,'circle')} size="100%"/></div>)}</div>}
     <Paper as="footer" tone="ornate" className="battle-preview__footer">
       <div className="battle-preview__action-log"><div><span className="building-eyebrow">ACTION {displayedActionCount} · WAVE {waveIndex+1}</span><p>{finished ? 'Battle ended · '+status : actionText}</p></div><Button disabled={!finished} onClick={() => setShowResults(true)}>Battle results</Button></div>
       <p className="building-note">{lab?'Seeded lab playback · no rewards or save changes.':'Prototype creatures use canonical enemy base stats and skills. Enemy priority, encounter tuning and stage rewards are not final.'}</p>
