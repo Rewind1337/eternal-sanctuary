@@ -40,6 +40,8 @@ test('tutorial accessibility matrix: five introductory heroes, two strategies, t
       if (won) {
         state = reducer(state, { type: 'campaign/clear-stage', payload: { chapter: 1, stage: stage.stage, teamIds, seed } })
         if (stage.stage === 3) {
+          state = reducer(state, { type: 'sanctuary/unlock-building', payload: 'forge' })
+          state = reducer(state, { type: 'sanctuary/unlock-building', payload: 'hero-hall' })
           const recipe = equipmentRoster.find(d => d.family === 'starter' && d.slot === 'Weapon' && d.primary === hero.primary)
           assert.ok(recipe)
           assert.ok(canAfford(state.resources, craftingCost(recipe, craftingLevel(state))))
