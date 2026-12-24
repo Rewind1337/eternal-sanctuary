@@ -1,3 +1,4 @@
+import { normalizeTutorial } from '../data/tutorial.js'
 import { normalizeShopPurchases } from '../data/townShop.js'
 import { restrictFormation } from '../data/formationUnlocks.js'
 import { normalizeGarden } from '../data/conservatory.js'
@@ -226,6 +227,7 @@ export function normalizeGameState(savedState) {
       },
     },
     resources: resourceState,
+    tutorial: normalizeTutorial(savedState),
     equipment: normalizeEquipment(savedState.equipment,ownedHeroIds),
     bossChallenges: normalizeBossProgress(savedState.bossChallenges),
     energyUpdatedAt: Number.isFinite(savedState.energyUpdatedAt)&&savedState.energyUpdatedAt>=0?savedState.energyUpdatedAt:Date.now()+(Number.isSafeInteger(playground.clockOffsetMs)?Math.max(0,Math.min(MAX_CLOCK_OFFSET_MS,playground.clockOffsetMs)):0),
