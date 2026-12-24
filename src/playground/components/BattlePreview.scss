@@ -177,3 +177,18 @@
 .battle-target-marker { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); color:#ffda8b; font-size:2rem; text-shadow:0 2px 6px #000; pointer-events:none; }
 .battle-unit--overlay[data-selected="true"] { outline:2px solid #e8c67a; border-radius:8px; }
 .battle-aspect-guide { position:absolute; top:.6rem; right:.6rem; z-index:300; padding:.4rem .6rem; background:#142332dc; border-radius:.4rem; color:#dce7ec; font-size:.75rem; pointer-events:none; }
+
+/* Keep the complete battle and manual controls in view on desktop. */
+@media (min-width:901px) {
+ .battle-screen {padding:12px;}
+ .battle-screen .battle-preview {width:min(100%, calc((100dvh - 260px) * 1.7778));min-height:0;gap:8px;}
+ .battle-preview__header {gap:5px;padding:8px 12px;}
+ .battle-preview__heading {padding-top:5px;}
+ .battle-preview__footer {padding:6px 12px;}
+ .battle-preview__footer .building-note {display:none;}
+ .battle-manual-skills {min-height:116px;box-sizing:border-box;}
+}
+.battle-unit--overlay[data-selected="true"] {outline:none;}
+.battle-target-marker {bottom:85%;font-size:1.6rem;}
+.battle-aspect-guide {right:12%;z-index:330;}
+.battle-aspect-guide div,.battle-aspect-guide span {display:flex;align-items:center;gap:3px;}
