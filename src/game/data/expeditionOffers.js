@@ -2,7 +2,7 @@ import { demoHarbourActivities } from '../../playground/data/demoHarbourActiviti
 export const expeditionRerollCost=50
 export const expeditionOfferCount=state=>2+(state.sanctuary.buildings.find(b=>b.buildingId==='harbour')?.level??1)
 export function rollExpeditionOffer(rng=Math.random){
- const n=rng(),rank=n<.45?'C':n<.80?'B':n<.99?'A':'S'
+ const n=rng(),rank=n<.60?'C':n<.90?'B':n<.99?'A':'S'
  const pool=demoHarbourActivities.expeditions.filter(d=>d.rank===rank)
  return pool[Math.floor(rng()*pool.length)].id
 }
