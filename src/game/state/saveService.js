@@ -1,4 +1,4 @@
-import { normalizeTutorial } from '../data/tutorial.js'
+import { normalizeTutorial, tutorialStep } from '../data/tutorial.js'
 import { normalizeShopPurchases } from '../data/townShop.js'
 import { restrictFormation } from '../data/formationUnlocks.js'
 import { normalizeGarden } from '../data/conservatory.js'
@@ -8,7 +8,8 @@ import { normalizePassiveProduction } from '../data/passiveProduction.js'
 import {normalizeQuests} from '../data/quests.js'
 import {normalizeBossProgress} from '../data/bossChallenges.js'
 import { createPlaygroundScenario } from './playgroundTools.js'
-import { normalizeEquipment } from '../data/equipment.js'
+import { equipmentRoster } from '../data/equipmentRoster.js'
+import { normalizeEquipment, craftingCost, craftingLevel, weaponCraftCompatible } from '../data/equipment.js'
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
 import { enemyRoster } from '../data/enemyRoster.js'
 import { progression, upgradeLevels } from '../data/progression.js'
@@ -196,7 +197,7 @@ export function normalizeGameState(savedState) {
   }
 
 
-  return {
+  const normalized = {
     playground: {
       clockOffsetMs: Number.isSafeInteger(playground.clockOffsetMs) && playground.clockOffsetMs >= 0 ? Math.min(MAX_CLOCK_OFFSET_MS, playground.clockOffsetMs) : 0,
       scenario: playground.scenario === 'fresh' ? 'fresh' : 'demo',
@@ -273,6 +274,14 @@ export function normalizeGameState(savedState) {
     },
     quests: normalizeQuests(quests,{...savedState,campaign:{...campaign,clearedStages}}),
   }
+  if(tutorialStep(normalized)==='craft'&&!normalized.tutorial.craftingRecovery){
+    const recipes=equipmentRoster.filter(d=>d.family==='starter'&&d.slot==='Weapon'&&weaponCraftCompatible(normalized,d))
+    if(recipes.length){
+      for(const recipe of recipes)for(const [key,amount] of Object.entries(craftingCost(recipe,craftingLevel(normalized),'exact')))normalized.resources[key]=Math.max(normalized.resources[key]??0,amount)
+      normalized.tutorial.craftingRecovery=true
+    }
+  }
+  return normalized
 }
 
 export function loadGame() {
