@@ -1,3 +1,4 @@
+import reducer from '../src/game/state/gameReducer.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { tutorialStep, advanceTutorial, normalizeTutorial } from '../src/game/data/tutorial.js'
@@ -68,4 +69,29 @@ test('leveling and second-slot milestones persist after completion',()=>{
  const complete=advanceTutorial(cleared,assigned,{type:'team/set-slot'})
  assert.equal(tutorialStep(complete),'complete')
  assert.equal(normalizeTutorial(complete).completed,true)
+})
+
+test('deterministic reducer onboarding from fresh account through second slot',()=>{
+ let s=createPlaygroundScenario('fresh',1000)
+ const first=demoHeroes.find(h=>h.rank==='C'),second=demoHeroes.find(h=>h.rank==='B'&&h.primary!==first.primary)
+ const act=(type,payload)=>{s=reducer(s,{type,payload})}
+ const summon=(hero,n)=>act('gacha/record-pulls',{count:1,introAPlusObtained:false,introSObtained:false,pulls:[{id:'intro-'+n,pullNumber:n,banner:'Introduction Banner',heroId:hero.id,name:hero.name,title:hero.title,rank:hero.rank,aspect:hero.aspect,isNew:true}]})
+ const clear=stage=>act('campaign/clear-stage',{chapter:1,stage,teamIds:[first.id],seed:1})
+ assert.equal(tutorialStep(s),'summon')
+ summon(first,1);assert.equal(tutorialStep(s),'stage1')
+ clear(1);assert.equal(tutorialStep(s),'summon')
+ summon(second,2);assert.equal(tutorialStep(s),'stage2')
+ clear(2);assert.equal(tutorialStep(s),'mailbox')
+ act('mailbox/claim',{messageId:'keepers-gift'});assert.equal(tutorialStep(s),'stage3')
+ clear(3);assert.equal(tutorialStep(s),'craft')
+ const recipe=equipmentRoster.find(d=>d.family==='starter'&&d.slot==='Weapon'&&d.primary===second.primary)
+ act('equipment/craft',{definitionId:recipe.id});assert.equal(tutorialStep(s),'equip')
+ act('equipment/equip',{id:s.tutorial.weaponId,heroId:second.id});assert.equal(tutorialStep(s),'stage4')
+ clear(4);assert.equal(tutorialStep(s),'level')
+ for(let i=0;i<100&&tutorialStep(s)==='level';i++)act('hero/use-experience',{heroId:first.id,resource:'experienceWisp'})
+ assert.equal(tutorialStep(s),'stage5')
+ clear(5);assert.equal(tutorialStep(s),'team')
+ act('team/set-slot',{presetId:'Campaign',slotIndex:1,heroId:second.id})
+ assert.equal(tutorialStep(s),'complete')
+ assert.equal(tutorialStep(normalizeGameState(s)),'complete')
 })
