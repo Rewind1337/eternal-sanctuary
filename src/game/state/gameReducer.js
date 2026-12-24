@@ -486,6 +486,7 @@ function gameReducer(state, action, simulationPolicy) {
  const newlyEligible=Object.keys(buildingUnlockRules).filter(id=>buildingAccess(next,id).eligible)
  if(newlyEligible.length)next={...next,sanctuary:{...next.sanctuary,unlockedBuildingIds:[...new Set([...(next.sanctuary.unlockedBuildingIds??[]),...newlyEligible])],newBuildingIds:[...new Set([...(next.sanctuary.newBuildingIds??[]),...newlyEligible])]}}
  if(action.type==='introduction/dismiss')return advanceIntroductions(state,state,action)
+ if(action.type==='tutorial/team-intro')return advanceTutorial(state,state,action)
  if(next===state)return original
  if(action.type==='playground/advance-time')next=regenerateEnergy(next,getTimestamp(next.playground.clockOffsetMs))
  if(!replacing&&state.resources.expeditionEnergy>=state.resources.expeditionEnergyCap&&next.resources.expeditionEnergy<next.resources.expeditionEnergyCap)next={...next,energyUpdatedAt:now}
