@@ -11,14 +11,13 @@ import { deriveOwnedHeroStats } from '../../game/data/progression.js'
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, Shield, PawPrint, UserRound } from 'lucide-react'
-import Badge from '../../components/Badge.jsx'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import SegmentedControl from '../../components/SegmentedControl.jsx'
 import { Sprite, getSpriteUrl, enemySpriteKey } from '../../data/spriteDatabase.jsx'
-import { FORMATION_ORDER, nextBattleActor, manualEnemyTargets, previewActionOrder } from '../../game/combat/combatEngine.js'
+import { FORMATION_ORDER, nextBattleActor, manualEnemyTargets } from '../../game/combat/combatEngine.js'
 import { createRosterEncounter, summarizeCombat } from '../../game/combat/battleSession.js'
-import { advancePlaybackPhase, createPlaybackState, currentPlaybackFrame, playbackDuration, tickPlayback, visualEffectForEvent } from '../combat/combatPlayback.js'
+import { advancePlaybackPhase, createPlaybackState, currentPlaybackFrame, playbackDuration, playbackActionOrder, tickPlayback, visualEffectForEvent } from '../combat/combatPlayback.js'
 import { getCombatPoseGeometry } from '../combat/spriteGeometry.js'
 import { rosterSpriteId } from '../combat/skillPresentation.js'
 import { battleRosterSlots, ultimateCutIn } from '../combat/battleHud.js'
@@ -167,7 +166,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion, select
     {effects.map((effect,i) => <div key={effect} className={"battle-unit__effect" + (effect.startsWith("reaction-effects:") ? " battle-unit__effect--reaction" : "") + (effect.endsWith("_area") ? " battle-unit__effect--ground" : "")} style={{opacity:effectOpacity*(i ? .75 : 1),transform:'scale('+(reducedMotion ? 1 : .85+progress*.25)+')'}}><Sprite name={effect} size="100%"/></div>)}
     </div>
     <div className={'battle-unit battle-unit--'+side+' battle-unit--overlay'} style={{...position,zIndex:200+Math.round(y)}} {...common} data-selected={selected} onClick={selectable?onSelect:undefined} onKeyDown={event=>{if(selectable&&['Enter',' '].includes(event.key)){event.preventDefault();onSelect()}}} tabIndex={unit.health>0?0:undefined} aria-label={unit.name+' · '+healthTitle+' · '+gaugeTitle}>
-    {selected&&<span className="battle-target-marker" aria-label="Selected target">⊕</span>}<div className="battle-unit__hud">
+    {selected&&<span className="battle-target-marker" aria-label="Selected target"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 2v13m0 18v13M2 24h13m18 0h13"/><circle cx="24" cy="24" r="3"/></svg></span>}<div className="battle-unit__hud">
       <strong className="battle-unit__name"><span title={unit.aspect} aria-label={unit.aspect}><Sprite name={'aspects:'+unit.aspect} size={16}/></span>{unit.name} · Lv. {unit.level}</strong>
       <BattleMeters unit={unit}/>
       <div className="battle-unit__statuses">{unit.statuses.map(({id: status, turnsRemaining}) => <span key={status} title={status+' · '+turnsRemaining+' turn(s)'} aria-label={status+' · '+turnsRemaining+' turn(s)'}>{getSpriteUrl('status-icons',status) ? <Sprite name={'status-icons:'+status} size={20}/> : <b className="battle-status-letter">{status.slice(0,2)}</b>}<small>{turnsRemaining}</small></span>)}</div>
@@ -208,7 +207,6 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   // companion preview, while a fresh account reserves the empty sixth slot.
   const companion = !lab && (sandbox || gameState.playground.scenario !== 'fresh') ? demoCompanions[0] : null
   const finished = !playback.plan && status !== 'ongoing'
-  const waveWon = !playback.plan && battle.status === 'victory' && !finished
   const actor = !playback.plan && nextBattleActor(battle)
   const waiting = manual && actor?.side==='ally' && !finished
   const targetsFor = skill => waiting ? manualEnemyTargets(battle,actor,skill) : []
@@ -245,25 +243,21 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   }, [finished])
 
   const summary = finished ? summarizeCombat(session) : null
-  const skill = frame?.skill ?? session.latestEvents.findLast(event => event.type === 'skill')
-  const unitName = id => units.find(unit => unit.id === id)?.name ?? 'Unknown'
-  const proc=frame?.events.find(event=>event.type==='weapon-proc'&&event.success)
-  const actionText = proc ? unitName(proc.sourceId)+' · '+proc.reason : waveWon ? 'Wave cleared · next wave incoming' : frame?.events.some(event => event.type === 'dot') ? 'Damage over time resolved' : skill ? unitName(skill.sourceId) + ' used ' + skill.skillName + (skill.targetIds.length ? ' → ' + skill.targetIds.map(unitName).join(', ') : '') : 'Waiting for the next action…'
   const displayedActionCount = playback.plan?.next.battle.actionCount ?? battle.actionCount
 
   const rewardPreview=finished&&!sandbox&&!lab&&status==='victory'?gameReducer(gameState,stage.bossChallenge?{type:'boss/clear',payload:{aspect:chapter.aspect,difficulty:stage.stage,seed:rewardSeed}}:{type:'campaign/clear-stage',payload:{stage:stage.stage,chapter:chapter.number,teamIds,seed:rewardSeed}}):null
   const drops=rewardPreview?.equipment.instances.filter(i=>!gameState.equipment?.instances.some(old=>old.id===i.id))??[]
   const materialRewards=rewardPreview?Object.keys(rewardPreview.resources).filter(key=>rewardPreview.resources[key]>gameState.resources[key]&&getResource(key)):[]
   return <div className="battle-preview" data-speed={speed} data-reduced-motion={reducedMotion}>
-    <Paper as="header" tone="ornate" className="battle-preview__header">
-      <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button><div><Badge>{lab ? 'Combat Lab · seed '+session.seed : sandbox ? '5-enemy sandbox' : stage.bossChallenge?'Boss challenge':'Prototype campaign'}</Badge><Badge>{finished ? status : paused ? 'Paused' : manual ? 'Manual battle' : 'Auto battle'}</Badge></div></div>
+    <header className="battle-preview__header">
+      <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button></div>
       <div className="battle-preview__heading"><div><span className="building-eyebrow">{lab?'COMBAT LAB · SEED '+session.seed:stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
-        <div className="battle-preview__controls"><Button size="small" disabled={finished} onClick={()=>{const value=!manual;setManual(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleManual:value}))}catch{/* storage unavailable */}}}>{manual?"Manual":"Auto"}</Button><Badge>Wave {waveIndex+1} / {session.waves.length}</Badge><SegmentedControl value={speed} onChange={value=>{setSpeed(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleSpeed:value}))}catch{/* storage unavailable */}}} options={['1×','2×','3×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion,manual}))}>Step phase</Button></div>
+        <div className="battle-preview__controls"><Button size="small" disabled={finished} onClick={()=>{const value=!manual;setManual(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleManual:value}))}catch{/* storage unavailable */}}}>{manual?"Manual":"Auto"}</Button><SegmentedControl value={speed} onChange={value=>{setSpeed(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleSpeed:value}))}catch{/* storage unavailable */}}} options={['1×','2×','3×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion,manual}))}>Step phase</Button></div>
       </div>
-    </Paper>
+    </header>
     <div className="battle-preview__arena">
       <BattleRosterRail units={units} side="ally" actorId={waiting?actor.id:frame?.skill?.sourceId} companion={companion}/>
-      <div className="battlefield"><aside className="battle-aspect-guide" title="Aspect advantage"><img alt="Aspect advantage chart" src={assetCatalogue.find(asset=>asset.name==='aspect-advantages-256x171.webp')?.url}/></aside><img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+' battlefield'} onLoad={event=>setRatio(event.currentTarget.naturalHeight/event.currentTarget.naturalWidth)}/>{units.map(unit => <BattleUnit key={unit.id} unit={unit} units={units} frame={frame} progress={progress} ratio={ratio} reducedMotion={reducedMotion} selectable={eligible.some(entry=>entry.id===unit.id)} selected={waiting&&selectedTarget===unit.id} onSelect={()=>setTargetId(unit.id)}/>)}{frame?.travels.map((travel,index) => <BattleProjectile key={index} travel={travel} units={units} progress={progress} ratio={ratio}/>)}{cutIn&&<UltimateCutIn key={cutIn.key} cutIn={cutIn} reducedMotion={reducedMotion}/>}</div>
+      <div className="battlefield"><div className="battle-counter"><strong>Wave {waveIndex+1}</strong><span>Turn {Math.max(1,displayedActionCount)}</span></div><aside className="battle-aspect-guide" title="Aspect advantage"><img alt="Aspect advantage chart" src={assetCatalogue.find(asset=>asset.name==='aspect-advantages-256x171.webp')?.url}/></aside><img className="battlefield__background" src={battlefieldArt} alt={chapter.aspect+' battlefield'} onLoad={event=>setRatio(event.currentTarget.naturalHeight/event.currentTarget.naturalWidth)}/>{units.map(unit => <BattleUnit key={unit.id} unit={unit} units={units} frame={frame} progress={progress} ratio={ratio} reducedMotion={reducedMotion} selectable={eligible.some(entry=>entry.id===unit.id)} selected={waiting&&selectedTarget===unit.id} onSelect={()=>setTargetId(unit.id)}/>)}{frame?.travels.map((travel,index) => <BattleProjectile key={index} travel={travel} units={units} progress={progress} ratio={ratio}/>)}{cutIn&&<UltimateCutIn key={cutIn.key} cutIn={cutIn} reducedMotion={reducedMotion}/>}</div>
       <BattleRosterRail units={units} side="enemy" actorId={frame?.skill?.sourceId}/>
     </div>
     {manual&&!finished&&<section className="battle-manual-skills" data-waiting={waiting}><h3>{waiting?actor.name+' · Your turn':'Waiting for next friendly turn'}</h3><div className="battle-manual-skills__cards">{waiting&&['basic','ultimate'].map(slot=>{const skill=slot==='basic'?actor.basicSkill:actor.ultimateSkill;const targets=targetsFor(skill);return skill&&<button key={slot} disabled={(slot==='ultimate'&&actor.gauge<actor.ultimateThreshold)||(targets.length>0&&!targets.some(unit=>unit.id===selectedTarget))} onClick={()=>chooseSkill(slot)}><HeroSkillCard hero={displayHero??actor} skill={{...skill,description:(slot==='basic'?displayHero?.basicSkill:displayHero?.ultimateSkill)?.description??skill.description}} label={slot==='basic'?'Basic Attack':'Ultimate'} detail={slot==='ultimate'?actor.gauge+' / '+actor.ultimateThreshold:undefined}/></button>})}</div></section>}
@@ -277,11 +271,8 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
         {rewardPreview&&<div className="battle-result__breakdown"><h3>Rewards</h3>{rewardPreview===gameState&&<p>No rewards available.</p>}<section className="battle-result__item-grid">{materialRewards.map(key=><ItemSlot key={key} item={{...getResource(key),amount:rewardPreview.resources[key]-gameState.resources[key],ownedAmount:gameState.resources[key]}}/>)}{drops.map(item=><ItemSlot key={item.id} item={{name:equipmentById[item.definitionId].name,sprite:equipmentById[item.definitionId].spriteId,category:'equipment',rarity:item.rarity,tier:equipmentRarityOrder.indexOf(item.rarity)+1,amount:1,description:'Level '+item.itemLevel+' · '+equipmentById[item.definitionId].slot}}/>)}</section></div>}
         <div className="battle-result__actions"><Button variant="quiet" onClick={()=>setShowResults(false)}>Back to battlefield</Button>{status === 'victory' && !sandbox && !lab ? <><Button onClick={()=>onClear(rewardSeed)}>{stage.bossChallenge?'Finish challenge':'Confirm stage clear'}</Button>{canNext&&<Button onClick={()=>onClear(rewardSeed,true)}>Confirm and next stage</Button>}</>:<Button onClick={onExit}>Return</Button>}</div>
       </Paper></Modal>}
-    {!finished&&<div className="battle-turn-order" aria-label="Projected combat order">{(frame?.skill?.sourceId ? [units.find(u=>u.id===frame.skill.sourceId),...previewActionOrder(battle,4)].filter(Boolean) : previewActionOrder(battle,5)).map((unit,index)=><div key={unit.id+'-'+index} className="battle-turn-order__unit" data-active={index===0} style={{opacity:1-index*.15}} title={unit.name+' · '+(index===0?'Current scheduled action':'Upcoming action '+index)}><Sprite name={unitArtName(unit,'circle')} size="100%"/></div>)}</div>}
-    <Paper as="footer" tone="ornate" className="battle-preview__footer">
-      <div className="battle-preview__action-log"><div><span className="building-eyebrow">ACTION {displayedActionCount} · WAVE {waveIndex+1}</span><p>{finished ? 'Battle ended · '+status : actionText}</p></div><Button disabled={!finished} onClick={() => setShowResults(true)}>Battle results</Button></div>
-      <p className="building-note">{lab?'Seeded lab playback · no rewards or save changes.':'Prototype creatures use canonical enemy base stats and skills. Enemy priority, encounter tuning and stage rewards are not final.'}</p>
-    </Paper>
+    {!finished&&<div className="battle-turn-order" aria-label="Projected combat order">{playbackActionOrder(playback,5).map((unit,index)=><div key={unit.id+'-'+index} className="battle-turn-order__unit" data-active={index===0} style={{opacity:1-index*.15}} title={unit.name+' · '+(index===0?'Current scheduled action':'Upcoming action '+index)}><Sprite name={unitArtName(unit,'circle')} size="100%"/></div>)}</div>}
+    {finished&&<div className="battle-results-reopen"><Button onClick={()=>setShowResults(true)}>Battle results</Button></div>}
   </div>
 }
 

@@ -456,3 +456,5 @@ A/B/C/D tutorial comparison #409: 45/50, 50/50, 45/50, 45/50 respectively. Neri 
 Neri configuration B approved and adopted after 100/100 experimental victories; minimum HP 30.8 at 1-4 and 581.4 at 1-5. Mailbox grid and single summon sizing implemented. Trading Post artwork absent from building assets. CI/browser verification pending.
 
 Live Neri #419: 20/20 retained starter victories at 1-5. #424 and #428 fail only stale AoE fixture expectations: 110 × 100/150 rounds to 73 per target, 365 per five-target action. Historical Neri test inputs pinned; browser QA pending. Required artwork: src/assets/buildings/trading-post.webp.
+
+Combat screenshot follow-up: forecast uses resolved pending action state; floating header, centered roster rails, wave/turn counter, SVG target marker, vertical manual skills and neutral queue panel. Footer removed; results remain reopenable. Browser recheck pending.

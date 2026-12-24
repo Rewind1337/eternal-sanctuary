@@ -1,3 +1,4 @@
+import { previewActionOrder } from '../../game/combat/combatEngine.js'
 import { advanceCombatSession } from '../../game/combat/battleSession.js'
 import { resolveSkillPresentation, impactEffect, projectileEffect } from './skillPresentation.js'
 
@@ -152,4 +153,14 @@ export function tickPlayback(state, elapsedMs, options = {}) {
     next = advanced
   }
   return next
+}
+
+// The pending plan has already resolved its action. Forecast subsequent actions
+// from that resolved state, not from the pre-action session.
+export function playbackActionOrder(state,count=5){
+  if(count<=0)return []
+  if(!state.plan)return previewActionOrder(state.session.battle,count)
+  const sourceId=state.plan.frames.find(frame=>frame.skill)?.skill.sourceId
+  const actor=state.session.battle.units.find(unit=>unit.id===sourceId)??previewActionOrder(state.session.battle,1)[0]
+  return [...(actor?[actor]:[]),...previewActionOrder(state.plan.next.battle,count-(actor?1:0))]
 }

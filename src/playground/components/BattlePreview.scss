@@ -249,3 +249,26 @@
  .battle-turn-order {position:absolute;bottom:30px;left:50%;transform:translateX(-50%);z-index:510;}
  .battle-preview__footer {position:absolute;bottom:0;left:0;z-index:505;max-width:none;}
 }
+
+/* Screenshot feedback: floating HUD, stable action strip and unobstructed arena. */
+.battle-preview__header {background:none;border:0;box-shadow:none;padding:10px;box-sizing:border-box;pointer-events:none;}
+.battle-preview__header button,.battle-preview__controls {pointer-events:auto;}
+.battle-preview__heading {border:0;padding:0;}
+.battle-preview__heading h2,.battle-preview__heading .building-eyebrow {color:#fff5df;text-shadow:0 2px 4px #000,0 0 8px #000;}
+.battle-counter {position:absolute;top:12%;left:50%;transform:translateX(-50%);z-index:335;display:flex;flex-direction:column;align-items:center;color:#fff4db;text-shadow:0 2px 5px #000,0 0 8px #000;pointer-events:none;font-size:clamp(14px,1.4vw,24px);}
+.battle-counter strong {font-size:1.35em;}
+.battle-turn-order {background:rgba(24,28,32,.76);border:1px solid #ffffff26;border-radius:12px;padding:8px 12px;width:max-content;max-width:100%;margin-inline:auto;}
+.battle-target-marker {bottom:20%;width:clamp(44px,5cqw,80px);height:auto;opacity:.72;}
+.battle-target-marker svg {display:block;width:100%;height:auto;}
+.battle-results-reopen {position:absolute;bottom:16px;left:50%;transform:translateX(-50%);z-index:520;}
+@media(min-width:1000px){
+ .battle-preview__header {display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+ .battle-preview__heading {flex:1;align-items:flex-start;}
+ .battle-preview__controls {margin-left:auto;justify-content:flex-end;}
+ .battle-preview__arena > .battle-roster-rail {top:50%;transform:translateY(-50%);max-height:calc(100% - 150px);}
+ .battle-aspect-guide {top:12%;right:12%;}
+ .battle-preview__arena .battle-ultimate-cutin {top:14%;}
+ .battle-turn-order {bottom:12px;}
+ .battle-manual-skills {bottom:90px;width:min(350px,30%);max-height:45dvh;}
+ .battle-manual-skills__cards {grid-template-columns:1fr;}
+}
