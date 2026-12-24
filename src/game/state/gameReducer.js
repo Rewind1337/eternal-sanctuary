@@ -11,7 +11,7 @@ import {grantBossVictory} from '../data/bossChallenges.js'
 import {buildingAccess, buildingUnlockRules} from '../data/buildingWorkspaces.js'
 import {buildingUpgradeRequirements} from '../data/prototypeEconomy.js'
 import { accruedForgeDust,collectForgeDust,forgeDustRate } from '../data/forgeProduction.js'
-import { reduceEquipment, grantEquipmentRewards } from '../data/equipment.js'
+import { reduceEquipment, grantEquipmentRewards, craftingCost, craftingLevel } from '../data/equipment.js'
 import { promotionCosts, economy, heroUpgradeRequirements, heroBreakthroughRequirements, campaignBaseReward, grantAccountXp, rewardBonus, aspectMaterialId, passiveHeroXpPerMinute } from '../data/prototypeEconomy.js'
 function spendRequirements(balances, requirements) {
   if(!requirements)return null
@@ -31,6 +31,7 @@ function grantHeroXp(state,ids,amount) {
   }
   return {...state.heroes,levels,experience}
 }
+import { equipmentRoster } from '../data/equipmentRoster.js'
 import { enemyRoster } from '../data/enemyRoster.js'
 import { applyExperience, progression, upgradeLevels } from '../data/progression.js'
 import { campaignChapters, chapterClears, chapterAvailable, chapterStageLimit } from '../../playground/data/demoHarbourActivities.js'
@@ -447,7 +448,7 @@ function reduceGameState(state, action, simulationPolicy) {
       if(first) for (const id of new Set(team.filter(id => state.heroes.ownedHeroIds.includes(id)))) usage[id] = (usage[id] ?? 0) + 1
       const reward=campaignBaseReward(chapter,stage), multiplier=first?1:(simulationPolicy?.repeatRewardMultiplier??0.25), bonus=rewardBonus(state.account.level)
       const materialKey=resources.find(item=>item.id===aspectMaterialId(campaignChapters[chapter-1].aspect,1)).resourceKey
-      return grantEquipmentRewards({
+      const result = grantEquipmentRewards({
         ...state,
         account:grantAccountXp(state.account,first?economy.accountStageXp:Math.max(1,Math.floor(economy.accountStageXp*0.25))),
         heroes:grantHeroXp(state,team,Math.round(reward.heroXp*multiplier*bonus)),
@@ -459,7 +460,14 @@ function reduceGameState(state, action, simulationPolicy) {
           heroUsage: usage,
           maxUnlockedStage: chapter===1?Math.max(state.campaign.maxUnlockedStage, Math.min(10, stage + 1)):state.campaign.maxUnlockedStage,
         },
-      },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31,'campaign',stage,chapter, {...(simulationPolicy?{chance:first?simulationPolicy.firstDropChance:simulationPolicy.repeatDropChance,namedChance:simulationPolicy.namedChance}:{}),tutorialHeroId:first&&chapter===1&&stage===3&&state.playground.scenario==='fresh'?team.find(id=>state.heroes.ownedHeroIds.includes(id)):undefined})
+      },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31,'campaign',stage,chapter, {...(simulationPolicy?{chance:first?simulationPolicy.firstDropChance:simulationPolicy.repeatDropChance,namedChance:simulationPolicy.namedChance}:{})})
+      if(chapter!==1||stage!==3||state.playground.scenario!=='fresh')return result
+      const hero=demoHeroes.find(h=>h.id===state.teams.presets.Campaign?.[0])
+      const balances={...result.resources}
+      for(const recipe of equipmentRoster.filter(d=>d.slot==='Weapon'&&d.primary===hero?.primary&&d.family==='starter')){
+        for(const [key,amount] of Object.entries(craftingCost(recipe,craftingLevel(result),'exact')))balances[key]=Math.max(balances[key]??0,amount)
+      }
+      return {...result,resources:balances}
     }
 
     default:
