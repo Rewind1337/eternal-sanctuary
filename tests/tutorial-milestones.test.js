@@ -82,7 +82,7 @@ test('deterministic reducer onboarding from fresh account through second slot',(
  clear(1);assert.equal(tutorialStep(s),'summon')
  summon(second,2);assert.equal(tutorialStep(s),'stage2')
  clear(2);assert.equal(tutorialStep(s),'mailbox')
- act('mailbox/claim',{messageId:'keepers-gift'});assert.equal(tutorialStep(s),'stage3')
+ act('mailbox/claim',{messageId:'keepers-gift'});assert.equal(tutorialStep(s),'team-intro');act('tutorial/team-intro');assert.equal(tutorialStep(s),'stage3')
  clear(3);assert.equal(tutorialStep(s),'craft')
  const recipe=equipmentRoster.find(d=>d.family==='starter'&&d.slot==='Weapon'&&d.primary===second.primary)
  act('equipment/craft',{definitionId:recipe.id});assert.equal(tutorialStep(s),'equip')
