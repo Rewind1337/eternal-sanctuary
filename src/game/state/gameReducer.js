@@ -1,3 +1,4 @@
+import { advanceIntroductions } from '../data/buildingIntroductions.js'
 import { advanceTutorial, ensureTutorialExperience } from '../data/tutorial.js'
 import { purchaseShopOffer } from '../data/townShop.js'
 import { unlockedFormationSlots, restrictFormation } from '../data/formationUnlocks.js'
@@ -484,6 +485,7 @@ function gameReducer(state, action, simulationPolicy) {
  let next=action.type.startsWith('garden/')?reduceGarden(state,action,now):reduceGameState(state,action,simulationPolicy)
  const newlyEligible=Object.keys(buildingUnlockRules).filter(id=>buildingAccess(next,id).eligible)
  if(newlyEligible.length)next={...next,sanctuary:{...next.sanctuary,unlockedBuildingIds:[...new Set([...(next.sanctuary.unlockedBuildingIds??[]),...newlyEligible])],newBuildingIds:[...new Set([...(next.sanctuary.newBuildingIds??[]),...newlyEligible])]}}
+ if(action.type==='introduction/dismiss')return advanceIntroductions(state,state,action)
  if(next===state)return original
  if(action.type==='playground/advance-time')next=regenerateEnergy(next,getTimestamp(next.playground.clockOffsetMs))
  if(!replacing&&state.resources.expeditionEnergy>=state.resources.expeditionEnergyCap&&next.resources.expeditionEnergy<next.resources.expeditionEnergyCap)next={...next,energyUpdatedAt:now}
@@ -494,6 +496,7 @@ function gameReducer(state, action, simulationPolicy) {
  if(!replacing&&energyInterval(next)!==energyInterval(state))next={...next,energyUpdatedAt:now-Math.max(0,now-state.energyUpdatedAt)/energyInterval(state)*energyInterval(next)}
  if(!replacing)next=advanceTutorial(state,next,action)
  if(!replacing)next=ensureTutorialExperience(next)
+ if(!replacing)next=advanceIntroductions(state,next,action)
  const prior=['game/reset','game/replace','playground/load-scenario'].includes(action.type)?[]:[...(state.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>state.resources[key]>0)]
  return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>next.resources[key]>0)])]}
 }
