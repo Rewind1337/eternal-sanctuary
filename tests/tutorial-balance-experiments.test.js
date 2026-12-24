@@ -12,13 +12,16 @@ import { equipmentRoster, equipmentById } from '../src/game/data/equipmentRoster
 
 import { getHeroSkillDefinition } from '../src/game/combat/heroSkillData.js'
 import { equipmentStats } from '../src/game/data/equipment.js'
-for(const configuration of ['A','B','C','D']) test('isolated tutorial balancing '+configuration, () => {
-  const starters = demoHeroes.filter(hero => ['C','B'].includes(hero.rank))
+for(const configuration of ['A','B','C','D','B100']) test('isolated tutorial balancing '+configuration, () => {
+  const validation=configuration==='B100'
+  const revised=configuration==='B'||validation
+  const canonical=JSON.stringify(demoHeroes)
+  const starters = demoHeroes.filter(hero => validation?hero.id==='neri':['C','B'].includes(hero.rank))
   const chapter = campaignChapters[0]
-  assert.equal(starters.length, 10)
+  assert.equal(starters.length, validation?1:10)
   const rows = []
-  for (const starter of starters) for (const strategy of ['retain']) for (let seed = 1; seed <= 5; seed++) {
-    let hero = configuration==='B'&&starter.id==='neri'?{...starter,power:24,magic:46,focus:20,health:920,defence:44,speed:104}:starter
+  for (const starter of starters) for (const strategy of ['retain']) for (let seed = 1; seed <= (validation?100:5); seed++) {
+    let hero = revised&&starter.id==='neri'?{...starter,power:24,magic:46,focus:20,health:920,defence:44,speed:104}:starter
     let state = createPlaygroundScenario('fresh', 1000)
     state = reducer(state, { type: 'gacha/record-pulls', payload: { count: 1, introAPlusObtained: false, introSObtained: false, pulls: [{ id: 'intro-1', pullNumber: 1, banner: 'Introduction Banner', heroId: hero.id, name: hero.name, title: hero.title, rank: hero.rank, aspect: hero.aspect, isNew: true }] } })
     // B-rank starters are counterfactual fixtures; live introductory summon rules remain unchanged.
@@ -35,7 +38,7 @@ for(const configuration of ['A','B','C','D']) test('isolated tutorial balancing 
       const teamIds = restrictFormation(state, state.teams.presets.Campaign)
       assert.equal(teamIds.filter(Boolean).length, 1)
       const derived=deriveOwnedHeroStats(hero,state)
-      if(configuration==='B'&&hero.id==='neri')derived.skills={basic:{...getHeroSkillDefinition(hero,'basic'),damageCoefficients:[125],status:{id:'Soaked',chance:50}},ultimate:{...getHeroSkillDefinition(hero,'ultimate'),damageCoefficients:[110],damageBonus:{targetStatus:'Soaked',percent:25}}}
+      if(revised&&hero.id==='neri')derived.skills={basic:{...getHeroSkillDefinition(hero,'basic'),damageCoefficients:[125],status:{id:'Soaked',chance:50}},ultimate:{...getHeroSkillDefinition(hero,'ultimate'),damageCoefficients:[110],damageBonus:{targetStatus:'Soaked',percent:25}}}
       if(configuration==='C')for(const item of state.equipment.instances.filter(i=>i.equippedHeroId===hero.id&&i.rarity==='Common')){
         const def=equipmentById[item.definitionId]
         for(const [key,value] of Object.entries(equipmentStats(item)))if(def.slot==='Weapon'?key===def.primary?.toLowerCase():['health','defence'].includes(key))derived[key]=(derived[key]??0)+value*(def.slot==='Weapon'?.25:.15)
@@ -84,6 +87,8 @@ for(const configuration of ['A','B','C','D']) test('isolated tutorial balancing 
     console.log('TUTORIAL_SUMMARY ' + JSON.stringify({ configuration, hero: hero.id, strategy, stage, attempts: attempts.length, wins, meanHealth: attempts.reduce((sum,row) => sum + row.remainingHealth,0)/(attempts.length || 1), meanActions: attempts.reduce((sum,row) => sum + row.actions,0)/(attempts.length || 1) }))
   }
   console.log('BALANCE_DETAILS ' + JSON.stringify(rows))
-  assert.equal(rows.filter(row => row.stage === 1).length, 50)
+  assert.equal(rows.filter(row => row.stage === 1).length, validation?100:50)
+  assert.equal(JSON.stringify(demoHeroes),canonical)
+  if(validation)for(const stage of [4,5]){const attempts=rows.filter(r=>r.stage===stage);const wins=attempts.filter(r=>r.won);console.log('NERI_VALIDATION '+JSON.stringify({stage,attempts:attempts.length,wins:wins.length,minHealth:wins.length?Math.min(...wins.map(r=>r.remainingHealth)):null,meanActions:attempts.reduce((s,r)=>s+r.actions,0)/Math.max(1,attempts.length)}))}
   // Experimental results are observational, not live acceptance criteria.
 })
