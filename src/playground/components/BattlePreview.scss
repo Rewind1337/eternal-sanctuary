@@ -168,3 +168,12 @@
 .battle-unit__name {position:static;transform:none;display:flex;align-items:center;justify-content:center;gap:4px;font-size:clamp(8px,.85cqw,13px);}
 .battle-unit__name > span {display:flex;align-items:center;color:var(--aspect-color);}
 .battle-unit__name img,.battle-unit__name svg {width:clamp(10px,1.2cqw,16px)!important;height:auto!important;}
+
+.battle-manual-skills { padding: .65rem 1rem; background: rgba(15,29,42,.94); border: 1px solid #426477; border-radius: .6rem; }
+.battle-manual-skills h3 { margin: 0 0 .5rem; }
+.battle-manual-skills__cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.battle-manual-skills__cards > button { background:transparent; color:inherit; text-align:left; border:0; padding:0; cursor:pointer; }
+.battle-manual-skills__cards > button:disabled { opacity:.4; filter:grayscale(.7); cursor:not-allowed; }
+.battle-target-marker { position:absolute; bottom:100%; left:50%; transform:translateX(-50%); color:#ffda8b; font-size:2rem; text-shadow:0 2px 6px #000; pointer-events:none; }
+.battle-unit--overlay[data-selected="true"] { outline:2px solid #e8c67a; border-radius:8px; }
+.battle-aspect-guide { position:absolute; top:.6rem; right:.6rem; z-index:300; padding:.4rem .6rem; background:#142332dc; border-radius:.4rem; color:#dce7ec; font-size:.75rem; pointer-events:none; }
