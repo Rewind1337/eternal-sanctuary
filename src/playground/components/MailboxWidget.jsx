@@ -102,7 +102,7 @@ function MailboxWidget({tutorialTarget=false}) {
                   <span>{message.age}</span>
                   {message.reward && (
                     <div className="mail-message__reward">
-                      {message.rewardPayload.map(r=><ItemSlot key={r.resource} view="list" item={{...getResource(r.resource),amount:r.amount}}/>)}
+                      {message.rewardPayload.map(r=><ItemSlot key={r.resource} view="card" item={{...getResource(r.resource),amount:r.amount}}/>)}
                       <Button
                         size="small"
                         variant={message.claimed ? 'quiet' : 'primary'}
