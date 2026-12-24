@@ -64,8 +64,9 @@ export function createEncounterWaves(stage, sandbox = false) {
     return [[{id:'enemy:boss:'+hero.id,hero,level:stage.encounterLevel,stats:scaleEnemyStats(hero,stage.encounterLevel),position:FORMATION_ORDER[0]}]]
   }
   const aspect = stage.chapter?.aspect
-  const regulars = enemyRoster.filter(enemy => enemy.classification === 'Regular')
-  const elites = enemyRoster.filter(enemy => enemy.classification === 'Elite')
+  const regulars = enemyRoster.filter(enemy => enemy.classification === 'Regular' && !['Hollow','Radiant'].includes(enemy.aspect))
+  const specialAspect = [5,10].includes(stage.stage) ? ({4:'Hollow',5:'Radiant'})[stage.chapter?.number] : undefined
+  const elites = enemyRoster.filter(enemy => enemy.classification === 'Elite' && (specialAspect ? enemy.aspect===specialAspect : !['Hollow','Radiant'].includes(enemy.aspect)))
   const preferred = pool => [...pool.filter(enemy => enemy.aspect === aspect), ...pool.filter(enemy => enemy.aspect !== aspect)]
   const opponents = sandbox ? preferred(enemyRoster.filter(enemy => enemy.classification !== 'Boss')) : preferred(regulars)
   const count = sandbox ? 5 : stage.enemiesPerWave
@@ -78,7 +79,8 @@ export function createEncounterWaves(stage, sandbox = false) {
     const hero = pool[((stage.stage - 1 + wave) * count + index) % pool.length]
     // Campaign enemies use two-thirds of their base combat stats; sandbox remains unmodified.
     const level = sandbox ? 1 : Math.min(100, ((stage.chapter?.number ?? 1)-1)*5 + Math.ceil(stage.stage*5/(stage.chapter?.stages?.length ?? 10)))
-    const stats = sandbox ? undefined : scaleEnemyStats(hero, level, { health: 2/3, power: 2/3, magic: 2/3, focus: 2/3, defence: 2/3 })
+    const factor = stage.chapter?.number===1 && stage.stage===5 ? 0.4 : 2/3
+    const stats = sandbox ? undefined : scaleEnemyStats(hero, level, { health: factor, power: factor, magic: factor, focus: factor, defence: factor })
     return { id: 'enemy:' + wave + ':' + hero.id, hero, level, ...(stats ? { stats } : {}), position: FORMATION_ORDER[index] }
   }))
 }
