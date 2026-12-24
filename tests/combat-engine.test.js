@@ -3,6 +3,8 @@ import { test } from 'node:test'
 import { demoHeroes } from '../src/playground/data/demoHeroes.js'
 import {
   advanceBattle,
+  previewActionOrder,
+  nextBattleActor,
   createBattleState,
   getEffectiveStats,
   simulateBattle,
@@ -413,4 +415,29 @@ test('Rooted rescales the pending action delay when applied between turns', () =
 
   assert.equal(getEffectiveStats(rooted).speed, 90)
   assert.equal(rooted.nextActionAt, 110)
+})
+
+test('Neri approved skill coefficients and conditional bonus are executable',()=>{
+ const hero=demoHeroes.find(h=>h.id==='neri')
+ assert.equal(hero.power+hero.magic+hero.focus,90)
+ const basic=getHeroSkillDefinition(hero,'basic'),ultimate=getHeroSkillDefinition(hero,'ultimate')
+ assert.deepEqual(basic.damageCoefficients,[125])
+ assert.equal(basic.status.chance,50)
+ assert.deepEqual(ultimate.damageCoefficients,[110])
+ assert.deepEqual(ultimate.damageBonus,{targetStatus:'Soaked',percent:25})
+ const run=bonus=>{
+  const actor=makeUnit('neri',{gauge:100,stats:{speed:1000},skills:{basic,ultimate:{...ultimate,damageBonus:bonus}}})
+  const target=makeUnit('target',{stats:{speed:1,defence:0},statuses:[{id:'Soaked',turnsRemaining:2}]})
+  return 1000-advanceBattle(makeBattle(actor,[target]),{rng:()=>.99}).units.find(u=>u.id==='target').health
+ }
+ assert.ok(run(ultimate.damageBonus)>run(undefined))
+})
+test('queue preview is nonmutating, repeats fast units and excludes defeated units',()=>{
+ const state=makeBattle(makeUnit('fast',{stats:{speed:1000}}),[makeUnit('slow',{stats:{speed:1}}),makeUnit('dead',{health:0})])
+ const snapshot=JSON.stringify(state)
+ const order=previewActionOrder(state,5)
+ assert.equal(order[0].id,nextBattleActor(state).id)
+ assert.deepEqual(order.map(u=>u.id),Array(5).fill('fast'))
+ assert.equal(JSON.stringify(state),snapshot)
+ assert.deepEqual(previewActionOrder({...state,status:'victory'}),[])
 })
