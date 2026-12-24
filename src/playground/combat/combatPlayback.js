@@ -18,6 +18,7 @@ function applyVisualEvents(previousUnits, events) {
     if (!target) continue
     if (event.type === 'damage') {
       target.health = Math.max(0, target.health - event.healthDamage)
+      if (!target.health) target.statuses = []
       target.shield = Math.max(0, target.shield - event.shieldDamage)
     } else if (event.type === 'healing') target.health = Math.min(target.maxHealth, target.health + event.amount)
     else if (event.type === 'shield') target.shield += event.amount
@@ -131,7 +132,8 @@ export function advancePlaybackPhase(state, options = {}) {
     return createPlaybackState(state.plan.next)
   }
   if (state.session.status !== 'ongoing') return state
-  const next = advanceCombatSession(state.session)
+  const next = advanceCombatSession(state.session, options)
+  if (next === state.session) return state
   const frames = buildCombatPlayback(state.session, next, options)
   return frames.length ? { ...state, plan: { next, frames }, index: 0, elapsed: 0 } : createPlaybackState(next)
 }
@@ -145,7 +147,9 @@ export function tickPlayback(state, elapsedMs, options = {}) {
     const untilNext = Math.max(0, duration - next.elapsed)
     if (remaining < untilNext) return { ...next, elapsed: next.elapsed + remaining }
     remaining -= untilNext
-    next = advancePlaybackPhase(next, options)
+    const advanced = advancePlaybackPhase(next, options)
+    if (advanced === next) return next
+    next = advanced
   }
   return next
 }
