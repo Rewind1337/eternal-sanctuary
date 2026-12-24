@@ -551,6 +551,7 @@ function Conservatory({ tab }) {
   function formatRemaining(milliseconds) {
     const seconds = Math.max(0, Math.ceil(milliseconds / 1000))
     const minutes = Math.floor(seconds / 60)
+    if(minutes>=60)return Math.floor(minutes/60)+'h '+String(minutes%60).padStart(2,'0')+'m '+String(seconds%60).padStart(2,'0')+'s'
     return minutes ? minutes + 'm ' + String(seconds % 60).padStart(2, '0') + 's' : seconds + 's'
   }
 
@@ -734,13 +735,11 @@ function Harbour({ tab, tutorialActive=false }) {
         </div>
         <Paper tone="ornate" className="expedition-assignment">
           <SectionHeading title="Assign expedition team" detail={assignedHeroes.length + ' / '+expedition.maxHeroes+' selected · minimum '+expedition.minHeroes} />
-          <div className="expedition-hero-list">{ownedHeroes.map(hero => (
-            <label key={hero.id} className="expedition-hero-option">
-              <input type="checkbox" checked={assignedHeroes.includes(hero.id)} onChange={() => toggleAssignedHero(hero.id)} disabled={busyExpeditionHeroes.has(hero.id) || workforceHeroes.has(hero.id) || (!assignedHeroes.includes(hero.id) && assignedHeroes.length >= expedition.maxHeroes)} />
-              <span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '/' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '_portrait'} size="100%" /></span>
-              <span><strong>{hero.name}</strong><small>{busyExpeditionHeroes.has(hero.id) ? "On expedition" : workforceHeroes.has(hero.id) ? "Assigned to workforce" : hero.aspect + " · " + hero.rank + " Rank"}</small></span>
-            </label>
-          ))}</div>
+          <div className="trading-post-heroes">{ownedHeroes.map(hero=>{
+ const busy=busyExpeditionHeroes.has(hero.id)||workforceHeroes.has(hero.id)
+ const selected=assignedHeroes.includes(hero.id)
+ return <div key={hero.id}><RosterHeroCard hero={hero} showProgress={false} selected={selected} onClick={()=>{if(!busy&&(selected||assignedHeroes.length<expedition.maxHeroes))toggleAssignedHero(hero.id)}}/><small>{busyExpeditionHeroes.has(hero.id)?'On expedition':workforceHeroes.has(hero.id)?'Assigned to workforce':selected?'Selected':'Available'}</small></div>
+ })}</div>
           <div className="expedition-selected-summary"><span><strong>{expedition.name}</strong><small>{expedition.durationSeconds/60} minutes · 1 Energy · {expedition.rewardPreview}</small></span><Button disabled={gameState.resources.expeditionEnergy<1 || assignedHeroes.length<expedition.minHeroes || assignedHeroes.length>expedition.maxHeroes || assignedHeroes.some(id=>busyExpeditionHeroes.has(id)||workforceHeroes.has(id))} onClick={dispatchExpedition}>Dispatch {assignedHeroes.length} hero(es)</Button></div>
         </Paper></div>
         <SectionHeading title="Active expeditions" detail="Claim each return when its saved countdown finishes. Timers continue while away." />
