@@ -17,7 +17,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   const questAccess=buildingAccess(state,'quest-board')
   const step=tutorialStep(state)
   const tutorialActive=step!=='complete'
-  const tutorialBuilding=({summon:'summoning-hall',mailbox:'mailbox',craft:'forge',equip:'hero-hall',level:'hero-hall',team:'hero-hall'})[step]??'harbour'
+  const tutorialBuilding=({summon:'summoning-hall',mailbox:'mailbox',craft:'forge',equip:'hero-hall',level:'hero-hall',team:'hero-hall','team-intro':'hero-hall'})[step]??'harbour'
   const tutorialText=({summon:'Summon a hero.',mailbox:'Claim the Keeper’s Gift.',craft:'Craft a compatible starter weapon.',equip:'Equip the crafted weapon on your Campaign hero.',level:'Use experience items to level up your Campaign hero.',team:'Assign a second hero in Teams.'})[step]??'Clear the next campaign stage.'
   const [summonRevealPending, setSummonRevealPending] = useState(false)
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
@@ -91,7 +91,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
     if(tutorialActive && building.id!==tutorialBuilding)return
     if (building.eligible) dispatch({type:'sanctuary/unlock-building',payload:building.id})
     if ((building.unlocked || building.eligible) && !zoomTarget) {
-      const finish=()=>{dispatch({type:'sanctuary/visit-building',payload:building.id});setZoomTarget(null);setSelectedBuilding(building);setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':tutorialActive&&building.id==='forge'?'Crafting':tutorialActive&&building.id==='hero-hall'?(step==='team'?'Teams':'Roster'):initialTab)}
+      const finish=()=>{dispatch({type:'sanctuary/visit-building',payload:building.id});setZoomTarget(null);setSelectedBuilding(building);setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':tutorialActive&&building.id==='forge'?'Crafting':tutorialActive&&building.id==='hero-hall'?(['team','team-intro'].includes(step)?'Teams':'Roster'):initialTab)}
       if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
       setZoomTarget(building)
       zoomTimer.current=window.setTimeout(finish,500)
