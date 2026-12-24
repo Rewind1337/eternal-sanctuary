@@ -5,9 +5,12 @@ import {parseGameSave,serializeGameSave} from '../src/game/state/saveService.js'
 import reduce from '../src/game/state/gameReducer.js'
 import {expeditionDefinition,expeditionPackage,normalizeExpeditionPackage,expeditionGearPreview,grantExpeditionGear} from '../src/game/data/expeditionRewards.js'
 import {demoHarbourActivities} from '../src/playground/data/demoHarbourActivities.js'
-test('all six durations have twelve selectable packages',()=>{
- assert.equal(demoHarbourActivities.expeditions.length,72)
- assert.deepEqual([...new Set(demoHarbourActivities.expeditions.map(d=>d.durationSeconds))],[900,1800,3600,7200,14400,28800])
+test('nine rank-duration combinations have twelve unique packages each',()=>{
+ const rows=demoHarbourActivities.expeditions
+ assert.equal(rows.length,108)
+ assert.equal(new Set(rows.map(d=>d.id)).size,108)
+ for(const [rank,minutes] of [['C',15],['C',30],['C',60],['B',60],['B',90],['B',120],['A',120],['A',240],['S',480]])assert.equal(rows.filter(d=>d.rank===rank&&d.durationSeconds===minutes*60).length,12)
+ assert.equal(expeditionDefinition('B-120-aether').rewards[0].quantity,2*expeditionDefinition('60-aether').rewards[0].quantity)
 })
 test('bonus packages are fixed and malformed bonuses are rejected',()=>{
  const s=createInitialGameState(),d=expeditionDefinition('480-aether')
