@@ -463,9 +463,8 @@ function reduceGameState(state, action, simulationPolicy) {
         },
       },stage,action.payload?.seed ?? stage+(state.equipment?.nextId??1)*31,'campaign',stage,chapter, {...(simulationPolicy?{chance:first?simulationPolicy.firstDropChance:simulationPolicy.repeatDropChance,namedChance:simulationPolicy.namedChance}:{})})
       if(!first||chapter!==1||stage!==3||state.playground.scenario!=='fresh')return result
-      const hero=demoHeroes.find(h=>h.id===state.teams.presets.Campaign?.[0])
       const balances={...result.resources}
-      for(const recipe of equipmentRoster.filter(d=>d.slot==='Weapon'&&d.primary===hero?.primary&&d.family==='starter')){
+      for(const recipe of equipmentRoster.filter(d=>d.slot==='Weapon'&&demoHeroes.some(h=>result.heroes.ownedHeroIds.includes(h.id)&&h.primary===d.primary)&&d.family==='starter')){
         for(const [key,amount] of Object.entries(craftingCost(recipe,craftingLevel(result),'exact')))balances[key]=Math.max(balances[key]??0,amount)
       }
       return {...result,resources:balances}
