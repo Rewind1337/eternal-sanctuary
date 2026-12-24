@@ -175,3 +175,22 @@ test('Forge material outputs cap at twelve hours and persist after collection',a
   assert.deepEqual(parseGameSave(serializeGameSave(next)).passiveProduction,next.passiveProduction)
  }
 })
+
+test('selector preview matches actual replacement and unequip without mutation',async()=>{
+ const {compatibleEquipment,previewEquipmentChange}=await import('../src/game/data/equipment.js')
+ let s=stock()
+ const d=equipmentById.ironwake,hero=demoHeroes.find(h=>h.primary===d.primary)
+ s=action(s,'playground/unlock-heroes',{heroIds:[hero.id]})
+ const choices=compatibleEquipment(s.equipment.instances,hero,d.slot)
+ const item=choices.find(i=>i.definitionId===d.id)
+ assert.ok(item)
+ assert.ok(choices.every(i=>equipmentById[i.definitionId].primary===hero.primary&&equipmentById[i.definitionId].slot===d.slot))
+ const before=JSON.stringify(s)
+ const preview=previewEquipmentChange(getLoadout(s,hero.id),hero,d.slot,item)
+ assert.equal(JSON.stringify(s),before)
+ s=action(s,'equipment/equip',{id:item.id,heroId:hero.id})
+ assert.deepEqual(applyEquipment(hero,preview.loadout),applyEquipment(hero,getLoadout(s,hero.id)))
+ const empty=previewEquipmentChange(getLoadout(s,hero.id),hero,d.slot,null)
+ s=action(s,'equipment/unequip',{id:item.id})
+ assert.deepEqual(empty.loadout,getLoadout(s,hero.id))
+})

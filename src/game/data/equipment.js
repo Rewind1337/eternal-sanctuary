@@ -213,3 +213,15 @@ export function grantEquipmentRewards(state,level,seed,mode='campaign',difficult
   }
   return next
 }
+
+export function compatibleEquipment(items,hero,slot){
+ return items.filter(item=>equipmentById[item.definitionId]?.slot===slot&&equipmentById[item.definitionId]?.primary===hero.primary)
+}
+export function previewEquipmentChange(items,hero,slot,candidate){
+ if(candidate&&!compatibleEquipment([candidate],hero,slot).length)return null
+ const before=applyEquipment(hero,items)
+ const loadout=[...items.filter(item=>equipmentById[item.definitionId].slot!==slot),...(candidate?[candidate]:[])]
+ const after=applyEquipment(hero,loadout)
+ const changes=Object.keys(after).filter(key=>typeof after[key]==='number'&&typeof before[key]==='number'&&Math.abs(after[key]-before[key])>1e-8).map(key=>({key,before:before[key],after:after[key],delta:after[key]-before[key]}))
+ return {loadout,changes,sets:getSetCounts(loadout)}
+}

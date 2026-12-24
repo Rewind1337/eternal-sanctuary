@@ -36,3 +36,15 @@
 
 @media(min-width:701px) and (max-width:1100px){.gear-loadout{grid-template-columns:repeat(2,minmax(0,1fr));}}
 .gear-loadout select{max-width:100%;min-width:0;}
+
+.gear-selector {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:start}
+.gear-selector .gear-roster {max-height:55vh;overflow:auto;display:grid;gap:8px}
+.gear-comparison {display:grid;gap:6px}
+.gear-comparison > div {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:12px}
+.gear-comparison > div > span:first-child {display:flex;align-items:center;gap:5px}
+.gear-comparison strong[data-positive="true"] {color:#9ed5a4}
+.gear-comparison strong[data-positive="false"] {color:#efa0a0}
+.gear-slot {display:flex;flex-direction:column;gap:10px}
+.gear-slot > button {margin-top:auto}
+.gear-bonus-summary .gear-stat-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+@media(max-width:680px){.gear-selector{grid-template-columns:1fr}.gear-selector .gear-roster{max-height:32vh}}
