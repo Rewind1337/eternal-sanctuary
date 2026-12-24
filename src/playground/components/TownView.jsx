@@ -17,9 +17,10 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   const clears=state.campaign.clearedStages
   const team=state.teams.presets.Campaign
   const equipped=state.equipment.instances.some(item=>item.equippedHeroId===team[0])
+  const hasUnequipped=state.equipment.instances.some(item=>!item.equippedHeroId)
   const tutorialActive = state.playground.scenario === 'fresh' && !(clears.includes(5)&&team[1])
-  const tutorialBuilding = state.gacha.totalSummons===0?'summoning-hall':!clears.includes(1)?'harbour':state.gacha.totalSummons<2?'summoning-hall':!clears.includes(2)?'harbour':!state.mailbox.claimedMessageIds.includes('keepers-gift')?'mailbox':!clears.includes(3)?'harbour':!clears.includes(4)&&!equipped?'forge':clears.includes(5)?'hero-hall':'harbour'
-  const tutorialText = tutorialBuilding==='mailbox'?'The Sanctuary Keepers have sent a gift. Open your mailbox and claim it.':tutorialBuilding==='summoning-hall'?'Call a hero at the Summoning Hall.':tutorialBuilding==='forge'?'Craft a compatible weapon, then equip it in the Hero Hall.':tutorialBuilding==='hero-hall'?'Open Teams and assign a second hero to your Campaign formation.':'Enter the next campaign stage at the Harbour.'
+  const tutorialBuilding = state.gacha.totalSummons===0?'summoning-hall':!clears.includes(1)?'harbour':state.gacha.totalSummons<2?'summoning-hall':!clears.includes(2)?'harbour':!state.mailbox.claimedMessageIds.includes('keepers-gift')?'mailbox':!clears.includes(3)?'harbour':!clears.includes(4)&&!equipped?(hasUnequipped?'hero-hall':'forge'):clears.includes(5)?'hero-hall':'harbour'
+  const tutorialText = tutorialBuilding==='mailbox'?'The Sanctuary Keepers have sent a gift. Open your mailbox and claim it.':tutorialBuilding==='summoning-hall'?'Call a hero at the Summoning Hall.':tutorialBuilding==='forge'?'Craft a compatible weapon, then equip it in the Hero Hall.':tutorialBuilding==='hero-hall'?(clears.includes(5)?'Open Teams and assign a second hero to your Campaign formation.':'Equip your weapon before continuing.'):'Enter the next campaign stage at the Harbour.'
   const [summonRevealPending, setSummonRevealPending] = useState(false)
   const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth)
   const [zoomTarget,setZoomTarget]=useState(null)
@@ -90,7 +91,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
     if(tutorialActive && building.id!==tutorialBuilding && !(tutorialBuilding==='forge'&&building.id==='hero-hall') && !(clears.includes(4)&&building.id==='hero-hall'))return
     if (building.eligible) dispatch({type:'sanctuary/unlock-building',payload:building.id})
     if ((building.unlocked || building.eligible) && !zoomTarget) {
-      const finish=()=>{dispatch({type:'sanctuary/visit-building',payload:building.id});setZoomTarget(null);setSelectedBuilding(building);setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':tutorialActive&&building.id==='forge'?'Crafting':tutorialActive&&building.id==='hero-hall'&&clears.includes(5)?'Teams':initialTab)}
+      const finish=()=>{dispatch({type:'sanctuary/visit-building',payload:building.id});setZoomTarget(null);setSelectedBuilding(building);setSelectedBuildingTab(tutorialActive&&building.id==='harbour'?'Campaign':tutorialActive&&building.id==='forge'?'Crafting':tutorialActive&&building.id==='hero-hall'?(clears.includes(5)?'Teams':'Equipment'):initialTab)}
       if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){finish();return}
       setZoomTarget(building)
       zoomTimer.current=window.setTimeout(finish,500)
