@@ -224,3 +224,7 @@
 }
 .battle-preview[data-reduced-motion="true"] .battle-unit__art {filter:drop-shadow(0 5px 5px #0008);transition:none;}
 @media(prefers-reduced-motion:reduce){.battle-unit__art{filter:drop-shadow(0 5px 5px #0008);transition:none;}}
+
+/* Full-width combat composition; visual verification required. */
+.battle-screen .battle-preview {width:100%;max-width:none;}
+.battle-screen .battlefield {width:100%;max-width:none;}
