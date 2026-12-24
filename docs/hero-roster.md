@@ -207,10 +207,10 @@ Individual heroes vary slightly around these rank baselines to support different
 - **Combat identity:** A simple early-game area-damage option with a chance to apply Soaked.
 - **Primary Attribute:** Magic
 - **Ideal workplace:** Harbour — Tidepool Gatherer.
-- **Base attributes:** Power 28 · Magic 40 · Focus 22 (**Total: 90**)
-- **Base combat stats:** Health 880 · Defence 42 · Speed 104
-- **Basic Attack — Shell Flick [Targeting: single] [Scaling: Magic]:** Deals **110% Magic** damage to one enemy. Has a **40% chance** to apply Soaked for 1 Turn.
-- **Ultimate — Pocket Tide [Targeting: all-enemies] [Scaling: Magic]:** Sends a sudden surge through the enemy line, dealing **85% Magic** damage to all enemies.
+- **Base attributes:** Power 24 · Magic 46 · Focus 20 (**Total: 90**)
+- **Base combat stats:** Health 920 · Defence 44 · Speed 104
+- **Basic Attack — Shell Flick [Targeting: single] [Scaling: Magic]:** Deals **125% Magic** damage to one enemy. Has a **50% chance** to apply Soaked for 1 Turn.
+- **Ultimate — Pocket Tide [Targeting: all-enemies] [Scaling: Magic]:** Sends a sudden surge through the enemy line, dealing **110% Magic** damage to all enemies. Soaked enemies take 25% additional damage from this attack.
 - **Noteworthy:** A simple, lightly supportive area-damage option at the lowest rank.
 
 ### Corin — Harbour Breaker
