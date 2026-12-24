@@ -29,7 +29,7 @@ import './BattlePreview.scss'
 function readBattlePreferences() {
   try {
     const settings = JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings') ?? '{}')
-    return { speed: settings.battleSpeed === '2×' ? '2×' : '1×', reducedMotion: Boolean(settings.reducedMotion) || window.matchMedia('(prefers-reduced-motion: reduce)').matches }
+    return { speed: ['1×','2×','3×'].includes(settings.battleSpeed) ? settings.battleSpeed : '1×', reducedMotion: Boolean(settings.reducedMotion) || window.matchMedia('(prefers-reduced-motion: reduce)').matches }
   } catch {
     return { speed: '1×', reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches }
   }
@@ -215,7 +215,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
     let handle
     function animate(timestamp) {
       if (previous !== null) {
-        const elapsed = Math.min(100, Math.max(0, timestamp - previous)) * (speed === '2×' ? 2 : 1)
+        const elapsed = Math.min(100, Math.max(0, timestamp - previous)) * (speed === '3×' ? 1.5 : speed === '2×' ? 1 : 0.5)
         setPlayback(current => tickPlayback(current, elapsed, { reducedMotion }))
       }
       previous = timestamp
@@ -245,7 +245,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
     <Paper as="header" tone="ornate" className="battle-preview__header">
       <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button><div><Badge>{lab ? 'Combat Lab · seed '+session.seed : sandbox ? '5-enemy sandbox' : stage.bossChallenge?'Boss challenge':'Prototype campaign'}</Badge><Badge>{finished ? status : paused ? 'Paused' : 'Auto battle'}</Badge></div></div>
       <div className="battle-preview__heading"><div><span className="building-eyebrow">{lab?'COMBAT LAB · SEED '+session.seed:stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
-        <div className="battle-preview__controls"><Badge>Wave {waveIndex+1} / {session.waves.length}</Badge><SegmentedControl value={speed} onChange={setSpeed} options={['1×','2×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion}))}>Step phase</Button></div>
+        <div className="battle-preview__controls"><Badge>Wave {waveIndex+1} / {session.waves.length}</Badge><SegmentedControl value={speed} onChange={value=>{setSpeed(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleSpeed:value}))}catch{/* storage unavailable */}}} options={['1×','2×','3×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion}))}>Step phase</Button></div>
       </div>
     </Paper>
     <div className="battle-preview__arena">
