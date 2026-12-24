@@ -232,7 +232,7 @@ export function resolveEnemyTargets(actor, state, pattern, options = {}) {
   if (pattern === 'random-three') return randomSelection(eligible, 3, rng)
   if (pattern === 'random-four') return randomSelection(eligible, 4, rng)
 
-  const primary = eligible[0]
+  const primary = eligible.find(unit => unit.id === options.targetId) ?? eligible[0]
   if (pattern === 'adjacent') {
     const adjacentPositions = FORMATION_ADJACENCY[primary.position] ?? []
     const adjacent = sortByFormation(getLivingTeam(state, getOpposingSide(actor.side))
@@ -286,6 +286,7 @@ function applyDamage(state, source, target, amount, options = {}) {
   if (!bypassShield) consumeShield(target,shieldDamage)
   const healthDamage = Math.min(target.health, bypassShield ? actual : actual - shieldDamage)
   target.health = Math.max(0, target.health - healthDamage)
+  if (!isAlive(target)) target.statuses = []
   const totalDamage = shieldDamage + healthDamage
   appendEvent(state, {
     type: 'damage',
@@ -697,12 +698,12 @@ function resolveWeaponProc(state,actor,targets,damageByTarget,healthDamageTotal,
   }
 }
 
-function resolveSkill(state, actor, skill, slot, rng) {
+function resolveSkill(state, actor, skill, slot, rng, targetId) {
   const pattern = skill.targetPattern
   const isBounce = pattern === 'bounce-two' || pattern === 'bounce-three'
   const supportsOnly = ALLY_PATTERNS.has(pattern) && !skill.damageCoefficients?.length
   const initialTargets = skill.damageCoefficients?.length && !supportsOnly
-    ? resolveEnemyTargets(actor, state, isBounce ? 'single' : pattern, { rng, bypassFrontline: skill.bypassFrontline })
+    ? resolveEnemyTargets(actor, state, isBounce ? 'single' : pattern, { rng, bypassFrontline: skill.bypassFrontline, targetId })
     : []
   const targets = isBounce ? [] : [...initialTargets]
   const snapshots = {}
@@ -875,8 +876,27 @@ export function createBattleState({ allies, enemies, baseActionInterval = DEFAUL
   }
 }
 
+export function nextBattleActor(state) {
+  return state.status === 'ongoing' ? state.units.filter(isAlive).sort((a,b)=>a.nextActionAt-b.nextActionAt||a.order-b.order)[0] : undefined
+}
+
+export function manualEnemyTargets(state, actor, skill) {
+  return skill?.damageCoefficients?.length && ['single','adjacent','bounce-one','bounce-two','bounce-three','two-hit-single','three-hit-single'].includes(skill.targetPattern)
+    ? getEligibleEnemyTargets(actor,state,Boolean(skill.bypassFrontline)) : []
+}
+
 export function advanceBattle(previousState, options = {}) {
   if (previousState.status !== 'ongoing') return previousState
+  const next = nextBattleActor(previousState)
+  const manual = options.manual && next?.side === 'ally'
+  if (manual) {
+    const slot = options.decision?.slot
+    if (!['basic','ultimate'].includes(slot)) return previousState
+    const skill = slot === 'ultimate' ? next.ultimateSkill : next.basicSkill
+    if (!skill || (slot === 'ultimate' && next.gauge < next.ultimateThreshold)) return previousState
+    const targets = manualEnemyTargets(previousState,next,skill)
+    if (targets.length && !targets.some(unit=>unit.id===options.decision.targetId)) return previousState
+  }
   const rng = options.rng ?? Math.random
   const state = {
     ...previousState,
@@ -905,7 +925,7 @@ export function advanceBattle(previousState, options = {}) {
     return state
   }
 
-  const isUltimate = actor.gauge >= actor.ultimateThreshold && actor.ultimateSkill
+  const isUltimate = manual ? options.decision.slot === 'ultimate' : actor.gauge >= actor.ultimateThreshold && actor.ultimateSkill
   const skill = isUltimate ? actor.ultimateSkill : actor.basicSkill
   if (!skill) {
     actor.nextActionAt = state.currentTime + state.config.baseActionInterval / getEffectiveStats(actor).speed
@@ -915,7 +935,7 @@ export function advanceBattle(previousState, options = {}) {
   }
 
   if (isUltimate) actor.gauge = 0
-  resolveSkill(state, actor, skill, isUltimate ? 'ultimate' : 'basic', rng)
+  resolveSkill(state, actor, skill, isUltimate ? 'ultimate' : 'basic', rng, manual ? options.decision.targetId : undefined)
   if (!isUltimate) grantGauge(state, actor, 25, 'Basic Attack')
   if (isUltimate && actor.passive?.type === 'heal-after-ultimate' && isAlive(actor)) {
     const passive = actor.passive
