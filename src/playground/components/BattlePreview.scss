@@ -272,3 +272,17 @@
  .battle-manual-skills {bottom:90px;width:min(350px,30%);max-height:45dvh;}
  .battle-manual-skills__cards {grid-template-columns:1fr;}
 }
+
+/* First combat guide and compact cast banner. */
+.ui-modal-layer.battle-intro-layer {z-index:10002;}
+.battle-intro-layer .ui-modal__close {display:none;}
+.battle-intro {display:grid;gap:14px;}
+.battle-intro__grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.battle-intro__grid section {padding:12px;border:1px solid #ffffff20;border-radius:8px;background:#101b2955;}
+.battle-intro__grid h3 {margin:0 0 6px;color:#e8c77d;}
+.battle-intro__grid p {margin:0;line-height:1.55;}
+.battle-intro__grid img {display:block;width:180px;max-width:100%;margin:0 auto 8px;}
+.battle-preview__header button {background-color:#14232cdd;color:#fff4db;}
+.battle-preview__arena .battle-ultimate-cutin {top:7%;height:18%;}
+.battle-ultimate-cutin__pose {height:100%!important;bottom:0;}
+@media(max-width:650px){.battle-intro__grid {grid-template-columns:1fr;}.battle-preview__arena .battle-ultimate-cutin {top:12%;height:20%;}}

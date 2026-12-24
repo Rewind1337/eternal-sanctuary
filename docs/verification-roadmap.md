@@ -98,3 +98,5 @@ Neri configuration B approved and adopted after 100/100 experimental victories; 
 Live Neri #419: 20/20 retained starter victories at 1-5. #424 and #428 fail only stale AoE fixture expectations: 110 × 100/150 rounds to 73 per target, 365 per five-target action. Historical Neri test inputs pinned; browser QA pending. Required artwork: src/assets/buildings/trading-post.webp.
 
 Combat screenshot follow-up: forecast uses resolved pending action state; floating header, centered roster rails, wave/turn counter, SVG target marker, vertical manual skills and neutral queue panel. Footer removed; results remain reopenable. Browser recheck pending.
+
+First combat guide: fresh stage 1-1 pauses before playback until the player acknowledges formation, targeting, Aspect chart, Speed, action forecast, Ultimate gauge, shields, statuses and controls. Acknowledgement persists in tutorial state; previously cleared accounts skip it. Compact Ultimate banner and stronger control contrast; regression and browser verification tracked separately.

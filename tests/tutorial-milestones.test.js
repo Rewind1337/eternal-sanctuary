@@ -116,3 +116,14 @@ test('level objective cannot trap a breakthrough-capped hero',()=>{
  s.heroes.levels[id]=10
  assert.equal(tutorialStep(ensureTutorialExperience(s)),'stage5')
 })
+
+test('first combat introduction persists and does not repeat',async()=>{
+ const {needsCombatIntroduction}=await import('../src/game/data/tutorial.js')
+ const s=fixture('Power');s.campaign={...s.campaign,clearedStages:[]};s.gacha={...s.gacha,totalSummons:1}
+ assert.equal(needsCombatIntroduction(s,1,1),true)
+ assert.equal(needsCombatIntroduction(s,1,2),false)
+ const next=reducer(s,{type:'tutorial/combat-intro'})
+ assert.equal(normalizeTutorial(next).combatIntroduced,true)
+ assert.equal(needsCombatIntroduction(next,1,1),false)
+ assert.equal(needsCombatIntroduction({...s,campaign:{...s.campaign,clearedStages:[1]}},1,1),false)
+})

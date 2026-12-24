@@ -5,7 +5,7 @@ import { demoHeroes } from '../../playground/data/demoHeroes.js'
 
 export function normalizeTutorial(state) {
   const saved=state.tutorial
-  if(saved?.version===1)return {version:1,weaponId:typeof saved.weaponId==='string'?saved.weaponId:null,equipped:saved.equipped===true,leveled:saved.leveled===true,completed:saved.completed===true,...(saved.teamIntroduced===true?{teamIntroduced:true}:{}),...(saved.levelRecovery===true?{levelRecovery:true}:{}),...(saved.craftingRecovery===true?{craftingRecovery:true}:{})}
+  if(saved?.version===1)return {version:1,weaponId:typeof saved.weaponId==='string'?saved.weaponId:null,equipped:saved.equipped===true,leveled:saved.leveled===true,completed:saved.completed===true,...(saved.combatIntroduced===true?{combatIntroduced:true}:{}),...(saved.teamIntroduced===true?{teamIntroduced:true}:{}),...(saved.levelRecovery===true?{levelRecovery:true}:{}),...(saved.craftingRecovery===true?{craftingRecovery:true}:{})}
   const clears=state.campaign?.clearedStages??[]
   const legacy=clears.includes(5)&&!!state.teams?.presets?.Campaign?.[1]
   return {version:1,weaponId:null,equipped:clears.includes(4),leveled:clears.includes(5),completed:legacy}
@@ -27,10 +27,12 @@ export function tutorialStep(state){
   if(!c.includes(5))return 'stage5'
   return 'team'
 }
+export const needsCombatIntroduction=(state,chapter,stage)=>chapter===1&&stage===1&&!tutorialComplete(state)&&!state.campaign.clearedStages.includes(1)&&!normalizeTutorial(state).combatIntroduced
 export function advanceTutorial(previous,next,action){
   const t=normalizeTutorial(previous)
   if(tutorialComplete(previous))return next
   if(action.type==='tutorial/team-intro'&&tutorialStep(previous)==='team-intro')return {...next,tutorial:{...t,teamIntroduced:true}}
+  if(action.type==='tutorial/combat-intro'&&needsCombatIntroduction(previous,1,1)&&tutorialStep(previous)==='stage1')return {...next,tutorial:{...t,combatIntroduced:true}}
   if(previous===next)return next
   const step=tutorialStep(previous), heroId=next.teams.presets.Campaign[0]
   if(step==='craft'&&action.type==='equipment/craft'){

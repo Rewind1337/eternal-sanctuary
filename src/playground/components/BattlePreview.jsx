@@ -1,6 +1,6 @@
 import { assetCatalogue } from '../../data/assetIndex.js'
 import { impactPresentation, cutInPresentation } from '../combat/feedbackPresentation.js'
-import { tutorialComplete } from '../../game/data/tutorial.js'
+import { tutorialComplete, needsCombatIntroduction } from '../../game/data/tutorial.js'
 import { restrictFormation } from '../../game/data/formationUnlocks.js'
 import gameReducer from '../../game/state/gameReducer.js'
 import Modal from '../../components/Modal.jsx'
@@ -189,6 +189,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   const [speed, setSpeed] = useState(preferences.speed)
   const [manual,setManual]=useState(()=>preferences.manual ?? (!lab&&!sandbox&&!tutorialComplete(gameState)))
   const [targetId,setTargetId]=useState(null)
+  const introOpen=!lab&&!sandbox&&!stage.bossChallenge&&needsCombatIntroduction(gameState,chapter.number,stage.stage)
   const [paused, setPaused] = useState(false)
   const [playback,setPlayback] = useState(() => createPlaybackState(initialSession ?? createRosterEncounter({ roster: sandbox ? demoHeroes : roster, teamIds: sandbox ? teamIds : restrictFormation(gameState, teamIds).map(id => gameState.heroes.ownedHeroIds.includes(id) ? id : null), stage, sandbox })))
   const [rewardSeed]=useState(()=>Math.floor(Math.random()*4294967296))
@@ -215,13 +216,14 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   const displayHero = actor && roster.find(hero=>hero.id===rosterSpriteId(actor))
   const reducedMotion = preferences.reducedMotion
   const chooseSkill = slot => {
+    if(introOpen)return
     const targets=targetsFor(slot==='basic'?actor.basicSkill:actor.ultimateSkill)
     const target=targets.find(unit=>unit.id===selectedTarget)?.id
     if(targets.length&&!target)return
     setPlayback(current=>current===playback ? advancePlaybackPhase(current,{reducedMotion,manual:true,decision:{slot,targetId:target}}) : current)
   }
   useEffect(() => {
-    if (paused || finished || waiting) return
+    if (introOpen || paused || finished || waiting) return
     let previous = null
     let handle
     function animate(timestamp) {
@@ -234,7 +236,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
     }
     handle = window.requestAnimationFrame(animate)
     return () => window.cancelAnimationFrame(handle)
-  }, [paused, finished, speed, reducedMotion, manual, waiting])
+  }, [introOpen, paused, finished, speed, reducedMotion, manual, waiting])
 
   useEffect(() => {
     if (!finished) return
@@ -252,7 +254,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
     <header className="battle-preview__header">
       <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button></div>
       <div className="battle-preview__heading"><div><span className="building-eyebrow">{lab?'COMBAT LAB · SEED '+session.seed:stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
-        <div className="battle-preview__controls"><Button size="small" disabled={finished} onClick={()=>{const value=!manual;setManual(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleManual:value}))}catch{/* storage unavailable */}}}>{manual?"Manual":"Auto"}</Button><SegmentedControl value={speed} onChange={value=>{setSpeed(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleSpeed:value}))}catch{/* storage unavailable */}}} options={['1×','2×','3×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={!paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion,manual}))}>Step phase</Button></div>
+        <div className="battle-preview__controls"><Button size="small" disabled={finished} onClick={()=>{const value=!manual;setManual(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleManual:value}))}catch{/* storage unavailable */}}}>{manual?"Manual":"Auto"}</Button><SegmentedControl value={speed} onChange={value=>{setSpeed(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleSpeed:value}))}catch{/* storage unavailable */}}} options={['1×','2×','3×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={introOpen || !paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion,manual}))}>Step phase</Button></div>
       </div>
     </header>
     <div className="battle-preview__arena">
@@ -261,6 +263,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
       <BattleRosterRail units={units} side="enemy" actorId={frame?.skill?.sourceId}/>
     </div>
     {manual&&!finished&&<section className="battle-manual-skills" data-waiting={waiting}><h3>{waiting?actor.name+' · Your turn':'Waiting for next friendly turn'}</h3><div className="battle-manual-skills__cards">{waiting&&['basic','ultimate'].map(slot=>{const skill=slot==='basic'?actor.basicSkill:actor.ultimateSkill;const targets=targetsFor(skill);return skill&&<button key={slot} disabled={(slot==='ultimate'&&actor.gauge<actor.ultimateThreshold)||(targets.length>0&&!targets.some(unit=>unit.id===selectedTarget))} onClick={()=>chooseSkill(slot)}><HeroSkillCard hero={displayHero??actor} skill={{...skill,description:(slot==='basic'?displayHero?.basicSkill:displayHero?.ultimateSkill)?.description??skill.description}} label={slot==='basic'?'Basic Attack':'Ultimate'} detail={slot==='ultimate'?actor.gauge+' / '+actor.ultimateThreshold:undefined}/></button>})}</div></section>}
+    {introOpen&&<Modal isOpen={true} onClose={()=>{}} title="Your first battle" eyebrow="Combat guide" size="wide" layerClassName="battle-intro-layer"><div className="battle-intro"><p>Protect your team, exploit enemy weaknesses and defeat every enemy to clear the stage.</p><div className="battle-intro__grid"><section><h3>Formation and targeting</h3><p>Deploy up to two heroes in front and three behind. Living front heroes protect the back row from ordinary front-priority attacks. Area attacks and special targeting patterns can reach other targets. In Manual mode, select an eligible enemy on the battlefield, then choose a skill.</p></section><section><h3>Aspect advantages</h3><img src={assetCatalogue.find(asset=>asset.name==='aspect-advantages-256x171.webp')?.url} alt="Verdant beats Tidal, Tidal beats Machine, Machine beats Verdant; Hollow and Radiant oppose each other"/><p>Use favourable Aspect matchups to deal more damage. Hollow and Radiant are opposed.</p></section><section><h3>Speed and turn order</h3><p>Speed determines how frequently a unit acts. The five portraits at the bottom show the current or next action followed by upcoming actions. Faster units can appear more than once. Status effects and defeated units can change the forecast.</p></section><section><h3>Basic attacks and Ultimates</h3><p>Basic attacks normally grant 25 Ultimate gauge; receiving hits normally grants 10. At 100 gauge, an available Ultimate can be used, consuming the gauge. Some skills and statuses modify gauge gain.</p></section><section><h3>Health, shields and statuses</h3><p>Health reaching zero defeats a unit. Shields absorb ordinary damage before Health, but some effects bypass shields. Buffs and debuffs can change stats, damage or actions; combining compatible statuses can trigger reactions.</p></section><section><h3>Battle controls</h3><p>Auto selects skills and targets for you. Manual lets you choose on friendly turns. Change playback speed or pause using the top controls. Clear every wave to win.</p></section></div><Button onClick={()=>dispatch({type:'tutorial/combat-intro'})}>Begin battle</Button></div></Modal>}
     {showResults&&finished&&<Modal isOpen={true} onClose={()=>setShowResults(false)} title="Battle results" size="wide" layerClassName="battle-results-layer"><Paper tone="raised" className="battle-result">
         <span className="battle-result__crest">{status==="victory"? <Sprite name="interface_rewards:chest_ornate" size={90}/>:<Shield size={30}/>}</span>
         <span className="building-eyebrow">{lab?'COMBAT LAB · SEED '+session.seed:stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}</span>
@@ -285,7 +288,7 @@ export default function BattlePreview(props) {
   }, [])
   useEffect(() => {
     const close = event => {
-      if (event.key === 'Escape' && !document.querySelector('.battle-results-layer')) { event.stopImmediatePropagation(); onExit() }
+      if (event.key === 'Escape' && !document.querySelector('.battle-results-layer,.battle-intro-layer')) { event.stopImmediatePropagation(); onExit() }
     }
     window.addEventListener('keydown', close, true)
     return () => window.removeEventListener('keydown', close, true)
