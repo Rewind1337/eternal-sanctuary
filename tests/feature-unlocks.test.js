@@ -19,10 +19,11 @@ test('campaign gates require exact chapter and stage',()=>{
  assert.equal(actionFeatureAllowed(s,{type:'expedition/dispatch'}),true)
  assert.equal(featureAccess(s,'harbour','Events').unlocked,false)
 })
-test('tutorial gates require welcome gift claim',()=>{
+test('tutorial gates require onboarding completion',()=>{
  const s=fresh()
  assert.equal(featureAccess(s,'forge','Salvage').unlocked,false)
  s.mailbox.claimedMessageIds=['keepers-gift']
+ s.tutorial={version:1,completed:true}
  assert.equal(featureAccess(s,'forge','Salvage').unlocked,true)
  assert.equal(featureAccess(s,'forge','Forge Upgrade').unlocked,true)
 })
@@ -44,6 +45,7 @@ test('workspace assignments remain gated even when accessed outside the building
    assert.equal(actionFeatureAllowed(s,{type:'sanctuary/assign-hero',payload:{buildingId}}),false)
  }
  s.mailbox.claimedMessageIds=['keepers-gift']
+ s.tutorial={version:1,completed:true}
  for(const buildingId of ['summoning-hall','harbour']){
    assert.equal(actionFeatureAllowed(s,{type:'sanctuary/assign-hero',payload:{buildingId}}),true)
  }
