@@ -34,7 +34,7 @@ export default function SummonReveal({ results, onClose }) {
   return <Modal isOpen size="screen" title={revealed ? 'Summon results' : 'Answering the call'} onClose={revealed ? onClose : () => setRevealed(true)}>
     <div className="summon-reveal" data-rank={highest}>
       {!revealed ? <><div className="summon-reveal__portal"><Sprite name="buildings:summoning-hall" size={180}/></div><h2 className="font-accent">The sanctuary calls…</h2><Button variant="secondary" onClick={() => setRevealed(true)}>Skip animation</Button></> : <>
-        <h2 className="font-accent">{results.filter(result => result.isNew).length} new heroes · {results.length} summons</h2>
+        <h2 className="font-accent">{results.filter(result => result.isNew).length} new {results.filter(result => result.isNew).length===1?'hero':'heroes'} · {results.length} {results.length===1?'summon':'summons'}</h2>
         <div className="summon-reveal__grid" data-multi={results.length>1}>{results.map(result=><SummonResultCard key={result.id} result={result}/>)}</div><Button onClick={onClose}>Continue</Button>
       </>}
     </div>
