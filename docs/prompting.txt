@@ -1759,21 +1759,54 @@ silhouette, clean edges, no ground, characters, text, interface frame or
 opaque backdrop. Keep outer margin clear; use CSS for rotation, pulse and
 rarity tint rather than baking multiple rarity variants.
 
-294. Boss Challenge entrance — background/environments/boss-challenge.webp
-One opaque 2:1 illustration, 1024x512 WebP. Apply environment master and
-Global Negative Prompt environment exception. A monumental ancient stone
-gateway overlooking a distant arena, with five restrained Aspect motifs
-(green leaf, aqua wave, copper-grey gear, violet hollow, gold sun) integrated
-into the architecture. Strong central entrance silhouette, broad simple
-stone shapes, atmospheric depth, quiet side areas for Harbour Boss tab UI.
-No specific boss, heroes, combat effects, lettering or baked controls.
+294–298. ASPECT BOSS BATTLE ROOMS — replaces generic Boss Challenge entrance
+BOSS BATTLE ROOM MASTER — apply to all five individual prompts.
+Use the actual existing combat battleground artwork as visual and layout
+reference, matching camera, perspective, ground plane, horizon, lighting,
+cel-shaded fantasy style and normal hero-side formation exactly. Generate
+one independent opaque 2:1 combat background per Aspect; export 1536x768
+WebP from a larger source where possible. Apply Global Negative Prompt
+with environment exception. These are actual combat arenas, not menu art.
+Enemy formation retains five slots: F1/F2 in front, B1/B2/B3 behind.
+B2 (central back slot on enemy side) is the oversized boss position.
+Reserve substantially more clear silhouette space above and around B2
+for the much larger boss sprite while retaining four usable normal-sized
+enemy positions (F1, F2, B1, B3). Preserve all five normal hero positions
+on the opposing side and the established combat camera. Keep the floor
+continuous and unobstructed; no raised platforms that change sprite
+grounding, baked slot markers, circles, labels, characters, boss sprites,
+UI, combat effects or foreground scenery obscuring units. Do not center
+the boss in the entire canvas: it belongs at enemy-side B2. Keep the
+same formation geometry across all five backgrounds. Runtime positioning,
+sprite scale and HUD clearance are implementation tasks, not baked art.
+
+294. Verdant boss room — background/environments/boss-verdant.webp
+Ancient woodland sanctuary arena, massive root-framed stone arch behind
+enemy B2, emerald canopy and mossy masonry at the perimeter, warm filtered
+daylight. Broad clear earthen stone battle floor.
+295. Tidal boss room — background/environments/boss-tidal.webp
+Submerged-temple-inspired coastal arena, turquoise channels and wave-carved
+stone at the edges, monumental sea arch behind B2, pale dry combat floor,
+restrained foam and aqua reflections outside the unit footprints.
+296. Machine boss room — background/environments/boss-machine.webp
+Ancient mechanical foundry arena, copper-grey gears, metal ribs and pipes
+around a monumental machinery recess behind B2. Broad unobstructed stone
+and metal floor, restrained amber accents, no fire-dominant palette.
+297. Hollow boss room — background/environments/boss-hollow.webp
+Violet ruin arena with fractured obsidian arches and distant mist-filled
+aperture behind B2. Quiet purple shadows, clear stone floor and strong
+silhouette contrast; no dense fog across combat positions.
+298. Radiant boss room — background/environments/boss-radiant.webp
+Ivory-and-gold celestial temple arena, monumental sun motif behind B2,
+pale pillars and warm daylight around the perimeter, broad clear stone
+floor, restrained gold accents without glare obscuring combat units.
 
 CURRENT OUTSTANDING CHECKLIST (supersedes older numerical summaries only)
-269 shared banner; 270 special banner (design approval still required);
-271–274 optional utility icons; 275 Account XP; 276 Trading Post exterior;
-277–294 approved additions above. Total 26 final assets, including four
-optional utility icons and one design-blocked special banner. Planned
-source images: five for 269–276, six for 277–294 (interior, expedition atlas,
-progression atlas, emblem atlas, portal, boss entrance), eleven total
-assuming successful atlas outputs. Historical completed entries remain
-unchanged. Do not generate any of these until explicitly requested.
+Generated and exported locally, integration pending: 276–292, including
+the Trading Post exterior, six environments and ten 256x256 RGBA icons.
+Remaining: 269 shared banner; 270 special banner (design approval required);
+271–274 optional utility icons; 275 Account XP; 293 summoning portal;
+294–298 five Aspect boss battle rooms. Total 13 final assets, including
+four optional and one design-blocked. Nine source generations if 271–275
+share one atlas and each boss room is generated independently. Historical
+completed entries remain unchanged. Do not generate until explicitly requested.
