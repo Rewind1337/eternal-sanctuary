@@ -17,7 +17,7 @@ export function SummonResultCard({result}) {
       <Sprite name={'ranks:'+result.rank} size={30} title={result.rank+' Rank'}/>
     </div>
     <strong>{result.name}</strong><small>{result.title}</small>
-    <div className="summon-reveal__outcome">{result.isNew ? <span>New hero</span> : <><HeroFragment hero={hero} amount={duplicateShardAmount(result.heroId) ?? 'TBD'} size={46}/><small>Duplicate</small></>}</div>
+    <div className="summon-reveal__outcome">{result.isNew ? <span>New hero</span> : <><HeroFragment hero={hero} amount={duplicateShardAmount(result.heroId) ?? undefined} size={46}/><small>Duplicate</small></>}</div>
   </article>
 }
 

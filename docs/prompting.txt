@@ -1647,8 +1647,166 @@ Do not regenerate. Shared banner 269, special banner 270 (design pending),
 and optional utility icons 271–274 remain outstanding. New Ultimate cut-ins
 reuse the existing dedicated poses; no additional art required.
 
-271 — ACCOUNT XP ICON (PENDING)
+275 — ACCOUNT XP ICON (PENDING)
 256x256 transparent WebP target. A small ornate golden sanctuary crest with a luminous rising star and subtle teal enamel, distinct from Aether coins, Starseals and hero experience wisps. Match existing cel-shaded fantasy resource icons, bold clean outline, centered silhouette, no text, no background. Apply global negative prompt.
 
 
-TRADING POST — pending building sprite prompt: a welcoming fantasy sanctuary merchant shop, ornate timber and stone storefront, fabric awning, displayed resource crates and subtle celestial seal motifs, matching existing sanctuary building perspective, lighting, scale and global negative prompt. No text or lettering. Generate only after placement and asset specifications are approved.
+276 — TRADING POST — pending building sprite prompt: a welcoming fantasy sanctuary merchant shop, ornate timber and stone storefront, fabric awning, displayed resource crates and subtle celestial seal motifs, matching existing sanctuary building perspective, lighting, scale and global negative prompt. No text or lettering. Generate only after placement and asset specifications are approved.
+
+
+===================================================================
+ADDITIONAL APPROVED ARTWORK — 2026-12-26 — PENDING GENERATION
+===================================================================
+All entries below are approved prompt specifications, not generated assets.
+Apply the existing Global Negative Prompt and canonical cel-shaded fantasy
+comic-book style throughout. Use actual existing artwork as references.
+Paths below are proposed exports relative to src/assets; register them only
+after successful generation, crop and visual QA. No gameplay changes implied.
+
+277. Trading Post interior
+Apply BUILDING INTERIOR MASTER STYLESHEET (09–18). One opaque 2:1 scene,
+1024x512 WebP, background/environments/buildings/trading-post.webp.
+A welcoming timber-and-warm-stone merchant hall with an open wooden counter,
+neatly stacked crates, folded cloth, barrels, scroll bundles and a small
+brass balance. Antique brass fittings, warm lanterns and a subtle golden
+coin/purple celestial seal motif echo the approved exterior. Place counter
+and shelving toward the sides; keep central space quiet for modal controls.
+No merchant figures, lettering, price tags or UI. Match the other interiors.
+
+EXPEDITION ILLUSTRATION MASTER — 278–282
+Generate one 3x2 atlas of six equal landscape 2:1 cells, row-major; final
+sixth cell empty. Each of the five scenes is opaque within its own cell.
+Target source 3072x1024 or proportional; export each at 512x256 WebP.
+No borders, labels, gutters or UI. Keep scene silhouettes within each cell,
+consistent elevated viewpoint, lighting and restrained detail. Apply Global
+Negative Prompt with environment exception. These are reusable Aspect
+activity illustrations, not specific encounter maps or reward promises.
+
+278. Verdant — expeditions/verdant.webp
+A winding woodland trail under broad emerald leaves, mossy ancient stone
+arch, exposed roots and a distant clearing. Warm daylight, readable path,
+green foliage and muted earth; no characters or monsters.
+279. Tidal — expeditions/tidal.webp
+A coastal exploration route along turquoise shallows, rounded reef rocks,
+weathered wooden jetty and distant sea caves. Aqua-blue waves, restrained
+white foam and pale stone; no ships with crews or characters.
+280. Machine — expeditions/machine.webp
+An abandoned mechanical research route through copper-grey machinery,
+large gears, pipes and a broken stone-and-metal passage. Muted brown-grey
+and brass, restrained amber indicator accents, no fire-dominant palette.
+281. Hollow — expeditions/hollow.webp
+A quiet violet ruin with fractured obsidian arches, a winding stone path
+and distant mist-filled aperture. Purple shadows and readable dark forms;
+no creatures, horror gore or dense particle effects.
+282. Radiant — expeditions/radiant.webp
+A sunlit highland pilgrimage path leading toward an ivory-and-gold shrine,
+broad steps, pale cliffs and simple golden celestial motifs. Warm luminous
+daylight, clean silhouettes, no figures or lettering.
+
+PROGRESSION ICON MASTER — 283–286
+One 2x2 transparent atlas, four equal square cells, row-major. Target
+1024x1024 source, export each 256x256 RGBA WebP. Apply existing status/
+utility icon style and Global Negative Prompt. Strong central silhouette,
+dark contours, flat fills, restrained hard-edged shadows, readable at 24px.
+No baked locked/available/completed states, numbers, rank letters or UI rings;
+React/CSS supplies state. Match existing breakthrough and skill icon artwork.
+
+283. Hero enhancement node — progression/hero-enhancement.webp
+Compact bronze-gold branching crest with three upward facets converging
+on a central teal jewel, suggesting permanent growth; distinct from rank stars.
+284. Basic skill upgrade node — progression/basic-skill-upgrade.webp
+A single silver diagonal strike motif over a small bronze upward chevron,
+compact and understated; reuse visual language of the Basic action icon.
+285. Ultimate skill upgrade node — progression/ultimate-skill-upgrade.webp
+A gold four-point burst around a violet central facet with a small upward
+chevron; stronger silhouette than Basic, not a rank or currency emblem.
+286. Hero promotion emblem — progression/hero-promotion.webp
+An ascending gold laurel-like pair of wings supporting a faceted central
+crest; no rank letters or stars, distinct from the existing rank badges.
+
+RESULT AND QUEST EMBLEM MASTER — 287–292
+One 3x2 transparent atlas, six equal square cells, row-major. Target
+1536x1024 source or proportional; export each 256x256 RGBA WebP.
+Use existing reward/resource icon style, bold clean contours, one or two
+cel shadows, compact silhouette, genuine alpha, no frames or text.
+All six are decorative identifiers, not new currencies or claimable items.
+
+287. Victory — emblems/victory.webp
+Upright golden sword framed by two compact green-gold laurel branches,
+bright central highlight; triumphant without a banner or lettering.
+288. Defeat — emblems/defeat.webp
+A lowered steel sword crossing a visibly cracked muted bronze shield,
+restrained crimson accent; solemn and readable, no blood or gore.
+289. Main story quest — emblems/main-story-quest.webp
+An open ivory parchment with a small gold compass-star and winding
+abstract route motif; no writing, distinct from ordinary daily quest icon.
+290. Tutorial quest — emblems/tutorial-quest.webp
+A small open guidebook with a teal guiding lantern above its spine,
+warm gold fittings, blank pages with simple non-letter geometric marks.
+291. Offline campaign reward — emblems/offline-campaign-reward.webp
+A compact bronze hourglass beside a folded travel map and small gold
+reward glint; distinguish from ordinary chest and expedition energy.
+292. Returning-player reward — emblems/returning-player-reward.webp
+A welcoming golden sanctuary doorway with a small teal inward-curving
+return motif and warm lantern, no arrow text or currency denomination.
+
+293. Summoning portal — effects/summoning-portal.webp
+One square transparent sprite, 512x512 RGBA WebP. Apply existing combat
+effect master and Global Negative Prompt. A front-facing circular celestial
+portal formed from broad antique-gold segmented arcs and restrained violet
+energy ribbons around an open transparent center. Balanced symmetrical
+silhouette, clean edges, no ground, characters, text, interface frame or
+opaque backdrop. Keep outer margin clear; use CSS for rotation, pulse and
+rarity tint rather than baking multiple rarity variants.
+
+294–298. ASPECT BOSS BATTLE ROOMS — replaces generic Boss Challenge entrance
+BOSS BATTLE ROOM MASTER — apply to all five individual prompts.
+Use the actual existing combat battleground artwork as visual and layout
+reference, matching camera, perspective, ground plane, horizon, lighting,
+cel-shaded fantasy style and normal hero-side formation exactly. Generate
+one independent opaque 2:1 combat background per Aspect; export 1536x768
+WebP from a larger source where possible. Apply Global Negative Prompt
+with environment exception. These are actual combat arenas, not menu art.
+Enemy formation retains five slots: F1/F2 in front, B1/B2/B3 behind.
+B2 (central back slot on enemy side) is the oversized boss position.
+Reserve substantially more clear silhouette space above and around B2
+for the much larger boss sprite while retaining four usable normal-sized
+enemy positions (F1, F2, B1, B3). Preserve all five normal hero positions
+on the opposing side and the established combat camera. Keep the floor
+continuous and unobstructed; no raised platforms that change sprite
+grounding, baked slot markers, circles, labels, characters, boss sprites,
+UI, combat effects or foreground scenery obscuring units. Do not center
+the boss in the entire canvas: it belongs at enemy-side B2. Keep the
+same formation geometry across all five backgrounds. Runtime positioning,
+sprite scale and HUD clearance are implementation tasks, not baked art.
+
+294. Verdant boss room — background/environments/boss-verdant.webp
+Ancient woodland sanctuary arena, massive root-framed stone arch behind
+enemy B2, emerald canopy and mossy masonry at the perimeter, warm filtered
+daylight. Broad clear earthen stone battle floor.
+295. Tidal boss room — background/environments/boss-tidal.webp
+Submerged-temple-inspired coastal arena, turquoise channels and wave-carved
+stone at the edges, monumental sea arch behind B2, pale dry combat floor,
+restrained foam and aqua reflections outside the unit footprints.
+296. Machine boss room — background/environments/boss-machine.webp
+Ancient mechanical foundry arena, copper-grey gears, metal ribs and pipes
+around a monumental machinery recess behind B2. Broad unobstructed stone
+and metal floor, restrained amber accents, no fire-dominant palette.
+297. Hollow boss room — background/environments/boss-hollow.webp
+Violet ruin arena with fractured obsidian arches and distant mist-filled
+aperture behind B2. Quiet purple shadows, clear stone floor and strong
+silhouette contrast; no dense fog across combat positions.
+298. Radiant boss room — background/environments/boss-radiant.webp
+Ivory-and-gold celestial temple arena, monumental sun motif behind B2,
+pale pillars and warm daylight around the perimeter, broad clear stone
+floor, restrained gold accents without glare obscuring combat units.
+
+CURRENT OUTSTANDING CHECKLIST (supersedes older numerical summaries only)
+Generated and exported locally, integration pending: 276–292, including
+the Trading Post exterior, six environments and ten 256x256 RGBA icons.
+Remaining: 269 shared banner; 270 special banner (design approval required);
+271–274 optional utility icons; 275 Account XP; 293 summoning portal;
+294–298 five Aspect boss battle rooms. Total 13 final assets, including
+four optional and one design-blocked. Nine source generations if 271–275
+share one atlas and each boss room is generated independently. Historical
+completed entries remain unchanged. Do not generate until explicitly requested.

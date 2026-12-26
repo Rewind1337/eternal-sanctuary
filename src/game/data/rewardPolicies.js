@@ -1,8 +1,8 @@
 import { demoHeroes } from '../../playground/data/demoHeroes.js'
 
-// Approved structure; numeric balance is intentionally unconfigured.
-// A missing rank entry or expedition bonus table is not a zero reward.
-export const duplicateShardAmountsByStartingRank = Object.freeze({ C: null, B: null, A: null, S: null })
+import { economy } from './prototypeEconomy.js'
+
+export const duplicateShardAmountsByStartingRank = economy.duplicateFragments
 
 export function duplicateShardAmount(heroId, amounts = duplicateShardAmountsByStartingRank) {
   const hero = demoHeroes.find(entry => entry.id === heroId)

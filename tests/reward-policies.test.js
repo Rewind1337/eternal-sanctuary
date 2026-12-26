@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import { demoHeroes } from '../src/playground/data/demoHeroes.js'
 import { duplicateShardAmount, resolveExpeditionRewardPreview } from '../src/game/data/rewardPolicies.js'
 
-test('original rank selects the duplicate payout without authoring final quantities',()=>{
+test('original rank selects the duplicate payout using approved quantities',()=>{
   const example={C:3,B:5,A:8,S:13}
   for(const hero of demoHeroes){
-    assert.equal(duplicateShardAmount(hero.id),null)
+    assert.equal(duplicateShardAmount(hero.id),{C:10,B:25,A:50,S:100}[hero.rank])
     assert.equal(duplicateShardAmount(hero.id,example),example[hero.rank])
   }
   assert.equal(duplicateShardAmount('unknown',example),null)
