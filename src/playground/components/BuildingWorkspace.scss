@@ -799,7 +799,7 @@
   }
 }
 
-.summon-banner { background: linear-gradient(90deg, #101b29ee 0%, #101b29b8 45%, #101b2933 100%), url('../../assets/banners/first-banner.webp') center / cover no-repeat; border-color: #b89a62; }
+.summon-banner { background: linear-gradient(90deg, #101b29ee 0%, #101b29b8 45%, #101b2933 100%), url('../../assets/banners/permanent_banner.png') center / cover no-repeat; border-color: #b89a62; }
 .hero-card__portrait img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
 .building-workspace {--facility-accent:var(--aspect-radiant);}
@@ -937,3 +937,6 @@
 .trading-post-offer .reward-items { justify-content: center; }
 .trading-post-offer .reward-items .item-slot { margin-inline: auto; }
 .trading-post-selector { max-height: 240px; overflow-y: auto; }
+
+.expedition-destination-art {width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:8px;display:block;margin-bottom:8px;}
+.hero-enhancement-node__number {display:flex;align-items:center;gap:4px;}

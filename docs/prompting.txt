@@ -1810,3 +1810,6 @@ Remaining: 269 shared banner; 270 special banner (design approval required);
 four optional and one design-blocked. Nine source generations if 271–275
 share one atlas and each boss room is generated independently. Historical
 completed entries remain unchanged. Do not generate until explicitly requested.
+
+REPOSITORY ARTWORK CHECKPOINT — 2026-12-26
+Uploaded: 269, 276–298 and summoning chamber. Actual paths: actions/ for 283–292 (promotion hero-promotion_version_2.webp), battlefields/boss-{aspect}.webp, banners/permanent_banner.png, background/environments/buildings/summoning_chamber.png and summoning_portal.png. Banner uses full canvas, no reserved UI area. Remaining generation: 270 (design pending), 271–274 optional, 275 Account XP. Returning-player emblem reserved for future actual returning-player reward flow.

@@ -16,7 +16,7 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
       <div className="skill-upgrade-track__header">
         <div>
           <span className="building-eyebrow">{isBasic ? 'BASIC ATTACK' : 'ULTIMATE'} · DEVELOPMENT TRACK</span>
-          <h4><Sprite name="actions:skill-upgrade" size={24}/> {skill.name}</h4>
+          <h4><Sprite name={isBasic ? "actions:basic-skill-upgrade" : "actions:ultimate-skill-upgrade"} size={24}/> {skill.name}</h4>
           <p>Eight sequential nodes · level gates at 40, 60, 80 and 100.</p>
         </div>
         <Badge>{unlockedNodes.length} / 8 previewed</Badge>
@@ -32,7 +32,7 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
               available && !unlocked ? 'is-available' : '',
             ].filter(Boolean).join(' ')} key={index}>
               <div className="skill-upgrade-node__top">
-                <span>{String(index + 1).padStart(2, '0')}</span>
+                <span><Sprite name={isBasic ? "actions:basic-skill-upgrade" : "actions:ultimate-skill-upgrade"} size={22}/> {String(index + 1).padStart(2, '0')}</span>
                 {unlocked ? <Check size={13} /> : available ? <ArrowUpRight size={13} /> : <Lock size={12} />}
               </div>
               <strong>{index % 2 === 0 ? 'Coefficient' : 'Skill effect'}</strong>

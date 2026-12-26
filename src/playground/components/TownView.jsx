@@ -1,3 +1,4 @@
+import { Sprite } from "../../data/spriteDatabase.jsx"
 import { tutorialStep } from '../../game/data/tutorial.js'
 import { buildingAccess } from '../../game/data/buildingWorkspaces.js'
 import { useGame } from '../../game/state/GameContext.js'
@@ -148,7 +149,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
         </div>
       </div>
 
-      {tutorialActive&&!selectedBuilding&&<><div className="tutorial-town-shade"/><aside className="tutorial-narration" role="status"><strong>Sanctuary Keepers</strong><p>{tutorialText}</p></aside></>}
+      {tutorialActive&&!selectedBuilding&&<><div className="tutorial-town-shade"/><aside className="tutorial-narration" role="status"><strong><Sprite name="actions:tutorial-quest" size={24}/> Sanctuary Keepers</strong><p>{tutorialText}</p></aside></>}
       <TownHud
         tutorialMailbox={tutorialActive&&tutorialBuilding==='mailbox'}
         tutorialActive={tutorialActive}

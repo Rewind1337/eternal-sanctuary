@@ -61,7 +61,7 @@ export function createEncounterWaves(stage, sandbox = false) {
   if(stage.bossChallenge){
     const hero=enemyRoster.find(enemy=>enemy.id===stage.bossId&&enemy.classification==='Boss')
     if(!hero)throw Error('Boss encounter unavailable.')
-    return [[{id:'enemy:boss:'+hero.id,hero,level:stage.encounterLevel,stats:scaleEnemyStats(hero,stage.encounterLevel),position:FORMATION_ORDER[0]}]]
+    return [[{id:'enemy:boss:'+hero.id,hero,level:stage.encounterLevel,stats:scaleEnemyStats(hero,stage.encounterLevel),position:FORMATION_ORDER[3]}]]
   }
   const aspect = stage.chapter?.aspect
   const regulars = enemyRoster.filter(enemy => enemy.classification === 'Regular' && !['Hollow','Radiant'].includes(enemy.aspect))

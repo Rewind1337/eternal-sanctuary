@@ -3,6 +3,7 @@ import { sprites } from './sprites.js'
 import { findAssetUrl } from './assetIndex.js'
 
 const aliases = {
+  'actions:hero-promotion': 'hero-promotion_version_2',
   'buildings:forge': 'forge-armory',
   'resources:tempering-dust': 'tempering-dust-1',
   'resources:summon-token': 'summoning-scroll',

@@ -104,3 +104,6 @@ First combat guide: fresh stage 1-1 pauses before playback until the player ackn
 UX05 batch 1: shared portal tooltips with viewport positioning; hero-specific inventory shards project heroes.fragments; duplicate display uses existing economy C/B/A/S 10/25/50/100. No balance or save schema changes. Browser verification pending.
 
 UX04 batch 2: visual compatible equipment selector reuses Forge item cards and equipment details, previews full loadout stats and set bonuses, confirms transfers and unequips through existing reducer. Batch 1 CI #432 passed; batch 2 browser verification pending.
+
+### Artwork integration checkpoint — 2026-12-26
+Uploaded Trading Post, expedition, progression, result, quest and summoning art connected to existing interfaces; dedicated boss challenge arenas use central rear B2. Generic expedition art assigned deterministically by primary resource for presentation only. Returning-player reward emblem reserved until that feature exists. No reward or stat changes. Visual alignment and ritual layering require browser QA.

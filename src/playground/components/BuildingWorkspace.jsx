@@ -291,14 +291,14 @@ function HeroHall({ tab: hallTab }) {
             <Button size="small" icon={<Sprite name="actions:hero-breakthrough" size={26}/>} disabled={!canBreakthrough} onClick={() => { dispatch({type:'hero/purchase-breakthrough',payload:selectedHero.id}) }}>Break through</Button><p className="building-note">{costText(breakthroughRequirements)}</p>
           </div>
           <div className="hero-enhancement-track">
-            <SectionHeading title="Hero enhancement" detail="Eight shared nodes in a fixed progression path. One node unlocks every 20 levels." />
+            <SectionHeading title={<><Sprite name="actions:hero-enhancement" size={28}/> Hero enhancement</>} detail="Eight shared nodes in a fixed progression path. One node unlocks every 20 levels." />
             <div className="hero-enhancement-list">
               {enhancementNodes.map((node, index) => {
                 const unlocked = selectedHero.enhancements.includes(index)
                 const requirements=heroUpgradeRequirements(selectedHero,'enhancements',index)
                 const available = affordable(requirements) && selectedHero.level >= node.level && (index === 0 || selectedHero.enhancements.includes(index - 1))
                 return <Paper tone="soft" className={'hero-enhancement-node hero-overview-skill'+(unlocked?' is-unlocked':available?' is-available':'')} key={node.name}>
-                  <span className="hero-enhancement-node__number">{index + 1}</span>
+                  <span className="hero-enhancement-node__number"><Sprite name="actions:hero-enhancement" size={24}/>{index + 1}</span>
                   <div><strong>{node.name}</strong><p>{node.effect}</p><small>Unlocks at Level {node.level} · {costText(requirements)}</small></div>
                   <Button size="small" variant={unlocked ? 'quiet' : 'secondary'} disabled={unlocked || !available}
                     onClick={() => { dispatch({type:'hero/purchase-upgrade',payload:{heroId:selectedHero.id,track:'enhancements',index}}) }}>
@@ -657,6 +657,12 @@ function Conservatory({ tab }) {
   )
 }
 
+function expeditionArtworkAspect(expedition) {
+  const resource = expedition?.rewards?.[0]?.id ?? ""
+  const aspects = ["verdant","tidal","machine","hollow","radiant"]
+  return aspects.find(aspect => resource === "faint-"+aspect+"-shard") ?? aspects[[...resource].reduce((sum,c)=>sum+c.charCodeAt(0),0)%aspects.length]
+}
+
 function Harbour({ tab, tutorialActive=false }) {
   const addToast = useToast()
   const { now, readNow } = usePlaygroundClock()
@@ -722,7 +728,7 @@ function Harbour({ tab, tutorialActive=false }) {
     const highest=gameState.bossChallenges?.highestCleared?.[aspect]??0,difficulty=Math.min(bossDifficulty,highest+1,bossDifficultyCap)
     const eligibility=bossChallengeStatus(gameState,aspect,difficulty,now),stage=makeBossStage(aspect,difficulty),boss=enemyRoster.find(enemy=>enemy.id===stage.bossId)
     return <div className="building-stack"><SectionHeading title="Rotating Aspect challenges" detail="First clears unlock the next difficulty and grant triple farming rewards. Attempts are unlimited."/>
-    <Paper tone="soft" className="tower-preview environment-scene" data-aspect={aspect.toLowerCase()} style={environmentStyle('towers/'+aspect.toLowerCase()+'-tower')}><Sprite name={'enemies:'+enemySpriteKey(boss,'side')} size={150}/><h3 className="font-accent">{boss.name}</h3><span>{aspect} · Difficulty {difficulty}</span><UnitAbilityIcons unit={boss} size={42}/><p>{eligibility.remaining} / {dailyBossFarmLimit} repeat reward claims left today (UTC). {eligibility.firstClear?'First-clear reward available.':eligibility.canClaim?'Farming reward available.':'Practice only — daily repeat rewards exhausted.'}</p></Paper>
+    <Paper tone="soft" className="tower-preview environment-scene" data-aspect={aspect.toLowerCase()} style={environmentStyle('boss-'+aspect.toLowerCase(),getSpriteUrl('battlefields','boss-'+aspect.toLowerCase()))}><Sprite name={'enemies:'+enemySpriteKey(boss,'side')} size={150}/><h3 className="font-accent">{boss.name}</h3><span>{aspect} · Difficulty {difficulty}</span><UnitAbilityIcons unit={boss} size={42}/><p>{eligibility.remaining} / {dailyBossFarmLimit} repeat reward claims left today (UTC). {eligibility.firstClear?'First-clear reward available.':eligibility.canClaim?'Farming reward available.':'Practice only — daily repeat rewards exhausted.'}</p></Paper>
     <div className="gear-filters"><label>Aspect <select value={aspect} onChange={e=>{setBossAspect(e.target.value);setBossDifficulty(1)}}>{available.map(a=><option key={a}>{a}</option>)}</select></label><label>Difficulty <select value={difficulty} onChange={e=>setBossDifficulty(Number(e.target.value))}>{Array.from({length:Math.min(bossDifficultyCap,highest+1)},(_,i)=><option key={i+1} value={i+1}>{i+1}{i+1<=highest?' · Cleared':''}</option>)}</select></label><Badge>{activeTeam.length}/5 selected heroes</Badge><Button disabled={!activeTeam.length} onClick={()=>setBossBattle(stage)}>Challenge Boss</Button></div></div>
   }
   if (tab === 'Expeditions') {
@@ -730,7 +736,7 @@ function Harbour({ tab, tutorialActive=false }) {
     return (
       <div className="building-stack expedition-board environment-scene" style={environmentStyle("activity/harbour-expedition-chart")}>
         <SectionHeading title="Expedition board" detail="Choose a reward package and duration. Every dispatch costs 1 Energy." />
-        <div className="expedition-board__layout"><div className="expedition-list">
+        <div className="expedition-board__layout"><div className="expedition-list"><img className="expedition-destination-art" src={getSpriteUrl("expeditions", expeditionArtworkAspect(expedition))} alt={expeditionArtworkAspect(expedition)+" expedition landscape"}/>
           <label>Duration<select value={expedition.durationSeconds} onChange={e=>setSelectedExpeditionId(e.target.value/60+'-'+expedition.rewards[0].id)}>{[15,30,60,120,240,480].map(minutes=><option key={minutes} value={minutes*60}>{minutes<60?minutes+' min':minutes/60+' h'}</option>)}</select></label>
           <label>Resource<select value={expedition.id} onChange={e=>setSelectedExpeditionId(e.target.value)}>{demoHarbourActivities.expeditions.filter(item=>item.durationSeconds===expedition.durationSeconds).map(item=><option key={item.id} value={item.id}>{item.rewardPreview}</option>)}</select></label>
           <p>Rank {expedition.rank} · Guaranteed {['A','S'].includes(expedition.rank)?'Uncommon':'Common'} equipment</p><SectionHeading title="Guaranteed resource"/><RewardItems rewards={expedition.rewards.slice(0,1)} compact/><SectionHeading title="Possible additional resources (35% each)"/><RewardItems rewards={expedition.rewards.slice(1)} compact/>
@@ -828,11 +834,11 @@ function Harbour({ tab, tutorialActive=false }) {
   }
   return (
     <div className="building-stack">
-      <SectionHeading title="Campaign" detail={`Chapter ${chapterNumber} · ${chapter.stages.length} stages · Three waves per stage.`} />
+      <SectionHeading title={<><Sprite name="actions:main-story-quest" size={28}/> Campaign</>} detail={`Chapter ${chapterNumber} · ${chapter.stages.length} stages · Three waves per stage.`} />
       <section className="campaign-idle-section">
         <SectionHeading title="Offline campaign rewards" detail="Your campaign continues to gather Aether while you are away." />
         <Paper tone="soft" className="campaign-idle-card">
-          <div className="campaign-idle-card__overview"><Sprite name="interface_rewards:chest_bronze" size={84} className="campaign-idle-card__chest"/>
+          <div className="campaign-idle-card__overview"><Sprite name="actions:offline-campaign-reward" size={84} className="campaign-idle-card__chest"/>
             <span className="building-eyebrow">ONGOING CAMPAIGN</span>
             <h3 className="font-accent">Chapter {idleCampaign.chapter}</h3>
             <p>Currently idling in Chapter {idleCampaign.chapter}, earning <strong>{idleCampaign.aetherPerMinute.toLocaleString()} Aether / minute</strong>.</p>
@@ -1144,7 +1150,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     }
   }
   return <div className="building-workspace" data-building={building.id} style={{'--facility-accent':building.color,...environmentStyle('buildings/'+(building.id==='forge'?'forge-armory':building.id))}}>
-    {building.id!=='trading-post'&&<><Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
+    {<><Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
     <hr className="ornate-separator" /></>}
     {introduction&&<Paper tone="soft" className="building-contextual-intro"><h3>Sanctuary Keepers · Getting started</h3><p>{building.id==='conservatory'?(introduction==='start'?'Choose an empty Garden plot and plant a seed.':'When your plant is ready, harvest it from the Garden.'):(introduction==='start'?'Open Workspaces and choose a passive production output.':'Return when production has accumulated and select Collect production.')}</p><Button size="small" onClick={()=>setActiveTab(building.id==='conservatory'?'Garden':'Workspaces')}>Show me</Button> <Button size="small" variant="quiet" onClick={()=>dispatch({type:'introduction/dismiss',payload:{id:building.id}})}>Dismiss</Button></Paper>}
     {building.id==='hero-hall'&&activeTab==='Teams'&&tutorialStep(gameState)==='team-intro'&&<Paper tone="soft"><h3>Choose your champion</h3><p>You can replace your deployed hero with another owned hero. Keep your current hero if you prefer.</p><Button onClick={()=>dispatch({type:'tutorial/team-intro'})}>Continue with this team</Button></Paper>}
