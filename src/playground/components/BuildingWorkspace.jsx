@@ -1,6 +1,6 @@
 import { tutorialStep } from '../../game/data/tutorial.js'
 import { introductionStep } from '../../game/data/buildingIntroductions.js'
-import { townShopOffers, shopOfferAvailability, shopResourceChoices } from '../../game/data/townShop.js'
+import { townShopOffers, shopOfferAvailability, shopResourceChoices, shopResetCountdown } from '../../game/data/townShop.js'
 import { accrueGarden, gardenSpeed, gardenPlotCapacity } from '../../game/data/conservatory.js'
 import { featureTabs } from '../../game/data/featureUnlocks.js'
 import { energyInterval } from '../../game/data/expeditionEnergy.js'
@@ -1100,17 +1100,18 @@ function TradingPost({tab,visualStep}){
  const [selecting,setSelecting]=useState(()=>townShopOffers.find(o=>o.id===visualStep?.shopSelector)??null)
  const level=state.sanctuary.buildings.find(b=>b.buildingId==='trading-post')?.level??1
  const eligible=o=>demoHeroes.filter(h=>h.rank===o.rank&&state.heroes.ownedHeroIds.includes(h.id))
- return <div className="building-stack trading-post-stock"><SectionHeading title={tab+' stock'} detail="Resets at 00:00 UTC. Weekly on Monday; monthly on the first."/>
+ return <div className="building-stack trading-post-stock"><SectionHeading title={tab+' stock'} detail={"Resets in "+shopResetCountdown(tab.toLowerCase(),now)+" · 00:00 UTC"}/>
  <div className="shop-balances">{['aether','starseal'].map(id=><span key={id}><Sprite name={'resources:'+id} size={24}/> {(state.resources[id]??0).toLocaleString()}</span>)}</div>
  <div className="trading-post-grid">{townShopOffers.filter(o=>o.period===tab.toLowerCase()).map(o=>{
  const choices=shopResourceChoices(o),item=choices.find(r=>r.id===targets[o.id])??choices[0]??resources.find(r=>r.resourceKey===o.resource),heroes=eligible(o),hero=heroes.find(h=>h.id===targets[o.id])??heroes[0]
  const a=shopOfferAvailability(o,state.resources,state.shopPurchases,now,level)
  return <Paper key={o.id} tone="soft" className="trading-post-offer"><div className="shop-offer-art"><Sprite name={item?.sprite??'resources:hero-shard'} size={72}/><span>×{o.quantity}</span></div><strong>{item?.name??o.rank+' hero shards'}</strong>
  <small>{level<o.minBuildingLevel?'Requires building level '+o.minBuildingLevel:a.remaining===0?'Sold out':a.remaining+' / '+o.limit+' purchases remaining'+(!a.affordable?' · Insufficient currency':'')}</small>
- {o.selection&&<div className="trading-post-heroes">{choices.map(r=><Button key={r.id} variant="quiet" aria-pressed={item?.id===r.id} onClick={()=>setTargets(old=>({...old,[o.id]:r.id}))}><Sprite name={r.sprite} size={32}/> {r.name}</Button>)}</div>}
+ {o.selection&&<Button variant="quiet" onClick={()=>setSelecting(o)}>Change material</Button>}
  {o.rank&&<Button variant="quiet" disabled={!heroes.length} onClick={()=>setSelecting(o)}>{hero?<><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size={48}/> {hero.name} · Change hero</>:'No eligible owned heroes'}</Button>}
  <Button disabled={!a.affordable||(o.rank&&!hero)} onClick={()=>dispatch({type:'shop/purchase',payload:{offerId:o.id,heroId:hero?.id,resourceId:item?.id}})}><Sprite name={'resources:'+o.currency} size={20}/> {o.price.toLocaleString()}</Button></Paper>
  })}</div>
+ {selecting?.selection&&<Modal isOpen onClose={()=>setSelecting(null)} title={selecting.selection==='aspects'?'Choose breakthrough material':'Choose skill manual'} description="Stock is shared across all choices. Selecting does not purchase." size="medium"><div className="trading-post-heroes">{shopResourceChoices(selecting).map(r=><Button key={r.id} variant="quiet" aria-pressed={(targets[selecting.id]??shopResourceChoices(selecting)[0]?.id)===r.id} onClick={()=>{setTargets(old=>({...old,[selecting.id]:r.id}));setSelecting(null)}}><Sprite name={r.sprite} size={48}/> {r.name}</Button>)}</div></Modal>}
  {selecting&&tab==='Monthly'&&<Paper tone="ornate" className="trading-post-selector"><SectionHeading title={'Choose '+selecting.rank+'-rank hero'} detail="Stock is shared across heroes of this original rank." action={<Button onClick={()=>setSelecting(null)}>Cancel</Button>}/><div className="trading-post-heroes">{eligible(selecting).map(h=><RosterHeroCard key={h.id} hero={h} showProgress={false} selected={(targets[selecting.id]??eligible(selecting)[0]?.id)===h.id} onClick={()=>{setTargets(old=>({...old,[selecting.id]:h.id}));setSelecting(null)}}/>)}</div></Paper>}
  </div>
 }
