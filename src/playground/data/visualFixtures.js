@@ -4,11 +4,32 @@ import {createInitialGameState} from '../../game/state/initialGameState.js'
 import {compatibleEquipment,seededRandom} from '../../game/data/equipment.js'
 import {normalizeExpeditionOffers} from '../../game/data/expeditionOffers.js'
 import {demoHeroes} from './demoHeroes.js'
+import {economy} from '../../game/data/prototypeEconomy.js'
 import {demoHarbourActivities} from './demoHarbourActivities.js'
 import {createRosterEncounter,createCombatSession,createEncounterWaves} from '../../game/combat/battleSession.js'
 import {advancePlaybackPhase,createPlaybackState,currentPlaybackFrame,playbackDuration} from '../combat/combatPlayback.js'
 export function createVisualFixture(step={}){
  const demo=createInitialGameState(1767225600000)
+ // Review-only introduction history: ten legal pulls, with both newly owned heroes and duplicates.
+ if(step.summonReview){
+  const owned=new Set(demo.heroes.ownedHeroIds)
+  const ids=['tessa','garrick','lumi','corin','tessa','aric','lumi','dorian','serin','elowen']
+  demo.gacha.history=ids.map((heroId,index)=>{
+   const {name,title,rank,aspect}=demoHeroes.find(hero=>hero.id===heroId)
+   const isNew=!owned.has(heroId)
+   if(isNew){owned.add(heroId);demo.heroes.levels[heroId]=1}
+   else{
+    demo.gacha.duplicateCounts[heroId]=(demo.gacha.duplicateCounts[heroId]??0)+1
+    demo.heroes.fragments[heroId]=(demo.heroes.fragments[heroId]??0)+economy.duplicateFragments[rank]
+   }
+   return {id:'visual-summon-'+(index+1),pullNumber:index+1,banner:'Introduction Banner',heroId,name,title,rank,aspect,isNew}
+  })
+  demo.heroes.ownedHeroIds=[...owned]
+  demo.gacha.totalSummons=ids.length
+  demo.gacha.introAPlusObtained=true
+  demo.resources.summonToken=18
+  demo.quests.lifetime.summons=ids.length
+ }
  if(step.allHeroes){demo.heroes.ownedHeroIds=demoHeroes.map(hero=>hero.id);demo.heroes.levels=Object.fromEntries(demoHeroes.map(hero=>[hero.id,1]))}
  if(step.workspaceReview){const hall=demo.sanctuary.buildings.find(b=>b.buildingId==='hero-hall');hall.level=7;hall.workspaces=[{...hall.workspaces[0],assignedHeroId:'tessa'},{id:'hero-hall-workspace-2',assignedHeroId:null},{id:'hero-hall-workspace-3',assignedHeroId:'corin'}]}
  if(step.level)demo.heroes.levels.tessa=step.level

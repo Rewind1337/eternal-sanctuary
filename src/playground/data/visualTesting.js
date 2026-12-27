@@ -40,8 +40,8 @@ export const tradingPostFeedback=Object.freeze([
 export const buildingLayoutFeedback=Object.freeze([
  ...[['hero-hall','Hero Hall','Roster'],['summoning-hall','Summoning Hall','Banners'],['forge','Forge',undefined],['conservatory','Conservatory','Garden'],['harbour','Harbour','Expeditions'],['lighthouse','Lighthouse',undefined],['grand-archive','Grand Archive','Catalogue'],['alchemical-laboratory','Alchemical Lab',undefined],['spirit-sanctuary','Companion House',undefined],['shrine','Shrine',undefined],['trading-post','Trading Post','Daily']].map(([building,label,tab])=>({id:'layout-'+building,label,building,tab}))
 ])
-export const visualSuites=Object.freeze([
-  {
+// Completed VT06.1: retained for regression checks, excluded from active review menu.
+export const archivedHeroHallSuite=Object.freeze({
     "id": "vt06-1",
     "label": "VT06.1 — Hero Hall",
     "steps": [
@@ -110,7 +110,8 @@ export const visualSuites=Object.freeze([
         "mailbox": true
       }
     ]
-  },
+  })
+export const visualSuites=Object.freeze([
   {
     "id": "vt06-2",
     "label": "VT06.2 — Summoning Hall",
@@ -119,19 +120,22 @@ export const visualSuites=Object.freeze([
         "id": "vt06-2-1",
         "label": "Banners",
         "building": "summoning-hall",
-        "tab": "Banners"
+        "tab": "Banners",
+        "summonReview": true
       },
       {
         "id": "vt06-2-2",
         "label": "History",
         "building": "summoning-hall",
-        "tab": "History"
+        "tab": "History",
+        "summonReview": true
       },
       {
         "id": "vt06-2-3",
         "label": "Rates",
         "building": "summoning-hall",
-        "tab": "Rates"
+        "tab": "Rates",
+        "summonReview": true
       },
       {
         "id": "vt06-2-4",
