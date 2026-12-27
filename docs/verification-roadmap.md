@@ -180,3 +180,15 @@ VT06 shared layout closed: CI 52142274628 passed on 61fef49; all eleven supplied
 - [ ] VT06.10 Shrine: Exchange, Shard Shop, Workspaces, Upgrade. Review selection and transaction UI.
 - [ ] VT06.11 Trading Post: Daily, Weekly, Monthly, Workspaces, Upgrade. Preserve verified material selectors and economy.
 New suite execution and CI pending; no gameplay changes.
+
+
+#### VT06.1 Hero Hall — implementation review
+- Baseline 4191436 quality checks run 52142903216 passed; all eight screenshot navigation steps confirmed visually.
+- Roster: larger bounded cards, collection heading, grouped controls, current-rank filter and no misleading initial selection.
+- Teams: two-front/three-back formation with portraits; existing drag/drop, selectors and preset dispatch retained.
+- Workspaces and Upgrade: bounded content width; explicit resource affordability.
+- Overview: canonical level cap, accurate manual/auto and enhancement wording.
+- Skills: explicit preview-only limitation; existing preview behavior retained.
+- Training: next breakthrough gate and rank transition displayed; enhancement costs and gates unchanged.
+- Equipment: equipped slot count and informative empty state.
+- Pending: post-change CI, fresh screenshots and interaction checks (including promoted rank filtering, drag/drop, staffed workspace, funded upgrade, skill preview and equipment assignment). Do not close VT06.1 or advance to VT06.2 until verified. No intended gameplay or economy changes.
