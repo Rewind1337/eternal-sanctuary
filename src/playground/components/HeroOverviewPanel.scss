@@ -583,3 +583,5 @@
 .hero-overview-aspect-stats .hero-overview-stat {min-width:0;grid-template-columns:28px minmax(0,1fr);gap:4px;padding:8px!important;}
 .hero-overview-aspect-stats .hero-overview-stat small {overflow-wrap:anywhere;}
 @media(max-width:760px){.hero-overview-secondary-stats.hero-overview-aspect-stats{grid-template-columns:repeat(2,minmax(0,1fr));}.hero-overview-aspect-stats .hero-overview-stat:nth-child(5){grid-column:1/-1;}}
+
+.hero-overview-aspect-stats .hero-overview-stat > span img {max-width:28px;}

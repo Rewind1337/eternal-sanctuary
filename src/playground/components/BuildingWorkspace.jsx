@@ -3,6 +3,7 @@ import { introductionStep } from '../../game/data/buildingIntroductions.js'
 import { townShopOffers, shopOfferAvailability, shopResourceChoices, shopResetCountdown } from '../../game/data/townShop.js'
 import { accrueGarden, gardenSpeed, gardenPlotCapacity } from '../../game/data/conservatory.js'
 import { featureTabs } from '../../game/data/featureUnlocks.js'
+import { formationUnlockMilestones, unlockedFormationSlots } from '../../game/data/formationUnlocks.js'
 import { energyInterval } from '../../game/data/expeditionEnergy.js'
 import BuildingUpgradePanel from './BuildingUpgradePanel.jsx'
 import {availableBossAspects} from '../../game/data/prototypeEconomy.js'
@@ -133,7 +134,8 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
   const teams = gameState.teams.presets
   const [draggedHero, setDraggedHero] = useState(null)
   const [teamSelection, setTeamSelection] = useState(null)
-  const selectedSlot = teamSelection?.preset === teamPreset ? teamSelection.index : null
+  const availableSlots = unlockedFormationSlots(gameState)
+  const selectedSlot = teamSelection?.preset === teamPreset && teamSelection.index < availableSlots ? teamSelection.index : null
   const addToast = useToast()
   const ownedHeroStates = heroStates.filter(hero => ownedHeroIds.includes(hero.id))
   const selectedHeroBase = ownedHeroStates.find(hero => hero.id === selectedId) ?? ownedHeroStates[0] ?? heroStates[0]
@@ -211,16 +213,18 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
       <SegmentedControl value={teamPreset} onChange={presetId => {setTeamSelection(null);dispatch({type:'team/set-active-preset',payload:presetId})}} options={Object.keys(teams)}/>
       <div className="hero-hall-team-layout">
         <Paper tone="soft" className="hero-hall-team-editor">
-          <div className="hero-hall-team-heading"><h3>{teamPreset}</h3><span>{team.filter(Boolean).length} / 5 assigned</span></div>
+          <div className="hero-hall-team-heading"><h3>{teamPreset}</h3><span>{team.slice(0,availableSlots).filter(Boolean).length} / {availableSlots} assigned</span></div>
           <div className="formation-grid hero-hall-formation">{slotLabels.map((slot,index)=>{
             const base = ownedHeroStates.find(item=>item.id===team[index])
             const hero = base && {...deriveOwnedHeroStats(base,gameState),...gameState.heroes.upgradePreviews?.[base.id],level:gameState.heroes.levels[base.id]??base.level}
             const active=selectedSlot===index
-            return <div className={'formation-slot'+(active?' is-selected':'')} key={slot} onDragOver={event=>event.preventDefault()} onDrop={event=>{event.preventDefault();if(draggedHero){updateTeamSlot(index,draggedHero);selectSlot(index)}setDraggedHero(null)}}>
+            const locked=index>=availableSlots
+            const milestone=formationUnlockMilestones[index]
+            return <div className={'formation-slot'+(active?' is-selected':'')+(locked?' is-locked':'')} key={slot} onDragOver={event=>{if(!locked)event.preventDefault()}} onDrop={event=>{event.preventDefault();if(!locked&&draggedHero){updateTeamSlot(index,draggedHero);selectSlot(index)}setDraggedHero(null)}}>
               <span>{slot.startsWith('F')?'Front':'Back'} · {slot}</span>
-              {hero?<RosterHeroCard hero={hero} selected={active} onClick={()=>selectSlot(index)}/>:<button type="button" className="hero-card formation-empty" aria-pressed={active} onClick={()=>selectSlot(index)}>＋<strong>Empty slot</strong><small>Choose a hero</small></button>}
-              <label className="building-field"><span className="formation-select-label">Assign {slot}</span><select value={team[index]??''} onChange={event=>{selectSlot(index);updateTeamSlot(index,event.target.value)}}><option value="">Empty</option>{ownedHeroStates.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-              <Button size="small" variant="quiet" disabled={!hero} onClick={()=>{selectSlot(index);updateTeamSlot(index,null)}}>Remove</Button>
+              {locked?<div className="hero-card formation-empty formation-locked"><Sprite name="interface_rewards:lock" size={32}/><strong>Locked</strong><small>Clear {milestone?.join('-')}</small></div>:hero?<RosterHeroCard hero={hero} selected={active} onClick={()=>selectSlot(index)}/>:<button type="button" className="hero-card formation-empty" aria-pressed={active} onClick={()=>selectSlot(index)}>＋<strong>Empty slot</strong><small>Choose a hero</small></button>}
+              <label className="building-field"><span className="formation-select-label">Assign {slot}</span><select disabled={locked} value={locked?'':team[index]??''} onChange={event=>{selectSlot(index);updateTeamSlot(index,event.target.value)}}><option value="">Empty</option>{ownedHeroStates.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              <Button size="small" variant="quiet" disabled={locked||!hero} onClick={()=>{selectSlot(index);updateTeamSlot(index,null)}}>Remove</Button>
             </div>
           })}</div>
           <div className="team-presets__actions"><Button size="small" onClick={()=>addToast({title:teamPreset+' preset saved',description:'This formation is saved in your local game save.'})}>Confirm {teamPreset} preset</Button></div>

@@ -123,7 +123,7 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
       )}
 
       
-      {output&&<Paper tone="soft" className="workspace-production-summary"><div className="workspace-production-summary__amount"><Sprite name={resource?.sprite} size={44}/><div><small>Stored {resource?.name}</small><strong>{pending.toLocaleString()}</strong></div></div><div><small>Generation rate</small><strong>{rate.toLocaleString(undefined,{maximumFractionDigits:2})} / hour</strong></div><div><small>12-hour storage</small><strong>{Math.floor(rate*12).toLocaleString()} {resource?.name}</strong></div><Button disabled={!pending} onClick={()=>dispatch({type:'production/collect-passive',payload:building.id})}>Collect</Button></Paper>}
+      {output&&<Paper tone="soft" className="workspace-production-summary"><div className="workspace-production-summary__amount"><Sprite name={resource?.sprite} size={44}/><div><small>Stored {resource?.name}</small><strong>{pending.toLocaleString()}</strong></div></div><div><small>Generation rate</small><strong>{rate.toLocaleString(undefined,{maximumFractionDigits:2})} / hour</strong></div><div><small>12-hour storage at current rate</small><strong>{Math.floor(rate*12).toLocaleString()} {resource?.name}</strong></div><Button disabled={!pending} onClick={()=>dispatch({type:'production/collect-passive',payload:building.id})}>Collect</Button></Paper>}
       <div className="workspace-assignment__slots">
         {workspaceCards.map(({ workspace, definition }, index) => (
           <WorkspaceSlotCard

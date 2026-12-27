@@ -977,14 +977,15 @@
 .hero-hall-formation .formation-slot .building-field {width:100%;text-align:left;}
 .hero-hall-formation .formation-slot strong {font-size:13px;min-height:0;}
 .building-workspace[data-building="hero-hall"] [data-tab="Workspaces"],.building-workspace[data-building="hero-hall"] [data-tab="Hero Hall Upgrade"] {max-width:1100px;margin-inline:auto;}
-.hero-detail-layer .gear-loadout {grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));max-width:1200px;}
+.hero-detail-layer .hero-equipment-layout .gear-loadout {grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;}
+@media (max-width:460px){.hero-detail-layer .hero-equipment-layout .gear-loadout {grid-template-columns:minmax(0,1fr);}}
 .hero-detail-layer .gear-bonus-summary {max-width:1200px;}
 .hero-training-screen .promotion-preview {margin-top:8px;}
 @media(max-width:680px){.hero-hall-formation{grid-template-columns:repeat(2,minmax(0,1fr));}.hero-hall-formation .formation-slot,.hero-hall-formation .formation-slot:first-child{grid-column:auto;}}
 
 /* VT06.1: side-by-side team editor, with the same cards used by the roster. */
 .hero-hall-roster__entry {min-width:0;display:flex;flex-direction:column;gap:4px;}
-.hero-hall-roster__entry > .hero-card {width:100%;height:100%;}
+.hero-hall-roster__entry > .hero-card {width:100%;flex:1;}
 .hero-hall-roster__assignment {color:#e6cc91;text-align:center;}
 .hero-hall-team-layout {display:grid;grid-template-columns:minmax(360px, 480px) minmax(0,1fr);gap:20px;align-items:start;}
 .hero-hall-team-editor,.hero-hall-team-roster {min-width:0;}
@@ -1021,3 +1022,6 @@
 @media(max-width:1050px){.hero-hall-team-layout{grid-template-columns:minmax(0,1fr);}.hero-hall-team-editor{max-width:540px;width:100%;}.hero-hall-team-roster .hero-roster-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),180px));}}
 @media(max-width:480px){.hero-hall-formation{grid-template-columns:repeat(6,minmax(0,1fr));}.hero-hall-formation .formation-slot{grid-column:span 2;}.hero-hall-formation .formation-slot:first-child{grid-column:2/span 2;}.hero-hall-formation .hero-card__portrait{width:44px;height:44px;}.hero-hall-formation .hero-card .hero-orb{scale:.75;}.hero-training-screen .breakthrough-track{grid-template-columns:1fr;}}
 @media(min-width:481px) and (max-width:680px){.hero-hall-formation{grid-template-columns:repeat(6,minmax(0,1fr));}.hero-hall-formation .formation-slot{grid-column:span 2;}.hero-hall-formation .formation-slot:first-child{grid-column:2/span 2;}}
+
+.hero-hall-formation .formation-slot.is-locked {opacity:.67;}
+.hero-hall-formation .formation-locked {cursor:default;}

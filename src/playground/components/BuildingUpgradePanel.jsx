@@ -33,7 +33,7 @@ export default function BuildingUpgradePanel({ buildingId }) {
         <section><h4>Upgrade requirements</h4><ResourceRequirements requirements={[{id:'aether',amount:cost.aether},{id:'building-supplies',amount:cost.buildingSupplies}]} balances={state.resources}/><p className="building-upgrade-panel__gate" data-ready={state.account.level>=cost.accountLevel}>Account level {state.account.level} / {cost.accountLevel} · {state.account.level>=cost.accountLevel?'Ready':'Required level not reached'}</p></section>
         <section><h4>Level {nextLevel} benefits</h4>
           <div className="building-upgrade-panel__benefit"><small>Workspaces</small><strong>{building.workspaces.length} → {nextWorkspaceCount}</strong></div>
-          {output&&<div className="building-upgrade-panel__benefit"><small>{getResource(output.resource)?.name} generation / hour</small><strong>{number(passiveRate(state,buildingId))} → {number(passiveRate(projectedState,buildingId))}</strong></div>}
+          {output&&<div className="building-upgrade-panel__benefit"><small>{getResource(output.resource)?.name} generation / hour (current account level)</small><strong>{number(passiveRate(state,buildingId))} → {number(passiveRate(projectedState,buildingId))}</strong></div>}
           {economy.workforceLevels.includes(nextLevel) && <p>Unlocks one additional workforce slot.</p>}
           {buildingId === 'forge' && <p>Item-level cap increases to {nextLevel * 10}.</p>}
           <p>Account experience: +{economy.accountBuildingXp}</p>
