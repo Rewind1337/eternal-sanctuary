@@ -1,7 +1,7 @@
 import { equipmentRoster,equipmentById,equipmentFamilies } from '../../game/data/equipmentRoster.js'
 import { maxEquipmentItemLevel } from '../../game/data/equipment.js'
 import { progression } from '../../game/data/progression.js'
-import { latestVisualFeedback } from '../data/visualTesting.js'
+import { visualSuites } from '../data/visualTesting.js'
 import { useState } from 'react'
 import { Clock, Database, Users, Package, Home, Search } from 'lucide-react'
 import Modal from '../../components/Modal.jsx'
@@ -86,7 +86,7 @@ function DeveloperTools({ onClose, onLoadScenario,onStartVisualTesting }) {
     <div className="developer-tools">
       <div className="developer-tools__summary"><Badge variant="gold">{state.playground.scenario === 'fresh' ? 'Clean account' : 'Demo account'}</Badge><Badge>{owned.length} / {demoHeroes.length} heroes</Badge><Badge>{format(state.resources.aether)} Aether</Badge><Badge>Save: {saveStatus}</Badge></div>
       <Tabs tabs={tabs} value={tab} onChange={setTab} ariaLabel="Developer tools sections"/>
-      {tab === 'Visual' && <Paper tone="soft" className="developer-tools__panel"><h3>Latest requested feedback</h3><p>Artwork integration · {latestVisualFeedback.length} screenshots. Uses a separate demo preview; your save is untouched.</p><ol>{latestVisualFeedback.map(step=><li key={step.id}>{step.label}</li>)}</ol><p>F7 previous · F8 next · F9 hide/show controller.</p><Button onClick={onStartVisualTesting}>Start visual testing</Button></Paper>}
+      {tab === 'Visual' && <Paper tone="soft" className="developer-tools__panel"><h3>Visual feedback suites</h3><p>Separate demo preview. F7 previous · F8 next · F9 completely hide/show controls.</p>{visualSuites.map(suite=><Paper key={suite.id} tone="soft"><h4>{suite.label}</h4><ol>{suite.steps.map(step=><li key={step.id}>{step.label}</li>)}</ol><Button onClick={()=>onStartVisualTesting?.(suite.id)}>Start {suite.steps.length}-screen session</Button></Paper>)}</Paper>}
       {tab === 'Items' && <div className="developer-tools__split">
         <Paper tone="soft" className="developer-tools__panel">
           <label>Search items <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search material, currency…"/></label>

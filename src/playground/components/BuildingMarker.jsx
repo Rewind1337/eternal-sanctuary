@@ -24,6 +24,7 @@ function BuildingMarker({ building, onClick, tutorialTarget = false, newlyUnlock
       )}
       style={markerStyle}
       type="button"
+      data-building={building.id}
       data-tutorial-target={tutorialTarget ? "building" : undefined}
       aria-disabled={!building.unlocked && !building.eligible}
       tabIndex={building.unlocked || building.eligible ? 0 : -1}

@@ -56,11 +56,11 @@ function ItemCard({item,selected,onClick}) {
  const d=equipmentById[item.definitionId]
  return <button type="button" className={'gear-card'+(selected?' is-selected':'')} style={{'--gear-accent':rarityColor[item.rarity]}} onClick={onClick}><Sprite name={d.spriteId} size={56}/><div><strong>{d.name}</strong><small>{d.primary} · {d.slot}</small><RarityMark rarity={item.rarity}/><small>Lv. {item.itemLevel} · +{item.enhancement}{item.locked?' · Locked':''}{item.equippedHeroId?' · '+ownerName(item.equippedHeroId):''}</small></div></button>
 }
-export function EquipmentSelector({hero,base,slot,onClose}){
+export function EquipmentSelector({hero,base,slot,onClose,preferReplacement=false}){
  const {state,dispatch}=useGame()
  const equipped=getLoadout(state,hero.id),current=equipped.find(i=>equipmentById[i.definitionId].slot===slot)
  const choices=compatibleEquipment(state.equipment?.instances??[],hero,slot)
- const [selectedId,setSelectedId]=useState(current?.id??choices[0]?.id??'')
+ const [selectedId,setSelectedId]=useState((preferReplacement?choices.find(i=>i.id!==current?.id)?.id:null)??current?.id??choices[0]?.id??'')
  const selected=choices.find(i=>i.id===selectedId)
  const preview=previewEquipmentChange(equipped,{...base,primary:hero.primary},slot,selected)
  const moving=selected?.equippedHeroId&&selected.equippedHeroId!==hero.id
@@ -79,15 +79,15 @@ export function EquipmentSelector({hero,base,slot,onClose}){
  <Button variant="quiet" onClick={onClose}>Cancel</Button>
  </Paper></div></Modal>
 }
-export function HeroEquipment({hero}){
+export function HeroEquipment({hero,initialSlot=null}){
  const {state}=useGame(),equipped=getLoadout(state,hero.id),base=deriveHeroStats(demoHeroes.find(h=>h.id===hero.id),state.heroes.levels[hero.id]??1,state.heroes.upgradePreviews?.[hero.id],state.heroes.ranks?.[hero.id])
- const [slot,setSlot]=useState(null)
+ const [slot,setSlot]=useState(initialSlot)
  return <div className="building-stack"><div className="gear-loadout">{equipmentSlots.map(name=>{
  const current=equipped.find(i=>equipmentById[i.definitionId].slot===name)
  return <Paper tone="soft" key={name} className="gear-slot"><h4>{name}</h4>{current?<EquipmentDetail item={current} compact/>:<div className="gear-empty"><Sprite name={'slots:slot-'+name.toLowerCase()} size={58}/>Empty slot</div>}<Button variant="secondary" onClick={()=>setSlot(name)}>{current?'Change equipment':'Choose equipment'}</Button></Paper>
  })}</div>
  <Paper tone="soft" className="gear-bonus-summary"><h4>Equipment bonuses</h4>{equipped.length?<StatList stats={equipmentBonuses(equipped,base)}/>:<p>No bonuses yet.</p>}{Object.entries(getSetCounts(equipped)).map(([id,count])=><div className="gear-set" key={id}><strong>{equipmentSets[id].name} · {count}/4</strong><small>{count>=2?'✓':'○'} +5% {equipmentSets[id].primary} · {count>=4?'✓':'○'} +5% Health and Defence</small></div>)}</Paper>
- {slot&&<EquipmentSelector key={hero.id+slot} hero={hero} base={base} slot={slot} onClose={()=>setSlot(null)}/>}</div>
+ {slot&&<EquipmentSelector key={hero.id+slot} hero={hero} base={base} slot={slot} preferReplacement={Boolean(initialSlot)} onClose={()=>setSlot(null)}/>}</div>
 }
 export default function Forge({tab}){
  const [craftMode,setCraftMode]=useState('exact')

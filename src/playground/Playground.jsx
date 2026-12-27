@@ -33,7 +33,7 @@ function Playground() {
     setScenarioRevision(revision => revision + 1)
   }
 
-  if(visualTesting)return <div className="playground-shell"><main className="playground-main"><VisualTesting onClose={()=>setVisualTesting(false)}/></main></div>
+  if(visualTesting)return <div className="playground-shell"><main className="playground-main"><VisualTesting suiteId={visualTesting} onClose={()=>setVisualTesting(false)}/></main></div>
 
   return (
     <div className="playground-shell">
@@ -57,7 +57,7 @@ function Playground() {
       </main>
 
       {state.playground.scenario !== 'fresh' && <TutorialGuide key={scenarioRevision}/>}
-      {isDeveloperToolsOpen && <DeveloperTools onClose={() => setIsDeveloperToolsOpen(false)} onLoadScenario={loadScenario} onStartVisualTesting={()=>{setIsDeveloperToolsOpen(false);setVisualTesting(true)}}/>}
+      {isDeveloperToolsOpen && <DeveloperTools onClose={() => setIsDeveloperToolsOpen(false)} onLoadScenario={loadScenario} onStartVisualTesting={suiteId=>{setIsDeveloperToolsOpen(false);setVisualTesting(suiteId)}}/>}
       {isCombatLabOpen && <CombatLab onClose={() => setIsCombatLabOpen(false)}/>}
       {isAssetsOpen && <AssetCatalogue onClose={() => setIsAssetsOpen(false)}/>}
 

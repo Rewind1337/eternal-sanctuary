@@ -112,7 +112,7 @@ function StatCard({ label, value, icon }) {
   )
 }
 
-function HeroHall({ tab: hallTab,initialDetailTab }) {
+function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
   const { state: gameState, dispatch } = useGame()
   const ownedHeroIds = gameState.heroes.ownedHeroIds
   const [heroStates] = useState(() => demoHeroes.map(hero => ({
@@ -286,7 +286,7 @@ function HeroHall({ tab: hallTab,initialDetailTab }) {
               addToast({ title: 'Level increased', description: selectedHero.name + ' is now level ' + nextLevel + '. This level is saved locally.' })
             }}>Preview +1 level</Button>
           </div>
-          <div className="breakthrough-track"><SectionHeading title="Breakthrough milestones" detail="A 10% base-stat increase at each milestone, as currently specified." />
+          <div className="breakthrough-track"><SectionHeading title="Breakthrough milestones" detail="Each star has three tiers (18 breakthroughs total). Each breakthrough increases base stats by 10%." />
             <BreakthroughStars count={selectedHero.breakthroughs}/>
             <Button size="small" icon={<Sprite name="actions:hero-breakthrough" size={26}/>} disabled={!canBreakthrough} onClick={() => { dispatch({type:'hero/purchase-breakthrough',payload:selectedHero.id}) }}>Break through</Button><p className="building-note">{costText(breakthroughRequirements)}</p>
           </div>
@@ -316,7 +316,7 @@ function HeroHall({ tab: hallTab,initialDetailTab }) {
     )
   }
 
-  if (tab === 'Equipment') return <div className="building-stack"><CompactHero hero={selectedHero}/><HeroEquipment hero={selectedHero}/></div>
+  if (tab === 'Equipment') return <div className="building-stack"><CompactHero hero={selectedHero}/><HeroEquipment hero={selectedHero} initialSlot={visualStep?.equipment?'Weapon':null}/></div>
 
   if (tab === 'Teams') {
     const team = teams[teamPreset]
@@ -734,7 +734,7 @@ function Harbour({ tab, tutorialActive=false }) {
   if (tab === 'Expeditions') {
     const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId) ?? demoHarbourActivities.expeditions[0]
     return (
-      <div className="building-stack expedition-board environment-scene" style={environmentStyle("activity/harbour-expedition-chart")}>
+      <div className="building-stack expedition-board">
         <SectionHeading title="Expedition board" detail="Choose a reward package and duration. Every dispatch costs 1 Energy." />
         <div className="expedition-board__layout"><div className="expedition-list"><img className="expedition-destination-art" src={getSpriteUrl("expeditions", expeditionArtworkAspect(expedition))} alt={expeditionArtworkAspect(expedition)+" expedition landscape"}/>
           <label>Duration<select value={expedition.durationSeconds} onChange={e=>setSelectedExpeditionId(e.target.value/60+'-'+expedition.rewards[0].id)}>{[15,30,60,120,240,480].map(minutes=><option key={minutes} value={minutes*60}>{minutes<60?minutes+' min':minutes/60+' h'}</option>)}</select></label>
@@ -1136,7 +1136,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
   } else {
     switch(building.id) {
     case 'trading-post': content=<TradingPost tab={activeTab}/>; break
-    case 'hero-hall': content=<HeroHall tab={activeTab} initialDetailTab={visualStep?.detailTab}/>; break
+    case 'hero-hall': content=<HeroHall tab={activeTab} initialDetailTab={visualStep?.detailTab} visualStep={visualStep}/>; break
     case 'summoning-hall': content=<SummoningHall tab={activeTab} onSummonRevealChange={onSummonRevealChange}/>; break
     case 'forge': content=<Forge tab={activeTab}/>; break
     case 'conservatory': content=<Conservatory tab={activeTab}/>; break
@@ -1150,7 +1150,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     }
   }
   return <div className="building-workspace" data-building={building.id} style={{'--facility-accent':building.color,...environmentStyle('buildings/'+(building.id==='forge'?'forge-armory':building.id))}}>
-    {<><Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
+    {!['trading-post','harbour'].includes(building.id)&&<><Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
     <hr className="ornate-separator" /></>}
     {introduction&&<Paper tone="soft" className="building-contextual-intro"><h3>Sanctuary Keepers · Getting started</h3><p>{building.id==='conservatory'?(introduction==='start'?'Choose an empty Garden plot and plant a seed.':'When your plant is ready, harvest it from the Garden.'):(introduction==='start'?'Open Workspaces and choose a passive production output.':'Return when production has accumulated and select Collect production.')}</p><Button size="small" onClick={()=>setActiveTab(building.id==='conservatory'?'Garden':'Workspaces')}>Show me</Button> <Button size="small" variant="quiet" onClick={()=>dispatch({type:'introduction/dismiss',payload:{id:building.id}})}>Dismiss</Button></Paper>}
     {building.id==='hero-hall'&&activeTab==='Teams'&&tutorialStep(gameState)==='team-intro'&&<Paper tone="soft"><h3>Choose your champion</h3><p>You can replace your deployed hero with another owned hero. Keep your current hero if you prefer.</p><Button onClick={()=>dispatch({type:'tutorial/team-intro'})}>Continue with this team</Button></Paper>}
