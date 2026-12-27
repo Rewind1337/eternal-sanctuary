@@ -1093,21 +1093,20 @@ function Shrine({ tab }) {
   </div>
 }
 
-function TradingPost({tab}){
+function TradingPost({tab,visualStep}){
  const {state,dispatch}=useGame()
  const {now}=usePlaygroundClock()
  const [targets,setTargets]=useState({})
- const [selecting,setSelecting]=useState(null)
+ const [selecting,setSelecting]=useState(()=>townShopOffers.find(o=>o.id===visualStep?.shopSelector)??null)
  const level=state.sanctuary.buildings.find(b=>b.buildingId==='trading-post')?.level??1
  const eligible=o=>demoHeroes.filter(h=>h.rank===o.rank&&state.heroes.ownedHeroIds.includes(h.id))
  return <div className="building-stack trading-post-stock"><SectionHeading title={tab+' stock'} detail="Resets at 00:00 UTC. Weekly on Monday; monthly on the first."/>
- <RewardItems compact rewards={[{id:'aether',amount:state.resources.aether},{id:'starseal',amount:state.resources.starseal}]}/>
+ <div className="shop-balances">{['aether','starseal'].map(id=><span key={id}><Sprite name={'resources:'+id} size={24}/> {(state.resources[id]??0).toLocaleString()}</span>)}</div>
  <div className="trading-post-grid">{townShopOffers.filter(o=>o.period===tab.toLowerCase()).map(o=>{
  const choices=shopResourceChoices(o),item=choices.find(r=>r.id===targets[o.id])??choices[0]??resources.find(r=>r.resourceKey===o.resource),heroes=eligible(o),hero=heroes.find(h=>h.id===targets[o.id])??heroes[0]
  const a=shopOfferAvailability(o,state.resources,state.shopPurchases,now,level)
- return <Paper key={o.id} tone="soft" className="trading-post-offer">{o.rank&&<strong>{o.rank} hero shards</strong>}
- {item?<RewardItems compact rewards={[{id:item.id,amount:o.quantity}]}/>:<RewardItems compact rewards={[{id:'hero-shard',amount:o.quantity}]}/>}
- <small>{level<o.minBuildingLevel?'Requires building level '+o.minBuildingLevel:a.remaining===0?'Sold out':a.remaining+' / '+o.limit+' purchases remaining'}</small>
+ return <Paper key={o.id} tone="soft" className="trading-post-offer"><div className="shop-offer-art"><Sprite name={item?.sprite??'resources:hero-shard'} size={72}/><span>×{o.quantity}</span></div><strong>{item?.name??o.rank+' hero shards'}</strong>
+ <small>{level<o.minBuildingLevel?'Requires building level '+o.minBuildingLevel:a.remaining===0?'Sold out':a.remaining+' / '+o.limit+' purchases remaining'+(!a.affordable?' · Insufficient currency':'')}</small>
  {o.selection&&<div className="trading-post-heroes">{choices.map(r=><Button key={r.id} variant="quiet" aria-pressed={item?.id===r.id} onClick={()=>setTargets(old=>({...old,[o.id]:r.id}))}><Sprite name={r.sprite} size={32}/> {r.name}</Button>)}</div>}
  {o.rank&&<Button variant="quiet" disabled={!heroes.length} onClick={()=>setSelecting(o)}>{hero?<><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size={48}/> {hero.name} · Change hero</>:'No eligible owned heroes'}</Button>}
  <Button disabled={!a.affordable||(o.rank&&!hero)} onClick={()=>dispatch({type:'shop/purchase',payload:{offerId:o.id,heroId:hero?.id,resourceId:item?.id}})}><Sprite name={'resources:'+o.currency} size={20}/> {o.price.toLocaleString()}</Button></Paper>
@@ -1137,7 +1136,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     content = <BuildingUpgradePanel buildingId={building.id}/>
   } else {
     switch(building.id) {
-    case 'trading-post': content=<TradingPost tab={activeTab}/>; break
+    case 'trading-post': content=<TradingPost key={activeTab} tab={activeTab} visualStep={visualStep}/>; break
     case 'hero-hall': content=<HeroHall tab={activeTab} initialDetailTab={visualStep?.detailTab} visualStep={visualStep}/>; break
     case 'summoning-hall': content=<SummoningHall tab={activeTab} onSummonRevealChange={onSummonRevealChange}/>; break
     case 'forge': content=<Forge tab={activeTab}/>; break
