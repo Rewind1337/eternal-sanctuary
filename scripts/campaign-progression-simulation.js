@@ -1,3 +1,4 @@
+import { rollSummonRank } from '../src/game/data/summoning.js'
 import process from 'node:process'
 import { demoHeroes } from '../src/playground/data/demoHeroes.js'
 import { campaignChapters, demoHarbourActivities } from '../src/playground/data/demoHarbourActivities.js'
@@ -50,7 +51,7 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
    const n=state.gacha.totalSummons+1
    if(n===2&&!state.campaign.clearedStages.includes(1))break
    const roll=rng()
-   const rank=n===1?'C':n===2?'B':n===10||n===20?'A':n===25||state.gacha.permanentPity>=99?'S':roll<.45?'C':roll<.8?'B':roll<.99?'A':'S'
+   const rank=rollSummonRank(state.gacha,roll)
    const pool=demoHeroes.filter(h=>h.rank===rank),h=n===1?start:pool[Math.floor(rng()*pool.length)]
    const before=state
    dispatch('gacha/record-pulls',{count:1,introAPlusObtained:state.gacha.introAPlusObtained||['A','S'].includes(rank),introSObtained:state.gacha.introSObtained||rank==='S',pulls:[{...h,id:'sim-'+n,heroId:h.id,pullNumber:n,banner:n<=25?'Introduction Banner':'Permanent Banner',isNew:!state.heroes.ownedHeroIds.includes(h.id)}]})

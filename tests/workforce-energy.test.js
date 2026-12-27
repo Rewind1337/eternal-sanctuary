@@ -43,3 +43,17 @@ test('vacant summoning hall retains fractional scrolls across four twelve-hour c
  for(let i=1;i<=4;i++)state=collectPassive(state,'summoning-hall',i*12*hour)
  assert.equal(state.resources.summonToken,initial+1)
 })
+
+import { formatProductionAmount, passiveCollectionPresentation } from '../src/playground/data/productionPresentation.js'
+test('fractional scroll production is visible and bankable without granting whole scrolls early',()=>{
+ const state=createInitialGameState(0)
+ const id='summoning-hall'
+ const rate=passiveRate(state,id)
+ const accrued=accruedPassive(state,id,12*hour)
+ const preview=passiveCollectionPresentation(accrued,state.passiveProduction[id],rate)
+ assert.equal(preview.canCollect,true)
+ const next=collectPassive(state,id,12*hour)
+ assert.equal(next.resources.summonToken,state.resources.summonToken)
+ assert.equal(collectPassive(next,id,12*hour),next)
+ assert.notEqual(formatProductionAmount(rate),formatProductionAmount(rate*1.2))
+})

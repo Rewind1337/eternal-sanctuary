@@ -32,7 +32,7 @@ export function accruedPassive(state,id,now,multiplier=1) {
 export function collectPassive(state,id,now,multiplier=1) {
   if(!Object.hasOwn(passiveOutputs,id)||!buildingAccess(state,id==='forge-fibre'?'forge':id).unlocked||!Number.isFinite(now))return state
   const next=accruedPassive(state,id,now,multiplier),amount=Math.floor(next.pending),key=passiveOutputs[id].resource
-  if(amount<=0&&next.pending===(state.passiveProduction?.[id]?.pending??0))return state
+  if(amount<=0&&next.pending===(state.passiveProduction?.[id]?.remainder??0))return state
   if(amount<=0)return {...state,passiveProduction:{...state.passiveProduction,[id]:{...next,remainder:next.pending}}}
   if(!Number.isSafeInteger((state.resources[key]??0)+amount))return state
   return {...state,passiveProduction:{...state.passiveProduction,[id]:{...next,pending:next.pending-amount,remainder:next.pending-amount}},resources:{...state.resources,[key]:(state.resources[key]??0)+amount}}

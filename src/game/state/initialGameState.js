@@ -72,6 +72,7 @@ export function createInitialGameState(now = Date.now()) {
     },
     gacha: {
       totalSummons: 0,
+      aPity: 0,
       permanentPity: 0,
       introAPlusObtained: false,
       introSObtained: false,

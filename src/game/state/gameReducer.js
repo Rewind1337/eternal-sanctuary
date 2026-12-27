@@ -1,3 +1,4 @@
+import { summonProgress, advanceSummonPity } from '../data/summoning.js'
 import { advanceIntroductions } from '../data/buildingIntroductions.js'
 import { advanceTutorial, ensureTutorialExperience } from '../data/tutorial.js'
 import { purchaseShopOffer } from '../data/townShop.js'
@@ -256,7 +257,7 @@ function reduceGameState(state, action, simulationPolicy) {
       if ((state.resources.summonToken ?? 0) < count) return state
       if (state.gacha.totalSummons < 2 && count !== 1) return state
       if (state.playground.scenario === 'fresh' && state.gacha.totalSummons === 1 && !state.campaign.clearedStages.includes(1)) return state
-      let pity = state.gacha.permanentPity ?? 0
+      let pity = state.gacha
       if (typeof introAPlusObtained !== 'boolean' || typeof introSObtained !== 'boolean') return state
 
       if (!Array.isArray(pulls) || pulls.length !== count) return state
@@ -267,8 +268,6 @@ function reduceGameState(state, action, simulationPolicy) {
       const nextOwned = new Set(state.heroes.ownedHeroIds)
       const nextDuplicates = { ...state.gacha.duplicateCounts }
       const fragments={...state.heroes.fragments}
-      let nextAPlus = state.gacha.introAPlusObtained
-      let nextS = state.gacha.introSObtained
 
       for (let index = 0; index < pulls.length; index += 1) {
         const pull = pulls[index]
@@ -291,13 +290,9 @@ function reduceGameState(state, action, simulationPolicy) {
         if (!isValid || pull.isNew !== !nextOwned.has(pull.heroId)) return state
         const canonical = demoHeroes.find(hero => hero.id === pull.heroId)
         if (!canonical || canonical.rank !== pull.rank || canonical.aspect !== pull.aspect) return state
-        if (pullNumber === 1 && pull.rank !== 'C' || pullNumber === 2 && pull.rank !== 'B') return state
-        if (pullNumber > 25) {
-          if (pity >= 99 && pull.rank !== 'S') return state
-          pity = pull.rank === 'S' ? 0 : pity + 1
-        }
-        if ((pullNumber === 10 || pullNumber === 20) && pull.rank !== 'A') return state
-        if (pullNumber === 25 && pull.rank !== 'S') return state
+        const guaranteedRank = summonProgress(pity).guaranteedRank
+        if (guaranteedRank && pull.rank !== guaranteedRank) return state
+        pity = advanceSummonPity(pity, pull.rank)
 
         if (pull.isNew) {
           nextOwned.add(pull.heroId)
@@ -305,11 +300,9 @@ function reduceGameState(state, action, simulationPolicy) {
           nextDuplicates[pull.heroId] = (nextDuplicates[pull.heroId] ?? 0) + 1
           fragments[pull.heroId]=(fragments[pull.heroId]??0)+economy.duplicateFragments[canonical.rank]
         }
-        nextAPlus ||= ['A', 'S'].includes(pull.rank)
-        nextS ||= pull.rank === 'S'
       }
 
-      if (introAPlusObtained !== nextAPlus || introSObtained !== nextS) return state
+      if (introAPlusObtained !== pity.introAPlusObtained || introSObtained !== pity.introSObtained) return state
       const ownedHeroIds = [...nextOwned]
       const levels = {
         ...state.heroes.levels,
@@ -325,11 +318,7 @@ function reduceGameState(state, action, simulationPolicy) {
         teams: state.playground.scenario === 'fresh' && state.gacha.totalSummons < 2 ? { ...state.teams, activePresetId: 'Campaign', presets: { ...state.teams.presets, Campaign: restrictFormation(state, ownedHeroIds) } } : state.teams,
         heroes: { ...state.heroes, ownedHeroIds, levels, fragments },
         gacha: {
-          ...state.gacha,
-          totalSummons: state.gacha.totalSummons + count,
-          permanentPity: pity,
-          introAPlusObtained: nextAPlus || introAPlusObtained,
-          introSObtained: nextS || introSObtained,
+          ...pity,
           duplicateCounts: nextDuplicates,
           history,
         },

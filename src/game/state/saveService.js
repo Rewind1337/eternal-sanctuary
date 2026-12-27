@@ -1,3 +1,4 @@
+import { migrateSummonPity } from '../data/summoning.js'
 import { normalizeExpeditionOffers } from '../data/expeditionOffers.js'
 import { normalizeIntroductions } from '../data/buildingIntroductions.js'
 import { normalizeTutorial, tutorialStep, ensureTutorialExperience } from '../data/tutorial.js'
@@ -159,17 +160,11 @@ export function normalizeGameState(savedState) {
         isNew: entry.isNew,
       }))
     : []
+  const totalSummons = Number.isSafeInteger(gacha.totalSummons) && gacha.totalSummons >= 0
+    ? gacha.totalSummons : initial.gacha.totalSummons
   const normalizedGacha = {
-    permanentPity: Number.isInteger(gacha.permanentPity) ? Math.max(0, Math.min(99, gacha.permanentPity)) : 0,
-    totalSummons: Number.isInteger(gacha.totalSummons) && gacha.totalSummons >= 0
-      ? gacha.totalSummons
-      : initial.gacha.totalSummons,
-    introAPlusObtained: typeof gacha.introAPlusObtained === 'boolean'
-      ? gacha.introAPlusObtained
-      : initial.gacha.introAPlusObtained,
-    introSObtained: typeof gacha.introSObtained === 'boolean'
-      ? gacha.introSObtained
-      : initial.gacha.introSObtained,
+    totalSummons,
+    ...migrateSummonPity(gacha, history, totalSummons),
     duplicateCounts,
     history,
   }

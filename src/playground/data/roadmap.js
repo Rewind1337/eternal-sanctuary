@@ -1,5 +1,5 @@
 export const roadmapSections = [
-{"id":"visual-testing","title":"VT01–VT10 — Visual testing and UI polish","description":"Six initial screenshots verified; latest ten-screen suite requires browser QA.","items":[{"id":"vt1","label":"VT01 — Visual testing infrastructure","done":false},{"id":"vt2","label":"VT02 — Shared UI consistency","done":false},{"id":"vt3","label":"VT03 — Hero management","done":false},{"id":"vt4","label":"VT04 — Combat presentation","done":false},{"id":"vt5","label":"VT05 — Summoning experience","done":false},{"id":"vt6","label":"VT06 — Sanctuary and buildings","done":false},{"id":"vt7","label":"VT07 — Economy and inventory","done":false},{"id":"vt8","label":"VT08 — Activities and production","done":false},{"id":"vt9","label":"VT09 — Player experience","done":false},{"id":"vt10","label":"VT10 — Final visual consistency","done":false}]},
+{"id":"visual-testing","title":"VT01–VT10 — Visual testing and UI polish","description":"VT06.1 Hero Hall closed; VT06.2 Summoning Hall five-screen review open pending visual approval.","items":[{"id":"vt1","label":"VT01 — Visual testing infrastructure","done":false},{"id":"vt2","label":"VT02 — Shared UI consistency","done":false},{"id":"vt3","label":"VT03 — Hero management","done":false},{"id":"vt4","label":"VT04 — Combat presentation","done":false},{"id":"vt5","label":"VT05 — Summoning experience","done":false},{"id":"vt6","label":"VT06 — Sanctuary and buildings","done":false},{"id":"vt7","label":"VT07 — Economy and inventory","done":false},{"id":"vt8","label":"VT08 — Activities and production","done":false},{"id":"vt9","label":"VT09 — Player experience","done":false},{"id":"vt10","label":"VT10 — Final visual consistency","done":false}]},
 {"id":"new-user-experience","title":"New-user experience priorities","description":"Neri B adopted; live retained Neri 20/20 stage 1-5 wins. Mailbox reward grid, single summon and fullscreen combat implemented; browser QA pending. Trading Post artwork integrated and visually verified.","items":[{"id":"ux01","label":"UX01 — Mandatory onboarding reliability (automated tutorial passed; browser QA pending)","done":false},{"id":"ux02","label":"UX02 — Combat satisfaction and presentation","done":false},{"id":"ux03","label":"UX03 — Contextual building introductions","done":false},{"id":"ux04","label":"UX04 — Hero progression clarity","done":false},{"id":"ux05","label":"UX05 — Shared rewards, inventory and item tooltips","done":false},{"id":"ux06","label":"UX06 — Quests and first-hour progression","done":false},{"id":"ux07","label":"UX07 — Idle progression and returning-player experience","done":false},{"id":"ux08","label":"UX08 — Sanctuary atmosphere and visual polish","done":false}]},
 {"id":"mandatory-onboarding","title":"Mandatory onboarding","description":"Persistent milestones through 1-5; quality #353 passed. Full reducer sequence and browser verification pending.","items":[{"id":"onboarding-compatibility","label":"Compatible starter crafting, tracked equipping and one-time save recovery","done":true},{"id":"onboarding-full-qa","label":"Verify full reducer sequence, mandatory navigation and playground tools","done":false},{"id":"onboarding-contextual","label":"Contextual introductions: Conservatory, Grand Archive and later buildings","done":false}]},
 {"id":"trading-post","title":"F02 — Trading Post","description":"Unlock after 1-5. Fixed daily, weekly and monthly stock, UTC resets, owned-hero shard selection and additional offers through building upgrades. 14 approved offers implemented; weekly material selection implemented; special scrolls developer-grantable; banners deferred.","items":[{"id":"trading-post-design","label":"Approved design and stock helpers","done":true},{"id":"trading-post-ui","label":"Building interface, persistent purchases and reward grants","done":true},{"id":"trading-post-verification","label":"All 14 offers and integration tests passed #294 and #298","done":true}]},
@@ -699,7 +699,7 @@ export const roadmapSections = [
       },
       {
         "id": "summon-rates",
-        "label": "45 / 35 / 19 / 1 rarity rates and fixed 25-pull A / A / S introduction guarantees",
+        "label": "45 / 35 / 19 / 1 base rates, C/B tutorial pulls, rolling A pity 10 and first S by 25, then S pity 100",
         "done": true
       },
       {
@@ -724,7 +724,7 @@ export const roadmapSections = [
       },
       {
         "id": "summon-pool-preview",
-        "label": "All 25 documented heroes browsable in the summon pool preview",
+        "label": "All 25 heroes browsable in the banner’s dedicated hero pool modal",
         "done": true
       },
       {
@@ -734,7 +734,7 @@ export const roadmapSections = [
       },
       {
         "id": "summon-progress-persistence",
-        "label": "Persist the 25-pull Introduction Banner progress and its fixed A-rank / S-rank guarantees",
+        "label": "Persist introductory progress, rolling A/S pity and legacy-save migration",
         "done": true
       },
       {

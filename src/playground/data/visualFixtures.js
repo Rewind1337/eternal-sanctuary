@@ -1,3 +1,4 @@
+import { advanceSummonPity } from '../../game/data/summoning.js'
 import {shopPeriodKey} from '../../game/data/townShop.js'
 import {nextBattleActor} from '../../game/combat/combatEngine.js'
 import {createInitialGameState} from '../../game/state/initialGameState.js'
@@ -13,9 +14,10 @@ export function createVisualFixture(step={}){
  // Review-only introduction history: ten legal pulls, with both newly owned heroes and duplicates.
  if(step.summonReview){
   const owned=new Set(demo.heroes.ownedHeroIds)
-  const ids=['tessa','garrick','lumi','corin','tessa','aric','lumi','dorian','serin','elowen']
-  demo.gacha.history=ids.map((heroId,index)=>{
+  const ids=['tessa','garrick','lumi','corin','tessa','aric','lumi','elowen','corin','tessa']
+  const history=ids.map((heroId,index)=>{
    const {name,title,rank,aspect}=demoHeroes.find(hero=>hero.id===heroId)
+   demo.gacha=advanceSummonPity(demo.gacha,rank)
    const isNew=!owned.has(heroId)
    if(isNew){owned.add(heroId);demo.heroes.levels[heroId]=1}
    else{
@@ -25,8 +27,7 @@ export function createVisualFixture(step={}){
    return {id:'visual-summon-'+(index+1),pullNumber:index+1,banner:'Introduction Banner',heroId,name,title,rank,aspect,isNew}
   })
   demo.heroes.ownedHeroIds=[...owned]
-  demo.gacha.totalSummons=ids.length
-  demo.gacha.introAPlusObtained=true
+  demo.gacha.history=history
   demo.resources.summonToken=18
   demo.quests.lifetime.summons=ids.length
  }

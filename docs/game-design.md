@@ -771,19 +771,18 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 - Summoning is accessed through a dedicated ninth town building, provisionally named the **Summoning Hall**. It unlocks very early and is included in the first playable version.
 - The **Introduction Banner** is the only summon banner available when a new player begins.
 - The available heroes should be previewable before summoning, and the player should be able to make a selection ahead of time. The exact selection mechanism and eligible hero pool remain open.
-- The Introduction Banner has three fixed milestone results, regardless of earlier lucky pulls:
-  - Pull **10** is always an A-rank hero.
-  - Pull **20** is another guaranteed A-rank hero.
-  - Pull **25** is a guaranteed S-rank (Legendary) hero.
+- Pull 1 guarantees an original C-rank hero and pull 2 an original B-rank hero. Both count towards pity.
+- After pull 2, the A countdown is 8. The rolling A pity guarantees an A-rank hero within 10 pulls since the last A-or-better result; an early qualifying result resets it to 10. There are no fixed A milestones at pull 10 or 20.
+- The first S is guaranteed by introductory pull 25, unless already obtained earlier. Any S resets the S countdown to the ordinary 100-pull pity immediately. Both counters carry into the permanent banner.
+- Provisional interpretation pending approval: S resets both counters, S wins simultaneous guarantees, and a due A is exactly A unless S is also due. Base odds remain **45% C**, **35% B**, **19% A**, **1% S** when no guarantee is due. One regular Scroll per summon; the final fewer-than-ten intro pulls use singles.
 - The Introduction Banner remains the only available banner for the first **25 total summons**.
-- Normal, non-guaranteed rarity odds are **45% C**, **35% B**, **19% A** and **1% S**. The guaranteed milestone pulls override these odds.
 - After the twenty-fifth summon, the Introduction Banner is replaced by the permanent banner.
 
 ### Permanent banner
 
 - The permanent banner contains **all heroes currently in the roster** at the time it becomes available, across C, B, A and S ranks.
 - Future heroes should be added to the permanent pool as they join the roster, subject to the eventual banner policy.
-- Permanent featured selection, summon currency / costs, pity reset behaviour outside the fixed introduction milestones and duplicate shard quantities remain open.
+- Permanent featured selection and premium-currency exchange remain open. Rolling A/S pity and regular Scroll cost are as above; cross-rank reset and simultaneous guarantees are provisional. Duplicate fragments remain based on original rank and existing economy values.
 - The first successful summon of a hero grants the complete hero. Each subsequent summon of that same hero grants a balance-tuned quantity of that hero's Hero Shards based on their original rank (C/B/A/S), independent of later promotion. Hero Shards can be used for Promotion, and gameplay routes should prevent duplicate summons from being mandatory for completion.
 
 
@@ -1062,7 +1061,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 23. **Expeditions:** What are the expedition durations, assignment limits, reward tables, hero effectiveness rules and failure conditions?
 24. **The Endless Descent:** How does Depth difficulty scale, how are rewards distributed, can players repeat cleared depths, and do they resume from their best depth or start at Depth 1 on a new run?
 25. **Aspect Towers:** What are the floor structures, weekly reset rules, attempt limits and rewards? Are tower rewards primarily the matching Aspect materials?
-26. **Gacha guarantees:** The Introduction Banner now has fixed A-rank results on pulls 10 and 20 and an S-rank result on pull 25, with normal rarity odds of 45% C / 35% B / 19% A / 1% S. The remaining design questions are featured selection, summon costs and permanent-banner pity behaviour.
+26. **Gacha guarantees:** VT06.2 replaces fixed A milestones with rolling 10-pull A pity, preserves C/B tutorial guarantees and guarantees the first S by pull 25, resetting S pity to 100 after any S. Base rarity odds remain 45% C / 35% B / 19% A / 1% S. See section 1.12 for provisional interaction rules.
  
 ## 3.4 Town, interface and account progression questions
 
@@ -1135,7 +1134,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 - **Expeditions:** Timed Harbour activities using assigned heroes for focused rewards.
 - **Permanent challenge:** The Harbour hosts The Endless Descent (working name), starting at Depth 1 and scaling indefinitely as far as the team can progress.
 - **Time-gated challenges:** Five Aspect Towers; one tower per weekday, cycling Verdant, Tidal, Machine, Hollow and Radiant Monday–Friday; all five open on weekends. Teams may contain only heroes matching the tower's Aspect.
-- **Gacha introduction:** Introduction Banner is the only banner for the first 25 summons; pull 10 and pull 20 are fixed A-rank heroes, and pull 25 is a fixed S-rank hero. Normal rarity odds are 45% C / 35% B / 19% A / 1% S. The permanent banner then becomes available with all current roster heroes.
+- **Gacha introduction:** Introduction Banner is the only banner for the first 25 summons, with C on pull 1 and B on pull 2, rolling A pity of 10 and the first S by pull 25. An S resets S pity to 100. Normal rarity odds are 45% C / 35% B / 19% A / 1% S. The permanent banner then becomes available with all current roster heroes and carries both counters forward.
 - **Sanctuary:** Eleven buildings: Trading Post (recurring stock), Hero Hall (Aether), Forge (Tempering Dust), Conservatory (harvestable market stock), Harbour (expedition dispatch and main adventure hub), Lighthouse (Expedition Energy management), Grand Archive (Experience Wisps), Alchemical Laboratory (one chosen material at a material-specific rate), Spirit Sanctuary (Companion Feed), Shrine (Hero Shard-to-Remembrance Sigil exchange; passive output TBD), and Summoning Hall (name/output TBD). Empty workplaces produce nothing; any assigned hero produces normal output and ideal-workplace heroes receive a modest bonus.
 - **Technology:** React + Vite + JavaScript; combat logic in a framework-independent pure JavaScript engine; definitions data-driven and local saves versioned.
 - **Current design priority:** (1) Town panorama, building unlocks and building resource loops; (2) screen structure, hero management and summoning; (3) resource economy, Account Level and task rewards; (4) campaign and activity interfaces; (5) combat edge cases and equipment; (6) future online/social features.
@@ -1178,7 +1177,7 @@ This section supersedes conflicting earlier prototype rules. Numerical progressi
 - Summoning: Scrolls or premium currency; original-rank duplicate fragment amounts deferred. Permanent pool contains all 25 heroes with equal odds within rank; S-rank guaranteed within 100 pulls. Shrine permits manual conversion of any owned fragments with confirmation and unlimited Sigil purchases.
 - Sanctuary: initial building cap 10, expandable; instant upgrades costing Aether and building-specific materials; workforce slots unlock at building milestones; preferred workplace +50% productivity; workers can fight but cannot be dispatched on expeditions. Unstaffed production reduced. Twelve-hour offline production cap; manual collection from buildings and Sanctuary overview.
 - Expeditions: 15 minutes to 8 hours, minimum team requirements, extra heroes improve single bonus roll chances; dispatched heroes remain combat-eligible. Daily reset 00:00 UTC, weekly Monday 00:00 UTC. Approximately ten fixed daily and ten fixed weekly quests. Player selects any fully cleared chapter for passive farming; chapter-specific material drops incentivize lower chapters, hero fragments potentially later.
-- Tutorial: mandatory, empty starting roster, one initial Scroll; pull 1 random original C, fight chapter 1 stage 1 with that hero; first clear grants Scroll; pull 2 random original B. Further stage first clears each grant a Scroll. Existing guarantees at pulls 10/20 (A) and 25 (S) remain. Building unlocks combine campaign and account milestones. Account XP from all major activities; levels unlock features and increase resource rewards.
+- Tutorial: mandatory, empty starting roster, one initial Scroll; pull 1 random original C, fight chapter 1 stage 1 with that hero; first clear grants Scroll; pull 2 random original B. Further stage first clears each grant a Scroll. A rolling 10-pull pity and first S by pull 25 apply; no fixed A at 20 or additional S at 25 after an early S. Building unlocks combine campaign and account milestones. Account XP from all major activities; levels unlock features and increase resource rewards.
 - Presentation: reaction artwork on trigger unit shortly after ordinary impact; keep free drag with smooth building focus; companion development deferred until core progression works.
 
 Implementation status: first-clear Scroll grant and wave state carryover implemented; other decisions above are approved design, not claims of completed gameplay. Premium exchange rate, XP/stat curves, costs, rewards, reset reward limits and all other unspecified numbers remain open.

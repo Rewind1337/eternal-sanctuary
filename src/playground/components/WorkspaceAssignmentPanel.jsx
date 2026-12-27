@@ -1,3 +1,4 @@
+import { formatProductionAmount, passiveCollectionPresentation } from '../data/productionPresentation.js'
 import { passiveOutputs, passiveRate, accruedPassive } from '../../game/data/passiveProduction.js'
 import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
 import { getResource } from '../../data/resources.js'
@@ -98,9 +99,10 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
   const { state, dispatch } = useGame()
   const {now}=usePlaygroundClock()
   const output=passiveOutputs[building.id]
-  const pending=output?Math.floor(accruedPassive(state,building.id,now).pending):0
+  const accrued=output?accruedPassive(state,building.id,now):{pending:0}
   const resource=output?getResource(output.resource):null
   const rate=output?passiveRate(state,building.id):0
+  const collection=passiveCollectionPresentation(accrued,state.passiveProduction?.[building.id],rate)
   const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
   const definition = workspaceDefinitionFor(building.id)
   const workspaceCards = (buildingState?.workspaces ?? []).map(workspace => ({ workspace, definition }))
@@ -123,7 +125,8 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
       )}
 
       
-      {output&&<Paper tone="soft" className="workspace-production-summary"><div className="workspace-production-summary__amount"><Sprite name={resource?.sprite} size={44}/><div><small>Stored {resource?.name}</small><strong>{pending.toLocaleString()}</strong></div></div><div><small>Generation rate</small><strong>{rate.toLocaleString(undefined,{maximumFractionDigits:2})} / hour</strong></div><div><small>12-hour storage at current rate</small><strong>{Math.floor(rate*12).toLocaleString()} {resource?.name}</strong></div><Button disabled={!pending} onClick={()=>dispatch({type:'production/collect-passive',payload:building.id})}>Collect</Button></Paper>}
+      {output&&<><Paper tone="soft" className="workspace-production-summary"><div className="workspace-production-summary__amount"><Sprite name={resource?.sprite} size={44}/><div><small>Stored {resource?.name}</small><strong>{collection.fractional?formatProductionAmount(accrued.pending):collection.whole.toLocaleString()}</strong></div></div><div><small>Generation rate</small><strong>{formatProductionAmount(rate)} / hour</strong></div><div><small>{collection.fractional?'12-hour production':'12-hour storage at current rate'}</small><strong>{formatProductionAmount(rate*12)} {resource?.name}</strong></div><Button disabled={!collection.canCollect} onClick={()=>dispatch({type:'production/collect-passive',payload:building.id})}>{collection.label}</Button></Paper>{collection.fractional&&<p className="workspace-assignment__note">Bank fractional progress before storage fills. Once at least one full unit is stored, collect it into your inventory; the remainder is retained.</p>}</>}
+
       <div className="workspace-assignment__slots">
         {workspaceCards.map(({ workspace, definition }, index) => (
           <WorkspaceSlotCard
