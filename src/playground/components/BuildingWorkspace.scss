@@ -967,3 +967,17 @@
 .shop-balances { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:16px; }
 .shop-balances span { display:inline-flex; align-items:center; gap:6px; }
 .trading-post-stock .trading-post-selector { max-height: 50vh; }
+
+/* VT06.1: scoped Hero Hall layout, retaining shared components. */
+.hero-hall-roster .building-roster-tools {justify-content:flex-start;align-items:end;}
+.hero-hall-roster .hero-roster-grid {grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),190px));gap:12px;}
+.hero-hall-formation {max-width:980px;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-inline:auto;width:100%;}
+.hero-hall-formation .formation-slot {grid-column:span 2;align-items:center;text-align:center;}
+.hero-hall-formation .formation-slot:first-child {grid-column:2/span 2;}
+.hero-hall-formation .formation-slot .building-field {width:100%;text-align:left;}
+.hero-hall-formation .formation-slot strong {font-size:13px;min-height:0;}
+.building-workspace[data-building="hero-hall"] [data-tab="Workspaces"],.building-workspace[data-building="hero-hall"] [data-tab="Hero Hall Upgrade"] {max-width:1100px;margin-inline:auto;}
+.hero-detail-layer .gear-loadout {grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));max-width:1200px;}
+.hero-detail-layer .gear-bonus-summary {max-width:1200px;}
+.hero-training-screen .promotion-preview {margin-top:8px;}
+@media(max-width:680px){.hero-hall-formation{grid-template-columns:repeat(2,minmax(0,1fr));}.hero-hall-formation .formation-slot,.hero-hall-formation .formation-slot:first-child{grid-column:auto;}}
