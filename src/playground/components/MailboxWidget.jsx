@@ -1,4 +1,3 @@
-import { findAssetUrl } from '../../data/assetIndex.js'
 import { getResource } from '../../data/resources.js'
 import ItemSlot from '../../components/ItemSlot.jsx'
 import { useState } from 'react'
@@ -58,8 +57,8 @@ function MailboxWidget({tutorialTarget=false, initiallyOpen=false}) {
         onClose={() => setIsOpen(false)}
         side="right"
         layerClassName="mailbox-layer"
-        headerArtwork={findAssetUrl('background/environments/buildings/grand-archive')}
-        eyebrow="INCOMING CORRESPONDENCE"
+        viewportBackdrop
+        headerIcon={<Sprite name={"interface_rewards:mail_"+(unreadCount?"unread":"read")} size={48}/>}
         title="Mailbox"
         description="Letters, rewards and gifts sent to your sanctuary."
       >

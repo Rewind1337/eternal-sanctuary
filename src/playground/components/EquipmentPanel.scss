@@ -60,3 +60,7 @@
 @media(max-width:460px){.hero-equipment-layout .gear-loadout{grid-template-columns:minmax(0,1fr);}}
 .hero-equipment-layout{width:100%;max-width:1450px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);}
 @media(max-width:850px){.hero-equipment-layout{grid-template-columns:minmax(0,1fr);}}
+
+.hero-detail-layer .hero-equipment-layout { max-width: none; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+.hero-detail-layer .gear-empty { padding-block: 10px; }
+@media (max-width:850px) { .hero-detail-layer .hero-equipment-layout { grid-template-columns: minmax(0,1fr); } }

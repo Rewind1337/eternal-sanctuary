@@ -1025,3 +1025,56 @@
 
 .hero-hall-formation .formation-slot.is-locked {opacity:.67;}
 .hero-hall-formation .formation-locked {cursor:default;}
+
+/* VT06.1 final density pass: constrain sparse tabs, not fully populated collections. */
+.building-workspace[data-building="hero-hall"] { gap: 12px; min-height: 0; padding: 8px; }
+.building-workspace[data-building="hero-hall"] .building-workspace__intro {
+  min-height: 78px; padding: 8px 12px;
+}
+.building-workspace[data-building="hero-hall"] .building-workspace__decoration { width: 64px; height: 64px; }
+.building-workspace[data-building="hero-hall"] > .ornate-separator { margin-block: 0; }
+.building-workspace[data-building="hero-hall"] [data-tab="Workspaces"],
+.building-workspace[data-building="hero-hall"] [data-tab="Hero Hall Upgrade"] { max-width: none; }
+.building-workspace[data-building="hero-hall"] .building-upgrade-panel { max-width: none; }
+@media (min-width: 701px) {
+  .ui-modal--screen:has(.building-workspace[data-building="hero-hall"] [data-tab="Roster"] .hero-hall-roster[data-roster-size="small"]) {
+    width: min(1200px, 95vw); height: auto;
+  }
+  .ui-modal--screen:has(.building-workspace[data-building="hero-hall"] [data-tab="Hero Hall Upgrade"]) {
+    width: min(1040px, 95vw); height: auto;
+  }
+  .ui-modal--screen:has(.building-workspace[data-building="hero-hall"] [data-tab="Workspaces"]) {
+    width: min(1660px, 95vw); height: auto;
+  }
+  .hero-detail-layer .ui-modal--screen:has(.hero-equipment-layout) {
+    width: min(1230px, 95vw); height: auto;
+  }
+}
+/* Keep the formation visible while browsing a long roster. */
+.hero-hall-team-editor .team-presets__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
+.hero-hall-formation .formation-slot { gap: 4px; padding: 3px; }
+.hero-hall-formation .hero-card__art { padding-block: 6px 12px; }
+.hero-hall-formation .building-field { gap: 3px; }
+.hero-hall-team-roster [data-team-roster="true"] .hero-hall-roster__entry { position: relative; padding-bottom: 19px; }
+.hero-hall-team-roster .hero-hall-roster__assignment { position: absolute; inset: auto 0 0; line-height: 17px; }
+@media (min-width: 1051px) {
+  .hero-hall-team-roster .hero-roster-grid { overflow-y: auto; overscroll-behavior: contain; max-height: clamp(240px, calc(100dvh - 460px), 620px); padding: 2px 6px 2px 2px; }
+}
+@media (min-width: 1450px) {
+  .building-workspace[data-building="hero-hall"] .workspace-assignment:not(.workspace-assignment--compact) .workspace-assignment__slots { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+/* Align the breakthrough costs with the stars and their action. */
+.hero-training-screen .breakthrough-track { grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 16px; }
+.hero-training-screen .breakthrough-track__requirements { grid-column: auto; max-width: none; }
+.hero-training-screen .breakthrough-track__requirements .building-note { margin: 0 0 6px; }
+.hero-training-screen .hero-enhancement-node .resource-requirement { padding: 5px 6px; }
+.hero-training-screen .hero-enhancement-node .resource-requirement > div { gap: 1px; }
+@media (max-width: 1000px) {
+  .hero-training-screen .breakthrough-track { grid-template-columns: minmax(0, 1fr) auto; }
+  .hero-training-screen .breakthrough-track__requirements { grid-column: 1 / -1; }
+  .hero-training-screen .breakthrough-track > .ui-button { grid-column: 2; grid-row: 2; }
+}
+@media (max-width: 560px) {
+  .hero-training-screen .breakthrough-track { grid-template-columns: minmax(0, 1fr); }
+  .hero-training-screen .breakthrough-track > .ui-button { grid-column: 1; grid-row: auto; }
+}

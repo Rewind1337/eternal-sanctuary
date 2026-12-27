@@ -1,4 +1,5 @@
 import { useEffect, useId } from 'react'
+import { createPortal } from 'react-dom'
 import { cx } from '../utility/cx.js'
 import './SideDrawer.scss'
 
@@ -15,6 +16,8 @@ function SideDrawer({
   width = 'min(480px, 100vw)',
   layerClassName,
   headerArtwork,
+  headerIcon,
+  viewportBackdrop = false,
 }) {
   const titleId = useId()
 
@@ -29,9 +32,11 @@ function SideDrawer({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isOpen, onClose])
 
-  return (
+  if (viewportBackdrop && !isOpen) return null
+
+  const drawer = (
     <div
-      className={cx('side-drawer-layer', isOpen && 'side-drawer-layer--open', layerClassName)}
+      className={cx('side-drawer-layer', isOpen && 'side-drawer-layer--open', viewportBackdrop && 'side-drawer-layer--viewport', layerClassName)}
       aria-hidden={!isOpen}
       data-town-ui
     >
@@ -57,6 +62,7 @@ function SideDrawer({
         aria-labelledby={titleId}
       >
         <header className="side-drawer__header" style={headerArtwork ? {backgroundImage:`linear-gradient(90deg, #121e2bec, #121e2b9c), url("${headerArtwork}")`, backgroundSize:"cover",backgroundPosition:"center"} : undefined}>
+          {headerIcon && <div className="side-drawer__header-icon">{headerIcon}</div>}
           <div className="side-drawer__heading">
             {eyebrow && (
               <span className="side-drawer__eyebrow">{eyebrow}</span>
@@ -85,6 +91,8 @@ function SideDrawer({
       </aside>
     </div>
   )
+
+  return viewportBackdrop ? createPortal(drawer, document.body) : drawer
 }
 
 export default SideDrawer

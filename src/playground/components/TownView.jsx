@@ -79,8 +79,8 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
       const target=event.target
       if(!(target instanceof Element))return
       if(target.closest('.playground-header__actions'))return
-      if(playgroundToolsOpen && target.closest('.ui-modal-layer,.side-drawer,.battle-preview,.battle-screen'))return
-      if(target.closest('.ui-modal-layer,.battle-preview,.side-drawer') && (selectedBuilding||tutorialBuilding==='mailbox'))return
+      if(playgroundToolsOpen && target.closest('.ui-modal-layer,.side-drawer-layer,.battle-preview,.battle-screen'))return
+      if(target.closest('.ui-modal-layer,.battle-preview,.side-drawer-layer') && (selectedBuilding||tutorialBuilding==='mailbox'))return
       if(target.closest('[data-tutorial-target="building"],.tutorial-mail-target'))return
       event.preventDefault()
       event.stopImmediatePropagation()

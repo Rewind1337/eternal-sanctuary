@@ -1845,8 +1845,9 @@ Proposed generation batch (prioritize corners and horizontal dividers):
 - Mailbox correspondence banner: 1024x384 WebP, opaque landscape interior
   showing a warm sanctuary writing desk, sealed letters, pigeonholes and
   subtle lantern light; focal detail on the right, left readable under a
-  gradient. No text, characters or UI. Temporarily reuse the Archive
-  interior; only generate dedicated artwork if approved.
+  gradient. No text, characters or UI. Use the existing mail sprite and a
+  neutral CSS header until dedicated artwork is approved; do not reuse
+  the unrelated Grand Archive interior.
 
 Keep transparent artwork genuinely transparent (alpha=0 outside the
 silhouette); no backgrounds, labels, mock UI or duplicated frames. Discuss

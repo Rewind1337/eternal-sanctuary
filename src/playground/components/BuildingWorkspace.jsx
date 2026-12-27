@@ -182,7 +182,7 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
 
   function renderRoster(team = null) {
     return (
-      <div className="building-stack hero-hall-roster">
+      <div className="building-stack hero-hall-roster" data-team-roster={Boolean(team)} data-roster-size={ownedHeroStates.length <= 8 ? "small" : "large"}>
         <SectionHeading title="Collected heroes" detail={`${ownedHeroStates.length} of ${demoHeroes.length} heroes collected`}/>
         <div className="building-roster-tools">
           <label className="building-search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search collected heroes" /></label>
@@ -224,10 +224,9 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
               <span>{slot.startsWith('F')?'Front':'Back'} · {slot}</span>
               {locked?<div className="hero-card formation-empty formation-locked"><Sprite name="interface_rewards:lock" size={32}/><strong>Locked</strong><small>Clear {milestone?.join('-')}</small></div>:hero?<RosterHeroCard hero={hero} selected={active} onClick={()=>selectSlot(index)}/>:<button type="button" className="hero-card formation-empty" aria-pressed={active} onClick={()=>selectSlot(index)}>＋<strong>Empty slot</strong><small>Choose a hero</small></button>}
               <label className="building-field"><span className="formation-select-label">Assign {slot}</span><select disabled={locked} value={locked?'':team[index]??''} onChange={event=>{selectSlot(index);updateTeamSlot(index,event.target.value)}}><option value="">Empty</option>{ownedHeroStates.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-              <Button size="small" variant="quiet" disabled={locked||!hero} onClick={()=>{selectSlot(index);updateTeamSlot(index,null)}}>Remove</Button>
             </div>
           })}</div>
-          <div className="team-presets__actions"><Button size="small" onClick={()=>addToast({title:teamPreset+' preset saved',description:'This formation is saved in your local game save.'})}>Confirm {teamPreset} preset</Button></div>
+          <div className="team-presets__actions"><Button size="small" variant="quiet" disabled={selectedSlot===null||selectedSlot>=availableSlots||!team[selectedSlot]} onClick={()=>updateTeamSlot(selectedSlot,null)}>{selectedSlot===null?"Remove hero":"Remove "+slotLabels[selectedSlot]}</Button><Button size="small" onClick={()=>addToast({title:teamPreset+' preset saved',description:'This formation is saved in your local game save.'})}>Confirm {teamPreset} preset</Button></div>
         </Paper>
         <div className="hero-hall-team-roster"><p className="building-note" role="status">{selectedSlot===null?'Select a formation slot to assign a hero.': 'Assigning '+slotLabels[selectedSlot]+' · choose a hero from the roster.'}</p>{renderRoster(team)}</div>
       </div>
@@ -323,7 +322,8 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
           </div>
           <div className="breakthrough-track"><SectionHeading title="Breakthrough milestones" detail="Each star has three tiers. Each breakthrough increases base stats by 10%." />
             <BreakthroughStars count={selectedHero.breakthroughs}/>
-            <Button size="small" icon={<Sprite name="actions:hero-breakthrough" size={26}/>} disabled={!canBreakthrough} onClick={() => { dispatch({type:'hero/purchase-breakthrough',payload:selectedHero.id}) }}>Break through</Button><div className="breakthrough-track__requirements"><p className="building-note">{selectedHero.breakthroughs>=progression.levelCap/10?"All breakthroughs completed":`Next breakthrough: Level ${(selectedHero.breakthroughs+1)*10}`}</p>{selectedHero.breakthroughs<progression.levelCap/10&&<ResourceRequirements requirements={breakthroughRequirements} balances={gameState.resources}/>}</div>
+            <div className="breakthrough-track__requirements"><p className="building-note">{selectedHero.breakthroughs>=progression.levelCap/10?"All breakthroughs completed":`Next breakthrough: Level ${(selectedHero.breakthroughs+1)*10}`}</p>{selectedHero.breakthroughs<progression.levelCap/10&&<ResourceRequirements requirements={breakthroughRequirements} balances={gameState.resources}/>}</div>
+            <Button size="small" icon={<Sprite name="actions:hero-breakthrough" size={26}/>} disabled={!canBreakthrough} onClick={() => { dispatch({type:'hero/purchase-breakthrough',payload:selectedHero.id}) }}>Break through</Button>
           </div>
           <div className="hero-enhancement-track">
             <SectionHeading title={<><Sprite name="actions:hero-enhancement" size={28}/> Hero enhancement</>} detail="Eight shared nodes in a fixed progression path. One node unlocks every 20 levels." />
