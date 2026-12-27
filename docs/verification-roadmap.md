@@ -160,3 +160,7 @@ Baseline 4164b0d CI passed (52134758172). Reviewed final upgrade fixture: level 
 
 ### VT05.1.2 — Material selector visual correction
 Five screenshots received: Daily, Weekly and Monthly stock layouts and countdowns accepted for this batch; both material dialogs exhibit overflowing labels. Commit 80d4671 replaces roster grid with responsive auto-fit material grid and vertically stacked wrapping labels. No economy or transaction changes. Baseline 221fff7 CI passed (52135477987). Fresh CI and corrected dialog screenshots #9/#10 required before closing VT05.1.2. Monthly shard icon polish remains deferred; do not advance to VT05.1.3.
+
+
+### VT05.1.2 closure / VT06 building layout consistency
+VT05.1.2 closed: corrected screenshots #9/#10 show readable centered choices without overlap; CI 52141459153 on 00e9531 passed. Economy unchanged. VT06 redefined per user feedback: shared intro banner for every building, interior artwork scoped to banner rather than workspace, preserve functional tabs and gameplay. Implementation 3d6295e; active visual suite replaced with eleven building layout fixtures in 4685d3e. Historical fixtures retained for regression coverage; outstanding VT04 combat/progression and VT05 monthly/workspace polish remain deferred, not resolved. New CI and visual confirmation pending.
