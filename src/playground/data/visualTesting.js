@@ -21,8 +21,8 @@ export const combatFeedback=Object.freeze([
 ])
 export const latestVisualFeedback=Object.freeze([
  progressionFeedback[1],progressionFeedback[7],progressionFeedback[4],progressionFeedback[5],progressionFeedback[6],progressionFeedback[0],artworkFeedback[4],
- combatFeedback[8],{id:'hollow-supports',label:'Hollow boss with supports',unavailable:'Preview-only support encounter not yet implemented'},combatFeedback[9],combatFeedback[10],
- {...combatFeedback[14],unavailable:'Representative victory and preview rewards not yet implemented'},combatFeedback[15]
+ combatFeedback[8],{id:'hollow-supports',label:'Hollow boss with supports',boss:'Hollow',bossSupports:true},combatFeedback[9],combatFeedback[10],
+ combatFeedback[14],combatFeedback[15]
 ])
 const shopStep=(id,label,tab,extra={})=>({id,label,building:'trading-post',tab,...extra})
 export const tradingPostFeedback=Object.freeze([
