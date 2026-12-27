@@ -1,3 +1,4 @@
+import {shopPeriodKey} from '../../game/data/townShop.js'
 import {nextBattleActor} from '../../game/combat/combatEngine.js'
 import {createInitialGameState} from '../../game/state/initialGameState.js'
 import {compatibleEquipment,seededRandom} from '../../game/data/equipment.js'
@@ -12,6 +13,9 @@ export function createVisualFixture(step={}){
  demo.heroes.upgradePreviews.tessa={breakthroughs:step.breakthroughs??0,enhancements:step.enhancements??[],basicSkillUpgrades:step.basicSkillUpgrades??[],ultimateSkillUpgrades:step.ultimateSkillUpgrades??[]}
  if(step.funded){for(const key of Object.keys(demo.resources))if(!key.startsWith('expeditionEnergy'))demo.resources[key]=1000000;demo.heroes.fragments.tessa=500}
  if(step.equipment){const hero=demoHeroes.find(h=>h.id==='tessa');const choices=compatibleEquipment(demo.equipment.instances,hero,'Weapon');if(choices.length<2)throw Error('Missing compatible preview weapons');choices[0].equippedHeroId=hero.id}
+ if(step.shopLevel){const building=demo.sanctuary.buildings.find(b=>b.buildingId==='trading-post');if(building)building.level=step.shopLevel}
+ if(step.shopPoor){demo.resources.aether=0;demo.resources.starseal=0}
+ if(step.shopSoldOut)demo.shopPurchases={...demo.shopPurchases,wisps:{period:shopPeriodKey('daily',Date.now()),quantity:5}}
  demo.expeditionOffers=normalizeExpeditionOffers(demo,seededRandom(42))
  return demo
 }
