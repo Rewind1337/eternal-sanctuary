@@ -24,7 +24,18 @@ export const latestVisualFeedback=Object.freeze([
  combatFeedback[8],{id:'hollow-supports',label:'Hollow boss with supports',unavailable:'Preview-only support encounter not yet implemented'},combatFeedback[9],combatFeedback[10],
  {...combatFeedback[14],unavailable:'Representative victory and preview rewards not yet implemented'},combatFeedback[15]
 ])
-export const visualSuites=Object.freeze([{id:'latest',label:'Latest requested feedback — VT04.1',steps:latestVisualFeedback}])
+const shopStep=(id,label,tab,extra={})=>({id,label,building:'trading-post',tab,...extra})
+export const tradingPostFeedback=Object.freeze([
+ shopStep('shop-daily','Daily stock and locked offer','Daily'),
+ shopStep('shop-weekly','Weekly materials','Weekly',{shopLevel:4,funded:true}),
+ shopStep('shop-monthly','Monthly fragments','Monthly',{shopLevel:4,funded:true}),
+ shopStep('shop-hero-selector','Monthly hero selector','Monthly',{shopLevel:4,funded:true,shopSelector:'shards-c'}),
+ shopStep('shop-unaffordable','Unaffordable offers','Daily',{shopPoor:true}),
+ shopStep('shop-sold-out','Sold-out daily offer','Daily',{shopSoldOut:true}),
+ shopStep('shop-workspaces','Trading Post workspaces','Workspaces'),
+ shopStep('shop-upgrade','Trading Post upgrade','Trading Post Upgrade'),
+])
+export const visualSuites=Object.freeze([{id:'latest',label:'Latest requested feedback — VT04.1',steps:latestVisualFeedback},{id:'trading-post',label:'VT05.1 — Trading Post',steps:tradingPostFeedback}])
 export function visualStepIndex(index,delta,length=latestVisualFeedback.length){
  return Math.max(0,Math.min(length,index+delta))
 }
