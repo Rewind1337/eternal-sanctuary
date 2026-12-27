@@ -64,7 +64,7 @@ export function EquipmentSelector({hero,base,slot,onClose,preferReplacement=fals
  const selected=choices.find(i=>i.id===selectedId)
  const preview=previewEquipmentChange(equipped,{...base,primary:hero.primary},slot,selected)
  const moving=selected?.equippedHeroId&&selected.equippedHeroId!==hero.id
- return <Modal isOpen onClose={onClose} size="wide" title={'Choose '+slot} description={hero.name+' · '+hero.primary+' equipment'}>
+ return <Modal isOpen onClose={onClose} size="wide" layerClassName="equipment-selector-layer" title={'Choose '+slot} description={hero.name+' · '+hero.primary+' equipment'}>
  <div className="gear-selector"><div className="gear-roster" aria-label="Compatible equipment">
  {choices.map(item=><ItemCard key={item.id} item={item} selected={item.id===selectedId} onClick={()=>setSelectedId(item.id)}/>)}
  {!choices.length&&<p>No compatible equipment. Craft or earn matching items.</p>}

@@ -48,3 +48,6 @@
 .gear-slot > button {margin-top:auto}
 .gear-bonus-summary .gear-stat-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 @media(max-width:680px){.gear-selector{grid-template-columns:1fr}.gear-selector .gear-roster{max-height:32vh}}
+
+/* Nested equipment selector must appear above the full-screen hero detail portal. */
+.ui-modal-layer.equipment-selector-layer { z-index: 10050; }

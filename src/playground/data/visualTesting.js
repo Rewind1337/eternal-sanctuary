@@ -14,12 +14,17 @@ export const progressionFeedback=Object.freeze([
  heroStep('skills','Partially upgraded skills','Skills',{level:60,breakthroughs:5,basicSkillUpgrades:[0,1],ultimateSkillUpgrades:[0]}),
  heroStep('equipment','Equipment replacement','Equipment',{equipment:true}),artworkFeedback[4],artworkFeedback[5],
 ])
-export const latestVisualFeedback=Object.freeze([
+export const combatFeedback=Object.freeze([
  progressionFeedback[1],progressionFeedback[7],progressionFeedback[4],
  ...['Verdant','Tidal','Machine','Hollow','Radiant'].map(boss=>({id:'boss-'+boss.toLowerCase(),label:boss+' boss arena',boss})),
  ...[['formation','Normal 5v5 combat'],['targeting','Manual targeting'],['melee','Melee attack'],['ranged','Ranged attack'],['ultimate','Ultimate presentation'],['reaction','Aspect reaction'],['victory','Victory results'],['defeat','Defeat results']].map(([id,label])=>({id,label,combat:id}))
 ])
-export const visualSuites=Object.freeze([{id:'latest',label:'Latest requested feedback — VT04',steps:latestVisualFeedback},{id:'progression',label:'Archived VT02/03',steps:progressionFeedback},{id:'artwork',label:'Archived artwork integration',steps:artworkFeedback}])
+export const latestVisualFeedback=Object.freeze([
+ progressionFeedback[1],progressionFeedback[7],progressionFeedback[4],progressionFeedback[5],progressionFeedback[6],progressionFeedback[0],artworkFeedback[4],
+ combatFeedback[8],{id:'hollow-supports',label:'Hollow boss with supports',unavailable:'Preview-only support encounter not yet implemented'},combatFeedback[9],combatFeedback[10],
+ {...combatFeedback[14],unavailable:'Representative victory and preview rewards not yet implemented'},combatFeedback[15]
+])
+export const visualSuites=Object.freeze([{id:'latest',label:'Latest requested feedback — VT04.1',steps:latestVisualFeedback}])
 export function visualStepIndex(index,delta,length=latestVisualFeedback.length){
  return Math.max(0,Math.min(length,index+delta))
 }
