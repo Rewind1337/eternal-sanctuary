@@ -1,7 +1,7 @@
 import { useEffect,useMemo,useState } from 'react'
 import { createPortal } from 'react-dom'
 import { GameContext } from '../../game/state/GameContext.js'
-import {createVisualFixture,createVisualCombat,visualCombatStage} from '../data/visualFixtures.js'
+import {createVisualFixture,createVisualCombat,createVisualBoss,visualCombatStage} from '../data/visualFixtures.js'
 import { makeBossStage } from '../../game/data/bossChallenges.js'
 import { visualSuites,visualStepIndex } from '../data/visualTesting.js'
 import TownView from './TownView.jsx'
@@ -33,7 +33,7 @@ export default function VisualTesting({onClose,suiteId='latest'}){
  return <GameContext.Provider value={context}>
   {step&&!step.unavailable&&<TownView key={step.id} visualStep={step} playgroundToolsOpen isQuestsOpen={false}/>}
   {step?.ritual&&<SummonReveal results={[]} holdRitual onClose={()=>move(1)}/>}
-  {step?.boss&&<BattlePreview key={step.id} stage={makeBossStage(step.boss,1)} teamIds={state.teams.presets.Favourites} initialPaused visualPreview onExit={()=>move(1)} onClear={()=>move(1)}/>}
+  {step?.boss&&<BattlePreview key={step.id} stage={makeBossStage(step.boss,1)} initialPlayback={step.bossSupports?createVisualBoss(makeBossStage(step.boss,1),state):null} teamIds={state.teams.presets.Favourites} initialPaused visualPreview onExit={()=>move(1)} onClear={()=>move(1)}/>}
   {step?.combat&&combat&&!step.unavailable&&<BattlePreview key={step.id} stage={visualCombatStage} teamIds={state.teams.presets.Favourites} initialPlayback={combat} initialPaused visualPreview previewManual={step.combat==='targeting'} onExit={()=>move(1)} onClear={()=>move(1)}/>}
   {(step?.unavailable||(step?.combat&&!combat))&&createPortal(<div className="visual-testing-controls" style={{bottom:48}}>Fixture unavailable: {step.label}. {step.unavailable}</div>,document.body)}
   {!hidden&&createPortal(<aside className="visual-testing-controls" aria-label="Visual testing controls">
