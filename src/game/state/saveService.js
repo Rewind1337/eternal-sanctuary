@@ -1,3 +1,4 @@
+import { normalizeExpeditionOffers } from '../data/expeditionOffers.js'
 import { normalizeIntroductions } from '../data/buildingIntroductions.js'
 import { normalizeTutorial, tutorialStep, ensureTutorialExperience } from '../data/tutorial.js'
 import { normalizeShopPurchases } from '../data/townShop.js'
@@ -283,7 +284,7 @@ export function normalizeGameState(savedState) {
       normalized.tutorial.craftingRecovery=true
     }
   }
-  return ensureTutorialExperience(normalized)
+  return ensureTutorialExperience({...normalized, expeditionOffers: normalizeExpeditionOffers({...normalized, expeditionOffers:savedState.expeditionOffers})})
 }
 
 export function loadGame() {
