@@ -23,7 +23,7 @@ export default function BuildingUpgradePanel({ buildingId }) {
     </div>
     {cost && <>
       <RewardItems rewards={[{id:'aether',amount:cost.aether},{id:'building-supplies',amount:cost.buildingSupplies}]} compact/>
-      <p>Owned: {state.resources.aether.toLocaleString()} Aether · {(state.resources.buildingSupplies ?? 0).toLocaleString()} Building Supplies</p>
+      <div className="building-stack"><p>Aether: {state.resources.aether.toLocaleString()} / {cost.aether.toLocaleString()} · {state.resources.aether>=cost.aether?'Ready':'Insufficient'}</p><p>Building Supplies: {(state.resources.buildingSupplies??0).toLocaleString()} / {cost.buildingSupplies.toLocaleString()} · {(state.resources.buildingSupplies??0)>=cost.buildingSupplies?'Ready':'Insufficient'}</p></div>
       <p>Account Level {cost.accountLevel} required · Current: {state.account.level}</p>
       {economy.workforceLevels.includes(nextLevel) && <p>Unlocks one additional workforce slot.</p>}
       {buildingId === 'forge' && <p>Item-level cap increases to {nextLevel * 10}.</p>}
