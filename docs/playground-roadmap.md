@@ -504,3 +504,7 @@ VT04 screenshot review (16/16 reached): normal formation, projectile, Ultimate a
 - Sanctuary: preserve artwork; distinguish unavailable fixtures from successful captures.
 - Hollow supports and victory fixtures unavailable; defeat renders but contribution data needs representative validation. Do not mark these verified.
 - Dedicated trading-post suite registered; visual confirmation and regression checks pending.
+
+
+### VT04.1 fixture follow-up
+User confirmed all eight VT05.1 steps open. VT04.1 #9 and #12 previously unavailable: registered preview-only boss support formation and enabled engine-driven victory; defeat fixture also adjusted. Pending CI and screenshot confirmation; support composition and weakened result encounters are synthetic preview choices, not live balance or representative contribution validation. Other visual findings remain open.
