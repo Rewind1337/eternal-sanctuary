@@ -491,3 +491,16 @@ Ten screenshot review: reward display now adapts expedition quantity to amount; 
 Registered sixteen steps and archived VT02/03. Extracted deterministic fixture factory and bounded real playback frame search; unavailable frames are explicitly reported. Fixed fresh locked-Harbour save normalization regression. Browser validation, full Harbour integration, targeting fixture and boss support layout remain open.
 
 VT04 screenshot review (16/16 reached): normal formation, projectile, Ultimate and Soulbloom presentation verified. All five boss environments and boss anchors visible; support occupancy and overlapping HUDs remain unverified/unresolved. Harbour still uses legacy selectors; equipment selector did not open; progression disabled reasons missing; victory lacks rewards. Manual fixture now seeks a friendly decision; melee fixture seeks near end of approach. Both require visual recheck. Result fixtures need representative combat statistics.
+
+
+### VT05.1 — screenshot review follow-up
+- Trading Post: separate artwork and quantity from labels, responsive cards, compact balances; verify all tabs and purchase states visually. Reset countdown and dedicated material selectors remain open.
+- Expeditions: verify persistent offer board integration rather than legacy dropdowns.
+- Equipment: compact inventory, equipped markers, rarity and attribute icons.
+- Training: compact breakthrough tiers, gate explanations, material counts, promotion preview, formatted quantities; reconcile canonical level gates.
+- Skills: compact eight-node tracks; no invented coefficients or costs.
+- Summoning: capture ritual phases, rarity, single/ten pulls and duplicates.
+- Combat: resolve sprite overlap, hover nameplates, ground anchors, truncated names and developer controls; verify targeting and melee impact.
+- Sanctuary: preserve artwork; distinguish unavailable fixtures from successful captures.
+- Hollow supports and victory fixtures unavailable; defeat renders but contribution data needs representative validation. Do not mark these verified.
+- Dedicated trading-post suite registered; visual confirmation and regression checks pending.
