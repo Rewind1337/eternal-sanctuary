@@ -575,3 +575,5 @@
 .hero-overview-stat small{white-space:normal;font-size:10px;}
 .hero-overview-secondary-stats .hero-overview-stat small{font-size:10px;}
 .hero-overview-stat:has(em){border-color:var(--hero-aspect);}
+
+.hero-overview-screen{background:color-mix(in srgb,var(--hero-aspect) 12%,#142131)!important;}

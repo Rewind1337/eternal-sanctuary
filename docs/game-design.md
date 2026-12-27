@@ -1373,3 +1373,6 @@ Uploaded Trading Post, expedition, progression, result, quest and summoning art 
 - VT09 — Player experience
 - VT10 — Final visual consistency
 Six user screenshots confirm navigation, Trading Post art, expedition art, enhancement icons, ritual layering and Verdant B2 boss placement. Named archived and latest suites, fixed demo clock, preview fixtures and fully hidden controller implemented. First density/contrast pass, ritual sizing and boss HUD adjustments implemented. Friendly HUD overlap, expedition reward definitions, developer-control gating and per-arena alignment remain open. No balance changes. Browser verification pending; equipment replacement fixture requires further validation.
+
+### VT02/03 follow-up
+Ten screenshot review: reward display now adapts expedition quantity to amount; skill gate text derives from upgradeLevels. Desktop shop grid, overview surface and ritual skip contrast adjusted. Persistent expedition board is not connected to the reducer yet; equipment fixture, isolation and combat HUD remain open. Browser verification pending.

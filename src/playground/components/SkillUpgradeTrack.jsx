@@ -17,9 +17,9 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
         <div>
           <span className="building-eyebrow">{isBasic ? 'BASIC ATTACK' : 'ULTIMATE'} · DEVELOPMENT TRACK</span>
           <h4><Sprite name={isBasic ? "actions:basic-skill-upgrade" : "actions:ultimate-skill-upgrade"} size={24}/> {skill.name}</h4>
-          <p>Eight sequential nodes · level gates at 40, 60, 80 and 100.</p>
+          <p>{upgradeLevels.length} sequential nodes · level gates: {upgradeLevels.join(', ')}.</p>
         </div>
-        <Badge>{unlockedNodes.length} / 8 previewed</Badge>
+        <Badge>{unlockedNodes.length} / {upgradeLevels.length} previewed</Badge>
       </div>
       <div className="skill-upgrade-track__grid">
         {upgradeLevels.map((level, index) => {

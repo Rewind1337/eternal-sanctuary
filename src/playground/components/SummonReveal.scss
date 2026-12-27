@@ -29,3 +29,5 @@
 .summon-reveal[data-ritual="true"] {min-height:calc(100dvh - 150px);box-sizing:border-box;justify-content:flex-end;gap:8px;padding:16px;}
 .summon-reveal[data-ritual="true"] .summon-reveal__portal {top:46%;width:min(48dvh,55vw,480px);}
 .summon-reveal[data-ritual="true"] h2 {margin:0;background:#101827aa;border-radius:8px;padding:6px 14px;}
+
+.summon-reveal[data-ritual="true"] button{background:#142131ed;color:#fff;border:1px solid #c8ae77;padding:8px 18px;}

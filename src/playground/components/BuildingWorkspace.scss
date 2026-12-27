@@ -953,3 +953,7 @@
 .hero-enhancement-node strong {font-size:13px;}.hero-enhancement-node p,.hero-enhancement-node small {font-size:11px;color:#c3d0db;}
 .promotion-preview {background:#192a3c;border:1px solid #bba16b55;border-radius:9px;padding:14px;}
 @media(max-width:750px){.expedition-board__layout{grid-template-columns:1fr;}.trading-post-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important;}}
+
+@media(min-width:1250px){.trading-post-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;}.trading-post-offer{min-width:0;padding:10px!important;}}
+.trading-post-offer .reward-items img{min-width:48px;min-height:48px;}
+.expedition-destination-art{max-height:240px;}
