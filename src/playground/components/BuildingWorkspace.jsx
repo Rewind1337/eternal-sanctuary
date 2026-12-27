@@ -1151,9 +1151,9 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     default: content=<p>Building content is being prepared.</p>
     }
   }
-  return <div className="building-workspace" data-building={building.id} style={{'--facility-accent':building.color,...environmentStyle('buildings/'+(building.id==='forge'?'forge-armory':building.id))}}>
-    {!['trading-post','harbour'].includes(building.id)&&<><Paper tone="ornate" className="building-workspace__intro"><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
-    <hr className="ornate-separator" /></>}
+  return <div className="building-workspace" data-building={building.id} style={{'--facility-accent':building.color}}>
+    <Paper tone="ornate" className="building-workspace__intro" style={environmentStyle('buildings/'+(building.id==='forge'?'forge-armory':building.id))}><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
+    <hr className="ornate-separator" />
     {introduction&&<Paper tone="soft" className="building-contextual-intro"><h3>Sanctuary Keepers · Getting started</h3><p>{building.id==='conservatory'?(introduction==='start'?'Choose an empty Garden plot and plant a seed.':'When your plant is ready, harvest it from the Garden.'):(introduction==='start'?'Open Workspaces and choose a passive production output.':'Return when production has accumulated and select Collect production.')}</p><Button size="small" onClick={()=>setActiveTab(building.id==='conservatory'?'Garden':'Workspaces')}>Show me</Button> <Button size="small" variant="quiet" onClick={()=>dispatch({type:'introduction/dismiss',payload:{id:building.id}})}>Dismiss</Button></Paper>}
     {building.id==='hero-hall'&&activeTab==='Teams'&&tutorialStep(gameState)==='team-intro'&&<Paper tone="soft"><h3>Choose your champion</h3><p>You can replace your deployed hero with another owned hero. Keep your current hero if you prefer.</p><Button onClick={()=>dispatch({type:'tutorial/team-intro'})}>Continue with this team</Button></Paper>}
     <Tabs tabs={availableTabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
