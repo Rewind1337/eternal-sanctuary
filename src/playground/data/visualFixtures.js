@@ -5,7 +5,7 @@ import {compatibleEquipment,seededRandom} from '../../game/data/equipment.js'
 import {normalizeExpeditionOffers} from '../../game/data/expeditionOffers.js'
 import {demoHeroes} from './demoHeroes.js'
 import {demoHarbourActivities} from './demoHarbourActivities.js'
-import {createRosterEncounter} from '../../game/combat/battleSession.js'
+import {createRosterEncounter,createCombatSession,createEncounterWaves} from '../../game/combat/battleSession.js'
 import {advancePlaybackPhase,createPlaybackState,currentPlaybackFrame,playbackDuration} from '../combat/combatPlayback.js'
 export function createVisualFixture(step={}){
  const demo=createInitialGameState(1767225600000)
@@ -19,12 +19,19 @@ export function createVisualFixture(step={}){
  demo.expeditionOffers=normalizeExpeditionOffers(demo,seededRandom(42))
  return demo
 }
+export function createVisualBoss(stage,state){
+ const [boss]=createEncounterWaves(stage)[0]
+ const regular=createEncounterWaves(visualCombatStage,true)[0].filter(u=>u.position!==boss.position)
+ const allies=state.teams.presets.Favourites.map((id,index)=>({id:'ally:'+id,hero:demoHeroes.find(h=>h.id===id),position:regular.concat(boss).map(u=>u.position)[index]}))
+ // Preview only: use all five distinct formation positions, with the boss in its canonical slot.
+ return createPlaybackState(createCombatSession({allies,waves:[[...regular,boss]],seed:42}))
+}
 export const visualCombatStage={stage:6,waves:1,enemiesPerWave:5,chapter:demoHarbourActivities.chapter}
 export function createVisualCombat(mode,state){
  let session=createRosterEncounter({roster:demoHeroes,teamIds:state.teams.presets.Favourites,stage:visualCombatStage,sandbox:true,seed:42})
  if(mode==='victory'||mode==='defeat'){
   const losing=mode==='victory'?'enemy':'ally'
-  session={...session,battle:{...session.battle,units:session.battle.units.map(u=>u.side===losing?{...u,health:1}:u)}}
+  session={...session,battle:{...session.battle,units:session.battle.units.map(u=>u.side===losing?{...u,health:1,nextActionAt:u.nextActionAt+100000}:u)}}
  }
  let playback=createPlaybackState(session)
  if(mode==='formation')return playback
