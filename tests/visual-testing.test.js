@@ -18,4 +18,4 @@ test('visual fixtures are deterministic and isolated',()=>{const a=createVisualF
 import {nextBattleActor} from '../src/game/combat/combatEngine.js'
 test('manual visual fixture stops on a friendly decision',()=>{const p=createVisualCombat('targeting',createVisualFixture());assert.ok(p);assert.equal(p.plan,null);assert.equal(nextBattleActor(p.session.battle).side,'ally')})
 
- test('both current screenshot suites have unique available fixtures',()=>{for(const suite of visualSuites){assert.equal(suite.steps.length,suite.id==='latest'?13:8);assert.equal(new Set(suite.steps.map(s=>s.id)).size,suite.steps.length);assert.ok(suite.steps.every(s=>!s.unavailable))}})
+ test('both current screenshot suites have unique available fixtures',()=>{for(const suite of visualSuites){assert.equal(suite.steps.length,suite.id==='latest'?13:10);assert.equal(new Set(suite.steps.map(s=>s.id)).size,suite.steps.length);assert.ok(suite.steps.every(s=>!s.unavailable))}})
