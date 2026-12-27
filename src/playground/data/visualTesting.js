@@ -40,7 +40,448 @@ export const tradingPostFeedback=Object.freeze([
 export const buildingLayoutFeedback=Object.freeze([
  ...[['hero-hall','Hero Hall','Roster'],['summoning-hall','Summoning Hall','Banners'],['forge','Forge',undefined],['conservatory','Conservatory','Garden'],['harbour','Harbour','Expeditions'],['lighthouse','Lighthouse',undefined],['grand-archive','Grand Archive','Catalogue'],['alchemical-laboratory','Alchemical Lab',undefined],['spirit-sanctuary','Companion House',undefined],['shrine','Shrine',undefined],['trading-post','Trading Post','Daily']].map(([building,label,tab])=>({id:'layout-'+building,label,building,tab}))
 ])
-export const visualSuites=Object.freeze([{id:'building-layout',label:'VT06 — Building layout consistency',steps:buildingLayoutFeedback}])
+export const visualSuites=Object.freeze([
+  {
+    "id": "vt06-1",
+    "label": "VT06.1 — Hero Hall",
+    "steps": [
+      {
+        "id": "vt06-1-1",
+        "label": "Roster",
+        "building": "hero-hall",
+        "tab": "Roster"
+      },
+      {
+        "id": "vt06-1-2",
+        "label": "Teams",
+        "building": "hero-hall",
+        "tab": "Teams"
+      },
+      {
+        "id": "vt06-1-3",
+        "label": "Workspaces",
+        "building": "hero-hall",
+        "tab": "Workspaces"
+      },
+      {
+        "id": "vt06-1-4",
+        "label": "Hero Hall Upgrade",
+        "building": "hero-hall",
+        "tab": "Hero Hall Upgrade"
+      },
+      {
+        "id": "vt06-1-overview",
+        "label": "Hero Overview",
+        "building": "hero-hall",
+        "tab": "Roster",
+        "detailTab": "Overview"
+      },
+      {
+        "id": "vt06-1-skills",
+        "label": "Hero Skills",
+        "building": "hero-hall",
+        "tab": "Roster",
+        "detailTab": "Skills"
+      },
+      {
+        "id": "vt06-1-training",
+        "label": "Hero Training",
+        "building": "hero-hall",
+        "tab": "Roster",
+        "detailTab": "Training"
+      },
+      {
+        "id": "vt06-1-equipment",
+        "label": "Hero Equipment",
+        "building": "hero-hall",
+        "tab": "Roster",
+        "detailTab": "Equipment"
+      }
+    ]
+  },
+  {
+    "id": "vt06-2",
+    "label": "VT06.2 — Summoning Hall",
+    "steps": [
+      {
+        "id": "vt06-2-1",
+        "label": "Banners",
+        "building": "summoning-hall",
+        "tab": "Banners"
+      },
+      {
+        "id": "vt06-2-2",
+        "label": "History",
+        "building": "summoning-hall",
+        "tab": "History"
+      },
+      {
+        "id": "vt06-2-3",
+        "label": "Rates",
+        "building": "summoning-hall",
+        "tab": "Rates"
+      },
+      {
+        "id": "vt06-2-4",
+        "label": "Workspaces",
+        "building": "summoning-hall",
+        "tab": "Workspaces"
+      },
+      {
+        "id": "vt06-2-5",
+        "label": "Summoning Hall Upgrade",
+        "building": "summoning-hall",
+        "tab": "Summoning Hall Upgrade"
+      }
+    ]
+  },
+  {
+    "id": "vt06-3",
+    "label": "VT06.3 — Forge / Armory",
+    "steps": [
+      {
+        "id": "vt06-3-1",
+        "label": "Inventory",
+        "building": "forge",
+        "tab": "Inventory"
+      },
+      {
+        "id": "vt06-3-2",
+        "label": "Crafting",
+        "building": "forge",
+        "tab": "Crafting"
+      },
+      {
+        "id": "vt06-3-3",
+        "label": "Enhancement",
+        "building": "forge",
+        "tab": "Enhancement"
+      },
+      {
+        "id": "vt06-3-4",
+        "label": "Rarity Upgrade",
+        "building": "forge",
+        "tab": "Rarity Upgrade"
+      },
+      {
+        "id": "vt06-3-5",
+        "label": "Salvage",
+        "building": "forge",
+        "tab": "Salvage"
+      },
+      {
+        "id": "vt06-3-6",
+        "label": "Workspaces",
+        "building": "forge",
+        "tab": "Workspaces"
+      },
+      {
+        "id": "vt06-3-7",
+        "label": "Forge / Armory Upgrade",
+        "building": "forge",
+        "tab": "Forge / Armory Upgrade"
+      }
+    ]
+  },
+  {
+    "id": "vt06-4",
+    "label": "VT06.4 — Conservatory",
+    "steps": [
+      {
+        "id": "vt06-4-1",
+        "label": "Garden",
+        "building": "conservatory",
+        "tab": "Garden"
+      },
+      {
+        "id": "vt06-4-2",
+        "label": "Market",
+        "building": "conservatory",
+        "tab": "Market"
+      },
+      {
+        "id": "vt06-4-3",
+        "label": "Stock",
+        "building": "conservatory",
+        "tab": "Stock"
+      },
+      {
+        "id": "vt06-4-4",
+        "label": "Workspaces",
+        "building": "conservatory",
+        "tab": "Workspaces"
+      },
+      {
+        "id": "vt06-4-5",
+        "label": "Conservatory Upgrade",
+        "building": "conservatory",
+        "tab": "Conservatory Upgrade"
+      }
+    ]
+  },
+  {
+    "id": "vt06-5",
+    "label": "VT06.5 — Harbour",
+    "steps": [
+      {
+        "id": "vt06-5-1",
+        "label": "Campaign",
+        "building": "harbour",
+        "tab": "Campaign"
+      },
+      {
+        "id": "vt06-5-2",
+        "label": "Expeditions",
+        "building": "harbour",
+        "tab": "Expeditions"
+      },
+      {
+        "id": "vt06-5-3",
+        "label": "Boss Challenges",
+        "building": "harbour",
+        "tab": "Boss Challenges"
+      },
+      {
+        "id": "vt06-5-4",
+        "label": "Endless Descent",
+        "building": "harbour",
+        "tab": "Endless Descent"
+      },
+      {
+        "id": "vt06-5-5",
+        "label": "Aspect Towers",
+        "building": "harbour",
+        "tab": "Aspect Towers"
+      },
+      {
+        "id": "vt06-5-6",
+        "label": "Events",
+        "building": "harbour",
+        "tab": "Events"
+      },
+      {
+        "id": "vt06-5-7",
+        "label": "Workspaces",
+        "building": "harbour",
+        "tab": "Workspaces"
+      },
+      {
+        "id": "vt06-5-8",
+        "label": "Harbour Upgrade",
+        "building": "harbour",
+        "tab": "Harbour Upgrade"
+      }
+    ]
+  },
+  {
+    "id": "vt06-6",
+    "label": "VT06.6 — Lighthouse",
+    "steps": [
+      {
+        "id": "vt06-6-1",
+        "label": "Beacon",
+        "building": "lighthouse",
+        "tab": "Beacon"
+      },
+      {
+        "id": "vt06-6-2",
+        "label": "Records",
+        "building": "lighthouse",
+        "tab": "Records"
+      },
+      {
+        "id": "vt06-6-3",
+        "label": "Workspaces",
+        "building": "lighthouse",
+        "tab": "Workspaces"
+      },
+      {
+        "id": "vt06-6-4",
+        "label": "Lighthouse Upgrade",
+        "building": "lighthouse",
+        "tab": "Lighthouse Upgrade"
+      }
+    ]
+  },
+  {
+    "id": "vt06-7",
+    "label": "VT06.7 — Grand Archive",
+    "steps": [
+      {
+        "id": "vt06-7-1",
+        "label": "Catalogue",
+        "building": "grand-archive",
+        "tab": "Catalogue"
+      },
+      {
+        "id": "vt06-7-2",
+        "label": "Bestiary",
+        "building": "grand-archive",
+        "tab": "Bestiary"
+      },
+      {
+        "id": "vt06-7-3",
+        "label": "Discoveries",
+        "building": "grand-archive",
+        "tab": "Discoveries"
+      },
+      {
+        "id": "vt06-7-4",
+        "label": "Reference",
+        "building": "grand-archive",
+        "tab": "Reference"
+      },
+      {
+        "id": "vt06-7-5",
+        "label": "Workspaces",
+        "building": "grand-archive",
+        "tab": "Workspaces"
+      },
+      {
+        "id": "vt06-7-6",
+        "label": "Grand Archive Upgrade",
+        "building": "grand-archive",
+        "tab": "Grand Archive Upgrade"
+      }
+    ]
+  },
+  {
+    "id": "vt06-8",
+    "label": "VT06.8 — Alchemical Laboratory",
+    "steps": [
+      {
+        "id": "vt06-8-1",
+        "label": "Conversion",
+        "building": "alchemical-laboratory",
+        "tab": "Conversion"
+      },
+      {
+        "id": "vt06-8-2",
+        "label": "Production",
+        "building": "alchemical-laboratory",
+        "tab": "Production"
+      },
+      {
+        "id": "vt06-8-3",
+        "label": "Workspaces",
+        "building": "alchemical-laboratory",
+        "tab": "Workspaces"
+      },
+      {
+        "id": "vt06-8-4",
+        "label": "Alchemical Laboratory Upgrade",
+        "building": "alchemical-laboratory",
+        "tab": "Alchemical Laboratory Upgrade"
+      }
+    ]
+  },
+  {
+    "id": "vt06-9",
+    "label": "VT06.9 — Spirit Sanctuary",
+    "steps": [
+      {
+        "id": "vt06-9-1",
+        "label": "Companions",
+        "building": "spirit-sanctuary",
+        "tab": "Companions"
+      },
+      {
+        "id": "vt06-9-2",
+        "label": "Development",
+        "building": "spirit-sanctuary",
+        "tab": "Development"
+      },
+      {
+        "id": "vt06-9-3",
+        "label": "Workspaces",
+        "building": "spirit-sanctuary",
+        "tab": "Workspaces"
+      },
+      {
+        "id": "vt06-9-4",
+        "label": "Spirit Sanctuary Upgrade",
+        "building": "spirit-sanctuary",
+        "tab": "Spirit Sanctuary Upgrade"
+      }
+    ]
+  },
+  {
+    "id": "vt06-10",
+    "label": "VT06.10 — Shrine",
+    "steps": [
+      {
+        "id": "vt06-10-1",
+        "label": "Exchange",
+        "building": "shrine",
+        "tab": "Exchange"
+      },
+      {
+        "id": "vt06-10-2",
+        "label": "Shard Shop",
+        "building": "shrine",
+        "tab": "Shard Shop"
+      },
+      {
+        "id": "vt06-10-3",
+        "label": "Workspaces",
+        "building": "shrine",
+        "tab": "Workspaces"
+      },
+      {
+        "id": "vt06-10-4",
+        "label": "Shrine Upgrade",
+        "building": "shrine",
+        "tab": "Shrine Upgrade"
+      }
+    ]
+  },
+  {
+    "id": "vt06-11",
+    "label": "VT06.11 — Trading Post",
+    "steps": [
+      {
+        "id": "vt06-11-1",
+        "label": "Daily",
+        "building": "trading-post",
+        "tab": "Daily",
+        "shopLevel": 4,
+        "funded": true
+      },
+      {
+        "id": "vt06-11-2",
+        "label": "Weekly",
+        "building": "trading-post",
+        "tab": "Weekly",
+        "shopLevel": 4,
+        "funded": true
+      },
+      {
+        "id": "vt06-11-3",
+        "label": "Monthly",
+        "building": "trading-post",
+        "tab": "Monthly",
+        "shopLevel": 4,
+        "funded": true
+      },
+      {
+        "id": "vt06-11-4",
+        "label": "Workspaces",
+        "building": "trading-post",
+        "tab": "Workspaces",
+        "shopLevel": 4,
+        "funded": true
+      },
+      {
+        "id": "vt06-11-5",
+        "label": "Trading Post Upgrade",
+        "building": "trading-post",
+        "tab": "Trading Post Upgrade",
+        "shopLevel": 4,
+        "funded": true
+      }
+    ]
+  }
+])
 export function visualStepIndex(index,delta,length=latestVisualFeedback.length){
  return Math.max(0,Math.min(length,index+delta))
 }
