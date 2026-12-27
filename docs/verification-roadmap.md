@@ -164,3 +164,19 @@ Five screenshots received: Daily, Weekly and Monthly stock layouts and countdown
 
 ### VT05.1.2 closure / VT06 building layout consistency
 VT05.1.2 closed: corrected screenshots #9/#10 show readable centered choices without overlap; CI 52141459153 on 00e9531 passed. Economy unchanged. VT06 redefined per user feedback: shared intro banner for every building, interior artwork scoped to banner rather than workspace, preserve functional tabs and gameplay. Implementation 3d6295e; active visual suite replaced with eleven building layout fixtures in 4685d3e. Historical fixtures retained for regression coverage; outstanding VT04 combat/progression and VT05 monthly/workspace polish remain deferred, not resolved. New CI and visual confirmation pending.
+
+
+### VT06 closure and detailed building verification
+VT06 shared layout closed: CI 52142274628 passed on 61fef49; all eleven supplied screenshots show distinct interior banners and clean workspaces. Feature-specific summoning and expedition artwork retained. Detailed suites replace completed overview in active registry (d9d5a1c). For every tab below verify correct navigation, readable layout, controls, empty/locked states and gameplay preservation; capture screenshots and resolve defects before closing each suite.
+- [ ] VT06.1 Hero Hall: Roster, Teams, Workspaces, Upgrade, hero Overview, Skills, Training, Equipment. Review unused space and progression controls.
+- [ ] VT06.2 Summoning Hall: Banners, History, Rates, Workspaces, Upgrade. Review contrast and summon presentation.
+- [ ] VT06.3 Forge: Inventory, Crafting, Enhancement, Rarity Upgrade, Salvage, Workspaces, Upgrade. Review filters and item controls.
+- [ ] VT06.4 Conservatory: Garden, Market, Stock, Workspaces, Upgrade. Review six-plot layout.
+- [ ] VT06.5 Harbour: Campaign, Expeditions, Boss Challenges, Endless Descent, Aspect Towers, Events, Workspaces, Upgrade. Investigate legacy expedition presentation.
+- [ ] VT06.6 Lighthouse: Beacon, Records, Workspaces, Upgrade. Review sparse layout, stale description and countdown.
+- [ ] VT06.7 Grand Archive: Catalogue, Bestiary, Discoveries, Reference, Workspaces, Upgrade. Review detail panels.
+- [ ] VT06.8 Alchemical Laboratory: Conversion, Production, Workspaces, Upgrade. Review placeholder/duplicate content.
+- [ ] VT06.9 Spirit Sanctuary: Companions, Development, Workspaces, Upgrade. Review preview limitations.
+- [ ] VT06.10 Shrine: Exchange, Shard Shop, Workspaces, Upgrade. Review selection and transaction UI.
+- [ ] VT06.11 Trading Post: Daily, Weekly, Monthly, Workspaces, Upgrade. Preserve verified material selectors and economy.
+New suite execution and CI pending; no gameplay changes.
