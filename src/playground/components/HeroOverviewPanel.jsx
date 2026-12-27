@@ -1,3 +1,4 @@
+import { progression } from '../../game/data/progression.js'
 import { aspectStatKeys,statLabel,statValue,statSprite } from '../../game/data/equipment.js'
 import { HeroSkillCard, BreakthroughStars } from './HeroPresentation.jsx'
 import Paper from '../../components/Paper.jsx'
@@ -59,8 +60,8 @@ function HeroOverviewPanel({
           <h4>{hero.title}</h4>
           <p>{hero.role}</p>
           <div className="hero-overview-level">
-            <div><span>LEVEL</span><strong>{hero.level} <small>/ 180</small></strong></div>
-            <ProgressBar value={hero.level} max={180} label={'Hero level ' + hero.level + ' of 180'} />
+            <div><span>LEVEL</span><strong>{hero.level} <small>/ {progression.levelCap}</small></strong></div>
+            <ProgressBar value={hero.level} max={progression.levelCap} label={'Hero level ' + hero.level + ' of ' + progression.levelCap} />
           </div>
           <div className="hero-overview-affinity">
             <span className="hero-overview-affinity__symbol"><Sprite name={'aspects:' + hero.aspect} size={26} /></span>
@@ -97,8 +98,8 @@ function HeroOverviewPanel({
         <div className="hero-overview-section-heading"><div><h4>Aspect bonuses and resistance</h4></div></div>
         <div className="hero-overview-secondary-stats">{aspectStatKeys.map(key=><Paper tone="soft" className="hero-overview-stat" key={key}><span><Sprite name={statSprite(key)} size={32}/></span><small>{statLabel(key)}</small><strong>{statValue(key,hero[key]??0)}</strong></Paper>)}</div>
         <div className="hero-overview-section-heading hero-overview-section-heading--skills">
-          <div><span>AUTOMATED COMBAT KIT</span><h4>Skills</h4></div>
-          <small>Used automatically in battle</small>
+          <div><span>COMBAT KIT</span><h4>Skills</h4></div>
+          <small>Manual or automatic combat</small>
         </div>
         <div className="hero-overview-skills">
           {[
@@ -111,14 +112,14 @@ function HeroOverviewPanel({
 
         <div className="hero-overview-section-heading hero-overview-section-heading--progress">
           <div><span>DEVELOPMENT</span><h4>Improvement tracks</h4></div>
-          <small>Prototype overview</small>
+          <small>Current development</small>
         </div>
         <div className="hero-overview-tracks">
           <Paper tone="soft" className="hero-overview-track">
             <span>01</span><div><BreakthroughStars count={hero.breakthroughs}/><strong>Level & breakthroughs</strong><small>Level {hero.level} · {hero.breakthroughs ?? 0} completed breakthroughs</small></div>
           </Paper>
           <Paper tone="soft" className="hero-overview-track">
-            <span>02</span><div><strong>Hero enhancement</strong><small>{enhancementCount} / 8 shared nodes previewed</small></div>
+            <span>02</span><div><strong>Hero enhancement</strong><small>{enhancementCount} / 8 shared nodes unlocked</small></div>
           </Paper>
           <Paper tone="soft" className="hero-overview-track">
             <span>03</span><div><strong>Skill upgrades</strong><small>Independent Basic Attack and Ultimate tracks · implementation pending</small></div>
