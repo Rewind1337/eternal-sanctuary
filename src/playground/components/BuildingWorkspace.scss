@@ -957,3 +957,13 @@
 @media(min-width:1250px){.trading-post-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;}.trading-post-offer{min-width:0;padding:10px!important;}}
 .trading-post-offer .reward-items img{min-width:48px;min-height:48px;}
 .expedition-destination-art{max-height:240px;}
+
+/* VT05.1 shop layout */
+.trading-post-stock { min-height: 0; }
+.trading-post-stock .trading-post-grid { grid-template-columns: repeat(auto-fit,minmax(min(190px,100%),1fr)) !important; align-items: stretch; }
+.trading-post-stock .trading-post-offer { padding: 16px !important; min-height: 220px; }
+.shop-offer-art { display:flex; align-items:center; justify-content:center; gap:8px; min-height:80px; }
+.shop-offer-art span { font-weight:700; }
+.shop-balances { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:16px; }
+.shop-balances span { display:inline-flex; align-items:center; gap:6px; }
+.trading-post-stock .trading-post-selector { max-height: 50vh; }
