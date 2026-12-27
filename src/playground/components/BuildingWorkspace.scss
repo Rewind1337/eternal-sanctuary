@@ -1046,9 +1046,6 @@
   .ui-modal--screen:has(.building-workspace[data-building="hero-hall"] [data-tab="Workspaces"]) {
     width: min(1660px, 95vw); height: auto;
   }
-  .hero-detail-layer .ui-modal--screen:has(.hero-equipment-layout) {
-    width: min(1230px, 95vw); height: auto;
-  }
 }
 /* Keep the formation visible while browsing a long roster. */
 .hero-hall-team-editor .team-presets__actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; }
