@@ -154,7 +154,7 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
     const filtered = heroStates.filter(hero =>
       ownedHeroIds.includes(hero.id) &&
       (hero.name + ' ' + hero.title).toLowerCase().includes(search.toLowerCase()) &&
-      (rank === 'All' || hero.rank === rank) &&
+      (rank === 'All' || (gameState.heroes.ranks?.[hero.id]??hero.rank) === rank) &&
       (aspect === 'All' || hero.aspect === aspect)
     ).map(hero => ({
       ...deriveOwnedHeroStats(hero,gameState),
@@ -178,7 +178,8 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
 
   function renderRoster() {
     return (
-      <div className="building-stack">
+      <div className="building-stack hero-hall-roster">
+        <SectionHeading title="Collected heroes" detail={`${ownedHeroStates.length} of ${demoHeroes.length} heroes collected`}/>
         <div className="building-roster-tools">
           <label className="building-search"><Search size={16} /><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search collected heroes" /></label>
           <div className="hero-filter-row">
@@ -190,7 +191,7 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
         {filteredHeroes.length ? (
           <div className="hero-roster-grid">
             {filteredHeroes.map(hero => (
-              <RosterHeroCard key={hero.id} hero={hero} selected={selectedId===hero.id} onClick={()=>{setSelectedId(hero.id);setDetailTab('Overview')}} onDragStart={()=>setDraggedHero(hero.id)} onDragEnd={()=>setDraggedHero(null)}/>
+              <RosterHeroCard key={hero.id} hero={hero} selected={detailTab!==null&&selectedId===hero.id} onClick={()=>{setSelectedId(hero.id);setDetailTab('Overview')}} onDragStart={()=>setDraggedHero(hero.id)} onDragEnd={()=>setDraggedHero(null)}/>
             ))}
           </div>
         ) : <EmptyState icon={<Search size={20} />} title="No heroes found" description="Try a different name, Rank or Aspect filter." size="compact" action={<Button size="small" variant="quiet" onClick={() => { setSearch(''); setRank('All'); setAspect('All') }}>Clear filters</Button>} />}
@@ -229,11 +230,11 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
     return (
       <div className="building-stack hero-skills-screen">
         <CompactHero hero={selectedHero}/>
-        <SectionHeading title="Skill loadout" detail={selectedHero.name + ' · two skills used automatically during combat'} />
+        <SectionHeading title="Skill loadout" detail={selectedHero.name + ' · Basic Attack and Ultimate · manual or automatic combat'} />
         <div className="hero-skills-screen__cards">
           {[
             ['BASIC ATTACK', selectedHero.basicSkill, 'Used when the Ultimate gauge is below its activation threshold.'],
-            ['ULTIMATE', selectedHero.ultimateSkill, 'Automatically replaces the next Basic Attack when the gauge is ready.'],
+            ['ULTIMATE', selectedHero.ultimateSkill, 'Available when the Ultimate gauge is ready; Auto mode selects it automatically.'],
           ].map(([label, skill, detail]) => (
             <HeroSkillCard key={label} hero={selectedHero} skill={skill} label={label} detail={detail}/>
           ))}
@@ -279,16 +280,16 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
             <Button icon={<Sprite name="actions:hero-training" size={26}/>} disabled={item.stock < 1 || selectedHero.level >= Math.min(progression.levelCap, (selectedHero.breakthroughs+1)*10) || !ownedHeroIds.includes(selectedHero.id)} onClick={() => { dispatch({type:'hero/use-experience',payload:{heroId:selectedHero.id,resource:item.resource}}); addToast({ title: item.name + ' used', description: selectedHero.name + ' used an experience item.' }) }}>Use {item.name}</Button>
           </div>
           <div className="training-controls">
-            <div><span className="building-eyebrow">LEVEL PREVIEW</span><p className="building-note">Experience items now level heroes automatically. Developer level controls remain for testing.</p></div>
+            <div><span className="building-eyebrow">DEVELOPER LEVEL PREVIEW</span><p className="building-note">Experience items now level heroes automatically. Developer level controls remain for testing.</p></div>
             <Button icon={<Sprite name="actions:hero-training" size={26}/>} disabled={selectedHero.level >= progression.levelCap || !ownedHeroIds.includes(selectedHero.id)} onClick={() => {
               const nextLevel = Math.min(progression.levelCap, selectedHero.level + 1)
               dispatch({ type: 'hero/set-level', payload: { heroId: selectedHero.id, level: nextLevel } })
               addToast({ title: 'Level increased', description: selectedHero.name + ' is now level ' + nextLevel + '. This level is saved locally.' })
             }}>Preview +1 level</Button>
           </div>
-          <div className="breakthrough-track"><SectionHeading title="Breakthrough milestones" detail="Each star has three tiers (18 breakthroughs total). Each breakthrough increases base stats by 10%." />
+          <div className="breakthrough-track"><SectionHeading title="Breakthrough milestones" detail="Each star has three tiers. Each breakthrough increases base stats by 10%." />
             <BreakthroughStars count={selectedHero.breakthroughs}/>
-            <Button size="small" icon={<Sprite name="actions:hero-breakthrough" size={26}/>} disabled={!canBreakthrough} onClick={() => { dispatch({type:'hero/purchase-breakthrough',payload:selectedHero.id}) }}>Break through</Button><p className="building-note">{costText(breakthroughRequirements)}</p>
+            <Button size="small" icon={<Sprite name="actions:hero-breakthrough" size={26}/>} disabled={!canBreakthrough} onClick={() => { dispatch({type:'hero/purchase-breakthrough',payload:selectedHero.id}) }}>Break through</Button><p className="building-note">{selectedHero.breakthroughs>=progression.levelCap/10?"All breakthroughs completed":`Next breakthrough: Level ${(selectedHero.breakthroughs+1)*10} · ${costText(breakthroughRequirements)}`}</p>
           </div>
           <div className="hero-enhancement-track">
             <SectionHeading title={<><Sprite name="actions:hero-enhancement" size={28}/> Hero enhancement</>} detail="Eight shared nodes in a fixed progression path. One node unlocks every 20 levels." />
@@ -308,7 +309,7 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
               })}
             </div>
           </div>
-          <div className="promotion-preview"><div><span className="building-eyebrow">RANK PROMOTION</span><p>{selectedHero.rank==='S'?'Maximum rank reached':costText([{id:'aether',amount:promotionCosts[selectedHero.rank].aether},{id:aspectMaterialId(selectedHero.aspect,['C','B','A'].indexOf(selectedHero.rank)+1),amount:promotionCosts[selectedHero.rank].materials}])+' + '+promotionCosts[selectedHero.rank].fragments+' hero fragments'}</p><small>Owned fragments: {gameState.heroes.fragments?.[selectedHero.id]??0}</small></div>
+          <div className="promotion-preview"><div><span className="building-eyebrow">RANK PROMOTION · {selectedHero.rank}{selectedHero.rank==="S"?"":" → "+["C","B","A","S"][["C","B","A","S"].indexOf(selectedHero.rank)+1]}</span><p>{selectedHero.rank==='S'?'Maximum rank reached':costText([{id:'aether',amount:promotionCosts[selectedHero.rank].aether},{id:aspectMaterialId(selectedHero.aspect,['C','B','A'].indexOf(selectedHero.rank)+1),amount:promotionCosts[selectedHero.rank].materials}])+' + '+promotionCosts[selectedHero.rank].fragments+' hero fragments'}</p><small>Owned fragments: {gameState.heroes.fragments?.[selectedHero.id]??0}</small></div>
             <Button size="small" variant="secondary" icon={<Sprite name="actions:hero-promotion" size={26}/>} disabled={selectedHero.rank==='S'||(gameState.heroes.fragments?.[selectedHero.id]??0)<promotionCosts[selectedHero.rank]?.fragments||!affordable([{id:'aether',amount:promotionCosts[selectedHero.rank]?.aether},{id:aspectMaterialId(selectedHero.aspect,['C','B','A'].indexOf(selectedHero.rank)+1),amount:promotionCosts[selectedHero.rank]?.materials}])} onClick={()=>dispatch({type:'hero/promote',payload:selectedHero.id})}>Promote</Button>
           </div>
         </Paper>
@@ -324,12 +325,12 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
       <div className="building-stack">
         <SectionHeading title={<><Sprite name="actions:hero-team" size={28}/> Team formation</>} detail="Five positions · two front, three back. Drag heroes from the roster into a slot or use the selectors." />
         <SegmentedControl value={teamPreset} onChange={presetId => dispatch({ type: 'team/set-active-preset', payload: presetId })} options={Object.keys(teams)} />
-        <div className="formation-grid">{['F1', 'F2', 'B1', 'B2', 'B3'].map((slot, index) => {
+        <div className="formation-grid hero-hall-formation">{['F1', 'F2', 'B1', 'B2', 'B3'].map((slot, index) => {
           const hero = heroStates.find(item => item.id === team[index])
           return <Paper className="formation-slot" tone="soft" key={slot} onDragOver={event => event.preventDefault()} onDrop={event => { event.preventDefault(); if (draggedHero) updateTeamSlot(index, draggedHero); setDraggedHero(null) }}>
-            <span>{slot}</span><strong>{hero ? hero.name + ' — ' + hero.title : 'Empty slot'}</strong>
+            <span>{slot.startsWith("F")?"Front":"Back"} · {slot}</span>{hero&&<Sprite name={"heroes:"+hero.id+"/"+hero.id+"_circle"} size={72}/>}<strong>{hero ? hero.name + ' — ' + hero.title : 'Empty slot'}</strong>
             <label className="building-field">Assigned hero<select value={team[index] ?? ''} onChange={event => updateTeamSlot(index, event.target.value)}><option value="">Empty</option>{ownedHeroStates.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-            <small>{hero ? hero.aspect + ' · ' + hero.rank + ' Rank' : 'Drop a hero here'}</small>
+            <small>{hero ? hero.aspect + ' · ' + (gameState.heroes.ranks?.[hero.id]??hero.rank) + ' Rank' : 'Drop a hero here'}</small>
           </Paper>
         })}</div>
         <div className="team-presets__actions"><Button size="small" onClick={() => addToast({ title: teamPreset + ' preset saved', description: 'This formation is saved in your local game save.' })}>Confirm {teamPreset} preset</Button></div>
@@ -1157,7 +1158,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     {introduction&&<Paper tone="soft" className="building-contextual-intro"><h3>Sanctuary Keepers · Getting started</h3><p>{building.id==='conservatory'?(introduction==='start'?'Choose an empty Garden plot and plant a seed.':'When your plant is ready, harvest it from the Garden.'):(introduction==='start'?'Open Workspaces and choose a passive production output.':'Return when production has accumulated and select Collect production.')}</p><Button size="small" onClick={()=>setActiveTab(building.id==='conservatory'?'Garden':'Workspaces')}>Show me</Button> <Button size="small" variant="quiet" onClick={()=>dispatch({type:'introduction/dismiss',payload:{id:building.id}})}>Dismiss</Button></Paper>}
     {building.id==='hero-hall'&&activeTab==='Teams'&&tutorialStep(gameState)==='team-intro'&&<Paper tone="soft"><h3>Choose your champion</h3><p>You can replace your deployed hero with another owned hero. Keep your current hero if you prefer.</p><Button onClick={()=>dispatch({type:'tutorial/team-intro'})}>Continue with this team</Button></Paper>}
     <Tabs tabs={availableTabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
-    <div className="building-workspace__content" role="tabpanel">{content}</div>
+    <div className="building-workspace__content" data-tab={activeTab} role="tabpanel">{content}</div>
     
   </div>
 }
