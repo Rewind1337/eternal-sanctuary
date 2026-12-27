@@ -486,3 +486,6 @@ Six user screenshots confirm navigation, Trading Post art, expedition art, enhan
 
 ### VT02/03 follow-up
 Ten screenshot review: reward display now adapts expedition quantity to amount; skill gate text derives from upgradeLevels. Desktop shop grid, overview surface and ritual skip contrast adjusted. Persistent expedition board is not connected to the reducer yet; equipment fixture, isolation and combat HUD remain open. Browser verification pending.
+
+### VT04 preview implementation
+Registered sixteen steps and archived VT02/03. Extracted deterministic fixture factory and bounded real playback frame search; unavailable frames are explicitly reported. Fixed fresh locked-Harbour save normalization regression. Browser validation, full Harbour integration, targeting fixture and boss support layout remain open.

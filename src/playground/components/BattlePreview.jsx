@@ -180,7 +180,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion, select
   </>
 }
 
-function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, canNext = false, initialSession = null,initialPaused=false,visualPreview=false }) {
+function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, canNext = false, initialSession = null,initialPaused=false,visualPreview=false,initialPlayback=null,previewManual=false }) {
   const { state: gameState, dispatch } = useGame()
   const lab = initialSession !== null
   const roster = demoHeroes.map(hero => deriveOwnedHeroStats(hero,gameState))
@@ -188,13 +188,13 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   const battlefieldArt = (stage.bossChallenge && getSpriteUrl('battlefields','boss-'+chapter.aspect.toLowerCase())) || getSpriteUrl('battlefields',chapter.aspect.toLowerCase())
   const [preferences] = useState(readBattlePreferences)
   const [speed, setSpeed] = useState(preferences.speed)
-  const [manual,setManual]=useState(()=>preferences.manual ?? (!lab&&!sandbox&&!tutorialComplete(gameState)))
+  const [manual,setManual]=useState(()=>visualPreview?previewManual:preferences.manual ?? (!lab&&!sandbox&&!tutorialComplete(gameState)))
   const [targetId,setTargetId]=useState(null)
   const introOpen=!lab&&!sandbox&&!stage.bossChallenge&&needsCombatIntroduction(gameState,chapter.number,stage.stage)
   const [paused, setPaused] = useState(initialPaused)
-  const [playback,setPlayback] = useState(() => createPlaybackState(initialSession ?? createRosterEncounter({ roster: sandbox ? demoHeroes : roster, teamIds: sandbox ? teamIds : restrictFormation(gameState, teamIds).map(id => gameState.heroes.ownedHeroIds.includes(id) ? id : null), stage, sandbox })))
-  const [rewardSeed]=useState(()=>Math.floor(Math.random()*4294967296))
-  const [showResults, setShowResults] = useState(false)
+  const [playback,setPlayback] = useState(() => initialPlayback??createPlaybackState(initialSession ?? createRosterEncounter({ roster: sandbox ? demoHeroes : roster, teamIds: sandbox ? teamIds : restrictFormation(gameState, teamIds).map(id => gameState.heroes.ownedHeroIds.includes(id) ? id : null), stage, sandbox })))
+  const [rewardSeed]=useState(()=>visualPreview?42:Math.floor(Math.random()*4294967296))
+  const [showResults, setShowResults] = useState(Boolean(initialPlayback&&initialPlayback.session.status!=='ongoing'&&!initialPlayback.plan))
   const [ratio,setRatio] = useState(.5625)
   const { session } = playback
   useEffect(() => {
@@ -215,7 +215,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   const eligible = [...targetsFor(actor?.basicSkill),...(actor?.gauge>=actor?.ultimateThreshold?targetsFor(actor?.ultimateSkill):[])]
   const selectedTarget = eligible.find(unit=>unit.id===targetId)?.id ?? eligible[0]?.id
   const displayHero = actor && roster.find(hero=>hero.id===rosterSpriteId(actor))
-  const reducedMotion = preferences.reducedMotion
+  const reducedMotion = visualPreview?false:preferences.reducedMotion
   const chooseSkill = slot => {
     if(introOpen)return
     const targets=targetsFor(slot==='basic'?actor.basicSkill:actor.ultimateSkill)

@@ -284,7 +284,7 @@ export function normalizeGameState(savedState) {
       normalized.tutorial.craftingRecovery=true
     }
   }
-  return ensureTutorialExperience({...normalized, expeditionOffers: normalizeExpeditionOffers({...normalized, expeditionOffers:savedState.expeditionOffers})})
+  return ensureTutorialExperience({...normalized, ...(normalized.playground.scenario==='fresh'&&!normalized.sanctuary.unlockedBuildingIds.includes('harbour')&&!Array.isArray(savedState.expeditionOffers)?{}:{expeditionOffers:normalizeExpeditionOffers({...normalized,expeditionOffers:savedState.expeditionOffers})})})
 }
 
 export function loadGame() {

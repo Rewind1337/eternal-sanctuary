@@ -2,12 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {latestVisualFeedback,artworkFeedback,visualSuites,visualStepIndex} from '../src/playground/data/visualTesting.js'
 test('visual feedback sequence has unique steps and bounded navigation',()=>{
- assert.equal(latestVisualFeedback.length,10)
- assert.equal(new Set(latestVisualFeedback.map(s=>s.id)).size,10)
+ assert.equal(latestVisualFeedback.length,16)
+ assert.equal(new Set(latestVisualFeedback.map(s=>s.id)).size,16)
  assert.equal(visualStepIndex(0,-1),0)
- assert.equal(visualStepIndex(9,1),10)
- assert.equal(visualStepIndex(10,1),10)
- assert.equal(visualStepIndex(10,-1),9)
+ assert.equal(visualStepIndex(15,1),16)
+ assert.equal(visualStepIndex(16,1),16)
+ assert.equal(visualStepIndex(16,-1),15)
 })
 
-test('archived artwork suite retains six screens',()=>{assert.equal(artworkFeedback.length,6);assert.equal(visualSuites.length,2);assert.equal(visualStepIndex(5,1,6),6)})
+test('archived artwork suite retains six screens',()=>{assert.equal(artworkFeedback.length,6);assert.equal(visualSuites.length,3);assert.equal(visualStepIndex(5,1,6),6)})
+
+import {createVisualFixture,createVisualCombat} from '../src/playground/data/visualFixtures.js'
+test('visual fixtures are deterministic and isolated',()=>{const a=createVisualFixture(),b=createVisualFixture();assert.deepEqual(a,b);a.resources.aether=0;assert.notEqual(a.resources.aether,b.resources.aether);assert.equal(createVisualCombat('formation',b).session.battle.units.length,10)})

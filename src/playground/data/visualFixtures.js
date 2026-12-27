@@ -1,0 +1,36 @@
+import {createInitialGameState} from '../../game/state/initialGameState.js'
+import {compatibleEquipment,seededRandom} from '../../game/data/equipment.js'
+import {normalizeExpeditionOffers} from '../../game/data/expeditionOffers.js'
+import {demoHeroes} from './demoHeroes.js'
+import {demoHarbourActivities} from './demoHarbourActivities.js'
+import {createRosterEncounter} from '../../game/combat/battleSession.js'
+import {advancePlaybackPhase,createPlaybackState,currentPlaybackFrame,playbackDuration} from '../combat/combatPlayback.js'
+export function createVisualFixture(step={}){
+ const demo=createInitialGameState(1767225600000)
+ if(step.level)demo.heroes.levels.tessa=step.level
+ demo.heroes.upgradePreviews.tessa={breakthroughs:step.breakthroughs??0,enhancements:step.enhancements??[],basicSkillUpgrades:step.basicSkillUpgrades??[],ultimateSkillUpgrades:step.ultimateSkillUpgrades??[]}
+ if(step.funded){for(const key of Object.keys(demo.resources))if(!key.startsWith('expeditionEnergy'))demo.resources[key]=1000000;demo.heroes.fragments.tessa=500}
+ if(step.equipment){const hero=demoHeroes.find(h=>h.id==='tessa');const choices=compatibleEquipment(demo.equipment.instances,hero,'Weapon');if(choices.length<2)throw Error('Missing compatible preview weapons');choices[0].equippedHeroId=hero.id}
+ demo.expeditionOffers=normalizeExpeditionOffers(demo,seededRandom(42))
+ return demo
+}
+export const visualCombatStage={stage:6,waves:1,enemiesPerWave:5,chapter:demoHarbourActivities.chapter}
+export function createVisualCombat(mode,state){
+ let session=createRosterEncounter({roster:demoHeroes,teamIds:state.teams.presets.Favourites,stage:visualCombatStage,sandbox:true,seed:42})
+ if(mode==='victory'||mode==='defeat'){
+  const losing=mode==='victory'?'enemy':'ally'
+  session={...session,battle:{...session.battle,units:session.battle.units.map(u=>u.side===losing?{...u,health:1}:u)}}
+ }
+ let playback=createPlaybackState(session)
+ if(mode==='formation')return playback
+ for(let i=0;i<3000;i++){
+  const frame=currentPlaybackFrame(playback)
+  const match=mode==='melee'?frame?.lungeTargetId&&frame.kind==='approach':mode==='ranged'?frame?.travels.length:mode==='ultimate'?frame?.skill?.skillSlot==='ultimate':mode==='reaction'?frame?.events.some(e=>e.type==='reaction'):mode==='victory'||mode==='defeat'? !playback.plan&&playback.session.status===mode:false
+  if(match)return {...playback,elapsed:playbackDuration(playback)*.5}
+  if(mode==='targeting')return playback
+  const next=advancePlaybackPhase(playback,{manual:false,reducedMotion:false})
+  if(next===playback)break
+  playback=next
+ }
+ return null
+}
