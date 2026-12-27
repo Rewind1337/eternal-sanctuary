@@ -1,3 +1,4 @@
+import {nextBattleActor} from '../../game/combat/combatEngine.js'
 import {createInitialGameState} from '../../game/state/initialGameState.js'
 import {compatibleEquipment,seededRandom} from '../../game/data/equipment.js'
 import {normalizeExpeditionOffers} from '../../game/data/expeditionOffers.js'
@@ -26,8 +27,8 @@ export function createVisualCombat(mode,state){
  for(let i=0;i<3000;i++){
   const frame=currentPlaybackFrame(playback)
   const match=mode==='melee'?frame?.lungeTargetId&&frame.kind==='approach':mode==='ranged'?frame?.travels.length:mode==='ultimate'?frame?.skill?.skillSlot==='ultimate':mode==='reaction'?frame?.events.some(e=>e.type==='reaction'):mode==='victory'||mode==='defeat'? !playback.plan&&playback.session.status===mode:false
-  if(match)return {...playback,elapsed:playbackDuration(playback)*.5}
-  if(mode==='targeting')return playback
+  if(match)return {...playback,elapsed:playbackDuration(playback)*(mode==='melee'?.95:.5)}
+  if(mode==='targeting'&&!playback.plan&&nextBattleActor(playback.session.battle)?.side==='ally')return playback
   const next=advancePlaybackPhase(playback,{manual:false,reducedMotion:false})
   if(next===playback)break
   playback=next

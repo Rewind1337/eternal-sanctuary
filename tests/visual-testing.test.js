@@ -14,3 +14,6 @@ test('archived artwork suite retains six screens',()=>{assert.equal(artworkFeedb
 
 import {createVisualFixture,createVisualCombat} from '../src/playground/data/visualFixtures.js'
 test('visual fixtures are deterministic and isolated',()=>{const a=createVisualFixture(),b=createVisualFixture();assert.deepEqual(a,b);a.resources.aether=0;assert.notEqual(a.resources.aether,b.resources.aether);assert.equal(createVisualCombat('formation',b).session.battle.units.length,10)})
+
+import {nextBattleActor} from '../src/game/combat/combatEngine.js'
+test('manual visual fixture stops on a friendly decision',()=>{const p=createVisualCombat('targeting',createVisualFixture());assert.ok(p);assert.equal(p.plan,null);assert.equal(nextBattleActor(p.session.battle).side,'ally')})

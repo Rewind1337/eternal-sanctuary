@@ -129,3 +129,5 @@ Ten screenshot review: reward display now adapts expedition quantity to amount; 
 
 ### VT04 preview implementation
 Registered sixteen steps and archived VT02/03. Extracted deterministic fixture factory and bounded real playback frame search; unavailable frames are explicitly reported. Fixed fresh locked-Harbour save normalization regression. Browser validation, full Harbour integration, targeting fixture and boss support layout remain open.
+
+VT04 screenshot review (16/16 reached): normal formation, projectile, Ultimate and Soulbloom presentation verified. All five boss environments and boss anchors visible; support occupancy and overlapping HUDs remain unverified/unresolved. Harbour still uses legacy selectors; equipment selector did not open; progression disabled reasons missing; victory lacks rewards. Manual fixture now seeks a friendly decision; melee fixture seeks near end of approach. Both require visual recheck. Result fixtures need representative combat statistics.
