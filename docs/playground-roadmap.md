@@ -551,4 +551,5 @@ New suite execution and CI pending; no gameplay changes.
 - Skills: explicit preview-only limitation; existing preview behavior retained.
 - Training: next breakthrough gate and rank transition displayed; enhancement costs and gates unchanged.
 - Equipment: equipped slot count and informative empty state.
-- Pending: post-change CI, fresh screenshots and interaction checks (including promoted rank filtering, drag/drop, staffed workspace, funded upgrade, skill preview and equipment assignment). Do not close VT06.1 or advance to VT06.2 until verified. No intended gameplay or economy changes.
+- Post-change CI: PASS at 934adeb (Quality checks #490, run 52143826217).
+- Pending: fresh screenshots and interaction checks (including promoted rank filtering, drag/drop, staffed workspace, funded upgrade, skill preview and equipment assignment). Do not close VT06.1 or advance to VT06.2 until verified. No intended gameplay or economy changes.
