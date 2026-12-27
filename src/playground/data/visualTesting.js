@@ -37,7 +37,10 @@ export const tradingPostFeedback=Object.freeze([
  shopStep('shop-breakthrough-selector','Weekly breakthrough selector','Weekly',{shopLevel:4,funded:true,shopSelector:'breakthrough'}),
  shopStep('shop-manual-selector','Weekly manual selector','Weekly',{shopLevel:4,funded:true,shopSelector:'manuals'}),
 ])
-export const visualSuites=Object.freeze([{id:'latest',label:'Latest requested feedback — VT04.1',steps:latestVisualFeedback},{id:'trading-post',label:'VT05.1.2 — Trading Post',steps:tradingPostFeedback}])
+export const buildingLayoutFeedback=Object.freeze([
+ ...[['hero-hall','Hero Hall','Roster'],['summoning-hall','Summoning Hall','Banners'],['forge','Forge',undefined],['conservatory','Conservatory','Garden'],['harbour','Harbour','Expeditions'],['lighthouse','Lighthouse',undefined],['grand-archive','Grand Archive','Catalogue'],['alchemical-laboratory','Alchemical Lab',undefined],['spirit-sanctuary','Companion House',undefined],['shrine','Shrine',undefined],['trading-post','Trading Post','Daily']].map(([building,label,tab])=>({id:'layout-'+building,label,building,tab}))
+])
+export const visualSuites=Object.freeze([{id:'building-layout',label:'VT06 — Building layout consistency',steps:buildingLayoutFeedback}])
 export function visualStepIndex(index,delta,length=latestVisualFeedback.length){
  return Math.max(0,Math.min(length,index+delta))
 }
