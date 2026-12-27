@@ -34,8 +34,10 @@ export const tradingPostFeedback=Object.freeze([
  shopStep('shop-sold-out','Sold-out daily offer','Daily',{shopSoldOut:true}),
  shopStep('shop-workspaces','Trading Post workspaces','Workspaces'),
  shopStep('shop-upgrade','Trading Post upgrade','Trading Post Upgrade'),
+ shopStep('shop-breakthrough-selector','Weekly breakthrough selector','Weekly',{shopLevel:4,funded:true,shopSelector:'breakthrough'}),
+ shopStep('shop-manual-selector','Weekly manual selector','Weekly',{shopLevel:4,funded:true,shopSelector:'manuals'}),
 ])
-export const visualSuites=Object.freeze([{id:'latest',label:'Latest requested feedback — VT04.1',steps:latestVisualFeedback},{id:'trading-post',label:'VT05.1 — Trading Post',steps:tradingPostFeedback}])
+export const visualSuites=Object.freeze([{id:'latest',label:'Latest requested feedback — VT04.1',steps:latestVisualFeedback},{id:'trading-post',label:'VT05.1.2 — Trading Post',steps:tradingPostFeedback}])
 export function visualStepIndex(index,delta,length=latestVisualFeedback.length){
  return Math.max(0,Math.min(length,index+delta))
 }
