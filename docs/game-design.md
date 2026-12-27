@@ -1360,3 +1360,16 @@ UX04 batch 2: visual compatible equipment selector reuses Forge item cards and e
 
 ### Artwork integration checkpoint — 2026-12-26
 Uploaded Trading Post, expedition, progression, result, quest and summoning art connected to existing interfaces; dedicated boss challenge arenas use central rear B2. Generic expedition art assigned deterministically by primary resource for presentation only. Returning-player reward emblem reserved until that feature exists. No reward or stat changes. Visual alignment and ritual layering require browser QA.
+
+### Visual testing phase — 2026-12-27
+- VT01 — Visual testing infrastructure
+- VT02 — Shared UI consistency
+- VT03 — Hero management
+- VT04 — Combat presentation
+- VT05 — Summoning experience
+- VT06 — Sanctuary and buildings
+- VT07 — Economy and inventory
+- VT08 — Activities and production
+- VT09 — Player experience
+- VT10 — Final visual consistency
+Six user screenshots confirm navigation, Trading Post art, expedition art, enhancement icons, ritual layering and Verdant B2 boss placement. Named archived and latest suites, fixed demo clock, preview fixtures and fully hidden controller implemented. First density/contrast pass, ritual sizing and boss HUD adjustments implemented. Friendly HUD overlap, expedition reward definitions, developer-control gating and per-arena alignment remain open. No balance changes. Browser verification pending; equipment replacement fixture requires further validation.

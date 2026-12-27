@@ -940,3 +940,16 @@
 
 .expedition-destination-art {width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:8px;display:block;margin-bottom:8px;}
 .hero-enhancement-node__number {display:flex;align-items:center;gap:4px;}
+
+/* VT02 screenshot-derived density and contrast. */
+.trading-post-grid {grid-template-columns:repeat(auto-fit,minmax(170px,220px))!important;justify-content:start;gap:12px;}
+.trading-post-offer {background:#142333ed!important;padding:16px!important;gap:10px;}
+.trading-post-offer .reward-items img {min-width:42px;min-height:42px;object-fit:contain;}
+.expedition-board__layout {grid-template-columns:minmax(260px,1fr) minmax(0,1.25fr);}
+.expedition-list {background:#142333ed;border-radius:10px;padding:12px;gap:8px;}
+.expedition-list select {background:#182b3d;color:#f0e9db;border:1px solid #aeb8c44d;border-radius:5px;padding:6px;}
+.hero-training-screen .hero-enhancement-list {grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}
+.hero-training-screen .hero-enhancement-node {padding:12px!important;}
+.hero-enhancement-node strong {font-size:13px;}.hero-enhancement-node p,.hero-enhancement-node small {font-size:11px;color:#c3d0db;}
+.promotion-preview {background:#192a3c;border:1px solid #bba16b55;border-radius:9px;padding:14px;}
+@media(max-width:750px){.expedition-board__layout{grid-template-columns:1fr;}.trading-post-grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))!important;}}

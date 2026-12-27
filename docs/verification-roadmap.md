@@ -110,3 +110,16 @@ Uploaded Trading Post, expedition, progression, result, quest and summoning art 
 
 ### Developer visual testing
 Latest requested feedback sequence: six artwork screens, isolated demo context with no persistent dispatch, held ritual and paused boss encounter. Compact controller and F7/F8/F9 shortcuts. Browser screenshot verification pending.
+
+### Visual testing phase — 2026-12-27
+- VT01 — Visual testing infrastructure
+- VT02 — Shared UI consistency
+- VT03 — Hero management
+- VT04 — Combat presentation
+- VT05 — Summoning experience
+- VT06 — Sanctuary and buildings
+- VT07 — Economy and inventory
+- VT08 — Activities and production
+- VT09 — Player experience
+- VT10 — Final visual consistency
+Six user screenshots confirm navigation, Trading Post art, expedition art, enhancement icons, ritual layering and Verdant B2 boss placement. Named archived and latest suites, fixed demo clock, preview fixtures and fully hidden controller implemented. First density/contrast pass, ritual sizing and boss HUD adjustments implemented. Friendly HUD overlap, expedition reward definitions, developer-control gating and per-arena alignment remain open. No balance changes. Browser verification pending; equipment replacement fixture requires further validation.

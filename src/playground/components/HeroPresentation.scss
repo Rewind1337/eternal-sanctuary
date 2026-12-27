@@ -45,3 +45,7 @@
 .unit-ability-icon > span small {color:var(--aspect-color,#bba16b);font-size:10px;}
 .unit-ability-icon > span strong {font-size:12px;line-height:1.2;}
 .unit-ability-tooltip {display:block;margin-top:5px;line-height:1.45;white-space:normal;}
+
+/* VT02: restrained Aspect accents behind readable text. */
+.compact-hero {background:linear-gradient(110deg,color-mix(in srgb,var(--hero-aspect,#bba16b) 18%,#152333),#142031 75%)!important;color:#f5f0e5;}
+.compact-hero small {color:#c3d0db!important;}

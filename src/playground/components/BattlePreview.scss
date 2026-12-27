@@ -286,3 +286,6 @@
 .battle-preview__arena .battle-ultimate-cutin {top:7%;height:18%;}
 .battle-ultimate-cutin__pose {height:100%!important;bottom:0;}
 @media(max-width:650px){.battle-intro__grid {grid-template-columns:1fr;}.battle-preview__arena .battle-ultimate-cutin {top:12%;height:20%;}}
+
+.battle-unit[data-boss="true"] .battle-unit__hud {width:75%;min-width:0;max-width:100%;}
+@media(min-width:1000px){.battle-preview[data-boss-challenge="true"] .battle-preview__arena > .battle-roster-rail[data-side="enemy"]{top:12%;transform:none;max-height:30%;}}

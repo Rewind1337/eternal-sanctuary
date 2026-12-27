@@ -25,3 +25,7 @@
 .summon-reveal[data-ritual="true"] .summon-reveal__portal {width:min(48dvh,55vw,480px);border:0;box-shadow:none;position:absolute;top:50%;left:50%;translate:-50% -50%;}
 .summon-reveal[data-ritual="true"] h2 {margin-top:auto;z-index:1;text-shadow:0 2px 6px #000;}
 .summon-reveal[data-ritual="true"] button {z-index:1;}
+
+.summon-reveal[data-ritual="true"] {min-height:calc(100dvh - 150px);box-sizing:border-box;justify-content:flex-end;gap:8px;padding:16px;}
+.summon-reveal[data-ritual="true"] .summon-reveal__portal {top:46%;width:min(48dvh,55vw,480px);}
+.summon-reveal[data-ritual="true"] h2 {margin:0;background:#101827aa;border-radius:8px;padding:6px 14px;}
