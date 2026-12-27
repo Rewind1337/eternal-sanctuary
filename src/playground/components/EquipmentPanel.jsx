@@ -86,7 +86,7 @@ export function HeroEquipment({hero,initialSlot=null}){
  const current=equipped.find(i=>equipmentById[i.definitionId].slot===name)
  return <Paper tone="soft" key={name} className="gear-slot"><h4>{name}</h4>{current?<EquipmentDetail item={current} compact/>:<div className="gear-empty"><Sprite name={'slots:slot-'+name.toLowerCase()} size={58}/>Empty slot</div>}<Button variant="secondary" onClick={()=>setSlot(name)}>{current?'Change equipment':'Choose equipment'}</Button></Paper>
  })}</div>
- <Paper tone="soft" className="gear-bonus-summary"><h4>Equipment bonuses</h4>{equipped.length?<StatList stats={equipmentBonuses(equipped,base)}/>:<p>No bonuses yet.</p>}{Object.entries(getSetCounts(equipped)).map(([id,count])=><div className="gear-set" key={id}><strong>{equipmentSets[id].name} · {count}/4</strong><small>{count>=2?'✓':'○'} +5% {equipmentSets[id].primary} · {count>=4?'✓':'○'} +5% Health and Defence</small></div>)}</Paper>
+ <Paper tone="soft" className="gear-bonus-summary"><h4>Equipment bonuses · {equipped.length} / {equipmentSlots.length} slots equipped</h4>{equipped.length?<StatList stats={equipmentBonuses(equipped,base)}/>:<p>Equip a compatible item to gain additional attributes and set bonuses.</p>}{Object.entries(getSetCounts(equipped)).map(([id,count])=><div className="gear-set" key={id}><strong>{equipmentSets[id].name} · {count}/4</strong><small>{count>=2?'✓':'○'} +5% {equipmentSets[id].primary} · {count>=4?'✓':'○'} +5% Health and Defence</small></div>)}</Paper>
  {slot&&<EquipmentSelector key={hero.id+slot} hero={hero} base={base} slot={slot} preferReplacement={Boolean(initialSlot)} onClose={()=>setSlot(null)}/>}</div>
 }
 export default function Forge({tab}){
