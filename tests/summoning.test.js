@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { summonProgress, nextSummonRates, rollSummonRank, advanceSummonPity, migrateSummonPity, summonRates } from '../src/game/data/summoning.js'
+import { summonProgress, nextSummonRates, rollSummonRank, advanceSummonPity, migrateSummonPity, summonRates, summonBatchLimit } from '../src/game/data/summoning.js'
 import { createInitialGameState } from '../src/game/state/initialGameState.js'
 
 const empty=()=>createInitialGameState(0).gacha
@@ -33,7 +33,7 @@ test('early A shifts next guarantee rather than forcing pulls 10 and 20',()=>{
   assert.equal(history[19],'C')
   assert.equal(summonProgress(gacha).aRemaining,7)
 })
-test('early S consumes intro deadline and resets both provisional counters',()=>{
+test('early S consumes intro deadline and resets both confirmed counters',()=>{
   const {history,gacha}=simulate(25,{6:.995})
   assert.equal(history[5],'S')
   assert.equal(history[24],'C')
@@ -61,4 +61,12 @@ test('legacy migration uses last observed rank and known historical guarantees',
   const migrated=migrateSummonPity(gacha,[],18)
   assert.equal(migrated.aPity,gacha.aPity)
   assert.equal(migrated.permanentPity,gacha.permanentPity)
+})
+
+test('batch button respects onboarding, exact final intro count and permanent boundary',()=>{
+  const counts=[0,1,2,15,16,19,21,23,24,25,26,125]
+  assert.deepEqual(counts.map(totalSummons=>summonBatchLimit({totalSummons})),[1,1,10,10,9,6,4,2,1,10,10,10])
+  const early=simulate(21,{6:.995}).gacha
+  assert.equal(summonBatchLimit(early),4)
+  assert.equal(summonProgress(early).sRemaining,85)
 })

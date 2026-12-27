@@ -1,4 +1,4 @@
-import { summonRates, summonPity, summonProgress, nextSummonRates, rollSummonRank, advanceSummonPity } from '../../game/data/summoning.js'
+import { summonRates, summonPity, summonProgress, nextSummonRates, rollSummonRank, advanceSummonPity, summonBatchLimit } from '../../game/data/summoning.js'
 import { tutorialStep } from '../../game/data/tutorial.js'
 import { introductionStep } from '../../game/data/buildingIntroductions.js'
 import { townShopOffers, shopOfferAvailability, shopResourceChoices, shopResetCountdown } from '../../game/data/townShop.js'
@@ -380,11 +380,12 @@ function SummoningHall({ tab, onSummonRevealChange }) {
   const filteredPool = demoHeroes.filter(hero => poolAspect === 'All' || hero.aspect === poolAspect)
   const previewHero = demoHeroes.find(hero => hero.id === previewHeroId) ?? demoHeroes[0]
   const remainingIntro = Math.max(0, summonPity.introduction - summons)
+  const batchLimit = summonBatchLimit(gameState.gacha)
   const scrolls = gameState.resources.summonToken ?? 0
   const tutorialBlocked = gameState.playground.scenario === 'fresh' && summons === 1 && !gameState.campaign.clearedStages.includes(1)
 
   function summon(requestedCount) {
-    if (tutorialBlocked || scrolls < requestedCount || (requestedCount === 10 && (summons < 2 || (introductionActive && remainingIntro < 10)))) return
+    if (tutorialBlocked || scrolls < requestedCount || !Number.isInteger(requestedCount) || requestedCount < 1 || requestedCount > batchLimit) return
     let progress = gameState.gacha
     const count = requestedCount
     const nextOwned = [...ownedIds]
@@ -451,10 +452,10 @@ function SummoningHall({ tab, onSummonRevealChange }) {
     <Paper tone="soft" className="summon-guarantee">
       <div className="summon-guarantee__heading"><strong><Sprite name="ranks:A" size={30}/> A-rank pity</strong><Badge>{pity.aRemaining} left</Badge></div>
       <ProgressBar value={summonPity.A-pity.aRemaining} max={summonPity.A}/>
-      <p>Guaranteed A or better within {pity.aRemaining} {pity.aRemaining===1?'pull':'pulls'}. A or S resets this to {summonPity.A}.</p>
+      <p>A guaranteed within {pity.aRemaining} {pity.aRemaining===1?'pull':'pulls'} unless S is obtained first. A or S resets to {summonPity.A}.</p>
     </Paper>
     <Paper tone="soft" className="summon-guarantee">
-      <div className="summon-guarantee__heading"><strong><Sprite name="ranks:S" size={30}/> {pity.introS?'Introductory S guarantee':'S-rank pity'}</strong><Badge>{pity.sRemaining} left</Badge></div>
+      <div className="summon-guarantee__heading"><strong><Sprite name="ranks:S" size={30}/> S-rank pity</strong><Badge>{pity.sRemaining} left</Badge></div>
       <ProgressBar value={(pity.introS?summonPity.introduction:summonPity.S)-pity.sRemaining} max={pity.introS?summonPity.introduction:summonPity.S}/>
       <p>{pity.introS?'First S by pull 25. ':''}An S resets this to {summonPity.S} pulls.</p>
     </Paper>
@@ -468,7 +469,7 @@ function SummoningHall({ tab, onSummonRevealChange }) {
         </div>
         {pityCards}
         {introductionActive&&<Paper tone="soft" className="summon-intro-progress"><h4>Introduction · {summons} / {summonPity.introduction} pulls</h4><ProgressBar value={summons} max={summonPity.introduction}/><div className="summon-intro-milestones"><span><Sprite name="ranks:C" size={30}/> Pull 1 · {summons>=1?'Complete':'Guaranteed'}</span><span><Sprite name="ranks:B" size={30}/> Pull 2 · {summons>=2?'Complete':'Guaranteed'}</span><span><Sprite name="ranks:S" size={30}/> First S · {gameState.gacha.introSObtained?'Complete':'By pull 25'}</span></div></Paper>}
-        <p className="building-note">Each pull costs one Summoning Scroll. Heroes are selected randomly within the resulting rank. S takes priority if both guarantees are due. Pity carries into the Permanent Banner.</p>
+        <p className="building-note">Each pull costs one Summoning Scroll. Heroes are selected randomly within the resulting rank. A pity guarantees exactly A unless S pity is also due. S resets both counters. Pity carries into the Permanent Banner.</p>
         <div className="building-stat-grid">
           <StatCard label="Total summons" value={summons} icon={<Sparkles size={16} />} />
           <StatCard label="Unique heroes" value={ownedIds.length + ' / 25'} icon={<Shield size={16} />} />
@@ -480,26 +481,23 @@ function SummoningHall({ tab, onSummonRevealChange }) {
 
   return (
     <div className="building-stack">
-      <SectionHeading title={bannerName} detail={introductionActive
-        ? 'Begin your journey with 25 introductory summons.'
-        : 'Call heroes from all five Aspects.'} />
+      <SectionHeading title={bannerName} detail="Call heroes from all five Aspects." />
       <Paper className="summon-banner" tone="raised">
         <div className="summon-banner__heading">
-          <div><span className="building-eyebrow">{introductionActive ? 'WELCOME TO THE SANCTUARY' : 'THE SANCTUARY POOL'}</span><h3 className="font-accent">{introductionActive ? 'A New Light Awakens' : 'Call of the Sanctuary'}</h3></div>
+          <div><span className="building-eyebrow">THE SANCTUARY POOL</span><h3 className="font-accent">A New Light Awakens</h3></div>
           <Badge variant="gold">{introductionActive ? remainingIntro + ' intro pulls left' : 'Permanent'}</Badge>
         </div>
         <div className="summon-banner__content">
-          <p>{introductionActive
-            ? 'First pull C, second pull B. Your first S is guaranteed within 25 summons.'
-            : 'Summon any of the 25 heroes of the Sanctuary.'}</p>
+          <p>Summon any of the {demoHeroes.length} heroes of the Sanctuary.</p>
+          {summons<2&&<p>First summon: C rank · Second summon: B rank.</p>}
           {pityCards}
           <div className="summon-banner__balance"><Sprite name={resources.find(resource=>resource.resourceKey==='summonToken')?.sprite} size={32}/><strong>{scrolls} Summoning Scrolls available</strong>{pity.guaranteedRank&&<Badge variant="gold">Next: {pity.guaranteedRank} guaranteed</Badge>}</div>
           <div className="summon-actions">
             <Button className={gameState.playground.scenario==='fresh'&&summons<2?'tutorial-action':undefined} disabled={tutorialBlocked || scrolls < 1} onClick={() => summon(1)}>Summon ×1</Button>
-            <Button disabled={tutorialBlocked || scrolls < 10 || summons < 2 || (introductionActive && remainingIntro < 10)} onClick={() => summon(10)}>Summon ×10</Button>
+            {batchLimit>1&&<Button disabled={tutorialBlocked || scrolls < batchLimit} onClick={() => summon(batchLimit)}>Summon ×{batchLimit}</Button>}
             <Button variant="secondary" onClick={()=>setPoolOpen(true)}>Hero pool · {demoHeroes.length}</Button>
           </div>
-          <p className="building-note">{tutorialBlocked?'Clear Chapter 1 Stage 1 before your second summon.':summons<2?'Complete the first two single summons.':introductionActive&&remainingIntro<10?'Use single summons for the remaining introductory pulls.':'One scroll per summon · duplicates grant original-rank hero fragments.'}</p>
+          <p className="building-note">{tutorialBlocked?'Clear Chapter 1 Stage 1 before your second summon.':summons<2?'Complete the first two single summons.':introductionActive&&remainingIntro<10?'Finish the introduction with the remaining '+remainingIntro+' '+(remainingIntro===1?'summon':'summons')+'.':'One scroll per summon · duplicates grant original-rank hero fragments.'}</p>
         </div>
       </Paper>
 
@@ -524,7 +522,7 @@ function SummoningHall({ tab, onSummonRevealChange }) {
       {results.length > 0 && (
         <div className="summon-results">
           <SectionHeading title="Latest results" detail="A first summon grants the complete hero. Later copies become Hero Shards." />
-          <div className="summon-reveal__grid" data-multi={results.length>1}>{results.map(result=><SummonResultCard key={result.id} result={result}/>)}</div>
+          <div className="summon-reveal__grid" data-multi={results.length>1} data-partial={results.length>1&&results.length<10}>{results.map(result=><SummonResultCard key={result.id} result={result}/>)}</div>
         </div>
       )}
     </div>

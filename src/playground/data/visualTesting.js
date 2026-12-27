@@ -148,6 +148,22 @@ export const visualSuites=Object.freeze([
         "label": "Summoning Hall Upgrade",
         "building": "summoning-hall",
         "tab": "Summoning Hall Upgrade"
+      },
+      {
+        "id": "vt06-2-final-batch",
+        "label": "Banners (four introductory pulls remaining)",
+        "building": "summoning-hall",
+        "tab": "Banners",
+        "summonReview": true,
+        "summonCount": 21
+      },
+      {
+        "id": "vt06-2-permanent",
+        "label": "Banners (permanent, S pity 100)",
+        "building": "summoning-hall",
+        "tab": "Banners",
+        "summonReview": true,
+        "summonCount": 25
       }
     ]
   },
@@ -159,43 +175,51 @@ export const visualSuites=Object.freeze([
         "id": "vt06-3-1",
         "label": "Inventory",
         "building": "forge",
-        "tab": "Inventory"
+        "tab": "Inventory",
+        "forgeReview": true
       },
       {
         "id": "vt06-3-2",
         "label": "Crafting",
         "building": "forge",
-        "tab": "Crafting"
+        "tab": "Crafting",
+        "forgeReview": true
       },
       {
         "id": "vt06-3-3",
         "label": "Enhancement",
         "building": "forge",
-        "tab": "Enhancement"
+        "tab": "Enhancement",
+        "forgeReview": true
       },
       {
         "id": "vt06-3-4",
         "label": "Rarity Upgrade",
         "building": "forge",
-        "tab": "Rarity Upgrade"
+        "tab": "Rarity Upgrade",
+        "forgeReview": true
       },
       {
         "id": "vt06-3-5",
         "label": "Salvage",
         "building": "forge",
-        "tab": "Salvage"
+        "tab": "Salvage",
+        "forgeReview": true
       },
       {
         "id": "vt06-3-6",
         "label": "Workspaces",
         "building": "forge",
-        "tab": "Workspaces"
+        "tab": "Workspaces",
+        "forgeReview": true,
+        "forgeWorkspaceReview": true
       },
       {
         "id": "vt06-3-7",
         "label": "Forge / Armory Upgrade",
         "building": "forge",
-        "tab": "Forge / Armory Upgrade"
+        "tab": "Forge / Armory Upgrade",
+        "forgeReview": true
       }
     ]
   },

@@ -1,8 +1,8 @@
-import { advanceSummonPity } from '../../game/data/summoning.js'
+import { advanceSummonPity, rollSummonRank, summonPity } from '../../game/data/summoning.js'
 import {shopPeriodKey} from '../../game/data/townShop.js'
 import {nextBattleActor} from '../../game/combat/combatEngine.js'
 import {createInitialGameState} from '../../game/state/initialGameState.js'
-import {compatibleEquipment,seededRandom} from '../../game/data/equipment.js'
+import {compatibleEquipment,seededRandom,reduceEquipment} from '../../game/data/equipment.js'
 import {normalizeExpeditionOffers} from '../../game/data/expeditionOffers.js'
 import {demoHeroes} from './demoHeroes.js'
 import {economy} from '../../game/data/prototypeEconomy.js'
@@ -10,12 +10,14 @@ import {demoHarbourActivities} from './demoHarbourActivities.js'
 import {createRosterEncounter,createCombatSession,createEncounterWaves} from '../../game/combat/battleSession.js'
 import {advancePlaybackPhase,createPlaybackState,currentPlaybackFrame,playbackDuration} from '../combat/combatPlayback.js'
 export function createVisualFixture(step={}){
- const demo=createInitialGameState(1767225600000)
- // Review-only introduction history: ten legal pulls, with both newly owned heroes and duplicates.
+ let demo=createInitialGameState(1767225600000)
+ // Review-only legal summon history, including late-intro and permanent banner checkpoints.
  if(step.summonReview){
   const owned=new Set(demo.heroes.ownedHeroIds)
   const ids=['tessa','garrick','lumi','corin','tessa','aric','lumi','elowen','corin','tessa']
-  const history=ids.map((heroId,index)=>{
+  const rankIds={C:'tessa',B:'garrick',A:'elowen',S:'vaela'}
+  const history=Array.from({length:step.summonCount??ids.length},(_,index)=>{
+   const heroId=ids[index]??rankIds[rollSummonRank(demo.gacha,0)]
    const {name,title,rank,aspect}=demoHeroes.find(hero=>hero.id===heroId)
    demo.gacha=advanceSummonPity(demo.gacha,rank)
    const isNew=!owned.has(heroId)
@@ -24,12 +26,26 @@ export function createVisualFixture(step={}){
     demo.gacha.duplicateCounts[heroId]=(demo.gacha.duplicateCounts[heroId]??0)+1
     demo.heroes.fragments[heroId]=(demo.heroes.fragments[heroId]??0)+economy.duplicateFragments[rank]
    }
-   return {id:'visual-summon-'+(index+1),pullNumber:index+1,banner:'Introduction Banner',heroId,name,title,rank,aspect,isNew}
+   return {id:'visual-summon-'+(index+1),pullNumber:index+1,banner:index+1<=summonPity.introduction?'Introduction Banner':'Permanent Banner',heroId,name,title,rank,aspect,isNew}
   })
   demo.heroes.ownedHeroIds=[...owned]
   demo.gacha.history=history
   demo.resources.summonToken=18
-  demo.quests.lifetime.summons=ids.length
+  demo.quests.lifetime.summons=history.length
+ }
+ if(step.forgeReview){
+  // Isolated, legal review data: partially upgraded gear, locked/equipped items,
+  // an affordable Forge upgrade, and mixed workforce slots where requested.
+  const forge=demo.sanctuary.buildings.find(b=>b.buildingId==='forge')
+  forge.level=step.forgeWorkspaceReview?7:3
+  if(step.forgeWorkspaceReview)forge.workspaces=[{...forge.workspaces[0],assignedHeroId:'corin'},{id:'forge-workspace-2',assignedHeroId:null},{id:'forge-workspace-3',assignedHeroId:'tessa'}]
+  demo.account.level=20
+  demo.resources={...demo.resources,aether:100000,buildingSupplies:100,equipmentAlloy:500,enchantedFibre:500,temperingDust:1000,temperingDust2:500,temperingDust3:200,temperingDust4:100}
+  const first=demo.equipment.instances[0].id
+  for(let i=0;i<4;i++)demo=reduceEquipment(demo,{type:'equipment/enhance',payload:{id:first,seed:42+i}})
+  demo=reduceEquipment(demo,{type:'equipment/level-up',payload:{id:first,itemLevel:8}})
+  demo=reduceEquipment(demo,{type:'equipment/equip',payload:{id:demo.equipment.instances.find(i=>i.definitionId==='apprentice-staff').id,heroId:'tessa'}})
+  demo=reduceEquipment(demo,{type:'equipment/lock',payload:{id:demo.equipment.instances.find(i=>i.definitionId==='hunters-bow').id}})
  }
  if(step.allHeroes){demo.heroes.ownedHeroIds=demoHeroes.map(hero=>hero.id);demo.heroes.levels=Object.fromEntries(demoHeroes.map(hero=>[hero.id,1]))}
  if(step.workspaceReview){const hall=demo.sanctuary.buildings.find(b=>b.buildingId==='hero-hall');hall.level=7;hall.workspaces=[{...hall.workspaces[0],assignedHeroId:'tessa'},{id:'hero-hall-workspace-2',assignedHeroId:null},{id:'hero-hall-workspace-3',assignedHeroId:'corin'}]}

@@ -774,15 +774,15 @@ Experience items do not preserve overflow. If an item takes a hero to the next l
 - Pull 1 guarantees an original C-rank hero and pull 2 an original B-rank hero. Both count towards pity.
 - After pull 2, the A countdown is 8. The rolling A pity guarantees an A-rank hero within 10 pulls since the last A-or-better result; an early qualifying result resets it to 10. There are no fixed A milestones at pull 10 or 20.
 - The first S is guaranteed by introductory pull 25, unless already obtained earlier. Any S resets the S countdown to the ordinary 100-pull pity immediately. Both counters carry into the permanent banner.
-- Provisional interpretation pending approval: S resets both counters, S wins simultaneous guarantees, and a due A is exactly A unless S is also due. Base odds remain **45% C**, **35% B**, **19% A**, **1% S** when no guarantee is due. One regular Scroll per summon; the final fewer-than-ten intro pulls use singles.
+- Confirmed VT06.2: S resets both counters, S wins simultaneous guarantees, and a due A is exactly A unless S is also due. Base odds remain **45% C**, **35% B**, **19% A**, **1% S** when no guarantee is due. One regular Scroll per summon; the final fewer-than-ten intro pulls offer a batch equal to the exact remaining count alongside single summons (one remaining uses the single button). The first two onboarding pulls remain singles. A batch never crosses the introduction boundary.
 - The Introduction Banner remains the only available banner for the first **25 total summons**.
-- After the twenty-fifth summon, the Introduction Banner is replaced by the permanent banner.
+- After the twenty-fifth summon, the Introduction Banner becomes the permanent banner with the same artwork, presentation, hero pool, rates and one-Scroll cost. The ordinary S pity is 100; if an S was obtained early, the running counter is carried forward, not reset again.
 
 ### Permanent banner
 
 - The permanent banner contains **all heroes currently in the roster** at the time it becomes available, across C, B, A and S ranks.
 - Future heroes should be added to the permanent pool as they join the roster, subject to the eventual banner policy.
-- Permanent featured selection and premium-currency exchange remain open. Rolling A/S pity and regular Scroll cost are as above; cross-rank reset and simultaneous guarantees are provisional. Duplicate fragments remain based on original rank and existing economy values.
+- Permanent featured selection and premium-currency exchange remain open. Rolling A/S pity and regular Scroll cost are as above; cross-rank reset and simultaneous guarantees are confirmed. Duplicate fragments remain based on original rank and existing economy values.
 - The first successful summon of a hero grants the complete hero. Each subsequent summon of that same hero grants a balance-tuned quantity of that hero's Hero Shards based on their original rank (C/B/A/S), independent of later promotion. Hero Shards can be used for Promotion, and gameplay routes should prevent duplicate summons from being mandatory for completion.
 
 
@@ -1061,7 +1061,7 @@ The following points remain undecided or require numeric tuning. Rules explicitl
 23. **Expeditions:** What are the expedition durations, assignment limits, reward tables, hero effectiveness rules and failure conditions?
 24. **The Endless Descent:** How does Depth difficulty scale, how are rewards distributed, can players repeat cleared depths, and do they resume from their best depth or start at Depth 1 on a new run?
 25. **Aspect Towers:** What are the floor structures, weekly reset rules, attempt limits and rewards? Are tower rewards primarily the matching Aspect materials?
-26. **Gacha guarantees:** VT06.2 replaces fixed A milestones with rolling 10-pull A pity, preserves C/B tutorial guarantees and guarantees the first S by pull 25, resetting S pity to 100 after any S. Base rarity odds remain 45% C / 35% B / 19% A / 1% S. See section 1.12 for provisional interaction rules.
+26. **Gacha guarantees:** VT06.2 replaces fixed A milestones with rolling 10-pull A pity, preserves C/B tutorial guarantees and guarantees the first S by pull 25, resetting S pity to 100 after any S. Base rarity odds remain 45% C / 35% B / 19% A / 1% S. See section 1.12 for confirmed interaction rules.
  
 ## 3.4 Town, interface and account progression questions
 

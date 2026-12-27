@@ -2,7 +2,7 @@
 export const summonRates = Object.freeze({ C: 45, B: 35, A: 19, S: 1 })
 export const summonPity = Object.freeze({ A: 10, S: 100, introduction: 25 })
 const bounded = (value, max) => Number.isSafeInteger(value) ? Math.max(0, Math.min(max, value)) : 0
-// Provisional: S counts as A-or-better. If both guarantees are due, S wins.
+// Confirmed: S counts as A-or-better. If both guarantees are due, S wins.
 const isAPlus = rank => rank === 'A' || rank === 'S'
 
 // Keep permanentPity as the stored consecutive non-S count for save compatibility.
@@ -16,6 +16,12 @@ export function summonProgress(gacha) {
   const guaranteedRank = totalSummons === 0 ? 'C' : totalSummons === 1 ? 'B' : sRemaining === 1 ? 'S' : aRemaining === 1 ? 'A' : null
   return { aRemaining, sRemaining, introS, guaranteedRank }
 }
+// Limit each batch to its current banner. The two onboarding summons stay single.
+export function summonBatchLimit(gacha) {
+  const total = bounded(gacha.totalSummons, Number.MAX_SAFE_INTEGER)
+  return total < 2 ? 1 : total < summonPity.introduction ? Math.min(10, summonPity.introduction - total) : 10
+}
+
 export function nextSummonRates(gacha) {
   const { guaranteedRank } = summonProgress(gacha)
   return guaranteedRank ? Object.fromEntries(Object.keys(summonRates).map(rank=>[rank,rank===guaranteedRank?100:0])) : summonRates

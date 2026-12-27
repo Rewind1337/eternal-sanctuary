@@ -18,17 +18,18 @@ test('visual fixtures are deterministic and isolated',()=>{const a=createVisualF
 import {nextBattleActor} from '../src/game/combat/combatEngine.js'
 test('manual visual fixture stops on a friendly decision',()=>{const p=createVisualCombat('targeting',createVisualFixture());assert.ok(p);assert.equal(p.plan,null);assert.equal(nextBattleActor(p.session.battle).side,'ally')})
 
- test('VT06 screenshot suite has unique available fixtures',()=>{for(const suite of visualSuites){assert.equal(suite.steps.length,[5,7,5,8,4,6,4,4,4,5][visualSuites.indexOf(suite)]);assert.ok(suite.steps.some(s=>s.tab==='Workspaces'));assert.ok(suite.steps.some(s=>s.tab?.endsWith(' Upgrade')));assert.equal(new Set(suite.steps.map(s=>s.id)).size,suite.steps.length);assert.ok(suite.steps.every(s=>!s.unavailable))}})
+ test('VT06 screenshot suite has unique available fixtures',()=>{for(const suite of visualSuites){assert.equal(suite.steps.length,[7,7,5,8,4,6,4,4,4,5][visualSuites.indexOf(suite)]);assert.ok(suite.steps.some(s=>s.tab==='Workspaces'));assert.ok(suite.steps.some(s=>s.tab?.endsWith(' Upgrade')));assert.equal(new Set(suite.steps.map(s=>s.id)).size,suite.steps.length);assert.ok(suite.steps.every(s=>!s.unavailable))}})
 
 test('VT06.1 retains eight Hero Hall screens and a mailbox regression',()=>{const {steps}=archivedHeroHallSuite;assert.equal(steps.filter(s=>s.building==='hero-hall').length,8);assert.equal(steps.at(-1).mailbox,true);assert.equal(visualSuites[0].id,'vt06-2');assert.ok(!visualSuites.some(s=>s.id===archivedHeroHallSuite.id));assert.equal(steps.length,9)})
 
 test('VT06.1 populated visual fixtures do not mutate a normal preview',()=>{const {steps}=archivedHeroHallSuite;const teams=createVisualFixture(steps.find(s=>s.allHeroes));assert.equal(teams.heroes.ownedHeroIds.length,25);const hall=createVisualFixture(steps.find(s=>s.workspaceReview)).sanctuary.buildings.find(b=>b.buildingId==='hero-hall');assert.equal(hall.workspaces.length,3);assert.equal(hall.workspaces.filter(w=>w.assignedHeroId).length,2);const equipped=createVisualFixture(steps.find(s=>s.equipped));assert.ok(equipped.equipment.instances.some(i=>i.equippedHeroId==='tessa'));assert.equal(createVisualFixture().heroes.ownedHeroIds.length,5)})
 
-test('VT06.2 active suite contains all five Summoning Hall screens',()=>{
+test('VT06.2 retains five core screens plus two banner boundary checks',()=>{
  const suite=visualSuites[0]
  assert.equal(suite.id,'vt06-2')
- assert.deepEqual(suite.steps.map(s=>s.tab),['Banners','History','Rates','Workspaces','Summoning Hall Upgrade'])
+ assert.deepEqual(suite.steps.slice(0,5).map(s=>s.tab),['Banners','History','Rates','Workspaces','Summoning Hall Upgrade'])
  assert.ok(suite.steps.every(s=>s.building==='summoning-hall'))
+ assert.deepEqual(suite.steps.slice(5).map(s=>s.summonCount),[21,25])
 })
 test('VT06.2 review history contains legal mixed pulls without changing normal preview state',()=>{
  const step=visualSuites[0].steps.find(s=>s.tab==='History')
@@ -49,4 +50,39 @@ test('VT06.2 review history contains legal mixed pulls without changing normal p
  assert.equal(state.gacha.introSObtained,false)
  assert.equal(createVisualFixture().gacha.history.length,0)
  assert.equal(createVisualFixture().resources.summonToken,3)
+})
+
+import { summonBatchLimit, summonProgress } from '../src/game/data/summoning.js'
+import { isSalvageEligible, levelCap } from '../src/game/data/equipment.js'
+test('VT06.2 boundary fixtures provide exact counts and valid pity progress',()=>{
+ const [intro,permanent]=visualSuites[0].steps.slice(5).map(createVisualFixture)
+ assert.equal(intro.gacha.totalSummons,21)
+ assert.equal(summonBatchLimit(intro.gacha),4)
+ assert.equal(summonProgress(intro.gacha).sRemaining,4)
+ assert.equal(permanent.gacha.totalSummons,25)
+ assert.equal(permanent.gacha.history.at(-1).rank,'S')
+ assert.equal(summonBatchLimit(permanent.gacha),10)
+ assert.equal(summonProgress(permanent.gacha).sRemaining,100)
+ assert.equal(summonProgress(permanent.gacha).aRemaining,10)
+})
+test('VT06.3 Forge fixtures cover mixed gear, affordable upgrade and workforce without changing normal state',()=>{
+ const suite=visualSuites.find(s=>s.id==='vt06-3')
+ assert.equal(suite.steps.length,7)
+ assert.ok(suite.steps.every(s=>s.forgeReview))
+ const inventory=createVisualFixture(suite.steps[0])
+ assert.deepEqual(inventory,createVisualFixture(suite.steps[0]))
+ assert.equal(inventory.equipment.instances[0].itemLevel,8)
+ assert.equal(inventory.equipment.instances[0].enhancement,4)
+ assert.ok(inventory.equipment.instances.some(i=>i.locked))
+ assert.ok(inventory.equipment.instances.some(i=>i.equippedHeroId==='tessa'))
+ assert.ok(inventory.equipment.instances.some(isSalvageEligible))
+ assert.equal(levelCap(inventory),30)
+ const workspace=createVisualFixture(suite.steps.find(s=>s.forgeWorkspaceReview)).sanctuary.buildings.find(b=>b.buildingId==='forge')
+ assert.equal(workspace.level,7)
+ assert.equal(workspace.workspaces.length,3)
+ assert.equal(workspace.workspaces.filter(w=>w.assignedHeroId).length,2)
+ const normal=createVisualFixture()
+ assert.equal(normal.equipment.instances[0].itemLevel,1)
+ assert.equal(normal.equipment.instances[0].enhancement,0)
+ assert.equal(normal.sanctuary.buildings.find(b=>b.buildingId==='forge').level,1)
 })

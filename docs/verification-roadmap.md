@@ -169,8 +169,8 @@ VT05.1.2 closed: corrected screenshots #9/#10 show readable centered choices wit
 ### VT06 closure and detailed building verification
 VT06 shared layout closed: CI 52142274628 passed on 61fef49; all eleven supplied screenshots show distinct interior banners and clean workspaces. Feature-specific summoning and expedition artwork retained. Detailed suites replace completed overview in active registry (d9d5a1c). For every tab below verify correct navigation, readable layout, controls, empty/locked states and gameplay preservation; capture screenshots and resolve defects before closing each suite.
 - [x] VT06.1 Hero Hall: Roster, Teams, Workspaces, Upgrade, hero Overview, Skills, Training, Equipment, plus mailbox regression. Visual review complete; automated gameplay checks passed.
-- [ ] VT06.2 Summoning Hall (active visual review): Banners, History, Rates, Workspaces, Upgrade. Review contrast and summon presentation.
-- [ ] VT06.3 Forge: Inventory, Crafting, Enhancement, Rarity Upgrade, Salvage, Workspaces, Upgrade. Review filters and item controls.
+- [ ] VT06.2 Summoning Hall (active visual review): five core screens plus four-pull and permanent-banner regression screens.
+- [ ] VT06.3 Forge (prepared for parallel screenshot collection, not complete): Inventory, Crafting, Enhancement, Rarity Upgrade, Salvage, Workspaces, Upgrade. Review filters and item controls.
 - [ ] VT06.4 Conservatory: Garden, Market, Stock, Workspaces, Upgrade. Review six-plot layout.
 - [ ] VT06.5 Harbour: Campaign, Expeditions, Boss Challenges, Endless Descent, Aspect Towers, Events, Workspaces, Upgrade. Investigate legacy expedition presentation.
 - [ ] VT06.6 Lighthouse: Beacon, Records, Workspaces, Upgrade. Review sparse layout, stale description and countdown.
@@ -229,3 +229,11 @@ New suite execution and CI pending; no gameplay changes.
 - Verification: focused local 51/51 passed. Full partial-checkout run: 257/267 passed; ten failures from unavailable sprite files and missing inventory presentation module; complete repository CI required. No assets generated or modified. Keep VT06.2 OPEN; retain all five screenshots. Request revised Banners, History, Rates, Workspaces, Upgrade, plus optional opened pool for visual/interaction review. Do not advance to VT06.3 pending visual approval.
 
 - Implementation commit `304c8f7`: GitHub Quality checks run 52178273540, job 161349399627, PASS — 269/269 tests, zero failures or skips, production build and lint successful. Existing bundle-size and runner deprecation warnings are non-blocking. Complete CI supersedes the incomplete local-checkout failures. Visual/interaction approval remains pending; keep the five VT06.2 screenshots active.
+
+#### VT06.2 confirmed rules / VT06.3 review preparation (2026-12-27)
+
+- Baseline `4f2e670` Quality checks run 52178416136 passed. The user confirmed S resets A/S pity, A is exact when due, S wins ties; no remaining unspecified summoning requirement. Final intro pulls must offer a batch of the exact remaining amount (2–9, or the existing single button if one remains). Share a canonical batch limit in the generator UI and reducer; prohibit crossing the banner boundary and preserve tutorial singles, one Scroll per result, and atomic affordability validation.
+- Both banners share the same art, title, pool, controls, rates and ordinary rules; only intro progress/onboarding and initial S guarantee differ. An early S still resets to 100 immediately; no artificial second reset at pull 25. Partial reveal results center/wrap without reserving ten tracks. Existing ten-pull layout unchanged.
+- VT06.2 remains OPEN: retain original five screens and append two deterministic banner checks at 21/25 (four pulls remaining) and 25/25 (permanent, S pity 100). Visual walkthrough not yet supplied. Screenshot preview is isolated/read-only; test live summons separately.
+- VT06.3 — Forge / Armory prepared for concurrent screenshot collection, not closed or visually accepted. Its existing seven steps now use deterministic review data: partially upgraded gear, equipped/locked and salvageable items, affordable Forge level-3 upgrade to 4, and level-7 staffed/vacant/locked workforce view. No new sprites or changes to Forge economy.
+- Focused tests: 55/55 passed (including exact batch cost, boundary rejection, save roundtrip, permanent pulls, and fixture validity). Full repository CI required before delivery; no user screenshots yet; do not close VT06.2 or VT06.3 pending visual approval.

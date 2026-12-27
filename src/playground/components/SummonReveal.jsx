@@ -36,7 +36,7 @@ export default function SummonReveal({ results, onClose,holdRitual=false }) {
     <div className="summon-reveal" data-rank={highest} data-ritual={!revealed} style={!revealed ? {"--ritual-art": `url("${getSpriteUrl("background","environments/buildings/summoning_chamber")}")`} : undefined}>
       {!revealed ? <><div className="summon-reveal__portal"><Sprite name="background:environments/buildings/summoning_portal" size="100%"/></div><h2 className="font-accent">The sanctuary calls…</h2><Button variant="secondary" onClick={() => setRevealed(true)}>Skip animation</Button></> : <>
         <h2 className="font-accent">{results.filter(result => result.isNew).length} new {results.filter(result => result.isNew).length===1?'hero':'heroes'} · {results.length} {results.length===1?'summon':'summons'}</h2>
-        <div className="summon-reveal__grid" data-multi={results.length>1}>{results.map(result=><SummonResultCard key={result.id} result={result}/>)}</div><Button onClick={onClose}>Continue</Button>
+        <div className="summon-reveal__grid" data-multi={results.length>1} data-partial={results.length>1&&results.length<10}>{results.map(result=><SummonResultCard key={result.id} result={result}/>)}</div><Button onClick={onClose}>Continue</Button>
       </>}
     </div>
   </Modal>

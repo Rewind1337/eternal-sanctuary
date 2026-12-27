@@ -1,4 +1,4 @@
-import { summonProgress, advanceSummonPity } from '../data/summoning.js'
+import { summonProgress, advanceSummonPity, summonBatchLimit, summonPity } from '../data/summoning.js'
 import { advanceIntroductions } from '../data/buildingIntroductions.js'
 import { advanceTutorial, ensureTutorialExperience } from '../data/tutorial.js'
 import { purchaseShopOffer } from '../data/townShop.js'
@@ -253,9 +253,8 @@ function reduceGameState(state, action, simulationPolicy) {
 
     case 'gacha/record-pulls': {
       const { count, introAPlusObtained, introSObtained, pulls } = action.payload ?? {}
-      if (!Number.isInteger(count) || count < 1 || count > 10) return state
+      if (!Number.isInteger(count) || count < 1 || count > summonBatchLimit(state.gacha)) return state
       if ((state.resources.summonToken ?? 0) < count) return state
-      if (state.gacha.totalSummons < 2 && count !== 1) return state
       if (state.playground.scenario === 'fresh' && state.gacha.totalSummons === 1 && !state.campaign.clearedStages.includes(1)) return state
       let pity = state.gacha
       if (typeof introAPlusObtained !== 'boolean' || typeof introSObtained !== 'boolean') return state
@@ -279,7 +278,7 @@ function reduceGameState(state, action, simulationPolicy) {
           && pull.id.length > 0
           && pull.pullNumber === pullNumber
           && validBanners.includes(pull.banner)
-          && pull.banner === (pullNumber <= 25 ? 'Introduction Banner' : 'Permanent Banner')
+          && pull.banner === (pullNumber <= summonPity.introduction ? 'Introduction Banner' : 'Permanent Banner')
           && typeof pull.heroId === 'string'
           && pull.heroId.length > 0
           && typeof pull.name === 'string'
