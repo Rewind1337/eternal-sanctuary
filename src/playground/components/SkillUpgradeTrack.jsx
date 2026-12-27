@@ -37,7 +37,7 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
               </div>
               <strong>{index % 2 === 0 ? 'Coefficient' : 'Skill effect'}</strong>
               <p>{getUpgradeNode(trackType,index).effect}</p>
-              <small>LEVEL {level}</small>
+              <small>Requires level {level}</small>
               <Button
                 size="small"
                 variant={unlocked ? 'quiet' : 'secondary'}
@@ -51,7 +51,7 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
         })}
       </div>
       <p className="skill-upgrade-track__note">
-        Saved preview only. Upgrade costs, material consumption and battle calculation are not connected.
+        Preview only — nodes do not consume materials or affect combat.
       </p>
     </Paper>
   )
