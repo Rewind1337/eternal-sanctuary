@@ -1,3 +1,4 @@
+import VisualTesting from './components/VisualTesting.jsx'
 import { useState } from 'react'
 import PlaygroundHeader from './components/PlaygroundHeader.jsx'
 import CombatLab from './components/CombatLab.jsx'
@@ -11,6 +12,7 @@ import './Playground.scss'
 
 function Playground() {
   const { state, dispatch } = useGame()
+  const [visualTesting,setVisualTesting]=useState(false)
   const [isDeveloperToolsOpen, setIsDeveloperToolsOpen] = useState(false)
   const [scenarioRevision, setScenarioRevision] = useState(0)
   const [isRoadmapOpen, setIsRoadmapOpen] = useState(false)
@@ -30,6 +32,8 @@ function Playground() {
     }
     setScenarioRevision(revision => revision + 1)
   }
+
+  if(visualTesting)return <div className="playground-shell"><main className="playground-main"><VisualTesting onClose={()=>setVisualTesting(false)}/></main></div>
 
   return (
     <div className="playground-shell">
@@ -53,7 +57,7 @@ function Playground() {
       </main>
 
       {state.playground.scenario !== 'fresh' && <TutorialGuide key={scenarioRevision}/>}
-      {isDeveloperToolsOpen && <DeveloperTools onClose={() => setIsDeveloperToolsOpen(false)} onLoadScenario={loadScenario}/>}
+      {isDeveloperToolsOpen && <DeveloperTools onClose={() => setIsDeveloperToolsOpen(false)} onLoadScenario={loadScenario} onStartVisualTesting={()=>{setIsDeveloperToolsOpen(false);setVisualTesting(true)}}/>}
       {isCombatLabOpen && <CombatLab onClose={() => setIsCombatLabOpen(false)}/>}
       {isAssetsOpen && <AssetCatalogue onClose={() => setIsAssetsOpen(false)}/>}
 

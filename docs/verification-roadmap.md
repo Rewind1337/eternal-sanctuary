@@ -107,3 +107,6 @@ UX04 batch 2: visual compatible equipment selector reuses Forge item cards and e
 
 ### Artwork integration checkpoint — 2026-12-26
 Uploaded Trading Post, expedition, progression, result, quest and summoning art connected to existing interfaces; dedicated boss challenge arenas use central rear B2. Generic expedition art assigned deterministically by primary resource for presentation only. Returning-player reward emblem reserved until that feature exists. No reward or stat changes. Visual alignment and ritual layering require browser QA.
+
+### Developer visual testing
+Latest requested feedback sequence: six artwork screens, isolated demo context with no persistent dispatch, held ritual and paused boss encounter. Compact controller and F7/F8/F9 shortcuts. Browser screenshot verification pending.

@@ -180,7 +180,7 @@ function BattleUnit({ unit, units, frame, progress, ratio, reducedMotion, select
   </>
 }
 
-function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, canNext = false, initialSession = null }) {
+function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, canNext = false, initialSession = null,initialPaused=false,visualPreview=false }) {
   const { state: gameState, dispatch } = useGame()
   const lab = initialSession !== null
   const roster = demoHeroes.map(hero => deriveOwnedHeroStats(hero,gameState))
@@ -191,7 +191,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
   const [manual,setManual]=useState(()=>preferences.manual ?? (!lab&&!sandbox&&!tutorialComplete(gameState)))
   const [targetId,setTargetId]=useState(null)
   const introOpen=!lab&&!sandbox&&!stage.bossChallenge&&needsCombatIntroduction(gameState,chapter.number,stage.stage)
-  const [paused, setPaused] = useState(false)
+  const [paused, setPaused] = useState(initialPaused)
   const [playback,setPlayback] = useState(() => createPlaybackState(initialSession ?? createRosterEncounter({ roster: sandbox ? demoHeroes : roster, teamIds: sandbox ? teamIds : restrictFormation(gameState, teamIds).map(id => gameState.heroes.ownedHeroIds.includes(id) ? id : null), stage, sandbox })))
   const [rewardSeed]=useState(()=>Math.floor(Math.random()*4294967296))
   const [showResults, setShowResults] = useState(false)
@@ -255,7 +255,7 @@ function BattleContent({ stage, teamIds = [], sandbox = false, onExit, onClear, 
     <header className="battle-preview__header">
       <div className="battle-preview__topbar"><Button size="small" variant="quiet" icon={<ArrowLeft size={15}/>} onClick={onExit}>Leave battle</Button></div>
       <div className="battle-preview__heading"><div><span className="building-eyebrow">{lab?'COMBAT LAB · SEED '+session.seed:stage.bossChallenge?'BOSS CHALLENGE · DIFFICULTY '+stage.stage:'CHAPTER '+chapter.number+' · STAGE '+stage.stage}{stage.boss ? ' · BOSS STAGE' : ''}</span><h2 className="font-accent">{chapter.name}</h2></div>
-        <div className="battle-preview__controls"><Button size="small" disabled={finished} onClick={()=>{const value=!manual;setManual(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleManual:value}))}catch{/* storage unavailable */}}}>{manual?"Manual":"Auto"}</Button><SegmentedControl value={speed} onChange={value=>{setSpeed(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleSpeed:value}))}catch{/* storage unavailable */}}} options={['1×','2×','3×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={introOpen || !paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion,manual}))}>Step phase</Button></div>
+        <div className="battle-preview__controls"><Button size="small" disabled={finished} onClick={()=>{const value=!manual;setManual(value);try{if(visualPreview)return;const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleManual:value}))}catch{/* storage unavailable */}}}>{manual?"Manual":"Auto"}</Button><SegmentedControl value={speed} onChange={value=>{setSpeed(value);try{const settings=JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings')??'{}');window.localStorage.setItem('eternal-sanctuary-settings',JSON.stringify({...settings,battleSpeed:value}))}catch{/* storage unavailable */}}} options={['1×','2×','3×']} size="small"/><Button size="small" disabled={finished} onClick={() => setPaused(value => !value)}>{paused ? 'Resume' : 'Pause'}</Button><Button size="small" disabled={introOpen || !paused || finished} onClick={() => setPlayback(current => advancePlaybackPhase(current,{reducedMotion,manual}))}>Step phase</Button></div>
       </div>
     </header>
     <div className="battle-preview__arena">

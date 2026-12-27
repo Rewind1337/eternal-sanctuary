@@ -21,15 +21,16 @@ export function SummonResultCard({result}) {
   </article>
 }
 
-export default function SummonReveal({ results, onClose }) {
+export default function SummonReveal({ results, onClose,holdRitual=false }) {
   const [revealed, setRevealed] = useState(() => {
+    if(holdRitual)return false
     try { return Boolean(JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings') ?? '{}').reducedMotion) || window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return window.matchMedia('(prefers-reduced-motion: reduce)').matches }
   })
   useEffect(() => {
-    if (revealed) return
+    if (revealed||holdRitual) return
     const timeout = window.setTimeout(() => setRevealed(true), 1700)
     return () => window.clearTimeout(timeout)
-  }, [revealed])
+  }, [revealed,holdRitual])
   const highest = ['S','A','B','C'].find(rank => results.some(result => result.rank === rank))
   return <Modal isOpen size="screen" title={revealed ? 'Summon results' : 'Answering the call'} onClose={revealed ? onClose : () => setRevealed(true)}>
     <div className="summon-reveal" data-rank={highest} data-ritual={!revealed} style={!revealed ? {"--ritual-art": `url("${getSpriteUrl("background","environments/buildings/summoning_chamber")}")`} : undefined}>

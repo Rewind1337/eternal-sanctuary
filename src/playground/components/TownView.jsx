@@ -12,12 +12,12 @@ import BuildingMarker from './BuildingMarker.jsx'
 import TownHud from './TownHud.jsx'
 import './TownView.scss'
 
-function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTools, playgroundToolsOpen }) {
+function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTools, playgroundToolsOpen,visualStep }) {
   const { state, dispatch } = useGame()
   const markers=buildings.map(b=>{const a=buildingAccess(state,b.id);return {...b,...a,unlock:a.reason}})
   const questAccess=buildingAccess(state,'quest-board')
   const step=tutorialStep(state)
-  const tutorialActive=step!=='complete'
+  const tutorialActive=!visualStep&&step!=='complete'
   const tutorialBuilding=({summon:'summoning-hall',mailbox:'mailbox',craft:'forge',equip:'hero-hall',level:'hero-hall',team:'hero-hall','team-intro':'hero-hall'})[step]??'harbour'
   const tutorialText=({summon:'Summon a hero.',mailbox:'Claim the Keeper’s Gift.',craft:'Craft a compatible starter weapon.',equip:'Equip the crafted weapon on your Campaign hero.',level:'Use experience items to level up your Campaign hero.',team:'Assign a second hero in Teams.'})[step]??'Clear the next campaign stage.'
   const [summonRevealPending, setSummonRevealPending] = useState(false)
@@ -25,8 +25,8 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
   const [zoomTarget,setZoomTarget]=useState(null)
   const zoomTimer=useRef(null)
   useEffect(()=>()=>window.clearTimeout(zoomTimer.current),[])
-  const [selectedBuilding, setSelectedBuilding] = useState(null)
-  const [selectedBuildingTab, setSelectedBuildingTab] = useState(null)
+  const [selectedBuilding, setSelectedBuilding] = useState(()=>visualStep?.building&&!visualStep.town?markers.find(b=>b.id===visualStep.building):null)
+  const [selectedBuildingTab, setSelectedBuildingTab] = useState(visualStep?.tab??null)
   const viewportRef = useRef(null)
   const scrollRef = useRef(null)
 
@@ -44,6 +44,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
 
     let previousWidth = viewport.clientWidth
     scrollArea.scrollLeft = Math.max(0, (TOWN_WIDTH - previousWidth) / 2)
+    if(visualStep?.town){const marker=scrollArea.querySelector('[data-building="'+visualStep.building+'"]');marker?.scrollIntoView({block:'nearest',inline:'center'})}
 
     function handleResize() {
       const nextWidth = viewport.clientWidth
@@ -58,7 +59,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
 
     window.addEventListener('resize', handleResize)
     return () => window.removeEventListener('resize', handleResize)
-  }, [])
+  }, [visualStep])
 
   useEffect(() => {
     if (!tutorialActive || summonRevealPending) return
@@ -169,7 +170,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
         icon={selectedBuilding ? "buildings:"+selectedBuilding.id : undefined}
         size={["hero-hall","summoning-hall","forge","harbour","lighthouse"].includes(selectedBuilding?.id) ? "screen" : "wide"}
       >
-        {selectedBuilding && <BuildingWorkspace key={selectedBuilding.id} building={selectedBuilding} initialTab={selectedBuildingTab} onSummonRevealChange={setSummonRevealPending} tutorialActive={tutorialActive} />}
+        {selectedBuilding && <BuildingWorkspace key={selectedBuilding.id} building={selectedBuilding} initialTab={selectedBuildingTab} onSummonRevealChange={setSummonRevealPending} tutorialActive={tutorialActive} visualStep={visualStep} />}
       </Modal>
     </section>
   )

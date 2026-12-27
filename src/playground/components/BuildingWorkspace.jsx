@@ -112,13 +112,13 @@ function StatCard({ label, value, icon }) {
   )
 }
 
-function HeroHall({ tab: hallTab }) {
+function HeroHall({ tab: hallTab,initialDetailTab }) {
   const { state: gameState, dispatch } = useGame()
   const ownedHeroIds = gameState.heroes.ownedHeroIds
   const [heroStates] = useState(() => demoHeroes.map(hero => ({
     ...hero, level: 1, experience: 0, breakthroughs: 0, enhancements: [], basicSkillUpgrades: [], ultimateSkillUpgrades: [],
   })))
-  const [detailTab,setDetailTab]=useState(null)
+  const [detailTab,setDetailTab]=useState(initialDetailTab??null)
   const detailTabs=featureTabs(gameState,'hero-hall',['Overview','Skills','Training','Equipment'])
   const safeDetailTab=detailTabs.some(t=>t.value===detailTab&&!t.disabled)?detailTab:'Overview'
   const tab=detailTab?safeDetailTab:hallTab
@@ -1119,7 +1119,7 @@ function environmentStyle(path, fallback) {
   return url ? {'--environment-art': `url("${url}")`} : {}
 }
 
-function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutorialActive }) {
+function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutorialActive,visualStep }) {
   const upgradeTab = `${building.name} Upgrade`
   const tabs = tutorialActive && building.id === 'harbour' ? ['Campaign'] : tutorialActive && building.id === 'summoning-hall' ? ['Banners'] : [...(tabDefinitions[building.id] ?? ['Overview']), 'Workspaces', upgradeTab]
   const {state:gameState,dispatch}=useGame()
@@ -1136,7 +1136,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
   } else {
     switch(building.id) {
     case 'trading-post': content=<TradingPost tab={activeTab}/>; break
-    case 'hero-hall': content=<HeroHall tab={activeTab}/>; break
+    case 'hero-hall': content=<HeroHall tab={activeTab} initialDetailTab={visualStep?.detailTab}/>; break
     case 'summoning-hall': content=<SummoningHall tab={activeTab} onSummonRevealChange={onSummonRevealChange}/>; break
     case 'forge': content=<Forge tab={activeTab}/>; break
     case 'conservatory': content=<Conservatory tab={activeTab}/>; break
