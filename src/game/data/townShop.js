@@ -67,3 +67,20 @@ export function purchaseShopOffer(state,payload,now){
  if(!o.rank)resources[resource]=held+o.quantity
  return {...state,resources,heroes:o.rank?{...state.heroes,fragments:{...state.heroes.fragments,[heroId]:held+o.quantity}}:state.heroes,shopPurchases:{...state.shopPurchases,[o.id]:{period:a.period,quantity:o.limit-a.remaining+1}}}
 }
+
+export function shopResetAt(period,now){
+ if(!shopPeriodKey(period,now))return null
+ const date=new Date(now)
+ date.setUTCHours(0,0,0,0)
+ if(period==='monthly'){date.setUTCDate(1);date.setUTCMonth(date.getUTCMonth()+1)}
+ else date.setUTCDate(date.getUTCDate()+(period==='weekly'?7-((date.getUTCDay()+6)%7):1))
+ return date.getTime()
+}
+export function shopResetCountdown(period,now){
+ const reset=shopResetAt(period,now)
+ if(reset===null)return ''
+ const seconds=Math.max(0,Math.ceil((reset-now)/1000))
+ const days=Math.floor(seconds/86400)
+ const clock=[Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
+ return (days?days+'d ':'')+clock
+}
