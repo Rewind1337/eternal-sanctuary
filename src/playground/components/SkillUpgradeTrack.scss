@@ -158,3 +158,16 @@
 .skill-upgrade-track .skill-upgrade-node.is-previewed,.skill-upgrade-track .skill-upgrade-node.is-available {border-color:var(--hero-aspect);}
 .skill-upgrade-track .skill-upgrade-node>p {font-size:11px;min-height:0;}
 .skill-upgrade-track .skill-upgrade-node>.ui-button {margin-top:auto;}
+
+/* A compact, connected path rather than sixteen repeated description panels. */
+.skill-upgrade-track .skill-upgrade-track__grid {grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;}
+.skill-upgrade-track .skill-upgrade-node.hero-overview-skill {position:relative;align-items:center;text-align:center;padding:8px 4px;gap:5px;min-height:0;}
+.skill-upgrade-node__orb {position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#102131;border:1px solid #aebdd344;}
+.skill-upgrade-node__state {position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:19px;height:19px;background:#142031;border:1px solid #aebdd344;border-radius:50%;}
+.skill-upgrade-node.is-previewed .skill-upgrade-node__orb,.skill-upgrade-node.is-available .skill-upgrade-node__orb {border-color:var(--track-accent);color:var(--track-accent);}
+.skill-upgrade-track .skill-upgrade-node::after {content:"";position:absolute;top:30px;left:100%;width:11px;height:2px;background:#aebdd344;pointer-events:none;}
+.skill-upgrade-track .skill-upgrade-node.is-previewed::after {background:var(--track-accent);}
+.skill-upgrade-track .skill-upgrade-node:last-child::after {display:none;}
+.skill-upgrade-track .skill-upgrade-node > .ui-button {width:100%;justify-content:center;white-space:normal;}
+@media(max-width:1000px){.skill-upgrade-track .skill-upgrade-track__grid{grid-template-columns:repeat(4,minmax(0,1fr));}.skill-upgrade-track .skill-upgrade-node:nth-child(4n)::after{display:none;}}
+@media(max-width:480px){.skill-upgrade-track .skill-upgrade-track__grid{grid-template-columns:repeat(2,minmax(0,1fr));}.skill-upgrade-track .skill-upgrade-node:nth-child(2n)::after{display:none;}}

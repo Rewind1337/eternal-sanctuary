@@ -9,7 +9,7 @@ import SettingsWidget from './SettingsWidget.jsx'
 import { useGame } from '../../game/state/GameContext.js'
 import './TownHud.scss'
 
-function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, tutorialActive=false, tutorialMailbox=false }) {
+function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, tutorialActive=false, tutorialMailbox=false, visualMailbox=false }) {
   const { state } = useGame()
   const currencies = [
     { id: 'aether', label: 'Aether', value: state.resources.aether.toLocaleString(), icon: 'aether' },
@@ -34,7 +34,7 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, tutorialActive=fal
 
       <nav className="town-hud__actions" aria-label="Town shortcuts">
         <div inert={tutorialActive?true:undefined}><InventoryWidget /></div>
-        <div inert={tutorialActive&&!tutorialMailbox?true:undefined}><MailboxWidget tutorialTarget={tutorialMailbox}/></div>
+        <div inert={tutorialActive&&!tutorialMailbox?true:undefined}><MailboxWidget tutorialTarget={tutorialMailbox} initiallyOpen={visualMailbox}/></div>
         <div inert={tutorialActive?true:undefined}><EventsWidget/></div>
       </nav>
 

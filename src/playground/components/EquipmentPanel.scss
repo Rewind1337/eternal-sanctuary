@@ -51,3 +51,12 @@
 
 /* Nested equipment selector must appear above the full-screen hero detail portal. */
 .ui-modal-layer.equipment-selector-layer { z-index: 10050; }
+
+.hero-equipment-layout {display:grid;grid-template-columns:minmax(0, 660px) minmax(280px, 440px);gap:14px;align-items:start;}
+.hero-equipment-layout .gear-loadout {grid-template-columns:repeat(2,minmax(0,1fr));width:100%;max-width:none;}
+.hero-equipment-layout .gear-slot {min-width:0;}
+.hero-equipment-layout .gear-bonus-summary {min-width:0;margin:0;}
+@media(max-width:850px){.hero-equipment-layout{grid-template-columns:minmax(0,1fr);}}
+@media(max-width:460px){.hero-equipment-layout .gear-loadout{grid-template-columns:minmax(0,1fr);}}
+.hero-equipment-layout{width:100%;max-width:1450px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);}
+@media(max-width:850px){.hero-equipment-layout{grid-template-columns:minmax(0,1fr);}}

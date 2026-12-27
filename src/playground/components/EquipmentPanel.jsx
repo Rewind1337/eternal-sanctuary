@@ -82,7 +82,7 @@ export function EquipmentSelector({hero,base,slot,onClose,preferReplacement=fals
 export function HeroEquipment({hero,initialSlot=null}){
  const {state}=useGame(),equipped=getLoadout(state,hero.id),base=deriveHeroStats(demoHeroes.find(h=>h.id===hero.id),state.heroes.levels[hero.id]??1,state.heroes.upgradePreviews?.[hero.id],state.heroes.ranks?.[hero.id])
  const [slot,setSlot]=useState(initialSlot)
- return <div className="building-stack"><div className="gear-loadout">{equipmentSlots.map(name=>{
+ return <div className="hero-equipment-layout"><div className="gear-loadout">{equipmentSlots.map(name=>{
  const current=equipped.find(i=>equipmentById[i.definitionId].slot===name)
  return <Paper tone="soft" key={name} className="gear-slot"><h4>{name}</h4>{current?<EquipmentDetail item={current} compact/>:<div className="gear-empty"><Sprite name={'slots:slot-'+name.toLowerCase()} size={58}/>Empty slot</div>}<Button variant="secondary" onClick={()=>setSlot(name)}>{current?'Change equipment':'Choose equipment'}</Button></Paper>
  })}</div>

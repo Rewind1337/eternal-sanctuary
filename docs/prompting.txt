@@ -1813,3 +1813,41 @@ completed entries remain unchanged. Do not generate until explicitly requested.
 
 REPOSITORY ARTWORK CHECKPOINT — 2026-12-26
 Uploaded: 269, 276–298 and summoning chamber. Actual paths: actions/ for 283–292 (promotion hero-promotion_version_2.webp), battlefields/boss-{aspect}.webp, banners/permanent_banner.png, background/environments/buildings/summoning_chamber.png and summoning_portal.png. Banner uses full canvas, no reserved UI area. Remaining generation: 270 (design pending), 271–274 optional, 275 Account XP. Returning-player emblem reserved for future actual returning-player reward flow.
+
+VT06.1 — Proposed reusable UI artwork (discussion only; not generated)
+====================================================================
+Existing inventory audit: building interiors, hero preview backdrops, rank,
+Aspect and attribute icons, fragment borders, avatar borders, resource icons,
+and read/unread mail sprites exist. No dedicated correspondence backdrop,
+ornamental corners, UI dividers or progression connectors were found in the
+current asset tree. Keep the existing cel-shaded fantasy art direction, gold
+and blue-grey UI palette and established global negative prompt.
+
+Proposed generation batch (prioritize corners and horizontal dividers):
+- UI corner ornament: 128x128 WebP, actual RGBA transparency, one restrained
+  antique brass corner flourish, top-left orientation; mirror/rotate for
+  other corners. Reuse in building modals, hero details and major panels.
+- Horizontal divider: 512x64 WebP, RGBA transparent, slim symmetrical antique
+  gold line and central abstract star/leaf ornament, no letters or numbers.
+  Reuse between content groups, dialogue and upgrade sections.
+- Vertical divider: 64x512 transparent WebP, restrained matching metal line,
+  optional, for split formation/inventory and comparison layouts.
+- Progression connectors: 256x32 transparent WebP, neutral and active
+  gold-toned horizontal segments with subtle node ends, tileable or
+  stretchable; reuse for enhancement and skill progression. CSS connectors
+  are sufficient for the current implementation.
+- Optional panel texture: 512x512 seamless WebP, very subtle slate-blue
+  patterned surface, opaque texture (no lettering), suitable for repeating
+  behind content; avoid busy high-contrast elements.
+- Optional empty slot frame: 256x256 RGBA transparent WebP, restrained
+  neutral gold border with clear centre, reusable for formation, equipment
+  and future inventory states; no locked/selected text baked into the sprite.
+- Mailbox correspondence banner: 1024x384 WebP, opaque landscape interior
+  showing a warm sanctuary writing desk, sealed letters, pigeonholes and
+  subtle lantern light; focal detail on the right, left readable under a
+  gradient. No text, characters or UI. Temporarily reuse the Archive
+  interior; only generate dedicated artwork if approved.
+
+Keep transparent artwork genuinely transparent (alpha=0 outside the
+silhouette); no backgrounds, labels, mock UI or duplicated frames. Discuss
+and approve asset batch before any generation.

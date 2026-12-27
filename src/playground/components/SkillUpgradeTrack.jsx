@@ -4,6 +4,7 @@ import { ArrowUpRight, Lock, Check } from 'lucide-react'
 import Paper from '../../components/Paper.jsx'
 import Button from '../../components/Button.jsx'
 import Badge from '../../components/Badge.jsx'
+import Tooltip from '../../components/Tooltip.jsx'
 import { getUpgradeNode, upgradeLevels } from '../data/heroUpgradePresentation.js'
 import './SkillUpgradeTrack.scss'
 
@@ -17,7 +18,7 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
         <div>
           <span className="building-eyebrow">{isBasic ? 'BASIC ATTACK' : 'ULTIMATE'} · DEVELOPMENT TRACK</span>
           <h4><Sprite name={isBasic ? "actions:basic-skill-upgrade" : "actions:ultimate-skill-upgrade"} size={24}/> {skill.name}</h4>
-          <p>{upgradeLevels.length} sequential nodes · level gates: {upgradeLevels.join(', ')}.</p>
+          <p>{upgradeLevels.length} sequential nodes · select a node for details.</p>
         </div>
         <Badge>{unlockedNodes.length} / {upgradeLevels.length} previewed</Badge>
       </div>
@@ -31,13 +32,14 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
               unlocked ? 'is-previewed' : '',
               available && !unlocked ? 'is-available' : '',
             ].filter(Boolean).join(' ')} key={index}>
-              <div className="skill-upgrade-node__top">
-                <span><Sprite name={isBasic ? "actions:basic-skill-upgrade" : "actions:ultimate-skill-upgrade"} size={22}/> {String(index + 1).padStart(2, '0')}</span>
-                {unlocked ? <Check size={13} /> : available ? <ArrowUpRight size={13} /> : <Lock size={12} />}
-              </div>
+              <Tooltip content={<><strong>{getUpgradeNode(trackType,index).name}</strong><span>{getUpgradeNode(trackType,index).effect}</span><small>Level {level} · {unlocked?'Previewed':available?'Available':'Locked'}</small></>}>
+                <span className="skill-upgrade-node__orb" tabIndex={0} aria-label={getUpgradeNode(trackType,index).effect}>
+                  <Sprite name={isBasic ? "actions:basic-skill-upgrade" : "actions:ultimate-skill-upgrade"} size={32}/>
+                  <span className="skill-upgrade-node__state">{unlocked ? <Check size={13}/> : available ? <ArrowUpRight size={13}/> : <Lock size={12}/>}</span>
+                </span>
+              </Tooltip>
               <strong>{index % 2 === 0 ? 'Coefficient' : 'Skill effect'}</strong>
-              <p>{getUpgradeNode(trackType,index).effect}</p>
-              <small>Requires level {level}</small>
+              <small>Level {level}</small>
               <Button
                 size="small"
                 variant={unlocked ? 'quiet' : 'secondary'}

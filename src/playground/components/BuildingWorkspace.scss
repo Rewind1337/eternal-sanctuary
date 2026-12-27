@@ -981,3 +981,43 @@
 .hero-detail-layer .gear-bonus-summary {max-width:1200px;}
 .hero-training-screen .promotion-preview {margin-top:8px;}
 @media(max-width:680px){.hero-hall-formation{grid-template-columns:repeat(2,minmax(0,1fr));}.hero-hall-formation .formation-slot,.hero-hall-formation .formation-slot:first-child{grid-column:auto;}}
+
+/* VT06.1: side-by-side team editor, with the same cards used by the roster. */
+.hero-hall-roster__entry {min-width:0;display:flex;flex-direction:column;gap:4px;}
+.hero-hall-roster__entry > .hero-card {width:100%;height:100%;}
+.hero-hall-roster__assignment {color:#e6cc91;text-align:center;}
+.hero-hall-team-layout {display:grid;grid-template-columns:minmax(360px, 480px) minmax(0,1fr);gap:20px;align-items:start;}
+.hero-hall-team-editor,.hero-hall-team-roster {min-width:0;}
+.hero-hall-team-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;}
+.hero-hall-team-heading h3 {margin:0;}
+.hero-hall-team-heading span {font-size:12px;color:#b8c5d5;}
+.hero-hall-formation {max-width:none;gap:8px;}
+.hero-hall-formation .formation-slot {padding:4px;gap:5px;border:1px solid transparent;border-radius:8px;align-items:stretch;}
+.hero-hall-formation .formation-slot.is-selected {border-color:#e4c87f;background:#e4c87f10;}
+.hero-hall-formation .hero-card {width:100%;padding:5px;gap:5px;}
+.hero-hall-formation .hero-card__portrait {width:64px;height:64px;}
+.hero-hall-formation .hero-card__art {padding:8px 0 16px;}
+.hero-hall-formation .hero-card strong {font-size:12px;}
+.hero-hall-formation .hero-card__title {font-size:10px;overflow-wrap:anywhere;}
+.hero-hall-formation .breakthrough-star {font-size:12px;}
+.hero-hall-formation .formation-empty {min-height:145px;justify-content:center;flex:1;}
+.hero-hall-formation .building-field {margin:0;}
+.hero-hall-formation .formation-select-label {font-size:10px;}
+.hero-hall-formation .formation-slot select {min-width:0;padding:4px;}
+.hero-hall-team-editor .team-presets__actions {margin-top:12px;}
+.hero-hall-team-roster .hero-roster-grid {grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),180px));}
+.hero-hall-team-roster .building-note[role="status"] {margin:0 0 12px;color:#e6cc91;}
+.hero-skills-screen__tracks {grid-template-columns:minmax(0,1fr);}
+.hero-training-screen .breakthrough-track {grid-template-columns:minmax(0,1fr) auto;max-width:none;}
+.hero-training-screen .breakthrough-track__requirements {grid-column:1/-1;max-width:680px;}
+.hero-training-screen .hero-enhancement-list {grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));}
+.hero-training-screen .hero-enhancement-node .resource-requirements {width:100%;gap:4px;}
+.hero-training-screen .hero-enhancement-node .resource-requirement {flex-basis:100%;}
+.hero-training-screen .hero-enhancement-node > .ui-button {margin-top:auto;}
+.hero-training-screen .promotion-preview > div {flex:1;min-width:0;max-width:900px;}
+.hero-training-screen .promotion-preview .resource-requirements {margin-top:8px;}
+.building-workspace[data-building="hero-hall"] [data-tab="Workspaces"],
+.building-workspace[data-building="hero-hall"] [data-tab="Hero Hall Upgrade"] {max-width:1200px;width:100%;}
+@media(max-width:1050px){.hero-hall-team-layout{grid-template-columns:minmax(0,1fr);}.hero-hall-team-editor{max-width:540px;width:100%;}.hero-hall-team-roster .hero-roster-grid{grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),180px));}}
+@media(max-width:480px){.hero-hall-formation{grid-template-columns:repeat(6,minmax(0,1fr));}.hero-hall-formation .formation-slot{grid-column:span 2;}.hero-hall-formation .formation-slot:first-child{grid-column:2/span 2;}.hero-hall-formation .hero-card__portrait{width:44px;height:44px;}.hero-hall-formation .hero-card .hero-orb{scale:.75;}.hero-training-screen .breakthrough-track{grid-template-columns:1fr;}}
+@media(min-width:481px) and (max-width:680px){.hero-hall-formation{grid-template-columns:repeat(6,minmax(0,1fr));}.hero-hall-formation .formation-slot{grid-column:span 2;}.hero-hall-formation .formation-slot:first-child{grid-column:2/span 2;}}

@@ -13,6 +13,8 @@ function SideDrawer({
   children,
   footer,
   width = 'min(480px, 100vw)',
+  layerClassName,
+  headerArtwork,
 }) {
   const titleId = useId()
 
@@ -29,7 +31,7 @@ function SideDrawer({
 
   return (
     <div
-      className={cx('side-drawer-layer', isOpen && 'side-drawer-layer--open')}
+      className={cx('side-drawer-layer', isOpen && 'side-drawer-layer--open', layerClassName)}
       aria-hidden={!isOpen}
       data-town-ui
     >
@@ -54,7 +56,7 @@ function SideDrawer({
         aria-modal="true"
         aria-labelledby={titleId}
       >
-        <header className="side-drawer__header">
+        <header className="side-drawer__header" style={headerArtwork ? {backgroundImage:`linear-gradient(90deg, #121e2bec, #121e2b9c), url("${headerArtwork}")`, backgroundSize:"cover",backgroundPosition:"center"} : undefined}>
           <div className="side-drawer__heading">
             {eyebrow && (
               <span className="side-drawer__eyebrow">{eyebrow}</span>

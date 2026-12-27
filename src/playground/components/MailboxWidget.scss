@@ -103,3 +103,9 @@
 .mail-message__reward{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,120px),1fr));align-items:stretch;}
 .mail-message__reward > button{grid-column:1/-1;width:100%;}
 .mail-message__reward > *{min-width:0;}
+
+/* The town remains the overlay backdrop; the drawer's header has its own artwork.
+   Keep the shared 65px HUD clearance instead of dimming or blocking the HUD. */
+.mailbox-layer .side-drawer__backdrop {background:rgba(5,14,24,.46);backdrop-filter:blur(2px);}
+.mailbox-layer .side-drawer__header {min-height:124px;align-items:flex-start;}
+.mailbox-layer .mail-message__reward {grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));}

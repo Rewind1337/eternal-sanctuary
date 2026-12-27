@@ -1,3 +1,4 @@
+import { findAssetUrl } from '../../data/assetIndex.js'
 import { getResource } from '../../data/resources.js'
 import ItemSlot from '../../components/ItemSlot.jsx'
 import { useState } from 'react'
@@ -11,8 +12,8 @@ import './MailboxWidget.scss'
 
 const initialMessages = [{id:'keepers-gift',sender:'Sanctuary Keepers',title:'A gift for your journey',body:'You have taken your first steps as Keeper. Please accept these gifts to help your sanctuary grow.',age:'Welcome gift',reward:'500 Aether and 3 Summoning Scrolls',rewardPayload:[{resource:'aether',amount:500},{resource:'summonToken',amount:3}]}]
 
-function MailboxWidget({tutorialTarget=false}) {
-  const [isOpen, setIsOpen] = useState(false)
+function MailboxWidget({tutorialTarget=false, initiallyOpen=false}) {
+  const [isOpen, setIsOpen] = useState(initiallyOpen)
   const { state, dispatch } = useGame()
   const messages = initialMessages.filter(()=>state.campaign.clearedStages.includes(2)||state.playground.scenario!=='fresh').map(message => ({
     ...message,
@@ -56,6 +57,8 @@ function MailboxWidget({tutorialTarget=false}) {
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
         side="right"
+        layerClassName="mailbox-layer"
+        headerArtwork={findAssetUrl('background/environments/buildings/grand-archive')}
         eyebrow="INCOMING CORRESPONDENCE"
         title="Mailbox"
         description="Letters, rewards and gifts sent to your sanctuary."

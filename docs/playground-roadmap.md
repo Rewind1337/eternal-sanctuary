@@ -553,3 +553,11 @@ New suite execution and CI pending; no gameplay changes.
 - Equipment: equipped slot count and informative empty state.
 - Post-change CI: PASS at 934adeb (Quality checks #490, run 52143826217).
 - Pending: fresh screenshots and interaction checks (including promoted rank filtering, drag/drop, staffed workspace, funded upgrade, skill preview and equipment assignment). Do not close VT06.1 or advance to VT06.2 until verified. No intended gameplay or economy changes.
+
+#### VT06.1 — Nine-screen visual refinement (2026-12-27)
+- Baseline main ac2da99 quality run 52144010653 and source 934adeb run 52143826217 succeeded.
+- Reviewed eight Hero Hall screenshots and mailbox regression. Formation now reuses RosterHeroCard beside the filterable roster, with slot selection, assignment/removal and original preset dispatch/order; roster card presentation retained.
+- Overview: five damage bonuses followed by five corresponding resistances. Skills: compact connected eight-node tracks and detailed tooltips; previews remain non-gameplay. Training and building upgrades: shared sprite/name/owned-required resource renderer. Workspace: compact production summary, shared staffed hero presentation and four-slot unlock display. Equipment: 2×2 loadout beside bonuses and sets.
+- Mailbox: no dedicated backdrop in asset inventory. Existing Grand Archive interior reused for the header, lighter town dimming scoped to mailbox, original claim/read mechanics retained. Proposed reusable UI decorations and mailbox banner documented in docs/prompting.txt; no newly generated artwork.
+- Active VT06.1 suite: retain original eight Hero Hall screens, add ninth mailbox regression. Teams full roster, workspaces mixed states, Skills mixed nodes and Equipment populated fixture are isolated review-only states. VT06.2 remains queued, not active.
+- Gate: run CI on implementation commit; user visual review and live interactions required (including drag/drop, selector, staffed and vacant workspaces, insufficient/funded/max-level upgrades, previews, equipment transfer and mailbox claim). Do not close VT06.1 or advance to VT06.2 until approved. No gameplay, resource costs, progression, rates or save schema changes intended.

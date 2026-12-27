@@ -153,6 +153,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
       {tutorialActive&&!selectedBuilding&&<><div className="tutorial-town-shade"/><aside className="tutorial-narration" role="status"><strong><Sprite name="actions:tutorial-quest" size={24}/> Sanctuary Keepers</strong><p>{tutorialText}</p></aside></>}
       <TownHud
         tutorialMailbox={tutorialActive&&tutorialBuilding==='mailbox'}
+        visualMailbox={Boolean(visualStep?.mailbox)}
         tutorialActive={tutorialActive}
         isQuestsOpen={isQuestsOpen}
         onOpenQuests={questAccess.unlocked ? onOpenQuests : undefined}

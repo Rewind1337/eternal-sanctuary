@@ -53,15 +53,17 @@ export const visualSuites=Object.freeze([
       },
       {
         "id": "vt06-1-2",
-        "label": "Teams",
+        "label": "Teams (full roster)",
         "building": "hero-hall",
-        "tab": "Teams"
+        "tab": "Teams",
+        "allHeroes": true
       },
       {
         "id": "vt06-1-3",
-        "label": "Workspaces",
+        "label": "Workspaces (staffed, vacant and locked)",
         "building": "hero-hall",
-        "tab": "Workspaces"
+        "tab": "Workspaces",
+        "workspaceReview": true
       },
       {
         "id": "vt06-1-4",
@@ -78,10 +80,14 @@ export const visualSuites=Object.freeze([
       },
       {
         "id": "vt06-1-skills",
-        "label": "Hero Skills",
+        "label": "Hero Skills (mixed node states)",
         "building": "hero-hall",
         "tab": "Roster",
-        "detailTab": "Skills"
+        "detailTab": "Skills",
+        "level": 60,
+        "breakthroughs": 5,
+        "basicSkillUpgrades": [0],
+        "ultimateSkillUpgrades": [0,1]
       },
       {
         "id": "vt06-1-training",
@@ -92,10 +98,16 @@ export const visualSuites=Object.freeze([
       },
       {
         "id": "vt06-1-equipment",
-        "label": "Hero Equipment",
+        "label": "Hero Equipment (mixed slots)",
         "building": "hero-hall",
         "tab": "Roster",
-        "detailTab": "Equipment"
+        "detailTab": "Equipment",
+        "equipped": true
+      },
+      {
+        "id": "vt06-1-mailbox",
+        "label": "Mailbox backdrop and gift",
+        "mailbox": true
       }
     ]
   },

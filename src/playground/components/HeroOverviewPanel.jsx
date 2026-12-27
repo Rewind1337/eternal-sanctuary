@@ -96,7 +96,7 @@ function HeroOverviewPanel({
         </div>
 
         <div className="hero-overview-section-heading"><div><h4>Aspect bonuses and resistance</h4></div></div>
-        <div className="hero-overview-secondary-stats">{aspectStatKeys.map(key=><Paper tone="soft" className="hero-overview-stat" key={key}><span><Sprite name={statSprite(key)} size={32}/></span><small>{statLabel(key)}</small><strong>{statValue(key,hero[key]??0)}</strong></Paper>)}</div>
+        <div className="hero-overview-secondary-stats hero-overview-aspect-stats">{[...aspectStatKeys.filter(key=>!key.endsWith("Reduction")),...aspectStatKeys.filter(key=>key.endsWith("Reduction"))].map(key=><Paper tone="soft" className="hero-overview-stat" key={key}><span><Sprite name={statSprite(key)} size={32}/></span><small>{statLabel(key)}</small><strong>{statValue(key,hero[key]??0)}</strong></Paper>)}</div>
         <div className="hero-overview-section-heading hero-overview-section-heading--skills">
           <div><span>COMBAT KIT</span><h4>Skills</h4></div>
           <small>Manual or automatic combat</small>

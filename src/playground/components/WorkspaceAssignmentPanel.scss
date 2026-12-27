@@ -199,3 +199,28 @@
     margin-left: auto;
   }
 }
+
+.workspace-production-summary {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;}
+.workspace-production-summary > div {display:grid;gap:4px;}
+.workspace-production-summary small {display:block;color:#a6b6c8;font-size:12px;}
+.workspace-production-summary strong {font-variant-numeric:tabular-nums;}
+.workspace-production-summary .workspace-production-summary__amount {display:flex;align-items:center;gap:10px;}
+.workspace-assignment:not(.workspace-assignment--compact) .workspace-assignment__slots {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:start;}
+.workspace-assignment__locked {display:flex;align-items:center;gap:10px;opacity:.72;}
+.workspace-assignment__locked small {display:block;color:#a6b6c8;margin-top:3px;}
+.workspace-assignment__worker {padding:6px;flex-wrap:wrap;}
+.workspace-assignment__worker > div {width:100%;flex-basis:100%;}
+.workspace-assignment__worker .compact-hero {padding:8px;gap:6px;flex-wrap:wrap;}
+.workspace-assignment__worker .compact-hero .hero-card__portrait {width:44px;height:44px;}
+.workspace-assignment__worker .compact-hero .breakthrough-star {font-size:13px;}
+.workspace-assignment__field select {background:#142333;color:#e3eaf3;}
+.building-upgrade-panel {width:100%;max-width:820px;margin-inline:auto;box-sizing:border-box;}
+.building-upgrade-panel__grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;}
+.building-upgrade-panel__grid section {min-width:0;padding:12px;border:1px solid #aebdd322;border-radius:8px;}
+.building-upgrade-panel__grid h4 {margin:0 0 12px;}
+.building-upgrade-panel__grid p {font-size:12px;margin:9px 0 0;}
+.building-upgrade-panel__gate[data-ready="false"] {color:#f0a8a2;}
+.building-upgrade-panel__benefit {display:grid;gap:3px;margin-bottom:10px;}
+.building-upgrade-panel__benefit small {color:#b7c5d5;}
+.building-upgrade-panel > .ui-button {align-self:flex-end;}
+@media(max-width:630px){.building-upgrade-panel__grid{grid-template-columns:minmax(0,1fr);}.workspace-production-summary .ui-button{width:100%;}}

@@ -1,9 +1,10 @@
 import { passiveOutputs, passiveRate, accruedPassive } from '../../game/data/passiveProduction.js'
 import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
 import { getResource } from '../../data/resources.js'
-import ItemSlot from '../../components/ItemSlot.jsx'
 import Button from '../../components/Button.jsx'
-import AvatarOrb from './AvatarOrb.jsx'
+import { CompactHero } from './HeroPresentation.jsx'
+import { deriveOwnedHeroStats } from '../../game/data/progression.js'
+import { economy } from '../../game/data/prototypeEconomy.js'
 import Paper from '../../components/Paper.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { useGame } from '../../game/state/GameContext.js'
@@ -50,10 +51,6 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
         </span>
       </div>
 
-      <div className="workspace-assignment__meta">
-        <span>{buildingState.workspaces.length} workspace{buildingState.workspaces.length === 1 ? '' : 's'} unlocked</span>
-        <span>Level {buildingState.level}</span>
-      </div>
 
       <label className="workspace-assignment__field">
         <span>Assign hero</span>
@@ -74,10 +71,8 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
 
       {assignedHero && (
         <div className="workspace-assignment__worker">
-          <AvatarOrb heroId={assignedHero.id} variant={assignedHero.aspect.toLowerCase()} label={assignedHero.name}/>
           <div>
-            <strong>{assignedHero.name}</strong>
-            <span>{assignedHero.title} · {assignedHero.rank}-Rank · Level {state.heroes.levels[assignedHero.id] ?? 1}</span>
+            <CompactHero hero={{...deriveOwnedHeroStats(assignedHero,state),...state.heroes.upgradePreviews?.[assignedHero.id],level:state.heroes.levels[assignedHero.id]??1}}/>
             <small>{preferredWorkplaceRole(assignedHero, building.name) ? 'Preferred role: ' + preferredWorkplaceRole(assignedHero, building.name) : 'Assigned as a general worker'}</small>
           </div>
           <Button size="small" variant="quiet" onClick={() => assignHero('')}>Remove</Button>
@@ -104,6 +99,8 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
   const {now}=usePlaygroundClock()
   const output=passiveOutputs[building.id]
   const pending=output?Math.floor(accruedPassive(state,building.id,now).pending):0
+  const resource=output?getResource(output.resource):null
+  const rate=output?passiveRate(state,building.id):0
   const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
   const definition = workspaceDefinitionFor(building.id)
   const workspaceCards = (buildingState?.workspaces ?? []).map(workspace => ({ workspace, definition }))
@@ -121,12 +118,12 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
         <div className="workspace-assignment__intro">
           <span className="building-eyebrow">WORKFORCE</span>
           <h3>Building workspaces</h3>
-          <p>Every building begins at Level 1 with one available workspace. Additional workspaces unlock at building levels 4, 7 and 10.</p>
+          <p>{workspaceCards.length} / {economy.workforceLevels.length} workspaces unlocked · additional slots at levels 4, 7 and 10.</p>
         </div>
       )}
 
       
-      {output&&<Paper tone="soft"><strong>Stored production</strong><p>{passiveRate(state,building.id).toLocaleString(undefined,{maximumFractionDigits:2})} / hour · 12-hour storage</p><ItemSlot view="compact" item={{...getResource(output.resource),amount:pending}}/><Button disabled={!pending} onClick={()=>dispatch({type:'production/collect-passive',payload:building.id})}>Collect</Button></Paper>}
+      {output&&<Paper tone="soft" className="workspace-production-summary"><div className="workspace-production-summary__amount"><Sprite name={resource?.sprite} size={44}/><div><small>Stored {resource?.name}</small><strong>{pending.toLocaleString()}</strong></div></div><div><small>Generation rate</small><strong>{rate.toLocaleString(undefined,{maximumFractionDigits:2})} / hour</strong></div><div><small>12-hour storage</small><strong>{Math.floor(rate*12).toLocaleString()} {resource?.name}</strong></div><Button disabled={!pending} onClick={()=>dispatch({type:'production/collect-passive',payload:building.id})}>Collect</Button></Paper>}
       <div className="workspace-assignment__slots">
         {workspaceCards.map(({ workspace, definition }, index) => (
           <WorkspaceSlotCard
@@ -140,6 +137,7 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
             dispatch={dispatch}
           />
         ))}
+        {!compact && economy.workforceLevels.slice(workspaceCards.length).map(level=><Paper tone="soft" className="workspace-assignment__locked" key={level}><Sprite name="interface_rewards:lock" size={32}/><div><strong>Locked workspace</strong><small>Building level {level} required</small></div></Paper>)}
       </div>
 
       {!compact && (
