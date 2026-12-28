@@ -13,5 +13,5 @@ export default function SelectableProductionPanel({id}){
  const collectible=Math.min(Math.floor(stored),id==='shrine'?100-p.claimed:Infinity)
  const canBank=stored>(state.selectableProduction?.[id]?.bank?.[p.selected]??0)
  const groups=selected?[{id,entries:[{id:selected.id,resourceId:selected.id,name:id==='shrine'?selected.name+' fragments':undefined,sprite:id==='shrine'?'resources:hero-shard':undefined,stored:p.bank[selected.id]??0,rate,output:rate*12}],canCollect:collectible>0||canBank,label:collectible>0?'Collect production':canBank?'Bank progress':'Collect production'}]:[]
- return <ProductionSummary groups={groups} controls={controls} onCollect={()=>dispatch({type:'production/selectable',payload:{id,collect:true}})} note={id==='shrine'?'Daily fragment production and collection are capped at 100.':undefined}/>
+ return <ProductionSummary groups={groups} controls={controls} onCollect={()=>dispatch({type:'production/selectable',payload:{id,collect:true}})} note={id==='shrine'?'Daily fragment production and collection are capped at 100.':'Stored amounts are retained per output. Switching targets stops production of the previous material; collect whole units when ready.'}/>
 }

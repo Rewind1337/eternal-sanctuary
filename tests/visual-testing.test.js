@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {latestVisualFeedback,artworkFeedback,archivedHeroHallSuite,archivedSummoningHallSuite,archivedForgeSuite,archivedConservatorySuite,archivedHarbourSuite,visualSuites,visualStepIndex} from '../src/playground/data/visualTesting.js'
+import {latestVisualFeedback,artworkFeedback,archivedHeroHallSuite,archivedSummoningHallSuite,archivedForgeSuite,archivedConservatorySuite,archivedHarbourSuite,archivedLighthouseSuite,visualSuites,visualStepIndex} from '../src/playground/data/visualTesting.js'
 test('visual feedback sequence has unique steps and bounded navigation',()=>{
  assert.equal(latestVisualFeedback.length,13)
  assert.equal(new Set(latestVisualFeedback.map(s=>s.id)).size,13)
@@ -10,7 +10,7 @@ test('visual feedback sequence has unique steps and bounded navigation',()=>{
  assert.equal(visualStepIndex(13,-1),12)
 })
 
-test('archived artwork suite retains six screens',()=>{assert.equal(artworkFeedback.length,6);assert.deepEqual(visualSuites.map(s=>s.id),Array.from({length:6},(_,i)=>'vt06-'+(i+6)));assert.equal(visualStepIndex(5,1,6),6)})
+test('archived artwork suite retains six screens',()=>{assert.equal(artworkFeedback.length,6);assert.deepEqual(visualSuites.map(s=>s.id),Array.from({length:5},(_,i)=>'vt06-'+(i+7)));assert.equal(visualStepIndex(5,1,6),6)})
 
 import {createVisualFixture,createVisualCombat,VISUAL_FIXTURE_TIME} from '../src/playground/data/visualFixtures.js'
 test('visual fixtures are deterministic and isolated',()=>{const a=createVisualFixture(),b=createVisualFixture();assert.deepEqual(a,b);a.resources.aether=0;assert.notEqual(a.resources.aether,b.resources.aether);assert.equal(createVisualCombat('formation',b).session.battle.units.length,10)})
@@ -18,9 +18,9 @@ test('visual fixtures are deterministic and isolated',()=>{const a=createVisualF
 import {nextBattleActor} from '../src/game/combat/combatEngine.js'
 test('manual visual fixture stops on a friendly decision',()=>{const p=createVisualCombat('targeting',createVisualFixture());assert.ok(p);assert.equal(p.plan,null);assert.equal(nextBattleActor(p.session.battle).side,'ally')})
 
- test('VT06 screenshot suite has unique available fixtures',()=>{for(const suite of visualSuites){assert.equal(suite.steps.length,[4,6,4,4,4,5][visualSuites.indexOf(suite)]);assert.ok(suite.steps.some(s=>s.tab==='Workspaces'));assert.ok(suite.steps.some(s=>s.tab?.endsWith(' Upgrade')));assert.equal(new Set(suite.steps.map(s=>s.id)).size,suite.steps.length);assert.ok(suite.steps.every(s=>!s.unavailable))}})
+ test('VT06 screenshot suite has unique available fixtures',()=>{for(const suite of visualSuites){assert.equal(suite.steps.length,[13,4,4,4,5][visualSuites.indexOf(suite)]);assert.ok(suite.steps.some(s=>s.tab==='Workspaces'));assert.ok(suite.steps.some(s=>s.tab?.endsWith(' Upgrade')));assert.equal(new Set(suite.steps.map(s=>s.id)).size,suite.steps.length);assert.ok(suite.steps.every(s=>!s.unavailable))}})
 
-test('VT06.1 retains eight Hero Hall screens and a mailbox regression',()=>{const {steps}=archivedHeroHallSuite;assert.equal(steps.filter(s=>s.building==='hero-hall').length,8);assert.equal(steps.at(-1).mailbox,true);assert.equal(visualSuites[0].id,'vt06-6');assert.ok(!visualSuites.some(s=>s.id===archivedHeroHallSuite.id));assert.equal(steps.length,9)})
+test('VT06.1 retains eight Hero Hall screens and a mailbox regression',()=>{const {steps}=archivedHeroHallSuite;assert.equal(steps.filter(s=>s.building==='hero-hall').length,8);assert.equal(steps.at(-1).mailbox,true);assert.equal(visualSuites[0].id,'vt06-7');assert.ok(!visualSuites.some(s=>s.id===archivedHeroHallSuite.id));assert.equal(steps.length,9)})
 
 test('VT06.1 populated visual fixtures do not mutate a normal preview',()=>{const {steps}=archivedHeroHallSuite;const teams=createVisualFixture(steps.find(s=>s.allHeroes));assert.equal(teams.heroes.ownedHeroIds.length,25);const hall=createVisualFixture(steps.find(s=>s.workspaceReview)).sanctuary.buildings.find(b=>b.buildingId==='hero-hall');assert.equal(hall.workspaces.length,3);assert.equal(hall.workspaces.filter(w=>w.assignedHeroId).length,2);const equipped=createVisualFixture(steps.find(s=>s.equipped));assert.ok(equipped.equipment.instances.some(i=>i.equippedHeroId==='tessa'));assert.equal(createVisualFixture().heroes.ownedHeroIds.length,5)})
 
@@ -90,14 +90,14 @@ test('VT06.3 Forge fixtures cover mixed gear, affordable upgrade and workforce w
 
 import {accrueGarden,gardenPlotCapacity,gardenSpeed,reduceGarden} from '../src/game/data/conservatory.js'
 import {buildingUpgradeRequirements} from '../src/game/data/prototypeEconomy.js'
-test('VT06.2–VT06.5 are archived; VT06.6 is first active',()=>{
+test('VT06.2–VT06.6 are archived; VT06.7 is first active',()=>{
  for(const suite of [archivedSummoningHallSuite,archivedForgeSuite]){
   assert.equal(suite.steps.length,7)
   assert.ok(!visualSuites.some(s=>s.id===suite.id))
  }
  assert.deepEqual(archivedConservatorySuite.steps.map(s=>s.tab),['Garden','Market','Stock','Workspaces','Conservatory Upgrade'])
  assert.equal(archivedHarbourSuite.steps.length,8)
- assert.deepEqual(visualSuites[0].steps.map(s=>s.tab),['Beacon','Records','Workspaces','Lighthouse Upgrade'])
+ assert.deepEqual(archivedLighthouseSuite.steps.map(s=>s.tab),['Beacon','Records','Workspaces','Lighthouse Upgrade'])
  assert.ok(archivedConservatorySuite.steps.every(s=>s.conservatoryReview))
 })
 test('VT06.4 garden fixture has deterministic crop stages, ready harvest and legal replant',()=>{
@@ -142,7 +142,7 @@ test('VT06.4 workforce and upgrade fixtures show real growth and capacity benefi
  assert.deepEqual(s,createVisualFixture(archivedHarbourSuite.steps[1]))
  })
  test('VT06.6 fixtures have partial energy and funded upgrade',()=>{
- const s=createVisualFixture(visualSuites[0].steps[0]),upgrade=createVisualFixture(visualSuites[0].steps[3])
+ const s=createVisualFixture(archivedLighthouseSuite.steps[0]),upgrade=createVisualFixture(archivedLighthouseSuite.steps[3])
  assert.ok(s.resources.expeditionEnergy<s.resources.expeditionEnergyCap)
  assert.equal(s.energyUpdatedAt,VISUAL_FIXTURE_TIME-480000)
  const b=upgrade.sanctuary.buildings.find(b=>b.buildingId==='lighthouse')
@@ -155,15 +155,16 @@ import {productionOptions,accrueSelectable,reduceSelectable} from '../src/game/d
 import {enemyRoster} from '../src/game/data/enemyRoster.js'
 import {preferredWorkplaceRole} from '../src/game/data/buildingWorkspaces.js'
 import {demoHeroes} from '../src/playground/data/demoHeroes.js'
-test('VT06.7 remains active with six isolated populated fixtures and real manual recipes',()=>{
- const suite=visualSuites[1]
+test('VT06.7 remains active with thirteen isolated populated fixtures and real manual recipes',()=>{
+ const suite=visualSuites[0]
  assert.equal(suite.id,'vt06-7')
- assert.deepEqual(suite.steps.map(s=>s.tab),['Catalogue','Bestiary','Discoveries','Reference','Workspaces','Grand Archive Upgrade'])
+ assert.deepEqual(suite.steps.slice(0,8).map(s=>s.archiveCategory),['Heroes','Enemies','Equipment','Companions','Aspects','Buildings','Materials','Statuses'])
+ assert.deepEqual(suite.steps.slice(8).map(s=>s.tab),['Bestiary','Discoveries','Reference','Workspaces','Grand Archive Upgrade'])
  assert.ok(suite.steps.every(s=>s.archiveReview))
- const bestiary=createVisualFixture(suite.steps[1])
+ const bestiary=createVisualFixture(suite.steps.find(s=>s.tab==='Bestiary'))
  assert.ok(bestiary.campaign.discoveredEnemyIds.length>0&&bestiary.campaign.discoveredEnemyIds.length<enemyRoster.length)
  assert.ok(bestiary.campaign.discoveredEnemyIds.every(id=>enemyRoster.some(e=>e.id===id)))
- const workspace=createVisualFixture(suite.steps[4]),upgrade=createVisualFixture(suite.steps[5])
+ const workspace=createVisualFixture(suite.steps.find(s=>s.tab==='Workspaces')),upgrade=createVisualFixture(suite.steps.find(s=>s.tab.endsWith(' Upgrade')))
  const b=s=>s.sanctuary.buildings.find(b=>b.buildingId==='grand-archive')
  assert.deepEqual(b(workspace).workspaces.map(w=>w.assignedHeroId),['elowen','corin',null])
  assert.ok(preferredWorkplaceRole(demoHeroes.find(h=>h.id==='elowen'),'Grand Archive'))
@@ -177,4 +178,47 @@ test('VT06.7 remains active with six isolated populated fixtures and real manual
  b(upgrade).level=4
  assert.equal(productionOptions(upgrade,'grand-archive').length,6)
  assert.deepEqual(createVisualFixture().campaign.discoveredEnemyIds,[])
+})
+
+import {accruedPassive,collectPassive} from '../src/game/data/passiveProduction.js'
+test('VT06.8 and VT06.9 have deterministic mixed workforce, actual output and funded upgrades',()=>{
+ for(const [suite,buildingId,preferred] of [[visualSuites[1],'alchemical-laboratory','rook'],[visualSuites[2],'spirit-sanctuary','moss']]){
+  const workspace=suite.steps.find(s=>s.tab==='Workspaces'),upgrade=suite.steps.find(s=>s.tab.endsWith(' Upgrade'))
+  const state=createVisualFixture(workspace),up=createVisualFixture(upgrade)
+  assert.deepEqual(state,createVisualFixture(workspace))
+  const b=s=>s.sanctuary.buildings.find(b=>b.buildingId===buildingId)
+  assert.equal(b(state).level,7)
+  assert.deepEqual(b(state).workspaces.map(w=>w.assignedHeroId),[preferred,'corin',null])
+  assert.ok(preferredWorkplaceRole(demoHeroes.find(h=>h.id===preferred),suite.label.split(' — ')[1]))
+  const cost=buildingUpgradeRequirements(b(up).level)
+  assert.equal(b(up).level,6)
+  assert.ok(up.account.level>=cost.accountLevel&&up.resources.aether>=cost.aether&&up.resources.buildingSupplies>=cost.buildingSupplies)
+  if(buildingId==='alchemical-laboratory'){
+   const output=accrueSelectable(state,buildingId,VISUAL_FIXTURE_TIME)
+   assert.equal(output.selected,'equipmentAlloy')
+   assert.ok(output.bank.equipmentAlloy>8.5)
+   assert.equal(output.bank.enchantedFibre,2)
+   const collected=reduceSelectable(state,buildingId,VISUAL_FIXTURE_TIME,null,true)
+   assert.equal(collected.resources.equipmentAlloy-state.resources.equipmentAlloy,Math.floor(output.bank.equipmentAlloy))
+   const before=productionOptions(up,buildingId).length
+   b(up).level=7
+   assert.equal(productionOptions(up,buildingId).length,before+5)
+  }else{
+   const output=accruedPassive(state,buildingId,VISUAL_FIXTURE_TIME)
+   assert.ok(output.pending>5.5)
+   assert.equal(collectPassive(state,buildingId,VISUAL_FIXTURE_TIME).resources.companionFeed-state.resources.companionFeed,Math.floor(output.pending))
+  }
+  assert.equal(b(createVisualFixture()).level,1)
+ }
+})
+
+import {archiveMatches,previewCompanionOwnedIds} from '../src/playground/data/archivePresentation.js'
+test('Archive search and filters do not disclose the identity or category of concealed entries',()=>{
+ const entries=[{id:'recorded',name:'Known blade',group:'Weapon',discovered:true},{id:'private1',name:'Hidden tome',group:'Weapon',discovered:false},{id:'private2',name:'Hidden armour',group:'Armour',discovered:false}]
+ assert.deepEqual(archiveMatches(entries,{category:'Equipment'}).visible,[entries[0],{id:'undiscovered-group',discovered:false,count:2}])
+ assert.equal(archiveMatches(entries,{category:'Equipment',query:'Hidden'}).matches.length,0)
+ assert.equal(archiveMatches(entries,{category:'Equipment',group:'Weapon'}).matches.length,1)
+ assert.equal(archiveMatches(entries,{category:'Heroes',mode:'Undiscovered'}).visible.length,2)
+ assert.deepEqual(previewCompanionOwnedIds(createVisualFixture()),['mossling','tidekit'])
+ assert.deepEqual(previewCompanionOwnedIds({playground:{scenario:'fresh'}}),[])
 })

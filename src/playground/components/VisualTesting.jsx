@@ -16,7 +16,7 @@ export default function VisualTesting({onClose,suiteId='latest'}){
  const step=steps[index]
  const state=useMemo(()=>createVisualFixture(step),[step])
  const combat=useMemo(()=>step?.combat?createVisualCombat(step.combat,state):null,[step,state])
- const context=useMemo(()=>({state,dispatch:()=>{},saveStatus:'Preview only',lastSavedAt:null,previewNow:(step?.conservatoryReview||step?.harbourReview||step?.lighthouseReview||step?.archiveReview)?VISUAL_FIXTURE_TIME:undefined,resetGame:()=>{}}),[state,step])
+ const context=useMemo(()=>({state,dispatch:()=>{},saveStatus:'Preview only',lastSavedAt:null,previewNow:(step?.conservatoryReview||step?.harbourReview||step?.lighthouseReview||step?.archiveReview||step?.labReview||step?.spiritReview)?VISUAL_FIXTURE_TIME:undefined,resetGame:()=>{}}),[state,step])
  function move(delta){setIndex(i=>visualStepIndex(i,delta,steps.length))}
  useEffect(()=>{
   const key=e=>{

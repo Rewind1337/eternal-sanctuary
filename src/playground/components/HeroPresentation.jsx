@@ -84,10 +84,10 @@ export function RosterHeroCard({hero, selected=false, onClick, onDragStart, onDr
 }
 
 
-export function HeroSkillCard({hero,skill,label,detail}) {
+export function HeroSkillCard({hero,skill,label,detail,artworkSize=80,slot=abilitySlot(hero,skill)}) {
   return <Paper tone="soft" className="hero-overview-skill hero-aspect-surface" data-aspect={hero.aspect.toLowerCase()}>
-    <SkillArtwork hero={hero} skill={skill}/>
-    <div className="hero-overview-skill__body"><span className="skill-type-label"><Sprite name={label.toLowerCase()==='ultimate'?'actions:ultimate-skill':'actions:basic-skill'} size={18}/>{label}</span><h5>{skill.name}</h5><p><SkillDescription text={skill.description}/></p>{detail && <small>{detail}</small>}</div>
+    <SkillArtwork hero={hero} skill={skill} size={artworkSize} slot={slot}/>
+    <div className="hero-overview-skill__body"><span className="skill-type-label">{slot!=='passive'&&<Sprite name={slot==='ultimate'?'actions:ultimate-skill':'actions:basic-skill'} size={18}/>} {label}</span><h5>{skill.name}</h5><p><SkillDescription text={skill.description??(slot==='passive'?passiveDescription(skill):'')}/></p>{detail && <small>{detail}</small>}</div>
   </Paper>
 }
 

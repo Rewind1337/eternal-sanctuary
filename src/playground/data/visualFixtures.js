@@ -94,7 +94,7 @@ export function createVisualFixture(step={}){
  }
  if(step.archiveReview){
   // Use only canonical entries, with a mix of recorded and concealed enemies.
-  demo.campaign.discoveredEnemyIds=enemyRoster.filter(e=>e.aspect==='Verdant').slice(0,3).map(e=>e.id)
+  demo.campaign.discoveredEnemyIds=['Verdant','Tidal','Machine'].flatMap((aspect,i)=>enemyRoster.filter(e=>e.aspect===aspect).slice(0,i===1?3:2).map(e=>e.id))
   demo.buildingIntroductions['grand-archive']='completed'
   if(step.tab==='Workspaces'||step.tab==='Grand Archive Upgrade'){
    const archive=demo.sanctuary.buildings.find(b=>b.buildingId==='grand-archive')
@@ -107,6 +107,19 @@ export function createVisualFixture(step={}){
    const target=archive.level===7?'magicSkillManualVol2':'magicSkillManualVol1'
    demo.selectableProduction['grand-archive']={...demo.selectableProduction['grand-archive'],selected:target,bank:{[target]:2.5},lastUpdatedAt:VISUAL_FIXTURE_TIME-7200000}
   }
+ }
+ if(step.labReview||step.spiritReview){
+  const id=step.labReview?'alchemical-laboratory':'spirit-sanctuary'
+  const b=demo.sanctuary.buildings.find(b=>b.buildingId===id)
+  const preferred=step.labReview?'rook':'moss'
+  b.level=step.tab.endsWith(' Upgrade')?6:7
+  if(!demo.heroes.ownedHeroIds.includes(preferred))demo.heroes.ownedHeroIds.push(preferred)
+  demo.heroes.levels[preferred]=1
+  b.workspaces=[{...b.workspaces[0],assignedHeroId:preferred},{id:id+'-workspace-2',assignedHeroId:'corin'},...(b.level===7?[{id:id+'-workspace-3',assignedHeroId:null}]:[])]
+  demo.account.level=35
+  demo.resources={...demo.resources,aether:100000,buildingSupplies:100}
+  if(step.labReview)demo.selectableProduction[id]={...demo.selectableProduction[id],selected:'equipmentAlloy',bank:{equipmentAlloy:8.5,enchantedFibre:2},lastUpdatedAt:VISUAL_FIXTURE_TIME-7200000}
+  else demo.passiveProduction[id]={...demo.passiveProduction[id],pending:5.5,lastUpdatedAt:VISUAL_FIXTURE_TIME-7200000}
  }
  if(step.allHeroes){demo.heroes.ownedHeroIds=demoHeroes.map(hero=>hero.id);demo.heroes.levels=Object.fromEntries(demoHeroes.map(hero=>[hero.id,1]))}
  if(step.workspaceReview){const hall=demo.sanctuary.buildings.find(b=>b.buildingId==='hero-hall');hall.level=7;hall.workspaces=[{...hall.workspaces[0],assignedHeroId:'tessa'},{id:'hero-hall-workspace-2',assignedHeroId:null},{id:'hero-hall-workspace-3',assignedHeroId:'corin'}]}

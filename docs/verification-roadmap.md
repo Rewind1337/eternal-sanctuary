@@ -173,10 +173,10 @@ VT06 shared layout closed: CI 52142274628 passed on 61fef49; all eleven supplied
 - [x] VT06.3 Forge / Armory — accepted under the user’s conditional visual approval of the reviewed seven screens from `2910a71`; archived. Final compact action-layout polish requires a routine recheck, not a balance change.
 - [x] VT06.4 Conservatory — five screenshots reviewed, layout and market interaction refined; archived regression suite. Fresh render/interaction check recommended.
 - [x] VT06.5 Harbour — eight screenshots reviewed, compact layouts and persistent expedition board connected; archived regression suite. Fresh render/interaction check recommended.
-- [ ] VT06.6 Lighthouse — implementation revised; **awaiting explicit screenshot approval**. First active suite: Beacon, Records, Workspaces, Upgrade (four deterministic review screenshots).
-- [ ] VT06.7 Grand Archive — preliminary screenshot fixes implemented; remains open. Catalogue, Bestiary, Discoveries, Reference, Workspaces, Upgrade (six populated review screenshots).
-- [ ] VT06.8 Alchemical Laboratory: Conversion, Production, Workspaces, Upgrade. Review placeholder/duplicate content.
-- [ ] VT06.9 Spirit Sanctuary: Companions, Development, Workspaces, Upgrade. Review preview limitations.
+- [x] VT06.6 Lighthouse — explicitly approved by the user on 2026-12-28; four review screens archived.
+- [ ] VT06.7 Grand Archive — all eight Catalogue categories reviewed and revised; thirteen deterministic review screens active (eight categories and five separate tabs). Await updated visual review of all tabs.
+- [ ] VT06.8 Alchemical Laboratory — initial repair and four populated review fixtures prepared alongside VT06.9; conversion is clearly future, production and upgrade previews use existing rules.
+- [ ] VT06.9 Spirit Sanctuary — initial collection/development fixes and four populated review fixtures prepared; actual acquisition, persistent development and abilities remain outside this visual pass.
 - [ ] VT06.10 Shrine: Exchange, Shard Shop, Workspaces, Upgrade. Review selection and transaction UI.
 - [ ] VT06.11 Trading Post: Daily, Weekly, Monthly, Workspaces, Upgrade. Preserve verified material selectors and economy.
 New suite execution and CI pending; no gameplay changes.
@@ -282,3 +282,11 @@ New suite execution and CI pending; no gameplay changes.
 - VT06.6 must remain unchecked and first active until the user explicitly approves the four refreshed screenshots. VT06.7 remains unchecked and active for its six refreshed screenshots; do not advance to VT06.8 yet. No new sprites required; prompting.txt unchanged. CI and browser-review status reported separately.
 
 - Implementation commit `d42367b`: [Quality checks #510](https://github.com/Rewind1337/eternal-sanctuary/actions/runs/52346008810) passed (job 161901176146), 291/291 tests, zero failures, production build and lint successful. Focused local suite 39/39 passed. Scratch checkout lacks bundled assets and a presentation module; full CI validates them. Actual refreshed browser screenshots remain pending user approval. Energy ticks once per second now; full storage ticks are no-ops to avoid repeated saves.
+
+
+#### VT06.7 Catalogue follow-up and VT06.8 / VT06.9 preparation (2026-12-28)
+
+- User explicitly approved VT06.6. Archived Lighthouse without changing its Energy rules. The eight new screenshots were all Grand Archive Catalogue categories, in order Heroes, Enemies, Equipment, Companions, Aspects, Buildings, Materials, Statuses; they do not constitute fresh approval of Bestiary, Discoveries, Reference, Workspaces or Upgrade.
+- Correct shared skill artwork sizing, provide full canonical enemy ability descriptions, keep desktop Catalogue navigation and independent list/detail panes stable, consolidate indistinguishable unknown list entries without leaking their identity, retain hero roster cards, and add equipment slot/material category filters. Equipment uses Forge's actual effect descriptions and rarity proc rates. Materials separate sources and uses; the building catalogue uses live unlock access and canonical gates. Companion art uses existing full sprites and preview ownership is clearly labeled.
+- VT06.7 has 13 reproducible screens, retaining the existing six core step IDs and adding seven Catalogue category captures. VT06.8 and VT06.9 now have four deterministic screens each with appropriate preferred/general/vacant/locked staff, actual production banks, and funded upgrades. Laboratory Conversion is an honest unavailable-feature panel rather than a duplicate Production panel; selected output projection uses the same canonical rates as the Archive. Spirit Sanctuary reuses companion cards and fixes empty Development and selected-owned companion fallback; all existing preview-only progression limits remain.
+- No new sprites or gameplay balancing changes; prompting.txt unchanged. Focused fixture and privacy tests run locally; GitHub CI and actual fresh screenshot review tracked separately.

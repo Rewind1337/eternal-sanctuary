@@ -15,7 +15,7 @@ import {bossChallengeStatus,makeBossStage,bossDifficultyCap,dailyBossFarmLimit} 
 import { promotionCosts, aspectMaterialId, heroUpgradeRequirements, heroBreakthroughRequirements } from '../../game/data/prototypeEconomy.js'
 import { deriveOwnedHeroStats, xpRequired, progression } from '../../game/data/progression.js'
 import { enhancementNodes } from '../data/heroUpgradePresentation.js'
-import { RosterHeroCard, HeroSkillCard, UnitAbilityIcons } from './HeroPresentation.jsx'
+import { RosterHeroCard, HeroSkillCard, UnitAbilityIcons, SkillDescription } from './HeroPresentation.jsx'
 import SummonReveal, { SummonResultCard } from './SummonReveal.jsx'
 import { createEncounterWaves } from '../../game/combat/battleSession.js'
 import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
@@ -48,11 +48,15 @@ import Badge from '../../components/Badge.jsx'
 import { Sprite, getSpriteUrl, enemySpriteKey } from '../../data/spriteDatabase.jsx'
 import { enemyRoster } from '../../game/data/enemyRoster.js'
 import { demoHeroes } from '../data/demoHeroes.js'
-import Forge, { HeroEquipment } from './EquipmentPanel.jsx'
-import { equipmentRoster, equipmentWeaponEffects } from '../../game/data/equipmentRoster.js'
+import Forge, { HeroEquipment, WeaponEffectText, RarityMark } from './EquipmentPanel.jsx'
+import { equipmentRoster, equipmentSets, getEquipmentWeaponProcChance } from '../../game/data/equipmentRoster.js'
+import { statLabel, statSprite } from '../../game/data/equipment.js'
+import { buildingAccess, buildingUnlockRules } from '../../game/data/buildingWorkspaces.js'
+import { unitAbilities } from '../../data/skillArtwork.js'
 import { demoPlants, plantSpriteIds } from '../data/demoPlants.js'
 import { demoHarbourActivities, campaignChapters, chapterClears, chapterAvailable, chapterStageLimit } from '../data/demoHarbourActivities.js'
 import { demoArchiveEntries } from '../data/demoArchiveEntries.js'
+import { archiveMatches, previewCompanionOwnedIds } from '../data/archivePresentation.js'
 import SelectableProductionPanel from './SelectableProductionPanel.jsx'
 import { demoCompanions } from '../data/demoCompanions.js'
 import { useGame } from '../../game/state/GameContext.js'
@@ -954,15 +958,16 @@ function archiveArtwork(category, entry) {
   }
 }
 function ArchiveArt({category,entry,size=42}) {
-  const sprite = category === 'Enemies' && entry.discovered && size >= 128 ? 'enemies:'+enemySpriteKey(entry,'full') : archiveArtwork(category,entry)
+  const sprite = entry.discovered && size>=128 && category==='Enemies' ? 'enemies:'+enemySpriteKey(entry,'full') : entry.discovered && size>=128 && category==='Companions' ? 'companions:'+entry.aspect.toLowerCase()+'_full' : archiveArtwork(category,entry)
   if (!sprite) return <BookOpen size={size}/>
   const [group,key] = sprite.split(':')
   return getSpriteUrl(group,key) ? <Sprite name={sprite} size={size}/> : <BookOpen size={size}/>
 }
-function Archive({ tab }) {
+function Archive({ tab,visualStep }) {
   const {state:gameState} = useGame()
-  const [category, setCategory] = useState('Heroes')
+  const [category, setCategory] = useState(visualStep?.archiveCategory??'Heroes')
   const [filterMode, setFilterMode] = useState('All')
+  const [group,setGroup]=useState('All')
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState('tessa')
   const allowedCategories = tab === 'Bestiary' ? ['Enemies'] : tab === 'Reference'
@@ -981,68 +986,68 @@ function Archive({ tab }) {
       discovered: tab !== 'Discoveries' || gameState.heroes.ownedHeroIds.includes(hero.id),
     })),
     Enemies: enemyRoster.map(enemy => ({...enemy, description: enemy.role, metadata: enemy.aspect+' · '+enemy.classification, discovered: (gameState.campaign.discoveredEnemyIds ?? []).includes(enemy.id)})),
-    Equipment: equipmentRoster.map(item=>({ id:item.id,name:item.name,description:item.type+' equipment',metadata:item.slot+' · '+item.primary+' · '+item.baseRarity+'–'+item.maxRarity,details:equipmentWeaponEffects[item.weaponEffectId]?.name??('Main stat: '+item.mainStat),sprite:item.spriteId,discovered:(gameState.equipment?.discoveredDefinitionIds??[]).includes(item.id) })),
-    Companions: demoCompanions.map(companion=>({...companion,metadata:companion.aspect+' · '+companion.role,discovered:tab!=='Discoveries'})),
+    Equipment: equipmentRoster.map(item=>({ id:item.id,name:item.name,description:item.type+' equipment',metadata:item.slot+' · '+item.primary+' · '+item.baseRarity+'–'+item.maxRarity,definition:item,group:item.slot,sprite:item.spriteId,discovered:(gameState.equipment?.discoveredDefinitionIds??[]).includes(item.id) })),
+    Companions: demoCompanions.map(companion=>({...companion,metadata:companion.aspect+' · '+companion.role,discovered:tab!=='Discoveries'||previewCompanionOwnedIds(gameState).includes(companion.id)})),
     Aspects: demoArchiveEntries.aspects,
     Statuses: demoArchiveEntries.statuses,
-    Materials: resources.map(resource=>({id:'material-'+resource.id,name:resource.name,description:resource.description,metadata:resource.category,details:[resource.sources && 'Sources: '+resource.sources,resource.uses && 'Uses: '+resource.uses].filter(Boolean).join(' · '),sprite:resource.sprite,discovered:true})),
-    Buildings: buildings.map(building => ({
+    Materials: resources.map(resource=>({id:'material-'+resource.id,name:resource.name,description:resource.description,metadata:resource.category,group:resource.category,sources:resource.sources,uses:resource.uses,sprite:resource.sprite,discovered:true})),
+    Buildings: buildings.map(building => {const access=buildingAccess(gameState,building.id),rule=buildingUnlockRules[building.id];return ({
       id: building.id,
       name: building.name,
       description: building.description,
-      metadata: building.unlocked ? 'Sanctuary building · Available in this preview' : 'Sanctuary building · Locked in this preview',
-      details: building.unlock + ' unlock phase',
+      metadata: access.unlocked ? 'Available · Level '+(gameState.sanctuary.buildings.find(b=>b.buildingId===building.id)?.level??1) : access.reason,
+      details: rule?.start?'Available from the start':rule?.summons?'Complete '+rule.summons+' summon(s)':rule?.stage?'Unlock requirement: Clear '+rule.chapter+'-'+rule.stage:rule?.deferred?'Unlock conditions not yet finalized':undefined,
       discovered: true,
-    })),
+    })}),
   }
 
   const categoryEntries=categories[activeCategory]??[]
   const recorded=categoryEntries.filter(entry=>entry.discovered).length
-  const entries = categoryEntries.filter(entry =>
-    (tab!=='Discoveries'||filterMode === 'All' || (filterMode === 'Discovered' ? entry.discovered : !entry.discovered)) &&
-    (entry.discovered ? entry.name + ' ' + (entry.metadata ?? '') : 'Undiscovered entry').toLowerCase().includes(query.trim().toLowerCase())
-  )
-  if(activeCategory!=='Heroes')entries.sort((a,b)=>Number(b.discovered)-Number(a.discovered))
+  const tracksDiscovery=activeCategory==='Enemies'||activeCategory==='Equipment'||(tab==='Discoveries'&&['Heroes','Companions'].includes(activeCategory))
+  const groups=[...new Set(categoryEntries.filter(e=>e.discovered&&e.group).map(e=>e.group))]
+  const {matches,visible:entries}=archiveMatches(categoryEntries,{category:activeCategory,query,mode:tab==='Discoveries'?filterMode:'All',group})
   const selectedEntry = entries.find(entry => entry.id === selectedId) ?? entries[0]
   const selectedHero=activeCategory==='Heroes'&&selectedEntry?.discovered?demoHeroes.find(hero=>hero.id===selectedEntry.id):null
   const selectedUnit=selectedHero??(activeCategory==='Enemies'&&selectedEntry?.discovered?selectedEntry:null)
   const detail = tab === 'Bestiary' ? 'Encounter creatures in combat to reveal their complete entries.' : tab === 'Discoveries'
-    ? 'Browse recorded entries and silhouettes that have not yet been discovered.'
+    ? 'Browse recorded entries and concealed discoveries.'
     : tab === 'Reference'
       ? 'A quick reference for Aspects, status effects and important materials.'
       : 'An informative catalogue of the sanctuary and the world beyond it.'
 
   return (
-    <div className="building-stack">
+    <div className="building-stack archive-screen">
       <SectionHeading title={tab === 'Bestiary' ? 'Bestiary' : tab === 'Discoveries' ? 'Discoveries' : tab === 'Reference' ? 'Field reference' : 'World catalogue'} detail={detail} />
       <div className="archive-toolbar">
-        {allowedCategories.length>1&&<SegmentedControl value={activeCategory} onChange={value=>{setCategory(value);setQuery('');setSelectedId(null)}} options={allowedCategories} size="small" />}
+        {allowedCategories.length>1&&<SegmentedControl value={activeCategory} onChange={value=>{setCategory(value);setQuery('');setGroup('All');setSelectedId(null)}} options={allowedCategories} size="small" />}
         {tab === 'Discoveries' && <SegmentedControl value={filterMode} onChange={setFilterMode} options={['All', 'Discovered', 'Undiscovered']} size="small" />}
-        <small className="archive-count">{tab==='Catalogue'&&activeCategory==='Heroes'?categoryEntries.length+' hero entries':recorded+' / '+categoryEntries.length+' recorded'}{query.trim()?' · '+entries.length+' matches':''}</small>
+        {tab==='Discoveries'&&activeCategory==='Companions'&&<small>Preview collection · not saved</small>}<small className="archive-count">{tracksDiscovery?recorded+' / '+categoryEntries.length+' recorded':categoryEntries.length+' entries'}{query.trim()||group!=='All'||(tab==='Discoveries'&&filterMode!=='All')?' · '+matches.length+' matches':''}</small>
       </div>
-      <label className="building-search"><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} aria-label={'Search '+activeCategory.toLowerCase()} placeholder={'Search ' + activeCategory.toLowerCase()} /></label>
+      <div className="archive-search-row"><label className="building-search"><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} aria-label={'Search '+activeCategory.toLowerCase()} placeholder={'Search ' + activeCategory.toLowerCase()} /></label>{groups.length>1&&<select aria-label={activeCategory==='Equipment'?'Filter by slot':'Filter by material category'} value={group} onChange={e=>{setGroup(e.target.value);setSelectedId(null)}}><option value="All">{activeCategory==='Equipment'?'All slots':'All material categories'}</option>{groups.map(g=><option key={g} value={g}>{g[0].toUpperCase()+g.slice(1)}</option>)}</select>}</div>
       <div className="archive-layout" data-category={activeCategory.toLowerCase()}>
-        <div className={activeCategory==='Heroes'?'archive-list archive-hero-grid hero-roster-grid':'archive-list'}>
+        <div key={activeCategory} className={activeCategory==='Heroes'?'archive-list archive-hero-grid hero-roster-grid':'archive-list'} tabIndex={0} aria-label={activeCategory+' entries'}>
           {entries.length ? entries.map(entry => activeCategory==='Heroes' ? <RosterHeroCard key={entry.id} hero={entry.discovered?demoHeroes.find(hero=>hero.id===entry.id):undefined} locked={!entry.discovered} showProgress={false} selected={selectedEntry?.id===entry.id} onClick={()=>setSelectedId(entry.id)}/> : (
             <button type="button" className={selectedEntry?.id === entry.id ? 'archive-entry is-selected' : 'archive-entry'} key={entry.id} aria-pressed={selectedEntry?.id===entry.id} onClick={() => setSelectedId(entry.id)}>
               <span className="archive-entry__icon"><ArchiveArt entry={entry} category={activeCategory} size={38}/></span>
-              <span><strong>{entry.discovered ? entry.name : "Undiscovered entry"}</strong>{entry.discovered&&<small>{entry.metadata}</small>}</span>
-              {entry.discovered&&<Badge variant="neutral">Recorded</Badge>}
+              <span><strong>{entry.discovered ? entry.name : entry.count+' undiscovered entries'}</strong>{entry.discovered&&<small>{entry.metadata}</small>}</span>
+              {tracksDiscovery&&entry.discovered&&<Badge variant="neutral">Recorded</Badge>}
             </button>
           )) : <EmptyState icon={<Search size={18} />} title="No entries found" description="Try another search or category filter." size="compact" />}
         </div>
-        <div className="archive-detail-column">
+        <div className="archive-detail-column" key={selectedEntry?.id??activeCategory} tabIndex={0} aria-label="Entry details">
         {selectedEntry && <Paper tone="soft" className="archive-detail" data-aspect={selectedEntry.discovered?(selectedEntry.aspect??(activeCategory==="Aspects"?selectedEntry.name:undefined))?.toLowerCase():undefined}>
-          <div className="archive-detail__header"><span className="building-eyebrow">{activeCategory.toUpperCase()}</span><Badge variant={selectedEntry.discovered ? 'neutral' : 'gold'}>{selectedEntry.discovered ? 'Recorded' : 'Undiscovered'}</Badge></div>
+          <div className="archive-detail__header"><span className="building-eyebrow">{activeCategory.toUpperCase()}</span><Badge variant={selectedEntry.discovered ? 'neutral' : 'gold'}>{selectedEntry.discovered ? (tracksDiscovery?'Recorded':'Reference') : 'Undiscovered'}</Badge></div>
           <div className={'archive-detail__identity'+(selectedHero?' archive-detail__identity--hero':'')}>
             <div className="archive-detail__art">{selectedHero?<Sprite name={'heroes:'+selectedHero.id+'/'+selectedHero.id+'_full'} size={184}/>:<ArchiveArt entry={selectedEntry} category={activeCategory} size={128}/>}</div>
-            <div className="archive-detail__copy"><h3 className="font-accent">{selectedHero?selectedHero.name:selectedEntry.discovered?selectedEntry.name:'Undiscovered entry'}</h3>
+            <div className="archive-detail__copy"><h3 className="font-accent">{selectedHero?selectedHero.name:selectedEntry.discovered?selectedEntry.name:selectedEntry.count?selectedEntry.count+' undiscovered entries':'Undiscovered entry'}</h3>
             {selectedHero&&<strong>{selectedHero.title}</strong>}
             {selectedUnit&&<div className="archive-detail__tags"><span><Sprite name={'aspects:'+selectedUnit.aspect} size={26}/>{selectedUnit.aspect}</span>{selectedHero&&<span><Sprite name={'ranks:'+selectedHero.rank} size={26}/>{selectedHero.rank} rank</span>}<span><Sprite name={'attributes:'+selectedUnit.primary} size={26}/>{selectedUnit.primary}</span>{!selectedHero&&<span>{selectedUnit.classification}</span>}</div>}
-            <p>{selectedEntry.discovered ? selectedEntry.description : "Discover this entry in the game to reveal its information."}</p>
+            <p>{selectedEntry.discovered ? <SkillDescription text={selectedEntry.description}/> : "Discover entries in the game to reveal their information."}</p>
             {selectedEntry.discovered && !selectedUnit && selectedEntry.metadata && <small>{selectedEntry.metadata}</small>}</div>
           </div>
-          {selectedUnit&&<><h4>Base combat attributes</h4><div className="archive-base-stats">{['Power','Magic','Focus','Health','Defence','Speed'].map(label=><StatCard key={label} label={label} value={selectedUnit[label.toLowerCase()].toLocaleString()} icon={<Sprite name={( ['Power','Magic','Focus'].includes(label)?'attributes:':'stats:')+label.toLowerCase()} size={28}/>}/>)}</div><h4>Abilities</h4>{selectedHero?<div className="archive-skills"><HeroSkillCard hero={selectedHero} skill={selectedHero.basicSkill} label="Basic Attack"/><HeroSkillCard hero={selectedHero} skill={selectedHero.ultimateSkill} label="Ultimate"/></div>:<UnitAbilityIcons unit={selectedUnit} size={44} showLabels/>}</>}
+          {selectedUnit&&<><h4>Base combat attributes</h4><div className="archive-base-stats">{['Power','Magic','Focus','Health','Defence','Speed'].map(label=><StatCard key={label} label={label} value={selectedUnit[label.toLowerCase()].toLocaleString()} icon={<Sprite name={( ['Power','Magic','Focus'].includes(label)?'attributes:':'stats:')+label.toLowerCase()} size={28}/>}/>)}</div><h4>Abilities</h4>{<div className="archive-skills">{unitAbilities(selectedUnit).map(({skill,slot})=><HeroSkillCard key={slot} hero={selectedUnit} skill={skill} slot={slot} artworkSize={56} label={slot==='basic'?'Basic Attack':slot==='ultimate'?'Ultimate':'Passive'}/>)}</div>}</>}
+          {selectedEntry.discovered&&selectedEntry.definition&&<><h4>Equipment properties</h4><div className="archive-detail__facts"><strong><Sprite name={statSprite(selectedEntry.definition.mainStat)} size={24}/> {statLabel(selectedEntry.definition.mainStat)} · Main stat</strong><div className="archive-detail__tags"><RarityMark rarity={selectedEntry.definition.baseRarity}/><span>to</span><RarityMark rarity={selectedEntry.definition.maxRarity}/></div></div>{selectedEntry.definition.weaponEffectId&&<><WeaponEffectText definition={selectedEntry.definition} rarity={selectedEntry.definition.baseRarity}/><small>Base rarity proc chance shown. At {selectedEntry.definition.maxRarity}: {getEquipmentWeaponProcChance(selectedEntry.id,selectedEntry.definition.maxRarity)}% before applicable modifiers.</small></>}{selectedEntry.definition.setId&&<div className="archive-detail__facts"><strong>{equipmentSets[selectedEntry.definition.setId]?.name}</strong><p>2 pieces: +5% primary attribute. 4 pieces: +5% Health and Defence.</p></div>}{selectedEntry.definition.family==='starter'&&<small>Starter equipment · stats only</small>}</>}
+          {selectedEntry.discovered&&(selectedEntry.sources||selectedEntry.uses)&&<div className="archive-detail__facts">{selectedEntry.sources&&<div><strong>Sources</strong><p>{selectedEntry.sources}</p></div>}{selectedEntry.uses&&<div><strong>Uses</strong><p>{selectedEntry.uses}</p></div>}</div>}
           {selectedEntry.discovered && selectedEntry.details && <div className="archive-detail__facts">{selectedEntry.details}</div>}
         </Paper>}
         {activeCategory === 'Aspects' && <Paper tone="soft" className="archive-aspect-diagram"><a href={findAssetUrl('aspect-advantages-768x512')} target="_blank" rel="noreferrer"><img src={findAssetUrl('aspect-advantages-256x171')} alt="Aspect advantage diagram · open full size"/></a><div><h4>Aspect advantages</h4><p>Verdant → Tidal → Machine → Verdant. Hollow and Radiant oppose one another.</p><small>Select the diagram to enlarge it.</small></div></Paper>}
@@ -1052,42 +1057,46 @@ function Archive({ tab }) {
   )
 }
 
-function Alchemy() {
-  return <SelectableProductionPanel id="alchemical-laboratory"/>
+function Alchemy({tab}) {
+  if(tab==='Conversion')return <div className="building-stack"><SectionHeading title="Material conversion" detail="Future feature · recipes and exchange costs are not yet defined."/><Paper tone="soft" className="alchemy-conversion-preview"><Sprite name="buildings:alchemical-laboratory" size={108}/><div><h3>Conversion is not available</h3><p>Use Production or Workspaces to select and collect passive materials. No resources are consumed here.</p></div></Paper></div>
+  return <div className="building-stack"><SectionHeading title="Material production" detail="Choose one unlocked output. Stored production is retained separately for each material."/><SelectableProductionPanel id="alchemical-laboratory"/></div>
+}
+
+function CompanionPreviewCard({companion,selected,level,onClick}) {
+  return <button type="button" className={'companion-card'+(selected?' is-selected':'')} aria-pressed={selected} onClick={onClick}><span className={'companion-card__orb aspect-'+companion.aspect.toLowerCase()}><Sprite name={'companions:'+companion.aspect.toLowerCase()+'_circle'} size="100%"/></span><strong>{companion.name}</strong><small>{companion.aspect} · {level===null?'Not owned': 'Lv. '+level}</small></button>
 }
 
 function Spirits({ tab }) {
   const addToast = useToast()
   const { state: gameState } = useGame()
-  const ownedIds = gameState.playground.scenario === 'fresh' ? [] : ['mossling', 'tidekit']
+  const ownedIds = previewCompanionOwnedIds(gameState)
   const [selectedId, setSelectedId] = useState('mossling')
   const [feedSpent, setFeedSpent] = useState(0)
   const feed = Math.max(0, gameState.resources.companionFeed - feedSpent)
   const [levels, setLevels] = useState(() => gameState.playground.scenario === 'fresh' ? {} : { mossling: 12, tidekit: 4, 'clockwork-mote': 1 })
-  const selected = demoCompanions.find(companion => companion.id === selectedId) ?? demoCompanions[0]
   const owned = demoCompanions.filter(companion => ownedIds.includes(companion.id))
+  const choices=tab==='Development'?owned:demoCompanions
+  const selected=choices.find(companion=>companion.id===selectedId)??choices[0]
+  const card=companion=><CompanionPreviewCard key={companion.id} companion={companion} selected={selected?.id===companion.id} level={ownedIds.includes(companion.id)?levels[companion.id]??1:null} onClick={()=>setSelectedId(companion.id)}/>
 
   function levelUp() {
-    if (feed < 25 || !ownedIds.includes(selectedId)) return
+    if (feed < 25 || !selected || !ownedIds.includes(selected.id)) return
     setFeedSpent(value => value + 25)
-    setLevels(current => ({ ...current, [selectedId]: (current[selectedId] ?? 1) + 1 }))
+    setLevels(current => ({ ...current, [selected.id]: (current[selected.id] ?? 1) + 1 }))
     addToast({ title: selected.name + ' developed', description: 'Companion level increased by one in this preview.' })
   }
 
   if (tab === 'Development') {
+    if(!selected)return <EmptyState icon={<PawPrint size={26}/>} title="No companions available to develop" description="Companion acquisition is not implemented yet."/>
     return (
-      <div className="building-stack">
+      <div className="building-stack spirit-screen">
         <SectionHeading title="Companion development" detail="Companions can be developed with Companion Feed. They do not have hunger or maintenance timers." />
-        <div className="companion-grid">{owned.map(companion => (
-          <button type="button" key={companion.id} className={selectedId === companion.id ? 'companion-card is-selected' : 'companion-card'} onClick={() => setSelectedId(companion.id)}>
-            <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><Sprite name={"companions:"+companion.aspect.toLowerCase()+"_circle"} size="100%"/></span><strong>{companion.name}</strong><small>{companion.aspect} · {ownedIds.includes(companion.id) ? 'Lv. '+(levels[companion.id] ?? 1) : 'Locked'}</small>
-          </button>
-        ))}</div>
+        <div className="companion-grid">{owned.map(card)}</div>
         <Paper tone="soft" className="companion-development-panel" data-aspect={selected.aspect.toLowerCase()}>
           <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selected.aspect.toUpperCase()} · {selected.role.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3></div><Badge variant="gold">{ownedIds.includes(selected.id) ? 'Lv. '+(levels[selected.id] ?? 1) : 'Locked'}</Badge></div>
-          <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={150}/><p>{selected.description}</p></div>
+          <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={192}/><p>{selected.description}</p></div>
           <StatCard label="Companion Feed" value={feed.toLocaleString()} icon={<Sprite name="resources:companion-feed" size={26}/>} />
-          <Button disabled={feed < 25 || !ownedIds.includes(selectedId)} onClick={levelUp}>Preview level up · 25 Feed</Button>
+          <Button disabled={feed < 25 || !ownedIds.includes(selected.id)} onClick={levelUp}>Preview level up · 25 Feed</Button>
           <div className="companion-abilities">
             <SectionHeading title="Abilities" detail="Ability management structure; final companion abilities are not designed yet." />
             {!selected.abilities.length && <span className="building-note">Ability details are not defined yet.</span>}{selected.abilities.map((ability,index) => <Paper tone="raised" key={ability.name} className="companion-ability-row"><span>{index+1}</span><div><strong>{ability.name}</strong><small>{ability.description}</small></div><Badge>Preview</Badge></Paper>)}
@@ -1099,16 +1108,12 @@ function Spirits({ tab }) {
   }
 
   return (
-    <div className="building-stack">
-      <SectionHeading title="Companion collection" detail={owned.length + ' discovered · select a companion to inspect its current profile.'} />
-      {demoCompanions.length ? <div className="companion-grid">{demoCompanions.map(companion => (
-        <button type="button" key={companion.id} className={selectedId === companion.id ? 'companion-card is-selected' : 'companion-card'} onClick={() => setSelectedId(companion.id)}>
-          <span className={'companion-card__orb aspect-' + companion.aspect.toLowerCase()}><Sprite name={"companions:"+companion.aspect.toLowerCase()+"_circle"} size="100%"/></span><strong>{companion.name}</strong><small>{companion.aspect} · {ownedIds.includes(companion.id) ? 'Lv. '+(levels[companion.id] ?? 1) : 'Locked'}</small>
-        </button>
-      ))}</div> : <EmptyState icon={<PawPrint size={20} />} title="No companions discovered" description="Companion unlock requirements are not finalized." />}
+    <div className="building-stack spirit-screen">
+      <SectionHeading title="Companion collection" detail={owned.length + ' preview-owned / '+demoCompanions.length+' profiles · acquisition is not implemented.'} />
+      <div className="companion-grid">{demoCompanions.map(card)}</div>
       <Paper tone="soft" className="companion-development-panel" data-aspect={selected.aspect.toLowerCase()}>
         <span className="building-eyebrow">SELECTED COMPANION</span><div className="companion-profile-heading"><span className={'companion-card__orb aspect-' + selected.aspect.toLowerCase()}><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_circle"} size="100%"/></span><div><h3 className="font-accent">{selected.name}</h3><small>{selected.aspect} · {selected.role}</small></div></div>
-        <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={150}/><p>{selected.description}</p></div>
+        <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={192}/><p>{selected.description}</p></div>
         <StatCard label="Current level" value={ownedIds.includes(selected.id) ? levels[selected.id] ?? 1 : 'Locked'} icon={<Sparkles size={16} />} />
         <p className="building-note">Companions are collection and development units. No hunger or upkeep mechanic is planned.</p>
       </Paper>
@@ -1188,7 +1193,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     case 'conservatory': content=<Conservatory tab={activeTab}/>; break
     case 'harbour': content=<Harbour tab={activeTab} tutorialActive={tutorialActive} visualStep={visualStep}/>; break
     case 'lighthouse': content=<Lighthouse tab={activeTab}/>; break
-    case 'grand-archive': content=<Archive key={activeTab} tab={activeTab}/>; break
+    case 'grand-archive': content=<Archive key={activeTab} tab={activeTab} visualStep={visualStep}/>; break
     case 'alchemical-laboratory': content=<Alchemy tab={activeTab}/>; break
     case 'spirit-sanctuary': content=<Spirits tab={activeTab}/>; break
     case 'shrine': content=<Shrine tab={activeTab}/>; break

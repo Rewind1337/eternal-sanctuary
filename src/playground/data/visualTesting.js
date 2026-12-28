@@ -367,9 +367,66 @@ const buildingVisualSuites=Object.freeze([
     "steps": [
       {
         "id": "vt06-7-1",
-        "label": "Catalogue",
+        "label": "Catalogue · Heroes",
         "building": "grand-archive",
         "tab": "Catalogue",
+        "archiveCategory": "Heroes",
+        "archiveReview": true
+      },
+      {
+        "id": "vt06-7-7",
+        "label": "Catalogue · Enemies",
+        "building": "grand-archive",
+        "tab": "Catalogue",
+        "archiveCategory": "Enemies",
+        "archiveReview": true
+      },
+      {
+        "id": "vt06-7-8",
+        "label": "Catalogue · Equipment",
+        "building": "grand-archive",
+        "tab": "Catalogue",
+        "archiveCategory": "Equipment",
+        "archiveReview": true
+      },
+      {
+        "id": "vt06-7-9",
+        "label": "Catalogue · Companions",
+        "building": "grand-archive",
+        "tab": "Catalogue",
+        "archiveCategory": "Companions",
+        "archiveReview": true
+      },
+      {
+        "id": "vt06-7-10",
+        "label": "Catalogue · Aspects",
+        "building": "grand-archive",
+        "tab": "Catalogue",
+        "archiveCategory": "Aspects",
+        "archiveReview": true
+      },
+      {
+        "id": "vt06-7-11",
+        "label": "Catalogue · Buildings",
+        "building": "grand-archive",
+        "tab": "Catalogue",
+        "archiveCategory": "Buildings",
+        "archiveReview": true
+      },
+      {
+        "id": "vt06-7-12",
+        "label": "Catalogue · Materials",
+        "building": "grand-archive",
+        "tab": "Catalogue",
+        "archiveCategory": "Materials",
+        "archiveReview": true
+      },
+      {
+        "id": "vt06-7-13",
+        "label": "Catalogue · Statuses",
+        "building": "grand-archive",
+        "tab": "Catalogue",
+        "archiveCategory": "Statuses",
         "archiveReview": true
       },
       {
@@ -417,25 +474,29 @@ const buildingVisualSuites=Object.freeze([
         "id": "vt06-8-1",
         "label": "Conversion",
         "building": "alchemical-laboratory",
-        "tab": "Conversion"
+        "tab": "Conversion",
+        "labReview": true
       },
       {
         "id": "vt06-8-2",
         "label": "Production",
         "building": "alchemical-laboratory",
-        "tab": "Production"
+        "tab": "Production",
+        "labReview": true
       },
       {
         "id": "vt06-8-3",
         "label": "Workspaces",
         "building": "alchemical-laboratory",
-        "tab": "Workspaces"
+        "tab": "Workspaces",
+        "labReview": true
       },
       {
         "id": "vt06-8-4",
         "label": "Alchemical Laboratory Upgrade",
         "building": "alchemical-laboratory",
-        "tab": "Alchemical Laboratory Upgrade"
+        "tab": "Alchemical Laboratory Upgrade",
+        "labReview": true
       }
     ]
   },
@@ -447,25 +508,29 @@ const buildingVisualSuites=Object.freeze([
         "id": "vt06-9-1",
         "label": "Companions",
         "building": "spirit-sanctuary",
-        "tab": "Companions"
+        "tab": "Companions",
+        "spiritReview": true
       },
       {
         "id": "vt06-9-2",
         "label": "Development",
         "building": "spirit-sanctuary",
-        "tab": "Development"
+        "tab": "Development",
+        "spiritReview": true
       },
       {
         "id": "vt06-9-3",
         "label": "Workspaces",
         "building": "spirit-sanctuary",
-        "tab": "Workspaces"
+        "tab": "Workspaces",
+        "spiritReview": true
       },
       {
         "id": "vt06-9-4",
         "label": "Spirit Sanctuary Upgrade",
         "building": "spirit-sanctuary",
-        "tab": "Spirit Sanctuary Upgrade"
+        "tab": "Spirit Sanctuary Upgrade",
+        "spiritReview": true
       }
     ]
   },
@@ -551,7 +616,8 @@ export const archivedSummoningHallSuite=buildingVisualSuites[0]
 export const archivedForgeSuite=buildingVisualSuites[1]
 export const archivedConservatorySuite=buildingVisualSuites[2]
 export const archivedHarbourSuite=buildingVisualSuites[3]
-export const visualSuites=Object.freeze(buildingVisualSuites.slice(4))
+export const archivedLighthouseSuite=buildingVisualSuites[4]
+export const visualSuites=Object.freeze(buildingVisualSuites.slice(5))
 export function visualStepIndex(index,delta,length=latestVisualFeedback.length){
  return Math.max(0,Math.min(length,index+delta))
 }
