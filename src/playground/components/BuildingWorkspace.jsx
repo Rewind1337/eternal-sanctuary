@@ -586,6 +586,7 @@ function Conservatory({ tab }) {
     if (!amount) return
     const unitValue = Math.round(plant.baseValue * (marketFactors[plant.id] ?? 1))
     dispatch({type:'garden/sell',payload:{plantId:plant.id,amount}})
+    setSellQuantities(current=>({...current,[plant.id]:Math.max(1,Math.min(amount,available-amount))}))
     addToast({ title: plant.name + ' sold', description: amount + ' stock exchanged for ' + (amount * unitValue).toLocaleString() + ' ' + plant.rewardType + '.' })
   }
 
