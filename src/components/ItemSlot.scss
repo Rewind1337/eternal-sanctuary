@@ -19,3 +19,7 @@
 .item-slot--compact .item-slot__name{font-size:9px;line-height:11px;}
 .item-slot--compact .item-slot__quantity{font-size:9px;top:3px;right:3px;}
 .item-slot-tooltip:has(>.item-slot--compact){width:76px;}
+
+.item-slot--list {grid-template-columns:48px minmax(0,1fr) auto;min-height:54px;}
+.item-slot--list .item-slot__art{min-height:42px;}
+.item-slot--list .item-slot__name{font-size:13px;font-weight:600;}

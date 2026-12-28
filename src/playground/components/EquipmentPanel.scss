@@ -94,3 +94,7 @@
   .gear-forge .gear-development-grid .resource-requirement { flex:1 1 132px; padding:6px; }
   .gear-development-grid > section > .ui-button { margin-top:auto; }
 }
+
+.gear-identity__meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;}
+.gear-identity__meta > span{white-space:nowrap;}
+.gear-identity__meta > span + span{border-left:1px solid var(--gear-line);padding-left:9px;}

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
+import SummaryStat from '../../components/SummaryStat.jsx'
 import { RosterHeroCard, HeroUpgradeSummary } from './HeroPresentation.jsx'
 import AvatarOrb from './AvatarOrb.jsx'
 import './ProfileModal.scss'
@@ -96,7 +97,7 @@ function ProfileModal({
               </Button>
             </div>
           )}
-          <span className="profile-modal__account-id">{displayName} · Level {accountLevel}</span>
+          <span className="profile-modal__account-id">Account level {accountLevel}</span>
         </div>
       </div>
 
@@ -127,9 +128,9 @@ function ProfileModal({
         <section className="profile-modal__section">
           <div className="profile-modal__section-heading">
             <h3>Showcase hero</h3>
-            <span>Choose your featured hero</span>
+            
           </div>
-          <label className="building-field">Showcase hero<select value={showcaseHero?.id ?? ''} onChange={event=>onShowcaseChange(event.target.value)}><option value="" disabled>Choose a hero</option>{ownedHeroes.map(hero=><option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
+          <label className="building-field"><select aria-label="Showcase hero" value={showcaseHero?.id ?? ''} onChange={event=>onShowcaseChange(event.target.value)}><option value="" disabled>Choose a hero</option>{ownedHeroes.map(hero=><option key={hero.id} value={hero.id}>{hero.name} — {hero.title}</option>)}</select></label>
           {showcaseHero && <div className="profile-modal__showcase">
             <RosterHeroCard hero={showcaseHero}/>
             <div className="profile-modal__showcase-copy">
@@ -148,10 +149,7 @@ function ProfileModal({
         </div>
         <div className="profile-modal__stats">
           {profileStats.map((stat) => (
-            <Paper className="profile-stat" tone="soft" key={stat.label}>
-              <span>{stat.label}</span>
-              <strong>{stat.value}</strong>
-            </Paper>
+            <SummaryStat key={stat.label} label={stat.label} value={stat.value}/>
           ))}
         </div>
       </section>
@@ -163,7 +161,7 @@ function ProfileModal({
         </div>
         <div className="profile-modal__heroes">
           {ownedHeroes.filter(hero=>heroUsage[hero.id]>0).sort((a,b)=>heroUsage[b.id]-heroUsage[a.id]).slice(0,5).map(hero=><div key={hero.id}><RosterHeroCard hero={hero}/><small>{heroUsage[hero.id]} campaign clear(s)</small></div>)}
-          {!ownedHeroes.some(hero=>heroUsage[hero.id]>0) && <p>No recorded campaign clears yet.</p>}
+          {!ownedHeroes.some(hero=>heroUsage[hero.id]>0) && <p className="profile-modal__empty">No hero usage recorded yet.</p>}
         </div>
       </section>
     </div>

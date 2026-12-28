@@ -647,11 +647,11 @@ const globalVisualSuites=[
   {id:'vt06-13-events',label:'Events · planned features',globalPanel:'events'}
  ]}
 ]
-export const allVisualSuites=Object.freeze([archivedHeroHallSuite,...buildingVisualSuites,...globalVisualSuites].map((suite,index)=>({...suite,status:index<11?'done':'prepared for review'})))
+export const allVisualSuites=Object.freeze([archivedHeroHallSuite,...buildingVisualSuites,...globalVisualSuites].map(suite=>({...suite,status:'done'})))
 export const visualSuites=Object.freeze(allVisualSuites.filter(suite=>suite.status!=='done'))
 // Resolve both active reviews and completed suites; mobile review uses the same IDs.
 export function resolveVisualSuite(suiteId='latest'){
- return allVisualSuites.find(suite=>suite.id===suiteId)??visualSuites[0]??allVisualSuites[0]
+ return allVisualSuites.find(suite=>suite.id===suiteId)??visualSuites[0]??allVisualSuites.at(-1)
 }
 export function visualInventoryItemId(step,state){
  return step?.inventoryItem??state.equipment?.instances.find(item=>item.definitionId===step?.inventoryGear)?.id

@@ -3,3 +3,7 @@
 .events-overview__entry h3{margin:0 0 6px;font-size:16px;}
 .events-overview__entry p{margin:0 0 8px;line-height:1.45;color:#aabbd0;}
 .events-overview__entry small{color:var(--accent-gold);}
+
+@media(min-width:700px){.events-overview{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.events-overview__entry > img{flex-shrink:0;}
+

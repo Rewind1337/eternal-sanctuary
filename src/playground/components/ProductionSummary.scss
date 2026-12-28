@@ -20,3 +20,5 @@
   .production-summary__group { flex-basis:100%; }
   .production-summary__group + .production-summary__group { border-left:0; padding-left:0; border-top:1px solid #aebdd322; padding-top:8px; }
 }
+
+.production-summary__title{flex:1 0 100%;margin:0;color:#e1ca91;font-size:13px;}

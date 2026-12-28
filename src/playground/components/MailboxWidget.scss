@@ -127,3 +127,8 @@
 }
 .mailbox-layer .side-drawer__close { align-self: flex-start; }
 .mailbox-layer .mail-message__reward {grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr));}
+
+.mail-message__reward > .reward-claim-status{grid-column:1/-1;}
+.mailbox-layer .mail-message__reward{grid-template-columns:repeat(auto-fill,minmax(112px,1fr));justify-items:start;}
+.mailbox-layer .mail-message__reward > .reward-claim-status{width:100%;}
+

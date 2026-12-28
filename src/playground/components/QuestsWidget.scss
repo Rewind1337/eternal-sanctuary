@@ -118,3 +118,11 @@
 .quest-completion-track {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px;}
 .quest-completion-track>div {display:grid;gap:6px;text-align:center;}
 @media(max-width:600px){.quest-completion-track{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+.quest-completion-track > div{justify-items:center;align-content:start;}
+.quest-completion-track > div > .reward-claim-button,
+.quest-completion-track > div > .reward-claim-status{width:100%;}
+.quest-card__actions > *{min-width:100px;}
+.quest-card__progress > span{white-space:nowrap;flex-basis:auto;min-width:42px;font-variant-numeric:tabular-nums;}
+.quest-card > small{align-self:center;color:#b1c0d0;}
+

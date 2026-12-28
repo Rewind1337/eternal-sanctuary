@@ -4,6 +4,7 @@ import Button from '../../components/Button.jsx'
 import Modal from '../../components/Modal.jsx'
 import Paper from '../../components/Paper.jsx'
 import Tabs from '../../components/Tabs.jsx'
+import SegmentedControl from '../../components/SegmentedControl.jsx'
 import Badge from '../../components/Badge.jsx'
 import { useGame } from '../../game/state/GameContext.js'
 import { parseGameSave, downloadGameSave } from '../../game/state/saveService.js'
@@ -112,23 +113,25 @@ function SettingsWidget({initiallyOpen=false,initialTab='General',preview=false}
         <div className="settings-modal">
           <Tabs tabs={settingsTabs} value={activeTab} onChange={setActiveTab} ariaLabel="Settings categories" />
           {activeTab === 'General' && <div className="settings-section">
-            <Paper tone="soft" className="settings-option"><div><strong>Reduced motion</strong><small>Prefer calmer transitions and fewer animated effects.</small></div><input type="checkbox" checked={settings.reducedMotion} onChange={event => updateSetting('reducedMotion', event.target.checked)} /></Paper>
-            <Paper tone="soft" className="settings-option"><div><strong>Confirm before spending</strong><small>Show a confirmation step before spending rare resources.</small></div><input type="checkbox" checked={settings.confirmBeforeSpend} onChange={event => updateSetting('confirmBeforeSpend', event.target.checked)} /></Paper>
+            <Paper tone="soft" className="settings-option"><div><strong>Reduced motion</strong><small>Prefer calmer transitions and fewer animated effects.</small></div><input type="checkbox" aria-label="Reduced motion" checked={settings.reducedMotion} onChange={event => updateSetting('reducedMotion', event.target.checked)} /></Paper>
+            <Paper tone="soft" className="settings-option"><div><strong>Confirm before spending</strong><small>Show a confirmation step before spending rare resources.</small></div><input type="checkbox" aria-label="Confirm before spending" checked={settings.confirmBeforeSpend} onChange={event => updateSetting('confirmBeforeSpend', event.target.checked)} /></Paper>
           </div>}
           {activeTab === 'Audio' && <div className="settings-section">
-            <Paper tone="soft" className="settings-option"><div><strong>Music</strong><small>Background music preference.</small></div><input type="checkbox" checked={settings.musicEnabled} onChange={event => updateSetting('musicEnabled', event.target.checked)} /></Paper>
-            <Paper tone="soft" className="settings-option"><div><strong>Sound effects</strong><small>Interface and gameplay sound effects.</small></div><input type="checkbox" checked={settings.soundEnabled} onChange={event => updateSetting('soundEnabled', event.target.checked)} /></Paper>
-            <Paper tone="soft" className="settings-volume"><div><strong>Master volume</strong><span>{settings.masterVolume}%</span></div><input type="range" min="0" max="100" value={settings.masterVolume} onChange={event => updateSetting('masterVolume', Number(event.target.value))} /></Paper>
+            <Paper tone="soft" className="settings-option"><div><strong>Music</strong><small>Background music preference.</small></div><input type="checkbox" aria-label="Music" checked={settings.musicEnabled} onChange={event => updateSetting('musicEnabled', event.target.checked)} /></Paper>
+            <Paper tone="soft" className="settings-option"><div><strong>Sound effects</strong><small>Interface and gameplay sound effects.</small></div><input type="checkbox" aria-label="Sound effects" checked={settings.soundEnabled} onChange={event => updateSetting('soundEnabled', event.target.checked)} /></Paper>
+            <Paper tone="soft" className="settings-volume"><div><strong>Master volume</strong><span>{settings.masterVolume}%</span></div><input type="range" aria-label="Master volume" min="0" max="100" value={settings.masterVolume} onChange={event => updateSetting('masterVolume', Number(event.target.value))} /></Paper>
           </div>}
           {activeTab === 'Gameplay' && <div className="settings-section">
-            <Paper tone="soft" className="settings-option"><div><strong>Default battle speed</strong><small>Initial speed used by the battle presentation.</small></div><Tabs tabs={['1×', '2×']} value={settings.battleSpeed} onChange={value => updateSetting('battleSpeed', value)} size="small" /></Paper>
-            <p className="settings-note">These are local preferences. Battle speed can also be changed during combat; preference integration requires verification.</p>
+            <Paper tone="soft" className="settings-option"><div><strong>Default battle speed</strong><small>Preferred starting speed for battle presentation.</small></div><SegmentedControl className="settings-speed" options={['1×', '2×', '3×']} ariaLabel="Default battle speed" value={settings.battleSpeed} onChange={value => updateSetting('battleSpeed', value)} size="small" /></Paper>
+            <p className="settings-note">Battle speed can also be changed during combat.</p>
           </div>}
           {activeTab === 'Data' && <div className="settings-section">
-            <Paper tone="soft" className="settings-data-card"><Database size={22}/><div><strong>Browser preferences</strong><p>Preferences are saved separately. Player profile, resources, heroes and campaign progress are saved locally in this browser; cloud synchronisation is not connected.</p><Badge variant={saveStatus === "error" ? "gold" : "neutral"}>Game save: {saveStatus}</Badge>{lastSavedAt && <small>Last game save: {new Date(lastSavedAt).toLocaleTimeString()}</small>}{lastSaved && <small>Preferences saved: {lastSaved}</small>}</div></Paper>
+            {preview&&<p className="settings-note">Visual testing preview: save backups and introduction replay are disabled.</p>}
+            <Paper tone="soft" className="settings-data-card"><Database size={22}/><div><strong>Browser preferences</strong><p>Preferences and game progress are stored separately in this browser. Cloud synchronisation is not connected.</p><Badge variant={saveStatus === "error" ? "gold" : "neutral"}>Game save: {saveStatus}</Badge>{lastSavedAt && <small>Last game save: {new Date(lastSavedAt).toLocaleTimeString()}</small>}{lastSaved && <small>Preferences saved: {lastSaved}</small>}</div></Paper>
             <Paper tone="soft" className="settings-data-card"><ShieldCheck size={22}/><div><strong>Local save backup</strong><p>Export a JSON backup or import a previous backup. Importing replaces the current local game; files are checked against the supported save version before loading.</p><div className="settings-data-actions"><Button size="small" disabled={preview} onClick={exportGameData}>Export save</Button><Button size="small" variant="secondary" disabled={preview} onClick={() => importFileRef.current?.click()}>Import save</Button><input ref={importFileRef} type="file" accept=".json,application/json" hidden onChange={importGameData} /></div><small>Backups stay on your device unless you choose where to store or share the downloaded file. No cloud sync is used.</small></div></Paper>
-            <Paper tone="soft" className="settings-data-card"><ShieldCheck size={22}/><div><strong>Save data status</strong><p>This version stores a versioned game save in this browser. Cloud synchronisation and cross-device saves are not connected.</p><Button size="small" variant="quiet" disabled={preview} onClick={() => window.dispatchEvent(new Event("eternal-sanctuary:replay-tutorial"))}>Replay introduction</Button></div></Paper>
+            <Paper tone="soft" className="settings-data-card"><ShieldCheck size={22}/><div><strong>Introduction</strong><p>Replay the introductory sequence.</p><Button size="small" variant="quiet" disabled={preview} onClick={() => window.dispatchEvent(new Event("eternal-sanctuary:replay-tutorial"))}>Replay introduction</Button></div></Paper>
           </div>}
+          {activeTab!=='Data'&&<p className="settings-note">Preferences are stored locally; their gameplay and presentation integration remains to be verified.</p>}
           <div className="settings-modal__footer"><Button variant="quiet" onClick={resetSettings}>Reset defaults</Button><Button onClick={saveSettings}>Save preferences</Button></div>
         </div>
       </Modal>

@@ -104,3 +104,13 @@
 @media(max-width:680px){.inventory-layout{grid-template-columns:1fr}.inventory-modal__items--grid{grid-template-columns:repeat(auto-fill,minmax(90px,1fr));}}
 
 .inventory-modal__items > * {min-width:0;max-width:100%;box-sizing:border-box;}
+
+/* The list stays independently scrollable, with enough space for the shared equipment detail. */
+.inventory-detail {width:100%;box-sizing:border-box;}
+.inventory-detail .gear-detail{width:100%;min-width:0;}
+@media (min-width:900px) {
+  .inventory-layout:has(.inventory-modal__items--list){grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);}
+}
+.inventory-modal .segmented-control {flex-wrap:wrap;}
+.inventory-modal__items--list{gap:6px;scroll-padding:4px;}
+

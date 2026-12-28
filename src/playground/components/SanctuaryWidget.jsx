@@ -4,6 +4,8 @@ import BuildingProductionSummary from './ProductionSummary.jsx'
 import { useState } from 'react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
+import SummaryStat from '../../components/SummaryStat.jsx'
+import BuildingResourceStrip from './BuildingResourceStrip.jsx'
 import Modal from '../../components/Modal.jsx'
 import Tabs from '../../components/Tabs.jsx'
 import { Sprite } from '../../data/spriteDatabase.jsx'
@@ -53,25 +55,16 @@ function SanctuaryWidget({initiallyOpen=false,initialTab='overview'}={}) {
       <Modal
         isOpen={isOpen}
         onClose={() => setIsOpen(false)}
-        size="large"
+        size="wide"
         eyebrow="WORKFORCE & PRODUCTION"
         title="Sanctuary"
         description="Review every building, assign its workers and see each workspace’s production focus."
       >
         <div className="sanctuary-modal">
           <div className="sanctuary-modal__stats">
-            <Paper tone="soft" className="sanctuary-stat">
-              <strong>{staffedWorkspaces} / {totalWorkspaces}</strong>
-              <span>Workspaces staffed</span>
-            </Paper>
-            <Paper tone="soft" className="sanctuary-stat">
-              <strong>{totalWorkspaces - staffedWorkspaces}</strong>
-              <span>Vacant workspaces</span>
-            </Paper>
-            <Paper tone="soft" className="sanctuary-stat">
-              <strong>{buildingSummaries.filter(entry => entry.access.unlocked).length}</strong>
-              <span>Buildings available</span>
-            </Paper>
+            <SummaryStat label="Workspaces staffed" value={staffedWorkspaces+' / '+totalWorkspaces}/>
+            <SummaryStat label="Vacant workspaces" value={totalWorkspaces-staffedWorkspaces}/>
+            <SummaryStat label="Buildings available" value={buildingSummaries.filter(entry=>entry.access.unlocked).length}/>
           </div>
 
           <div className="sanctuary-modal__tabs">
@@ -98,7 +91,8 @@ function SanctuaryWidget({initiallyOpen=false,initialTab='overview'}={}) {
                 <span>{staffedWorkspaces} staffed · {totalWorkspaces - staffedWorkspaces} vacant</span>
               </div>
 
-              <Paper tone="soft"><h3>Stored production</h3><div className="sanctuary-overview__production">{buildingSummaries.filter(entry=>entry.access.unlocked).map(({building})=>selectableBuildings.includes(building.id)?<SelectableProductionPanel key={building.id} id={building.id}/>:<BuildingProductionSummary key={building.id} buildingId={building.id}/>)}</div></Paper>
+              <div className="sanctuary-overview__columns">
+              <Paper tone="soft" className="sanctuary-overview__stored"><h3>Stored production</h3><div className="sanctuary-overview__production">{buildingSummaries.filter(entry=>entry.access.unlocked).map(({building})=>selectableBuildings.includes(building.id)?<SelectableProductionPanel key={building.id} id={building.id} title={building.name}/>:<BuildingProductionSummary key={building.id} buildingId={building.id} title={building.name}/>)}</div></Paper>
               <div className="sanctuary-overview__grid">
                 {buildingSummaries.map(({ building, buildingState, slots, access }) => (
                   <button
@@ -127,17 +121,19 @@ function SanctuaryWidget({initiallyOpen=false,initialTab='overview'}={}) {
                   </button>
                 ))}
               </div>
+              </div>
             </section>
           ) : activeTabBuilding ? (
             <section className="sanctuary-building-detail">
               <div className="sanctuary-building-detail__heading">
-                <span className="sanctuary-overview__icon"><WorkspaceRoleIcon buildingId={activeTabBuilding.id} size={22}/></span>
+                <span className="sanctuary-overview__icon"><Sprite name={"buildings:"+activeTabBuilding.id} size={34}/></span>
                 <div>
                   <span className="building-eyebrow">SANCTUARY BUILDING</span>
                   <h3>{activeTabBuilding.name}</h3>
                   <p>{activeTabBuilding.description}</p>
                 </div>
               </div>
+              {buildingAccess(state,activeTabBuilding.id).unlocked&&<BuildingResourceStrip buildingId={activeTabBuilding.id} resources={state.resources}/>}
               <WorkspaceAssignmentPanel building={activeTabBuilding} compact>{selectableBuildings.includes(activeTabBuilding.id)&&buildingAccess(state,activeTabBuilding.id).unlocked&&<SelectableProductionPanel id={activeTabBuilding.id}/>}</WorkspaceAssignmentPanel>
             </section>
           ) : null}

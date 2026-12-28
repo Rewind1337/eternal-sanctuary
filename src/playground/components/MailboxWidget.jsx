@@ -1,5 +1,6 @@
 import { getResource } from '../../data/resources.js'
 import ItemSlot from '../../components/ItemSlot.jsx'
+import RewardClaim from '../../components/RewardClaim.jsx'
 import { useState } from 'react'
 import { useGame } from '../../game/state/GameContext.js'
 import { useToast } from '../../components/ToastContext.js'
@@ -105,14 +106,7 @@ function MailboxWidget({tutorialTarget=false, initiallyOpen=false}) {
                   {message.reward && (
                     <div className="mail-message__reward">
                       {message.rewardPayload.map(r=><ItemSlot key={r.resource} view="grid" item={{...getResource(r.resource),amount:r.amount}}/>)}
-                      <Button
-                        size="small"
-                        variant={message.claimed ? 'quiet' : 'primary'}
-                        disabled={message.claimed}
-                        onClick={() => claimMessage(message.id)}
-                      >
-                        {message.claimed ? 'Claimed' : 'Claim'}
-                      </Button>
+                      <RewardClaim claimed={message.claimed} onClaim={()=>claimMessage(message.id)}/>
                     </div>
                   )}
                 </div>

@@ -179,9 +179,9 @@ VT06 shared layout closed: CI 52142274628 passed on 61fef49; all eleven supplied
 - [x] VT06.9 Spirit Sanctuary — **done** (4 screens). Companion cards/details and level-up preview compacted; acquisition/abilities/persistent development still deferred.
 - [x] VT06.10 Shrine — **done** (4 screens). Identity-specific shard art, clear spend/receive quantities, cap-safe rate display, workspaces and upgrade.
 - [x] VT06.11 Trading Post — **done** (5 screens). Selected hero shard art, explicit buy buttons, aligned balances, merchant icon fallback; unchanged stock and prices.
-- [ ] VT06.12 Profile, inventory, mailbox and settings — **prepared for review** (10 screens). Profile, inventory grid/shards/equipment list, unread/claimed mailbox, all four settings tabs.
-- [ ] VT06.13 Sanctuary, quests and events — **prepared for review** (7 screens). Town HUD, Sanctuary overview and Shrine target, daily/weekly/achievements, Events.
-Building desktop review closed (VT06.1–VT06.11); VT06.12–VT06.13 ready for user screenshots. Responsive review remains separate. No gameplay changes.
+- [x] VT06.12 Profile, inventory, mailbox and settings — **desktop review done** (10 screens). Profile, inventory grid/shards/equipment list, unread/claimed mailbox, all four settings tabs.
+- [x] VT06.13 Sanctuary, quests and events — **desktop review done** (7 screens). Town HUD, Sanctuary overview and Shrine target, daily/weekly/achievements, Events.
+Desktop screenshot review closed (VT06.1–VT06.13); global UI corrections implemented. Responsive review remains separate. No gameplay changes.
 
 
 #### VT06.1 Hero Hall — implementation review
@@ -323,8 +323,8 @@ Baseline main `442b77a`. Reviewed 17 supplied screenshots (four Laboratory, four
 - [x] VT06.9 Spirit Sanctuary — **done** (4 screens). Companion cards/details and level-up preview compacted; acquisition/abilities/persistent development still deferred.
 - [x] VT06.10 Shrine — **done** (4 screens). Identity-specific shard art, clear spend/receive quantities, cap-safe rate display, workspaces and upgrade.
 - [x] VT06.11 Trading Post — **done** (5 screens). Selected hero shard art, explicit buy buttons, aligned balances, merchant icon fallback; unchanged stock and prices.
-- [ ] VT06.12 Profile, inventory, mailbox and settings — **prepared for review** (10 screens). Profile, inventory grid/shards/equipment list, unread/claimed mailbox, all four settings tabs.
-- [ ] VT06.13 Sanctuary, quests and events — **prepared for review** (7 screens). Town HUD, Sanctuary overview and Shrine target, daily/weekly/achievements, Events.
+- [x] VT06.12 Profile, inventory, mailbox and settings — **desktop review done** (10 screens). Profile, inventory grid/shards/equipment list, unread/claimed mailbox, all four settings tabs.
+- [x] VT06.13 Sanctuary, quests and events — **desktop review done** (7 screens). Town HUD, Sanctuary overview and Shrine target, daily/weekly/achievements, Events.
 
 All 13 suites / 88 individually named capture steps remain available under Developer Tools → Visual, organized pending first and completed second with status, expandable step list and start button. All 71 previous steps retain their IDs. New global fixtures are deterministic, use real components, and do not persist game or settings changes. Preview actions are not a substitute for live interactions.
 
@@ -367,3 +367,9 @@ Baseline main `83e5233`; 13 final building screenshots plus Forge reference revi
 - Shared BuildingResourceStrip directly below building tabs: Forge's existing seven balances, Shrine Remembrance Sigils, Spirit Sanctuary Companion Feed and Trading Post Aether/Starseals. Removed duplicated inline balances; Shrine shows held hero-specific fragments beside the selected identity. Spirit Feed still uses the local preview balance when developing and is labelled after preview spending. Storage, rates and upgrade requirements remain separate from inventory; Summoning Hall's approved banner balance is intentionally coupled to the pity and pull controls.
 - VT06.12 (10) and VT06.13 (7) are actual selectable screenshot suites with isolated fixture state. Confirmed HUD routing for profile, inventory, mail, settings, sanctuary, quests, events and town. Inventory shards and equipment captures now select Tessa's shard and the Militia Greatsword respectively; both completed archives and new suites use the same resolver. Start in Developer Tools → Visual; F7/F8/F9 or on-screen controls. No replacement or removal of any capture ID.
 - Current ledger: VT06.1–VT06.11 done (71 captures); VT06.12–VT06.13 prepared for user review (17 captures), **all 88 retained** for the separate responsive pass. VT06 parent stays open until global desktop review; no gameplay, save, sprite or asset changes. Old screenshots are not proof of the new rendered layout. CI verifies implementation and fixture data; fresh visual captures remain the user's next step.
+
+#### VT06.12–VT06.13 desktop closeout (2026-12-29)
+
+Baseline main `080d835`. Reviewed all 17 supplied global interface screenshots. Keeper Profile clarifies unrecorded hero usage and removes duplicate labels; shared summary stats are reused by Sanctuary. Inventory list rows are compact, selection is clearer and shared equipment metadata wraps in semantic groups. Mailbox and quests share explicit ready/claimed/waiting reward presentation; quest milestone rewards are centered, and achievement counts identify ready milestones. Settings uses the shared segmented control for 1×/2×/3×, labels inputs and identifies preview-only data operations; existing saved preferences and integration boundaries are unchanged. Sanctuary wraps building navigation, labels stored production by building, presents workforce alongside production at desktop sizes, uses existing targeted resource balances and reuses the assignment panel in a two-column layout. Events uses a balanced two-column desktop grid; the town HUD needed no change.
+
+**Current status:** VT06.1–VT06.13 desktop screenshot review complete (13 suites, all 88 distinct fixture IDs preserved and selectable). VT06 parent desktop review done. Responsive review remains open and is next; recheck corrected desktop panels while running the same fixtures at tablet and phone sizes. No new sprites, gameplay changes, save migrations, or claimed post-fix visual approval. Live settings integration and other deferred functional audits remain separate; CI covers automated checks, not fresh screenshots.

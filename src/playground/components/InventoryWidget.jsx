@@ -65,7 +65,7 @@ function InventoryWidget({initiallyOpen=false,initialFilter='all',initialView='g
       <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} eyebrow="YOUR BELONGINGS" title="Inventory" description="Browse your resources and equipment." size="wide">
         <div className="inventory-modal">
           <div className="inventory-modal__toolbar">
-            <label className="building-search"><Search size={16}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search inventory"/></label>
+            <label className="building-search"><Search size={16}/><input aria-label="Search inventory" value={search} onChange={event => setSearch(event.target.value)} placeholder="Search inventory"/></label>
             <label className="building-field">Sort<select value={sortBy} onChange={event => setSortBy(event.target.value)}><option>Name</option><option>Quantity</option></select></label>
           </div>
           <SegmentedControl value={activeFilter} onChange={setActiveFilter} options={filters} size="small" ariaLabel="Inventory categories"/>
@@ -73,11 +73,11 @@ function InventoryWidget({initiallyOpen=false,initialFilter='all',initialView='g
           <div className="inventory-layout">
             <div className={"inventory-modal__items inventory-modal__items--"+view}>
               {visibleItems.length ? visibleItems.map(item => (
-                <ItemSlot key={item.id} item={item} selected={selectedItem?.id === item.id} onClick={()=>setSelectedId(item.id)} view={view} art={item.heroId?<HeroFragment hero={demoHeroes.find(h=>h.id===item.heroId)} size={48}/>:undefined}/>
+                <ItemSlot key={item.id} item={item} selected={selectedItem?.id === item.id} onClick={()=>setSelectedId(item.id)} view={view} art={item.heroId?<HeroFragment hero={demoHeroes.find(h=>h.id===item.heroId)} size={view==="list"?42:48}/>:undefined}/>
               )) : <EmptyState icon={<Search size={18}/>} title="No items found" description="Try another search or category." size="compact"/>}
             </div>
             {selectedItem && <Paper tone="ornate" className="inventory-detail">{selectedItem.gear?<EquipmentDetail item={selectedItem.gear}/>:<>
-              <span className="building-eyebrow">{selectedItem.category.toUpperCase()}</span>
+              <span className="building-eyebrow">{(filters.find(filter=>filter.value===selectedItem.category)?.label??selectedItem.category).toUpperCase()}</span>
               <span className="inventory-detail__icon">{selectedItem.heroId?<HeroFragment hero={demoHeroes.find(h=>h.id===selectedItem.heroId)} size={76}/>:<Sprite name={selectedItem.sprite} size={76}/>}</span>
               <h3 className="font-accent">{selectedItem.name}</h3>
               <strong>{selectedItem.amount.toLocaleString()} in inventory</strong>

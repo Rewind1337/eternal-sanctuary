@@ -38,7 +38,7 @@ export function WeaponEffectText({definition,rarity}){
  return <div className="gear-effect"><strong>{effect.name}</strong><p><SkillDescription text={`${getEquipmentWeaponProcChance(definition.id,rarity)}% chance when dealing direct skill damage. ${descriptions[p.type]?.()??''} Target: ${effect.target.replaceAll('-',' ')}. ${effect.chanceMode==='status-adjusted'?'Adjusted by Effect Accuracy and Resistance.':''}`}/></p></div>
 }
 function EquipmentIdentity({definition:d,rarity,item}){
- return <div className="gear-identity" style={{'--gear-accent':rarityColor[rarity]}}><div className="gear-art"><Sprite name={d.spriteId} size={96}/></div><div><RarityMark rarity={rarity}/><h3 className="font-accent">{d.name}</h3><span>{d.type} · <Sprite name={'attributes:'+d.primary.toLowerCase()} size={18}/> {d.primary}{item&&` · Lv. ${item.itemLevel} · +${item.enhancement}`}</span>{item&&<small>{item.equippedHeroId?'Equipped by '+ownerName(item.equippedHeroId):'Unequipped'}{item.locked?' · Locked':''}</small>}</div></div>
+ return <div className="gear-identity" style={{'--gear-accent':rarityColor[rarity]}}><div className="gear-art"><Sprite name={d.spriteId} size={96}/></div><div><RarityMark rarity={rarity}/><h3 className="font-accent">{d.name}</h3><div className="gear-identity__meta"><span>{d.type}</span><span><Sprite name={'attributes:'+d.primary.toLowerCase()} size={18}/> {d.primary}</span>{item&&<span>Lv. {item.itemLevel} · +{item.enhancement}</span>}</div>{item&&<small>{item.equippedHeroId?'Equipped by '+ownerName(item.equippedHeroId):'Unequipped'}{item.locked?' · Locked':''}</small>}</div></div>
 }
 export function EquipmentDetail({item,compact=false}){
  const d=equipmentById[item.definitionId],set=equipmentSets[d.setId]

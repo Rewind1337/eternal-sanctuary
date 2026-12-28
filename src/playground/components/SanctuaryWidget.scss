@@ -215,3 +215,20 @@
 .sanctuary-overview__icon {width:44px;height:44px;}
 
 .sanctuary-overview__production-row {display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;}.sanctuary-overview__production-row>span {flex:1;}
+
+.sanctuary-modal__tabs{overflow:visible;}
+.sanctuary-modal__tabs .ui-tabs{width:auto;min-width:0;flex-wrap:wrap;}
+.sanctuary-overview__columns{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start;}
+.sanctuary-overview__stored > h3{margin:0 0 12px;}
+.sanctuary-overview__production{display:grid;gap:7px;}
+.sanctuary-overview__grid{align-items:start;}
+.sanctuary-overview__building-header strong{font-size:13px;}
+.sanctuary-overview__slot-title,.sanctuary-overview__worker,.sanctuary-overview__output,.sanctuary-overview__level{font-size:11px;}
+.sanctuary-overview__icon{flex-basis:44px;}
+.sanctuary-overview__building{background:linear-gradient(145deg,#26394f80,#142132);}
+.sanctuary-overview__building:hover,.sanctuary-overview__building:focus-visible{background:#26394f;}
+@media(min-width:1100px){
+  .sanctuary-overview__columns{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);}
+  .sanctuary-building-detail .workspace-assignment__slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;}
+}
+
