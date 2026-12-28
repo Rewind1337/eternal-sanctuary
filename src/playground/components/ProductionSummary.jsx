@@ -18,10 +18,10 @@ export function ProductionSummary({ groups, onCollect, controls, note }) {
           const resource = getResource(entry.resourceId)
           const name = entry.name ?? resource?.name ?? entry.resourceId
           return <div key={entry.id} className="production-summary__output">
-            <Sprite name={entry.sprite ?? resource?.sprite} size={34}/>
+            {entry.art??<Sprite name={entry.sprite ?? resource?.sprite} size={34}/>}
             <div className="production-summary__values">
               <strong>{name}</strong>
-              <div><span><b>{formatProductionAmount(entry.stored)}</b> stored</span><span>{formatProductionAmount(entry.rate)}/h</span><span title="Production over 12 hours at the current rate">{formatProductionAmount(entry.output)} / 12h</span></div>
+              <div><span><b>{formatProductionAmount(entry.stored)}</b> stored</span><span>{formatProductionAmount(entry.rate)}/h</span><span title={entry.outputLabel?undefined:"Production over 12 hours at the current rate"}>{entry.outputLabel??(formatProductionAmount(entry.output)+" / 12h")}</span></div>
             </div>
           </div>
         })}

@@ -1,9 +1,6 @@
 import { selectableBuildings } from '../../game/data/selectableProduction.js'
 import SelectableProductionPanel from './SelectableProductionPanel.jsx'
-import { passiveOutputs, passiveRate, accruedPassive } from '../../game/data/passiveProduction.js'
-import { forgeDustRate, accruedForgeDust } from '../../game/data/forgeProduction.js'
-import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
-import { getResource } from '../../data/resources.js'
+import BuildingProductionSummary from './ProductionSummary.jsx'
 import { useState } from 'react'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
@@ -14,16 +11,13 @@ import { useGame } from '../../game/state/GameContext.js'
 import { buildingAccess, workspaceDefinitionFor } from '../../game/data/buildingWorkspaces.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import { buildings } from '../data/buildings.js'
-import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
+import WorkspaceAssignmentPanel, { WorkspaceRoleIcon } from './WorkspaceAssignmentPanel.jsx'
 import './SanctuaryWidget.scss'
 
-function SanctuaryWidget() {
-  const [isOpen, setIsOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState('overview')
-  const { state,dispatch } = useGame()
-  const {now}=usePlaygroundClock()
-  const production=Object.entries(passiveOutputs).filter(([id])=>buildingAccess(state,id).unlocked).map(([id,o])=>({id,resource:o.resource,rate:passiveRate(state,id),pending:accruedPassive(state,id,now).pending}))
-  if(buildingAccess(state,'forge').unlocked)production.push({id:'forge',resource:'temperingDust',rate:forgeDustRate(state)*60,pending:Math.floor(accruedForgeDust(state,now).pending)})
+function SanctuaryWidget({initiallyOpen=false,initialTab='overview'}={}) {
+  const [isOpen, setIsOpen] = useState(initiallyOpen)
+  const [activeTab, setActiveTab] = useState(initialTab)
+  const { state } = useGame()
 
   const buildingSummaries = buildings.map(building => {
     const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
@@ -104,7 +98,7 @@ function SanctuaryWidget() {
                 <span>{staffedWorkspaces} staffed · {totalWorkspaces - staffedWorkspaces} vacant</span>
               </div>
 
-              <Paper tone="soft"><h3>Stored production</h3>{selectableBuildings.filter(id=>buildingAccess(state,id).unlocked).map(id=><SelectableProductionPanel key={id} id={id}/>)}{production.map(p=><div key={p.id} className="sanctuary-overview__production-row"><Sprite name={getResource(p.resource)?.sprite??'resources:'+p.resource} size={32}/><span>{getResource(p.resource)?.name??p.resource} · {p.rate.toLocaleString(undefined,{maximumFractionDigits:2})}/h · {p.pending.toLocaleString(undefined,{maximumFractionDigits:3})} stored</span><Button size="small" disabled={!p.pending} onClick={()=>dispatch(p.id==='forge'?{type:'production/collect-forge'}:{type:'production/collect-passive',payload:p.id})}>Collect</Button></div>)}</Paper>
+              <Paper tone="soft"><h3>Stored production</h3><div className="sanctuary-overview__production">{buildingSummaries.filter(entry=>entry.access.unlocked).map(({building})=>selectableBuildings.includes(building.id)?<SelectableProductionPanel key={building.id} id={building.id}/>:<BuildingProductionSummary key={building.id} buildingId={building.id}/>)}</div></Paper>
               <div className="sanctuary-overview__grid">
                 {buildingSummaries.map(({ building, buildingState, slots, access }) => (
                   <button
@@ -115,7 +109,7 @@ function SanctuaryWidget() {
                     onClick={() => setActiveTab(building.id)}
                   >
                     <div className="sanctuary-overview__building-header">
-                      <span className="sanctuary-overview__icon"><Sprite name={'jobs:' + building.id} size={40} /></span>
+                      <span className="sanctuary-overview__icon"><WorkspaceRoleIcon buildingId={building.id} size={40}/></span>
                       <strong>{building.name}</strong>
                       <span className="sanctuary-overview__level">{access.unlocked ? 'Lv. ' + (buildingState?.level ?? 1) : 'Locked'}</span>
                     </div>
@@ -137,19 +131,19 @@ function SanctuaryWidget() {
           ) : activeTabBuilding ? (
             <section className="sanctuary-building-detail">
               <div className="sanctuary-building-detail__heading">
-                <span className="sanctuary-overview__icon"><Sprite name={'jobs:' + activeTabBuilding.id} size={22} /></span>
+                <span className="sanctuary-overview__icon"><WorkspaceRoleIcon buildingId={activeTabBuilding.id} size={22}/></span>
                 <div>
                   <span className="building-eyebrow">SANCTUARY BUILDING</span>
                   <h3>{activeTabBuilding.name}</h3>
                   <p>{activeTabBuilding.description}</p>
                 </div>
               </div>
-              <WorkspaceAssignmentPanel building={activeTabBuilding} compact />
+              <WorkspaceAssignmentPanel building={activeTabBuilding} compact>{selectableBuildings.includes(activeTabBuilding.id)&&buildingAccess(state,activeTabBuilding.id).unlocked&&<SelectableProductionPanel id={activeTabBuilding.id}/>}</WorkspaceAssignmentPanel>
             </section>
           ) : null}
 
           <p className="sanctuary-modal__note">
-            Hero assignments and building levels are saved locally. Passive resource production is connected for Hero Hall, Summoning Hall, Forge, Grand Archive and Spirit Sanctuary. Other workplace effects remain incomplete. Each hero can work in one building at a time, and preferred workplaces are recommendations rather than restrictions.
+            Hero assignments and building levels are saved locally. Passive production and selectable outputs use the same controls as the individual buildings. Trading Post staffing does not currently change offers or prices. Each hero can work in one building at a time, and preferred workplaces are recommendations rather than restrictions.
           </p>
         </div>
       </Modal>

@@ -16,6 +16,10 @@ import { workspaceDefinitionFor, preferredWorkplaceRole } from '../../game/data/
 import { buildings } from '../data/buildings.js'
 import './WorkspaceAssignmentPanel.scss'
 
+export function WorkspaceRoleIcon({buildingId,size=42}){
+  return <Sprite name={buildingId==='trading-post'?'buildings:trading-post':'jobs:'+buildingId} size={size}/>
+}
+
 function findOtherAssignment(sanctuary, heroId, currentWorkspaceId) {
   for (const buildingState of sanctuary?.buildings ?? []) {
     const workspace = (buildingState.workspaces ?? []).find(entry => entry.assignedHeroId === heroId && entry.id !== currentWorkspaceId)
@@ -44,7 +48,7 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
   return (
     <Paper tone="soft" className="workspace-assignment__card" key={workspace.id}>
       <div className="workspace-assignment__header" style={{'--facility-accent':building.color}}>
-        <Sprite name={'jobs:' + building.id} size={48}/>
+        <WorkspaceRoleIcon buildingId={building.id}/>
         <div className="workspace-assignment__heading">
           <span className="workspace-assignment__eyebrow">WORKSPACE {workspaceIndex + 1} · UNLOCK LV. {economy.workforceLevels[workspaceIndex] ?? buildingState.level}</span>
           <h3>{definition.roleTitle}</h3>
@@ -123,7 +127,7 @@ function WorkspaceAssignmentPanel({ building, compact = false, children }) {
       {!compact&&['harbour','conservatory'].includes(building.id)&&<Paper tone="soft" className="workspace-service-summary">
         {building.id==='conservatory'?<><strong>{gardenSpeed(state).toFixed(2)}× crop growth</strong><span>{gardenPlotCapacity(buildingState.level)} / 6 garden plots</span></>:<><strong>{expeditionOfferCount(state)} expedition slots</strong><span>{state.expeditions.length} active · {state.expeditionOffers?.length??0} available offers</span></>}
       </Paper>}
-      {!compact && <p className="workspace-assignment__note"><strong>{building.id==='forge'?'Tempering Dust, Alloy and Fibre':definition.productionLabel}</strong> · {definition.productionDescription}</p>}
+      {!compact && <p className="workspace-assignment__note"><strong>{building.id==='forge'?'Tempering Dust, Alloy and Fibre':definition.productionLabel}</strong> · {definition.productionDescription}{building.id==='trading-post'?' Staffing does not currently change stock or prices.':''}</p>}
 
       <div className="workspace-assignment__slots">
         {workspaceCards.map(({ workspace, definition }, index) => (

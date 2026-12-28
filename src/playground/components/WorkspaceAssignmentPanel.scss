@@ -216,3 +216,10 @@
 .building-workspace:is([data-building="lighthouse"],[data-building="grand-archive"],[data-building="alchemical-laboratory"],[data-building="spirit-sanctuary"],[data-building="shrine"],[data-building="trading-post"]) .workspace-assignment__locked{min-height:110px;align-items:center;justify-content:center;text-align:left;}
 @media(min-width:1320px){.building-workspace:is([data-building="lighthouse"],[data-building="grand-archive"],[data-building="alchemical-laboratory"],[data-building="spirit-sanctuary"],[data-building="shrine"],[data-building="trading-post"]) .workspace-assignment__slots{grid-template-columns:repeat(4,minmax(0,1fr));}}
 @media(max-width:620px){.building-workspace:is([data-building="lighthouse"],[data-building="grand-archive"],[data-building="alchemical-laboratory"],[data-building="spirit-sanctuary"],[data-building="shrine"],[data-building="trading-post"]) .workspace-assignment__slots,.lighthouse-workforce-summary{grid-template-columns:1fr;}}
+
+/* Keep the job title/description from being squeezed between artwork and status. */
+.workspace-assignment__header {display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;}
+.workspace-assignment__status {grid-column:2;justify-self:start;}
+.workspace-assignment__header h3 {overflow-wrap:anywhere;}
+.workspace-assignment__header p {line-height:1.45;}
+

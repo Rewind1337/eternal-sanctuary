@@ -6,8 +6,8 @@ import { Sprite } from '../../data/spriteDatabase.jsx'
 import { demoHarbourActivities } from '../data/demoHarbourActivities.js'
 import './EventsWidget.scss'
 
-export default function EventsWidget() {
-  const [open,setOpen] = useState(false)
+export default function EventsWidget({initiallyOpen=false}={}) {
+  const [open,setOpen] = useState(initiallyOpen)
   const events = [{id:'wisdom-week',name:'Wisdom Week',description:'A proposed experience bonus for hero training and campaign battles.',rewardPreview:'Increased Hero XP',sprite:'resources:experience-tome'},...demoHarbourActivities.events.map(event=>({...event,sprite:'interface_rewards:calendar'}))]
   return <>
     <Button className="town-hud__shortcut" variant="hud" icon={<Sprite name="interface_rewards:calendar" size={25}/>} aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(true)}>Events</Button>

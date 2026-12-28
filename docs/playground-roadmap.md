@@ -528,18 +528,20 @@ VT05.1.2 closed: corrected screenshots #9/#10 show readable centered choices wit
 
 ### VT06 closure and detailed building verification
 VT06 shared layout closed: CI 52142274628 passed on 61fef49; all eleven supplied screenshots show distinct interior banners and clean workspaces. Feature-specific summoning and expedition artwork retained. Detailed suites replace completed overview in active registry (d9d5a1c). For every tab below verify correct navigation, readable layout, controls, empty/locked states and gameplay preservation; capture screenshots and resolve defects before closing each suite.
-- [x] VT06.1 Hero Hall: Roster, Teams, Workspaces, Upgrade, hero Overview, Skills, Training, Equipment, plus mailbox regression. Visual review complete; automated gameplay checks passed.
-- [x] VT06.2 Summoning Hall — explicitly visually approved from main `2910a71`; seven screens archived for regression.
-- [x] VT06.3 Forge / Armory — accepted under the user’s conditional visual approval of the reviewed seven screens from `2910a71`; archived. Final compact action-layout polish requires a routine recheck, not a balance change.
-- [x] VT06.4 Conservatory — five screenshots reviewed, layout and market interaction refined; archived regression suite. Fresh render/interaction check recommended.
-- [x] VT06.5 Harbour — eight screenshots reviewed, compact layouts and persistent expedition board connected; archived regression suite. Fresh render/interaction check recommended.
-- [x] VT06.6 Lighthouse — explicitly approved by the user on 2026-12-28; four review screens archived.
-- [ ] VT06.7 Grand Archive — user reviewed 13 refreshed screenshots; previous fixes visually confirmed. Reactions added to Reference, compact hero detail and matching filters; 14 deterministic screens. Targeted screenshots pending.
-- [ ] VT06.8 Alchemical Laboratory — four screenshots reviewed; workspace grid/productivity, paused-material visibility and conversion wording refined. Targeted screenshots pending.
-- [ ] VT06.9 Spirit Sanctuary — four populated review fixtures prepared; shared workspace presentation refined. User screenshots forthcoming; acquisition, persistent development and abilities remain outside this visual pass.
-- [ ] VT06.10 Shrine — prepared four populated fixtures; canonical exchange/purchase rates, confirmation, quantity limits, daily production and upgrade preview. Await visual review.
-- [ ] VT06.11 Trading Post — prepared five populated fixtures, mixed stock and lock states, funded next-level offer unlocks. Await visual review; material selectors and economy unchanged.
-New suite execution and CI pending; no gameplay changes.
+- [x] VT06.1 Hero Hall — **done** (9 screens). Roster, Teams, Workspaces, Upgrade, Overview, Skills, Training, Equipment and mailbox regression.
+- [x] VT06.2 Summoning Hall — **done** (7 screens). Banners, History, Rates, Workspaces, Upgrade, final intro batch and permanent banner.
+- [x] VT06.3 Forge / Armory — **done** (7 screens). All seven Forge tabs, common requirements and compact enhancement/salvage interactions.
+- [x] VT06.4 Conservatory — **done** (5 screens). Garden, Market, Stock, Workspaces, Upgrade; review crop states, timers and prices.
+- [x] VT06.5 Harbour — **done** (8 screens). Expedition board, dispatch, active/ready rewards, bosses and workforce/upgrade fixtures.
+- [x] VT06.6 Lighthouse — **done** (4 screens). Beacon, Records, Workspaces, Upgrade; distinct current-state screens.
+- [x] VT06.7 Grand Archive — **done** (14 screens). Explicit user approval; Catalogue categories, Bestiary, Discoveries, Reference including Reactions, Workspaces and Upgrade.
+- [x] VT06.8 Alchemical Laboratory — **done** (4 screens). Four updated screenshots reviewed: honest planned Conversion, paused outputs, mixed workspaces, output and upgrade benefits.
+- [ ] VT06.9 Spirit Sanctuary — **pending final review from user** (4 screens). Companion cards/details and level-up preview compacted; acquisition/abilities/persistent development still deferred.
+- [ ] VT06.10 Shrine — **pending final review from user** (4 screens). Identity-specific shard art, clear spend/receive quantities, cap-safe rate display, workspaces and upgrade.
+- [ ] VT06.11 Trading Post — **pending final review from user** (5 screens). Selected hero shard art, explicit buy buttons, aligned balances, merchant icon fallback; unchanged stock and prices.
+- [ ] VT06.12 Profile, inventory, mailbox and settings — **prepared for review** (10 screens). Profile, inventory grid/shards/equipment list, unread/claimed mailbox, all four settings tabs.
+- [ ] VT06.13 Sanctuary, quests and events — **prepared for review** (7 screens). Town HUD, Sanctuary overview and Shrine target, daily/weekly/achievements, Events.
+Full CI and final desktop user review pending for VT06.9–VT06.13; responsive review remains separate. No gameplay changes.
 
 
 #### VT06.1 Hero Hall — implementation review
@@ -662,3 +664,55 @@ New suite execution and CI pending; no gameplay changes.
 - Review fixtures remain isolated and non-persistent; gameplay, prices, caps, combat calculations and progression unchanged. VT06.6 remains approved; VT06.7–VT06.11 remain open pending targeted screenshot review. CI verification follows implementation.
 
 - Implementation commit `eeecc12`: [Quality checks #514](https://github.com/Rewind1337/eternal-sanctuary/actions/runs/52377728713) passed (job 162009989370): 295/295 automated tests, zero failures, production build and lint successful. Focused local regression checks: 63/63. All 21 reaction icon files verified at the base commit. Updated visual captures remain pending.
+
+
+#### VT06.7–VT06.13 consolidated desktop closeout (2026-12-28)
+
+Baseline main `442b77a`. Reviewed 17 supplied screenshots (four Laboratory, four Spirit Sanctuary, four Shrine, five Trading Post); explicit user approval for VT06.7. VT06.8 closed by screenshot review at the user's discretion. VT06.9–VT06.11 are implemented, awaiting final user visual/interaction confirmation. VT06.12–VT06.13 are prepared, not approved. The completed shared desktop reviews are not reopened merely because responsive QA is still due.
+
+**Current authoritative VT06 status / fixture ledger (supersedes historical status text):**
+
+- [x] VT06.1 Hero Hall — **done** (9 screens). Roster, Teams, Workspaces, Upgrade, Overview, Skills, Training, Equipment and mailbox regression.
+- [x] VT06.2 Summoning Hall — **done** (7 screens). Banners, History, Rates, Workspaces, Upgrade, final intro batch and permanent banner.
+- [x] VT06.3 Forge / Armory — **done** (7 screens). All seven Forge tabs, common requirements and compact enhancement/salvage interactions.
+- [x] VT06.4 Conservatory — **done** (5 screens). Garden, Market, Stock, Workspaces, Upgrade; review crop states, timers and prices.
+- [x] VT06.5 Harbour — **done** (8 screens). Expedition board, dispatch, active/ready rewards, bosses and workforce/upgrade fixtures.
+- [x] VT06.6 Lighthouse — **done** (4 screens). Beacon, Records, Workspaces, Upgrade; distinct current-state screens.
+- [x] VT06.7 Grand Archive — **done** (14 screens). Explicit user approval; Catalogue categories, Bestiary, Discoveries, Reference including Reactions, Workspaces and Upgrade.
+- [x] VT06.8 Alchemical Laboratory — **done** (4 screens). Four updated screenshots reviewed: honest planned Conversion, paused outputs, mixed workspaces, output and upgrade benefits.
+- [ ] VT06.9 Spirit Sanctuary — **pending final review from user** (4 screens). Companion cards/details and level-up preview compacted; acquisition/abilities/persistent development still deferred.
+- [ ] VT06.10 Shrine — **pending final review from user** (4 screens). Identity-specific shard art, clear spend/receive quantities, cap-safe rate display, workspaces and upgrade.
+- [ ] VT06.11 Trading Post — **pending final review from user** (5 screens). Selected hero shard art, explicit buy buttons, aligned balances, merchant icon fallback; unchanged stock and prices.
+- [ ] VT06.12 Profile, inventory, mailbox and settings — **prepared for review** (10 screens). Profile, inventory grid/shards/equipment list, unread/claimed mailbox, all four settings tabs.
+- [ ] VT06.13 Sanctuary, quests and events — **prepared for review** (7 screens). Town HUD, Sanctuary overview and Shrine target, daily/weekly/achievements, Events.
+
+All 13 suites / 88 individually named capture steps remain available under Developer Tools → Visual, organized pending first and completed second with status, expandable step list and start button. All 71 previous steps retain their IDs. New global fixtures are deterministic, use real components, and do not persist game or settings changes. Preview actions are not a substitute for live interactions.
+
+**Reviewed defects and decisions**
+- Laboratory: paused Fibre and Alloy, honest unavailable conversion, workspace productivity and level-7 output unlock look correct. No conversion recipes or prices invented.
+- Spirit Sanctuary: overly tall profile presentation, duplicated portrait and full art, over-wide two-choice grid, and feed/action below fold. Compact shared companion selection and full art, retain ownership and preview-only development semantics. 
+- Shrine: generic diamond obscured selected hero identity and singular grammar. Reuse HeroFragment throughout selected balances, exchange, passive production and upgrade. Shared ResourceExchangePreview separates spend and receive; invalid quantity displays zero rather than impossible expenditure. Nominal rate remains visible but replace misleading 12-hour output projection with shared 100/day UTC cap (storage spanning reset is still possible). No cap, rate, eligibility or conversion changes.
+- Trading Post: selected hero's fragment art replaces generic diamond when a target exists; compact choice labels, inline balances and explicit Buy action, preserve 14 offer definitions and atomic purchases. Missing merchant job icon uses existing building art; staffing does not alter stock/prices. Retain all other shared workspace/upgrade rules.
+- Global Sanctuary: previously used separate raw production rows; omitted shared Forge Alloy/Fibre group and selectable output controls in individual building detail. Reuse ProductionSummary, SelectableProductionPanel and WorkspaceRoleIcon. Profile stage count includes other chapters. Settings preview is isolated from local preferences and disables destructive/export actions. Settings copy no longer claims combat is unimplemented.
+- No sprites generated or modified, no gameplay or save-schema changes. Focused local regression: 65/65 passed; supplementary fixture/quest/workforce checks: 36/36 passed. Full CI required.
+
+**VT06.12 / VT06.13 component consistency audit and remaining checkup**
+
+| Presentation | Reason / decision |
+| --- | --- |
+| ItemSlot grid/list/compact and RewardItems | Same underlying slot + tooltip; distinct inventory browsing vs earned rewards. Expected. |
+| ResourceRequirements | Shows owned/required, readiness and spending eligibility, not earned quantity. Expected; retain. |
+| HeroFragment vs generic hero-shard Sprite | Identity-specific fragments require hero aspect + portrait; generic fallback only for unspecified target. Fixed Shrine and Trading Post. |
+| StatCard, ProductionSummary, resource icon/buttons | Different semantic roles: balances/stat values, rates/storage/collection, and action cost. Global Sanctuary now shares production presentation. |
+| Trading Post offer cards vs ItemSlot | Price, recurring stock, lock and target selector are offer-specific; reuse art, not inventory control. Tooltip parity on offers still to review. |
+| EquipmentDetail / inventory ItemSlot / Forge or Archive equipment presentation | Owned gear instance (level/enhancement/equipped) versus item grid and static catalogue definition. Shared EquipmentDetail in Inventory and Forge. Verify tooltip and rarity consistency. |
+| RosterHeroCard / CompactHero / CompanionPreviewCard | Grid identity vs inline assigned hero vs companion-only preview. Companion card has no hero primary/rank/skill progression; purposeful variant, review shared art sizing. |
+| Tabs vs SegmentedControl | Main navigation vs small category/layout filters. Expected; inspect on mobile. |
+| Paper/Badge vs bespoke workspace status and offer state text | Role-specific text/status styles; reason for remaining visual differences unsure, inspect before consolidation. |
+| Profile stats vs StatCard; event rows vs shared rewards | Reason unsure; inspect live screenshots before changing. |
+| Mailbox SideDrawer vs most global Modal surfaces | Historical mailbox drawer (not inventory/quests). Review tap/scroll/close and reward presentation before deciding consolidation. |
+
+VT06.12: verify Profile name/avatar/border/showcase and total-power preview labeling; inventory filters, search, grid/list, item details, resource/gear/fragment art and experience use; mailbox unread/claimed and reward states; Settings General/Audio/Gameplay/Data, verify preference effects versus preview-only controls (actual 1×/2×/3× battle controls, confirmation, reduced motion, audio, save import/export/replay). Do not wire unapproved mechanics. Profile and settings interactions require live playtest.
+VT06.13: verify global HUD shortcuts, currency/energy labels, workforce list/assignment/collection parity, no duplicate staff/production; quest daily/weekly reset and completion milestones, achievements, ready badges and claim state; Events remain explicitly future-only. Check any remaining panels revealed in walkthrough. 
+Responsive pass deferred until desktop closeout: rerun every VT06 suite at original wide viewport and representative 1440×900, 1024×768, 768×1024, 390×844, 360×800 (or real phone), portrait/landscape, touch scrolling, tab wrapping, readable card widths, modal close, tooltip tap, safe areas and no horizontal overflow. Keep F7/F8/F9 PC shortcuts and touch-capable controls; touch can restore a hidden navigation strip. No mobile visual approval claimed.
+

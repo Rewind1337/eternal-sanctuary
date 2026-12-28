@@ -34,28 +34,30 @@ function readSettings() {
 
 const settingsTabs = ['General', 'Audio', 'Gameplay', 'Data']
 
-function SettingsWidget() {
-  const [isOpen, setIsOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState('General')
-  const [settings, setSettings] = useState(readSettings)
+function SettingsWidget({initiallyOpen=false,initialTab='General',preview=false}={}) {
+  const [isOpen, setIsOpen] = useState(initiallyOpen)
+  const [activeTab, setActiveTab] = useState(initialTab)
+  const [settings, setSettings] = useState(()=>preview?defaultSettings:readSettings())
   const [lastSaved, setLastSaved] = useState('')
   const importFileRef = useRef(null)
   const addToast = useToast()
   const { state, dispatch, saveStatus, lastSavedAt } = useGame()
 
   useEffect(() => {
+    if(preview)return
     try {
       window.localStorage.setItem('eternal-sanctuary-settings', JSON.stringify(settings))
     } catch {
       // The settings remain usable for the current session if storage is unavailable.
     }
-  }, [settings])
+  }, [settings,preview])
 
   function updateSetting(key, value) {
     setSettings(current => ({ ...current, [key]: value }))
   }
 
   function saveSettings() {
+    if(preview){addToast({title:'Preview only',description:'Preferences are not persisted in visual testing.'});return}
     try {
       window.localStorage.setItem('eternal-sanctuary-settings', JSON.stringify(settings))
       setLastSaved(new Date().toLocaleTimeString())
@@ -120,12 +122,12 @@ function SettingsWidget() {
           </div>}
           {activeTab === 'Gameplay' && <div className="settings-section">
             <Paper tone="soft" className="settings-option"><div><strong>Default battle speed</strong><small>Initial speed used by the battle presentation.</small></div><Tabs tabs={['1×', '2×']} value={settings.battleSpeed} onChange={value => updateSetting('battleSpeed', value)} size="small" /></Paper>
-            <p className="settings-note">These are local preferences. The real combat engine and unlock rules for additional speeds are not implemented yet.</p>
+            <p className="settings-note">These are local preferences. Battle speed can also be changed during combat; preference integration requires verification.</p>
           </div>}
           {activeTab === 'Data' && <div className="settings-section">
             <Paper tone="soft" className="settings-data-card"><Database size={22}/><div><strong>Browser preferences</strong><p>Preferences are saved separately. Player profile, resources, heroes and campaign progress are saved locally in this browser; cloud synchronisation is not connected.</p><Badge variant={saveStatus === "error" ? "gold" : "neutral"}>Game save: {saveStatus}</Badge>{lastSavedAt && <small>Last game save: {new Date(lastSavedAt).toLocaleTimeString()}</small>}{lastSaved && <small>Preferences saved: {lastSaved}</small>}</div></Paper>
-            <Paper tone="soft" className="settings-data-card"><ShieldCheck size={22}/><div><strong>Local save backup</strong><p>Export a JSON backup or import a previous backup. Importing replaces the current local game; files are checked against the supported save version before loading.</p><div className="settings-data-actions"><Button size="small" onClick={exportGameData}>Export save</Button><Button size="small" variant="secondary" onClick={() => importFileRef.current?.click()}>Import save</Button><input ref={importFileRef} type="file" accept=".json,application/json" hidden onChange={importGameData} /></div><small>Backups stay on your device unless you choose where to store or share the downloaded file. No cloud sync is used.</small></div></Paper>
-            <Paper tone="soft" className="settings-data-card"><ShieldCheck size={22}/><div><strong>Save data status</strong><p>This version stores a versioned game save in this browser. Cloud synchronisation and cross-device saves are not connected.</p><Button size="small" variant="quiet" onClick={() => window.dispatchEvent(new Event("eternal-sanctuary:replay-tutorial"))}>Replay introduction</Button></div></Paper>
+            <Paper tone="soft" className="settings-data-card"><ShieldCheck size={22}/><div><strong>Local save backup</strong><p>Export a JSON backup or import a previous backup. Importing replaces the current local game; files are checked against the supported save version before loading.</p><div className="settings-data-actions"><Button size="small" disabled={preview} onClick={exportGameData}>Export save</Button><Button size="small" variant="secondary" disabled={preview} onClick={() => importFileRef.current?.click()}>Import save</Button><input ref={importFileRef} type="file" accept=".json,application/json" hidden onChange={importGameData} /></div><small>Backups stay on your device unless you choose where to store or share the downloaded file. No cloud sync is used.</small></div></Paper>
+            <Paper tone="soft" className="settings-data-card"><ShieldCheck size={22}/><div><strong>Save data status</strong><p>This version stores a versioned game save in this browser. Cloud synchronisation and cross-device saves are not connected.</p><Button size="small" variant="quiet" disabled={preview} onClick={() => window.dispatchEvent(new Event("eternal-sanctuary:replay-tutorial"))}>Replay introduction</Button></div></Paper>
           </div>}
           <div className="settings-modal__footer"><Button variant="quiet" onClick={resetSettings}>Reset defaults</Button><Button onClick={saveSettings}>Save preferences</Button></div>
         </div>

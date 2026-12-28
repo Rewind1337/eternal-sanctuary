@@ -141,6 +141,29 @@ export function createVisualFixture(step={}){
   b.workspaces=economy.workforceLevels.filter(l=>l<=b.level).map((_,i)=>({id:'trading-post-workspace-'+(i+1),assignedHeroId:step.tab==='Workspaces'?['tessa','corin',null][i]??null:null}))
   if(step.tab==='Daily')demo.shopPurchases={wisps:{period:shopPeriodKey('daily',VISUAL_FIXTURE_TIME),quantity:5},alloy:{period:shopPeriodKey('daily',VISUAL_FIXTURE_TIME),quantity:1}}
  }
+ if(step.globalPanel){
+  demo.account.level=35
+  demo.account.experience=100
+  demo.campaign.clearedStages=Array.from({length:10},(_,i)=>i+1)
+  demo.campaign.clearedByChapter[2]=Array.from({length:10},(_,i)=>i+1)
+  demo.campaign.maxUnlockedStage=10
+  demo.resources={...demo.resources,aether:100000,starseal:1250,buildingSupplies:100}
+  demo.heroes.fragments={tessa:38,corin:12,solenne:6}
+  demo.heroes.levels.solenne=25
+  const day=Math.floor(VISUAL_FIXTURE_TIME/86400000)
+  demo.quests.daily={key:day,counts:{wins:3,summons:1,training:1,idle:1},claimed:['reward-1']}
+  demo.quests.weekly={key:Math.floor((day+3)/7),counts:{wins:12,summons:10,training:3,idle:2},claimed:[]}
+  demo.quests.lifetime={wins:20,summons:10,heroLevels:24,equipmentLevels:3}
+  for(const [i,id] of ['hero-hall','grand-archive','alchemical-laboratory','shrine'].entries()){
+   const b=demo.sanctuary.buildings.find(b=>b.buildingId===id)
+   b.level=4
+   b.workspaces=[{...b.workspaces[0],assignedHeroId:demo.heroes.ownedHeroIds[i]},{id:id+'-workspace-2',assignedHeroId:null}]
+  }
+  for(const [id,target] of [['grand-archive','magicSkillManualVol1'],['alchemical-laboratory','equipmentAlloy'],['shrine','tessa']]){
+   demo.selectableProduction[id]={...demo.selectableProduction[id],selected:target,bank:{[target]:4.5},lastUpdatedAt:VISUAL_FIXTURE_TIME-7200000}
+  }
+  if(step.mailClaimed){demo.mailbox.readMessageIds=['keepers-gift'];demo.mailbox.claimedMessageIds=['keepers-gift']}
+ }
  if(step.allHeroes){demo.heroes.ownedHeroIds=demoHeroes.map(hero=>hero.id);demo.heroes.levels=Object.fromEntries(demoHeroes.map(hero=>[hero.id,1]))}
  if(step.workspaceReview){const hall=demo.sanctuary.buildings.find(b=>b.buildingId==='hero-hall');hall.level=7;hall.workspaces=[{...hall.workspaces[0],assignedHeroId:'tessa'},{id:'hero-hall-workspace-2',assignedHeroId:null},{id:'hero-hall-workspace-3',assignedHeroId:'corin'}]}
  if(step.level)demo.heroes.levels.tessa=step.level

@@ -1337,3 +1337,18 @@
 .stored-output-list>div {display:flex;align-items:center;gap:10px;}
 .stored-output-list>div>span {display:grid;gap:4px;flex:1;min-width:0;}
 .stored-output-list small {color:#bac9d8;}
+
+/* VT06 desktop follow-up: compact companion selection and keep development actions together. */
+.spirit-screen .companion-grid {grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));}
+.spirit-screen .companion-card {min-height:120px;padding:10px;gap:5px;}
+.spirit-screen .companion-card__orb {width:64px;height:64px;}
+.spirit-screen .companion-showcase {min-height:0;padding:4px 10px;}
+.spirit-screen .companion-development-panel {gap:8px;}
+.companion-development-actions {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;}
+.spirit-screen .companion-abilities {margin-top:0;}
+.shop-balances {gap:9px 16px;}
+.trading-post-stock .building-section-heading {flex-wrap:wrap;align-items:center;}
+.trading-post-stock .trading-post-offer {min-height:205px;}
+.trading-post-stock .shop-purchase-button {white-space:normal;}
+@media(max-width:560px){.companion-development-actions{grid-template-columns:1fr;}.spirit-screen .companion-showcase{flex-direction:row;flex-wrap:wrap;}.trading-post-stock .trading-post-grid{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))!important;}.trading-post-stock .trading-post-offer{padding:10px!important;}}
+

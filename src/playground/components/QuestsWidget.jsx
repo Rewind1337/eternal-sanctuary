@@ -18,8 +18,8 @@ const tabs = [
   { id: 'achievements', label: 'Achievements', icon:<Sprite name="interface_rewards:achievements" size={22}/> },
 ]
 
-function QuestsWidget({ isOpen, onOpen, onClose }) {
-  const [activeTab, setActiveTab] = useState('daily')
+function QuestsWidget({ isOpen, onOpen, onClose, initialTab='daily' }) {
+  const [activeTab, setActiveTab] = useState(initialTab)
   const { state, dispatch } = useGame()
   const {now}=usePlaygroundClock()
   const quests=Object.fromEntries(['daily','weekly','achievements'].map(group=>[group,questRows(state,group,now)]))

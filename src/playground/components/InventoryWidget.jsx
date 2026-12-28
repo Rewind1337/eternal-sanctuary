@@ -31,13 +31,13 @@ const filters = [
 ]
 
 
-function InventoryWidget() {
-  const [isOpen, setIsOpen] = useState(false)
+function InventoryWidget({initiallyOpen=false,initialFilter='all',initialView='grid'}={}) {
+  const [isOpen, setIsOpen] = useState(initiallyOpen)
   const { state, dispatch } = useGame()
   const availableHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))
   const items = useMemo(() => [...heroShardItems(state.heroes.fragments),...resources.filter(item=>item.id!=='hero-shard').map(item => ({ ...item, amount: state.resources[item.resourceKey] ?? 0 })),...(state.equipment?.instances??[]).map(gear=>({id:gear.id,name:equipmentById[gear.definitionId].name,category:'equipment',sprite:equipmentById[gear.definitionId].spriteId,amount:1,gear,rarity:gear.rarity,tier:equipmentRarityOrder.indexOf(gear.rarity)+1,description:equipmentById[gear.definitionId].primary+' · '+equipmentById[gear.definitionId].slot+' · Level '+gear.itemLevel+' · +'+gear.enhancement,sources:'Forge crafting and combat rewards',uses:'Equip on a hero with matching Primary Attribute'}))], [state.resources,state.equipment,state.heroes.fragments])
-  const [view, setView] = useState('grid')
-  const [activeFilter, setActiveFilter] = useState('all')
+  const [view, setView] = useState(initialView)
+  const [activeFilter, setActiveFilter] = useState(initialFilter)
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('Name')
   const [selectedId, setSelectedId] = useState('aether')

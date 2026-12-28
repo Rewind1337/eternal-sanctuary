@@ -24,6 +24,7 @@ import { resources, getResource } from '../../data/resources.js'
 import { findAssetUrl } from '../../data/assetIndex.js'
 import RewardItems from '../../components/RewardItems.jsx'
 import ResourceRequirements from '../../components/ResourceRequirements.jsx'
+import ResourceExchangePreview from '../../components/ResourceExchangePreview.jsx'
 import { useEffect, useMemo, useState } from 'react'
 import {
   Search,
@@ -1097,9 +1098,8 @@ function Spirits({ tab }) {
         <div className="companion-grid">{owned.map(card)}</div>
         <Paper tone="soft" className="companion-development-panel" data-aspect={selected.aspect.toLowerCase()}>
           <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selected.aspect.toUpperCase()} · {selected.role.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3></div><Badge variant="gold">{ownedIds.includes(selected.id) ? 'Lv. '+(levels[selected.id] ?? 1) : 'Locked'}</Badge></div>
-          <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={192}/><p>{selected.description}</p></div>
-          <StatCard label="Companion Feed" value={feed.toLocaleString()} icon={<Sprite name="resources:companion-feed" size={26}/>} />
-          <Button disabled={feed < 25 || !ownedIds.includes(selected.id)} onClick={levelUp}>Preview level up · 25 Feed</Button>
+          <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={144}/><p>{selected.description}</p></div>
+          <div className="companion-development-actions"><StatCard label="Companion Feed" value={feed.toLocaleString()} icon={<Sprite name="resources:companion-feed" size={26}/>} /><Button disabled={feed < 25 || !ownedIds.includes(selected.id)} onClick={levelUp}>Preview level up · 25 Feed</Button></div>
           <div className="companion-abilities">
             <SectionHeading title="Abilities" detail="Ability management structure; final companion abilities are not designed yet." />
             {!selected.abilities.length && <span className="building-note">Ability details are not defined yet.</span>}{selected.abilities.map((ability,index) => <Paper tone="raised" key={ability.name} className="companion-ability-row"><span>{index+1}</span><div><strong>{ability.name}</strong><small>{ability.description}</small></div><Badge>Preview</Badge></Paper>)}
@@ -1115,9 +1115,8 @@ function Spirits({ tab }) {
       <SectionHeading title="Companion collection" detail={owned.length + ' preview-owned / '+demoCompanions.length+' profiles · acquisition is not implemented.'} />
       <div className="companion-grid">{demoCompanions.map(card)}</div>
       <Paper tone="soft" className="companion-development-panel" data-aspect={selected.aspect.toLowerCase()}>
-        <span className="building-eyebrow">SELECTED COMPANION</span><div className="companion-profile-heading"><span className={'companion-card__orb aspect-' + selected.aspect.toLowerCase()}><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_circle"} size="100%"/></span><div><h3 className="font-accent">{selected.name}</h3><small>{selected.aspect} · {selected.role}</small></div></div>
-        <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={192}/><p>{selected.description}</p></div>
-        <StatCard label="Current level" value={ownedIds.includes(selected.id) ? levels[selected.id] ?? 1 : 'Locked'} icon={<Sparkles size={16} />} />
+        <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selected.aspect} · {selected.role}</span><h3 className="font-accent">{selected.name}</h3></div><Badge variant="gold">{ownedIds.includes(selected.id)?'Lv. '+(levels[selected.id]??1):'Not owned'}</Badge></div>
+        <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={144}/><p>{selected.description}</p></div>
         <p className="building-note">Companions are collection and development units. No hunger or upkeep mechanic is planned.</p>
       </Paper>
     </div>
@@ -1135,14 +1134,17 @@ function Shrine({ tab }) {
   const purchase=tab==='Shard Shop'
   const maxQuantity=purchase?Math.floor(sigils/economy.shrinePurchase):held
   const valid=Number.isSafeInteger(quantity)&&quantity>0&&quantity<=maxQuantity
-  const sigilAmount=quantity*(purchase?economy.shrinePurchase:economy.shrineExchange)
+  const displayQuantity=valid?quantity:0
+  const sigilAmount=displayQuantity*(purchase?economy.shrinePurchase:economy.shrineExchange)
+  const fragments={art:<HeroFragment hero={hero} size={38}/>,label:displayQuantity+' '+hero.name+(displayQuantity===1?' fragment':' fragments')}
+  const sigil={art:<Sprite name="resources:remembrance-sigil" size={36}/>,label:sigilAmount+(sigilAmount===1?' Sigil':' Sigils')}
   return <div className="building-stack">
     <SectionHeading title={purchase?'Selected-hero shard shop':'Remembrance exchange'} detail={purchase?'Purchase fragments for any hero using Remembrance Sigils.':'Exchange hero-specific fragments for Remembrance Sigils. Fragments are not automatically reserved for promotion.'}/>
     <label className="building-field">Choose hero<select value={heroId} onChange={e=>{setHeroId(e.target.value);setConfirm(false)}}>{demoHeroes.map(h=><option key={h.id} value={h.id}>{h.name} — {h.title}</option>)}</select></label>
     <Paper tone="soft" className="shrine-hero-preview"><HeroFragment hero={hero} amount={held} size={64}/><div><strong>{hero.name} — {hero.title}</strong><small>{gameState.heroes.ownedHeroIds.includes(heroId)?'Owned hero':'Not yet owned'}</small></div></Paper>
-    <div className="building-stat-grid"><StatCard label="Hero fragments" value={held} icon={<Sprite name="resources:hero-shard" size={30}/>}/><StatCard label="Remembrance Sigils" value={sigils} icon={<Sprite name="resources:remembrance-sigil" size={30}/>}/></div>
+    <div className="building-stat-grid"><StatCard label={hero.name+' fragments'} value={held} icon={<HeroFragment hero={hero} size={32}/>}/><StatCard label="Remembrance Sigils" value={sigils} icon={<Sprite name="resources:remembrance-sigil" size={30}/>}/></div>
     <div className="shrine-quantity"><label className="building-field">Quantity<input type="number" min="1" max={maxQuantity} step="1" value={quantity} onChange={e=>{setQuantity(Number(e.target.value));setConfirm(false)}}/></label><Button disabled={!maxQuantity} variant="quiet" onClick={()=>{setQuantity(maxQuantity);setConfirm(false)}}>Max · {maxQuantity}</Button></div>
-    <Paper tone="soft" className="shrine-transaction"><span><Sprite name={purchase?"resources:remembrance-sigil":"resources:hero-shard"} size={36}/><div><small>Spend</small><strong>{purchase?sigilAmount:quantity} {purchase?"Sigils":"fragments"}</strong></div></span><ArrowUpRight size={20}/><span><Sprite name={purchase?"resources:hero-shard":"resources:remembrance-sigil"} size={36}/><div><small>Receive</small><strong>{purchase?quantity:sigilAmount} {purchase?"fragments":"Sigils"}</strong></div></span></Paper>
+    <ResourceExchangePreview spend={purchase?sigil:fragments} receive={purchase?fragments:sigil}/>
     {!valid&&<p className="building-note">{maxQuantity>0?'Enter a whole quantity from 1 to '+maxQuantity+'.':purchase?'Not enough Remembrance Sigils.':'No fragments available for this hero.'}</p>}
     {confirm&&valid&&<p className="building-note">Confirm the exchange for {hero.name}. <Button variant="quiet" size="small" onClick={()=>setConfirm(false)}>Cancel</Button></p>}
     <Button disabled={!valid} onClick={()=>{if(!confirm){setConfirm(true);return}dispatch({type:purchase?'shrine/purchase':'shrine/exchange',payload:{heroId,quantity}});setConfirm(false)}}>{confirm?'Confirm transaction':purchase?'Purchase fragments':'Exchange fragments'}</Button>
@@ -1156,16 +1158,15 @@ function TradingPost({tab,visualStep}){
  const [selecting,setSelecting]=useState(()=>townShopOffers.find(o=>o.id===visualStep?.shopSelector)??null)
  const level=state.sanctuary.buildings.find(b=>b.buildingId==='trading-post')?.level??1
  const eligible=o=>demoHeroes.filter(h=>h.rank===o.rank&&state.heroes.ownedHeroIds.includes(h.id))
- return <div className="building-stack trading-post-stock"><SectionHeading title={tab+' stock'} detail={"Resets in "+shopResetCountdown(tab.toLowerCase(),now)+" · 00:00 UTC"}/>
- <div className="shop-balances">{['aether','starseal'].map(id=><span key={id}><Sprite name={'resources:'+id} size={24}/> {(state.resources[id]??0).toLocaleString()}</span>)}</div>
+ return <div className="building-stack trading-post-stock"><SectionHeading title={tab+' stock'} detail={"Resets in "+shopResetCountdown(tab.toLowerCase(),now)+" · 00:00 UTC"} action={<div className="shop-balances">{['aether','starseal'].map(id=><span key={id}><Sprite name={'resources:'+id} size={24}/> {(state.resources[id]??0).toLocaleString()}</span>)}</div>}/>
  <div className="trading-post-grid">{townShopOffers.filter(o=>o.period===tab.toLowerCase()).map(o=>{
  const choices=shopResourceChoices(o),item=choices.find(r=>r.id===targets[o.id])??choices[0]??resources.find(r=>r.resourceKey===o.resource),heroes=eligible(o),hero=heroes.find(h=>h.id===targets[o.id])??heroes[0]
  const a=shopOfferAvailability(o,state.resources,state.shopPurchases,now,level)
- return <Paper key={o.id} tone="soft" className="trading-post-offer"><div className="shop-offer-art"><Sprite name={item?.sprite??'resources:hero-shard'} size={72}/><span>×{o.quantity}</span></div><strong>{item?.name??o.rank+' hero shards'}</strong>
+ return <Paper key={o.id} tone="soft" className="trading-post-offer"><div className="shop-offer-art">{hero&&o.rank?<HeroFragment hero={hero} size={72}/>:<Sprite name={item?.sprite??'resources:hero-shard'} size={72}/>}<span>×{o.quantity}</span></div><strong>{item?.name??o.rank+' hero shards'}</strong>
  <small>{level<o.minBuildingLevel?'Requires building level '+o.minBuildingLevel:a.remaining===0?'Sold out':a.remaining+' / '+o.limit+' purchases remaining'+(!a.affordable?' · Insufficient currency':'')}</small>
  {o.selection&&<Button variant="quiet" onClick={()=>setSelecting(o)}>Change material</Button>}
- {o.rank&&<Button variant="quiet" disabled={!heroes.length} onClick={()=>setSelecting(o)}>{hero?<><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size={48}/> {hero.name} · Change hero</>:'No eligible owned heroes'}</Button>}
- <Button className="shop-purchase-button" disabled={!a.affordable||(o.rank&&!hero)} onClick={()=>dispatch({type:'shop/purchase',payload:{offerId:o.id,heroId:hero?.id,resourceId:item?.id}})}><Sprite name={'resources:'+o.currency} size={20}/> {o.price.toLocaleString()}</Button></Paper>
+ {o.rank&&<Button variant="quiet" disabled={!heroes.length} onClick={()=>setSelecting(o)}>{hero?hero.name+' · Change hero':'No eligible owned heroes'}</Button>}
+ <Button className="shop-purchase-button" disabled={!a.affordable||(o.rank&&!hero)} onClick={()=>dispatch({type:'shop/purchase',payload:{offerId:o.id,heroId:hero?.id,resourceId:item?.id}})}><span>Buy</span><Sprite name={'resources:'+o.currency} size={20}/> {o.price.toLocaleString()}</Button></Paper>
  })}</div>
  {selecting?.selection&&<Modal isOpen onClose={()=>setSelecting(null)} title={selecting.selection==='aspects'?'Choose breakthrough material':'Choose skill manual'} description="Stock is shared across all choices. Selecting does not purchase." size="medium"><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 112px), 1fr))",gap:12}}>{shopResourceChoices(selecting).map(r=><Button key={r.id} variant="quiet" style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:8,minWidth:0,minHeight:104,whiteSpace:"normal",textAlign:"center"}} aria-pressed={(targets[selecting.id]??shopResourceChoices(selecting)[0]?.id)===r.id} onClick={()=>{setTargets(old=>({...old,[selecting.id]:r.id}));setSelecting(null)}}><Sprite name={r.sprite} size={48}/><span style={{display:"block",maxWidth:"100%",overflowWrap:"anywhere",lineHeight:1.3}}>{r.name}</span></Button>)}</div></Modal>}
  {selecting&&tab==='Monthly'&&<Paper tone="ornate" className="trading-post-selector"><SectionHeading title={'Choose '+selecting.rank+'-rank hero'} detail="Stock is shared across heroes of this original rank." action={<Button onClick={()=>setSelecting(null)}>Cancel</Button>}/><div className="trading-post-heroes">{eligible(selecting).map(h=><RosterHeroCard key={h.id} hero={h} showProgress={false} selected={(targets[selecting.id]??eligible(selecting)[0]?.id)===h.id} onClick={()=>{setTargets(old=>({...old,[selecting.id]:h.id}));setSelecting(null)}}/>)}</div></Paper>}

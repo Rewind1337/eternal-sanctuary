@@ -8,8 +8,8 @@ import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
 import { demoHeroes } from '../data/demoHeroes.js'
 import './ProfileWidget.scss'
 
-function ProfileWidget() {
-  const [isOpen, setIsOpen] = useState(false)
+function ProfileWidget({initiallyOpen=false}={}) {
+  const [isOpen, setIsOpen] = useState(initiallyOpen)
   const { state, dispatch } = useGame()
   const { now } = usePlaygroundClock()
   const { displayName, avatar, avatarBorder } = state.profile
@@ -48,7 +48,7 @@ function ProfileWidget() {
           avatarBorder={avatarBorder}
           onBorderChange={value => dispatch({type:"profile/set-avatar-border",payload:value})}
           accountLevel={state.account.level}
-          stagesCleared={state.campaign.clearedStages.length}
+          stagesCleared={state.campaign.clearedStages.length+Object.entries(state.campaign.clearedByChapter??{}).filter(([chapter])=>chapter!=='1').reduce((total,[,stages])=>total+stages.length,0)}
           heroesCollected={state.heroes.ownedHeroIds.length}
           totalPower={state.account.stats.totalPower}
           sanctuaryDays={Math.max(1, Math.floor((now - state.account.createdAt)/86400000)+1)}

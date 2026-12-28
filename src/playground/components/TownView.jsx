@@ -154,6 +154,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
       <TownHud
         tutorialMailbox={tutorialActive&&tutorialBuilding==='mailbox'}
         visualMailbox={Boolean(visualStep?.mailbox)}
+        visualStep={visualStep}
         tutorialActive={tutorialActive}
         isQuestsOpen={isQuestsOpen}
         onOpenQuests={questAccess.unlocked ? onOpenQuests : undefined}

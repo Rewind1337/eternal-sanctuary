@@ -2,3 +2,7 @@
 .visual-testing-controls button{font:inherit;color:inherit;background:transparent;border:0;border-radius:3px;padding:3px 5px;cursor:pointer}
 .visual-testing-controls button:hover,.visual-testing-controls button:focus-visible{background:#ffffff26}
 .visual-testing-controls button:disabled{opacity:.35;cursor:default}
+
+.visual-testing-restore {display:none;}
+@media(pointer:coarse){.visual-testing-restore{display:block;position:fixed;right:8px;bottom:8px;z-index:2147483640;padding:8px;background:#141a20d9;color:#fff;border:1px solid #ffffff26;border-radius:6px;}.visual-testing-controls button{min-width:40px;min-height:40px;}}
+
