@@ -2,6 +2,9 @@ import BuildingProductionSummary from './ProductionSummary.jsx'
 import Button from '../../components/Button.jsx'
 import { CompactHero } from './HeroPresentation.jsx'
 import { deriveOwnedHeroStats } from '../../game/data/progression.js'
+import { gardenSpeed, gardenPlotCapacity } from '../../game/data/conservatory.js'
+import { expeditionOfferCount } from '../../game/data/expeditionOffers.js'
+import { energyInterval } from '../../game/data/expeditionEnergy.js'
 import { economy } from '../../game/data/prototypeEconomy.js'
 import Paper from '../../components/Paper.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
@@ -107,6 +110,9 @@ function WorkspaceAssignmentPanel({ building, compact = false, children }) {
       
       <BuildingProductionSummary buildingId={building.id}/>
       {children}
+      {!compact&&['harbour','lighthouse','conservatory'].includes(building.id)&&<Paper tone="soft" className="workspace-service-summary">
+        {building.id==='conservatory'?<><strong>{gardenSpeed(state).toFixed(2)}× crop growth</strong><span>{gardenPlotCapacity(buildingState.level)} / 6 garden plots</span></>:building.id==='harbour'?<><strong>{expeditionOfferCount(state)} expedition slots</strong><span>{state.expeditions.length} active · {state.expeditionOffers?.length??0} available offers</span></>:<><strong>{(energyInterval(state)/60000).toFixed(1)} min / Energy</strong><span>{state.resources.expeditionEnergy} / {state.resources.expeditionEnergyCap} stored</span></>}
+      </Paper>}
       {!compact && <p className="workspace-assignment__note"><strong>{building.id==='forge'?'Tempering Dust, Alloy and Fibre':definition.productionLabel}</strong> · {definition.productionDescription}</p>}
 
       <div className="workspace-assignment__slots">

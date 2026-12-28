@@ -273,49 +273,57 @@ const buildingVisualSuites=Object.freeze([
         "id": "vt06-5-1",
         "label": "Campaign",
         "building": "harbour",
-        "tab": "Campaign"
+        "tab": "Campaign",
+        "harbourReview": true
       },
       {
         "id": "vt06-5-2",
         "label": "Expeditions",
         "building": "harbour",
-        "tab": "Expeditions"
+        "tab": "Expeditions",
+        "harbourReview": true
       },
       {
         "id": "vt06-5-3",
         "label": "Boss Challenges",
         "building": "harbour",
-        "tab": "Boss Challenges"
+        "tab": "Boss Challenges",
+        "harbourReview": true
       },
       {
         "id": "vt06-5-4",
         "label": "Endless Descent",
         "building": "harbour",
-        "tab": "Endless Descent"
+        "tab": "Endless Descent",
+        "harbourReview": true
       },
       {
         "id": "vt06-5-5",
         "label": "Aspect Towers",
         "building": "harbour",
-        "tab": "Aspect Towers"
+        "tab": "Aspect Towers",
+        "harbourReview": true
       },
       {
         "id": "vt06-5-6",
         "label": "Events",
         "building": "harbour",
-        "tab": "Events"
+        "tab": "Events",
+        "harbourReview": true
       },
       {
         "id": "vt06-5-7",
         "label": "Workspaces",
         "building": "harbour",
-        "tab": "Workspaces"
+        "tab": "Workspaces",
+        "harbourReview": true
       },
       {
         "id": "vt06-5-8",
         "label": "Harbour Upgrade",
         "building": "harbour",
-        "tab": "Harbour Upgrade"
+        "tab": "Harbour Upgrade",
+        "harbourReview": true
       }
     ]
   },
@@ -327,25 +335,29 @@ const buildingVisualSuites=Object.freeze([
         "id": "vt06-6-1",
         "label": "Beacon",
         "building": "lighthouse",
-        "tab": "Beacon"
+        "tab": "Beacon",
+        "lighthouseReview": true
       },
       {
         "id": "vt06-6-2",
         "label": "Records",
         "building": "lighthouse",
-        "tab": "Records"
+        "tab": "Records",
+        "lighthouseReview": true
       },
       {
         "id": "vt06-6-3",
         "label": "Workspaces",
         "building": "lighthouse",
-        "tab": "Workspaces"
+        "tab": "Workspaces",
+        "lighthouseReview": true
       },
       {
         "id": "vt06-6-4",
         "label": "Lighthouse Upgrade",
         "building": "lighthouse",
-        "tab": "Lighthouse Upgrade"
+        "tab": "Lighthouse Upgrade",
+        "lighthouseReview": true
       }
     ]
   },
@@ -531,7 +543,9 @@ const buildingVisualSuites=Object.freeze([
 // Completed reviews remain reproducible through their archived fixture definitions.
 export const archivedSummoningHallSuite=buildingVisualSuites[0]
 export const archivedForgeSuite=buildingVisualSuites[1]
-export const visualSuites=Object.freeze(buildingVisualSuites.slice(2))
+export const archivedConservatorySuite=buildingVisualSuites[2]
+export const archivedHarbourSuite=buildingVisualSuites[3]
+export const visualSuites=Object.freeze(buildingVisualSuites.slice(4))
 export function visualStepIndex(index,delta,length=latestVisualFeedback.length){
  return Math.max(0,Math.min(length,index+delta))
 }

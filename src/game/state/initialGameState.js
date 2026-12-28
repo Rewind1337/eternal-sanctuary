@@ -95,6 +95,7 @@ export function createInitialGameState(now = Date.now()) {
     },
     bossChallenges: emptyBossProgress(),
     expeditions: [],
+    expeditionOffers: ['15-aether', '30-equipment-alloy', '60-aether'],
     garden: normalizeGarden(null,now),
     sanctuary: { ...createInitialSanctuaryState(), unlockedBuildingIds: [] },
     mailbox: {

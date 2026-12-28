@@ -5,6 +5,8 @@ import { townShopOffers, shopOfferAvailability, shopResourceChoices, shopResetCo
 import { accrueGarden, gardenSpeed, gardenPlotCapacity } from '../../game/data/conservatory.js'
 import { featureTabs } from '../../game/data/featureUnlocks.js'
 import { formationUnlockMilestones, unlockedFormationSlots } from '../../game/data/formationUnlocks.js'
+import { expeditionOfferCount, expeditionRerollCost } from '../../game/data/expeditionOffers.js'
+import { economy, rewardBonus } from '../../game/data/prototypeEconomy.js'
 import { energyInterval } from '../../game/data/expeditionEnergy.js'
 import BuildingUpgradePanel from './BuildingUpgradePanel.jsx'
 import {availableBossAspects} from '../../game/data/prototypeEconomy.js'
@@ -17,7 +19,7 @@ import SummonReveal, { SummonResultCard } from './SummonReveal.jsx'
 import { createEncounterWaves } from '../../game/combat/battleSession.js'
 import { FORMATION_ORDER } from '../../game/combat/combatEngine.js'
 import Modal from '../../components/Modal.jsx'
-import { resources } from '../../data/resources.js'
+import { resources, getResource } from '../../data/resources.js'
 import { findAssetUrl } from '../../data/assetIndex.js'
 import RewardItems from '../../components/RewardItems.jsx'
 import ResourceRequirements from '../../components/ResourceRequirements.jsx'
@@ -33,7 +35,6 @@ import {
   BookOpen,
 
   Sprout,
-  ShoppingBag,
   Compass,
   Crown,
 } from 'lucide-react'
@@ -58,7 +59,7 @@ import BattlePreview from './BattlePreview.jsx'
 import { buildings } from '../data/buildings.js'
 import EmptyState from '../../components/EmptyState.jsx'
 import { useToast } from '../../components/ToastContext.js'
-import { expeditionDefinition, normalizeExpeditionPackage, expeditionGearPreview } from '../../game/data/expeditionRewards.js'
+import { expeditionDefinition, normalizeExpeditionPackage, expeditionGearPreview, expeditionBonusChance } from '../../game/data/expeditionRewards.js'
 import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
 import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import HeroOverviewPanel from './HeroOverviewPanel.jsx'
@@ -86,7 +87,7 @@ const descriptions = {
   forge: 'Shape equipment, improve its quality and recover materials from unused pieces.',
   conservatory: 'Tend the garden, harvest useful plants and sell your stock when the market is favourable.',
   harbour: 'Set out from the coast. Campaign stages, expeditions and special activities begin here.',
-  lighthouse: 'A quiet beacon watching over the coast. Its deeper purpose will be revealed later.',
+  lighthouse: 'Manage Expedition Energy, storage and regeneration for Harbour dispatches.',
   'grand-archive': 'A growing catalogue of the people, creatures and materials discovered beyond the sanctuary.',
   'alchemical-laboratory': 'Convert materials and choose one resource to produce passively.',
   'spirit-sanctuary': 'Discover companions, care for their growth and develop their abilities.',
@@ -538,16 +539,18 @@ function PlantArt({plant,stage='mature',size=48}) {
   return id ? <Sprite name={'plants:plant_'+id+'_'+stage} size={size}/> : <Leaf size={size}/>
 }
 
+const saleQuantity=(value,available)=>Math.min(available,Math.max(1,Math.floor(Number(value)||1)))
+
 function Conservatory({ tab }) {
   const addToast = useToast()
   const {state:gameState,dispatch}=useGame()
-  const [selections, setSelections] = useState({ 1: 'moonleaf', 2: 'glass-orchid', 3: 'sunroot', 4: 'tide-reed' })
+  const [selections, setSelections] = useState({})
   const [sellQuantities,setSellQuantities]=useState({})
   const {now}=usePlaygroundClock()
   const {plots:storedPlots,stock,marketFactors,marketUpdatedAt}=accrueGarden(gameState,now)
   const capacity=gardenPlotCapacity(gameState.sanctuary.buildings.find(b=>b.buildingId==='conservatory')?.level)
   const plots=storedPlots.map(p=>({...p,readyAt:p.plantId?now+(demoPlants.find(x=>x.id===p.plantId).growthSeconds*1000-p.progress)/gardenSpeed(gameState):null}))
-  const wallet={Aether:gameState.resources.aether,'Experience Wisp':gameState.resources.experienceWisp,'Experience Tome':gameState.resources.experienceTome,'Tempering Dust':gameState.resources.temperingDust}
+  const wallet=['aether','experience-wisp','experience-tome','tempering-dust'].map(getResource)
   const [selectedPlantId, setSelectedPlantId] = useState('moonleaf')
   const selectedPlant = demoPlants.find(plant => plant.id === selectedPlantId) ?? demoPlants[0]
 
@@ -561,7 +564,7 @@ function Conservatory({ tab }) {
   }
 
   function plantSeed(plotId) {
-    const plant = demoPlants.find(item => item.id === (selections[plotId]??plots.find(p=>p.id===plotId)?.lastPlantId)) ?? demoPlants[0]
+    const plant = demoPlants.find(item => item.id === (selections[plotId]??plots.find(p=>p.id===plotId)?.lastPlantId??selectedPlantId)) ?? demoPlants[0]
     dispatch({type:'garden/plant',payload:{plotId,plantId:plant.id}})
     addToast({title:plant.name+' planted'})
   }
@@ -579,10 +582,10 @@ function Conservatory({ tab }) {
 
   function sellStock(plant) {
     const available = stock[plant.id] ?? 0
-    const amount = Math.min(available, Math.max(1, Number(sellQuantities[plant.id]) || 1))
+    const amount = saleQuantity(sellQuantities[plant.id],available)
     if (!amount) return
     const unitValue = Math.round(plant.baseValue * (marketFactors[plant.id] ?? 1))
-    dispatch({type:'garden/sell',payload:{plantId:plant.id,amount:Math.floor(amount)}})
+    dispatch({type:'garden/sell',payload:{plantId:plant.id,amount}})
     addToast({ title: plant.name + ' sold', description: amount + ' stock exchanged for ' + (amount * unitValue).toLocaleString() + ' ' + plant.rewardType + '.' })
   }
 
@@ -593,7 +596,7 @@ function Conservatory({ tab }) {
         <SectionHeading title="Harvest stock" detail="Stored crops never spoil and have no strict storage cap." />
         <div className="building-stat-grid">
           <StatCard label="Total harvested items" value={totalStacks} icon={<Sprout size={16} />} />
-          {Object.entries(wallet).map(([name, value]) => <StatCard key={name} label={name} value={value.toLocaleString()} icon={<Gem size={16} />} />)}
+          {wallet.map(resource => <StatCard key={resource.id} label={resource.name} value={(gameState.resources[resource.resourceKey]??0).toLocaleString()} icon={<Sprite name={resource.sprite} size={26}/>} />)}
         </div>
         <div className="garden-stock-list">
           {demoPlants.map(plant => <Paper tone="soft" key={plant.id} className="garden-stock-row">
@@ -607,20 +610,19 @@ function Conservatory({ tab }) {
   }
 
   if (tab === 'Market') {
-    const stockedPlants = demoPlants.filter(plant => (stock[plant.id] ?? 0) > 0)
     return (
       <div className="building-stack">
         <SectionHeading title="Garden market" detail="Each crop has its own hourly market multiplier, ranging from 50% to 200% of its base value." action={<Button size="small" variant="quiet" disabled={now-marketUpdatedAt<3600000} onClick={refreshMarket}>Refresh prices</Button>} />
         <div className="market-refresh-note"><span>Market refreshes hourly</span><strong>Next rotation in {formatRemaining(60 * 60 * 1000 - (now - marketUpdatedAt))}</strong></div>
-        {stockedPlants.length ? stockedPlants.map(plant => {
+        <div className="garden-market-list">{demoPlants.map(plant => {
           const amount = stock[plant.id] ?? 0
           const factor = marketFactors[plant.id] ?? 1
           const unitValue = Math.round(plant.baseValue * factor)
           return <Paper tone="soft" className="market-row market-row--garden" key={plant.id}>
-            <div className="market-row__info"><PlantArt plant={plant} stage="mature" size={54}/><strong>{plant.name}</strong><small>{amount} in stock · {plant.rewardType}</small><Badge variant={factor >= 1.5 ? 'gold' : 'neutral'}>{Math.round(factor * 100)}% of base</Badge><span>{unitValue} {plant.rewardType} per item</span></div>
-            <div className="market-row__sell"><label className="building-field">Quantity<input type="number" min="1" max={amount} value={sellQuantities[plant.id] ?? 1} onChange={event => setSellQuantities(current => ({ ...current, [plant.id]: event.target.value }))} /></label><Button size="small" onClick={() => sellStock(plant)}>Sell stock</Button></div>
+            <div className="garden-market-crop"><PlantArt plant={plant} stage="mature" size={64}/><div className="market-row__info"><strong>{plant.name}</strong><small>{amount} in stock</small><span>{unitValue} {plant.rewardType} / item</span></div><Badge variant={factor >= 1.5 ? 'gold' : 'neutral'}>{Math.round(factor * 100)}% of base</Badge></div>
+            {amount>0?<div className="market-row__sell"><label className="building-field">Quantity<input type="number" min="1" max={amount} step="1" value={sellQuantities[plant.id] ?? 1} onBlur={()=>setSellQuantities(current=>({...current,[plant.id]:saleQuantity(current[plant.id],amount)}))} onChange={event => setSellQuantities(current => ({ ...current, [plant.id]: event.target.value }))} /></label><Button size="small" variant="quiet" onClick={()=>setSellQuantities(current=>({...current,[plant.id]:amount}))}>Max</Button><div><small>{(saleQuantity(sellQuantities[plant.id],amount)*unitValue).toLocaleString()} {plant.rewardType}</small><Button size="small" onClick={() => sellStock(plant)}>Sell stock</Button></div></div>:<small>Harvest this crop before selling.</small>}
           </Paper>
-        }) : <EmptyState icon={<ShoppingBag size={20} />} title="Nothing to sell yet" description="Harvest crops in the Garden tab and they will appear here." size="compact" />}
+        })}</div>
         <p className="building-note">Prices rotate hourly between 50% and 200% of base value. Sales credit your inventory. Base crop values remain provisional.</p>
       </div>
     )
@@ -629,32 +631,32 @@ function Conservatory({ tab }) {
   return (
     <div className="building-stack">
       <SectionHeading title="Garden plots" detail={`${capacity} of 6 plots unlocked`} action={<div className="garden-bulk-actions"><Button size="small" disabled={!plots.some(p=>p.plantId&&now>=p.readyAt)} onClick={()=>dispatch({type:"garden/collect-all"})}>Collect All</Button><Button size="small" disabled={!plots.some(p=>p.id<=capacity&&!p.plantId&&p.lastPlantId)} onClick={()=>dispatch({type:"garden/replant-all"})}>Replant All</Button></div>} />
-      <div className="garden-plant-catalogue">
-        {demoPlants.map(plant => <button type="button" key={plant.id} className={selectedPlantId === plant.id ? 'garden-plant-card is-selected' : 'garden-plant-card'} onClick={() => setSelectedPlantId(plant.id)}>
-          <span className="garden-plant-icon"><PlantArt plant={plant} stage="mature" size={78}/></span><strong>{plant.name}</strong><small>{plant.rewardType}</small><span>{formatRemaining(plant.growthSeconds*1000)} base growth</span>
-        </button>)}
-      </div>
-      <Paper tone="soft" className="garden-selected-plant">
-        <PlantArt plant={selectedPlant} stage="mature" size={110}/><span className="building-eyebrow">SELECTED CROP</span><h3 className="font-accent">{selectedPlant.name}</h3>
-        <p>{selectedPlant.description}</p><small>Yield: {selectedPlant.yield} · Reward type: {selectedPlant.rewardType} · Base value: {selectedPlant.baseValue}</small>
-      </Paper>
       <div className="garden-plots">
         {plots.map(plot => {
           const plant = demoPlants.find(item => item.id === plot.plantId)
           const ready = plant && now >= plot.readyAt
           const locked=plot.id>capacity
           return <Paper tone="soft" className={'garden-plot'+(locked&&!plant?' is-locked':'')} key={plot.id}>
-            <span className="garden-plot__icon">{plant ? <PlantArt plant={plant} stage={plantStage(plant,now+plant.growthSeconds*1000-plot.progress,now)} size={88}/> : <Sprout size={36}/>}</span><strong>Plot {plot.id}</strong>
+            <span className="garden-plot__icon">{plant ? <PlantArt plant={plant} stage={plantStage(plant,now+plant.growthSeconds*1000-plot.progress,now)} size={64}/> : <Sprout size={30}/>}</span><strong>Plot {plot.id}</strong>
             <span>{plant?.name ?? (locked?'Locked plot':'Empty plot')}</span>
             {plant ? <><small>{ready ? 'Ready to harvest' : 'Growing · ' + formatRemaining(plot.readyAt - now)}</small>
               {ready ? <Button size="small" onClick={() => harvest(plot)}>Harvest · +{plant.yield}</Button> : <ProgressBar value={plot.progress} max={plant.growthSeconds * 1000} />}
             </> : locked ? <small>Requires Conservatory level {(plot.id-1)*2}</small> : <>
-              <label className="building-field">Choose crop<select value={selections[plot.id]??plot.lastPlantId??demoPlants[0].id} onChange={event => setSelections(current => ({ ...current, [plot.id]: event.target.value }))}>{demoPlants.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+              <label className="building-field">Choose crop<select value={selections[plot.id]??plot.lastPlantId??selectedPlantId} onChange={event => setSelections(current => ({ ...current, [plot.id]: event.target.value }))}>{demoPlants.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
               <Button size="small" onClick={() => plantSeed(plot.id)}>Plant crop</Button>
             </>}
           </Paper>
         })}
       </div>
+      <div className="garden-plant-catalogue">
+        {demoPlants.map(plant => <button type="button" key={plant.id} className={selectedPlantId === plant.id ? 'garden-plant-card is-selected' : 'garden-plant-card'} onClick={() => setSelectedPlantId(plant.id)}>
+          <span className="garden-plant-icon"><PlantArt plant={plant} stage="mature" size={48}/></span><strong>{plant.name}</strong><small>{plant.rewardType}</small><span>{formatRemaining(plant.growthSeconds*1000)} base growth</span>
+        </button>)}
+      </div>
+      <Paper tone="soft" className="garden-selected-plant">
+        <PlantArt plant={selectedPlant} stage="mature" size={56}/><h3 className="font-accent">{selectedPlant.name}</h3>
+        <small>Yield: {selectedPlant.yield} · Reward type: {selectedPlant.rewardType} · Base value: {selectedPlant.baseValue}</small>
+      </Paper>
       <p className="building-note">Harvested crops can be sold in the Market. Replant All restores the last crop in each empty unlocked plot.</p>
     </div>
   )
@@ -668,7 +670,7 @@ function expeditionArtworkAspect(expedition) {
 
 const expeditionRewardItems = rewards => rewards.map(reward => ({...reward, amount: reward.quantity}))
 
-function Harbour({ tab, tutorialActive=false }) {
+function Harbour({ tab, tutorialActive=false, visualStep }) {
   const addToast = useToast()
   const { now, readNow } = usePlaygroundClock()
   const [selectedWave, setSelectedWave] = useState(0)
@@ -680,8 +682,11 @@ function Harbour({ tab, tutorialActive=false }) {
   const clearedStages=chapterClears(gameState.campaign,chapterNumber)
   const activeTeamIds = gameState.teams.presets[gameState.teams.activePresetId] ?? []
   const activeTeam = activeTeamIds.filter(id => id && gameState.heroes.ownedHeroIds.includes(id))
-  const [selectedExpeditionId, setSelectedExpeditionId] = useState(demoHarbourActivities.expeditions[0].id)
-  const [assignedHeroes, setAssignedHeroes] = useState(() => ['tessa', 'corin'].filter(id => gameState.heroes.ownedHeroIds.includes(id) && !(gameState.expeditions ?? []).some(item=>item.heroIds.includes(id)) && !gameState.sanctuary.buildings.some(b=>b.workspaces.some(w=>w.assignedHeroId===id))))
+  const [selectedOfferIndex, setSelectedOfferIndex] = useState(0)
+  const offers=gameState.expeditionOffers??[]
+  const offerIndex=Math.min(selectedOfferIndex,offers.length-1)
+  const selectedOffer=expeditionDefinition(offers[offerIndex])
+  const [assignedHeroes, setAssignedHeroes] = useState(()=>visualStep?.harbourReview&&tab==='Expeditions'?['tessa','corin']:[])
   const activeExpeditions = (gameState.expeditions ?? []).map(item=>({...expeditionDefinition(item.expeditionId),...item}))
   const busyExpeditionHeroes = new Set(activeExpeditions.flatMap(item=>item.heroIds))
   const workforceHeroes = new Set(gameState.sanctuary.buildings.flatMap(b=>b.workspaces.map(w=>w.assignedHeroId)))
@@ -701,23 +706,25 @@ function Harbour({ tab, tutorialActive=false }) {
   function formatRemaining(milliseconds) {
     const seconds = Math.max(0, Math.ceil(milliseconds / 1000))
     const minutes = Math.floor(seconds / 60)
+    if(minutes>=60)return Math.floor(minutes/60)+'h '+String(minutes%60).padStart(2,'0')+'m '+String(seconds%60).padStart(2,'0')+'s'
     return minutes ? minutes + 'm ' + String(seconds % 60).padStart(2, '0') + 's' : seconds + 's'
   }
 
   function toggleAssignedHero(heroId) {
     setAssignedHeroes(current => current.includes(heroId)
       ? current.filter(id => id !== heroId)
-      : current.length < 5 ? [...current, heroId] : current)
+      : current.length < (selectedOffer?.maxHeroes??0) ? [...current, heroId] : current)
   }
 
   function dispatchExpedition() {
-    const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId)
+    const expedition = selectedOffer
     if (!expedition || assignedHeroes.length<expedition.minHeroes || assignedHeroes.length>expedition.maxHeroes) return
     const heroIds = assignedHeroes.filter(id=>!busyExpeditionHeroes.has(id) && !workforceHeroes.has(id) && gameState.heroes.ownedHeroIds.includes(id))
     if (!heroIds.length || heroIds.length!==assignedHeroes.length) return
     if(heroIds.length<expedition.minHeroes || heroIds.length>expedition.maxHeroes || gameState.resources.expeditionEnergy<1)return
-    dispatch({type:'expedition/dispatch',payload:{expeditionId:expedition.id,heroIds,now:readNow()}})
+    dispatch({type:'expedition/dispatch',payload:{expeditionId:expedition.id,offerIndex,heroIds,now:readNow()}})
     setAssignedHeroes([])
+    setSelectedOfferIndex(0)
     addToast({ title: 'Expedition dispatched', description: expedition.name + ' departed with ' + heroIds.length + ' hero(es). Return time saved.' })
   }
 
@@ -733,30 +740,34 @@ function Harbour({ tab, tutorialActive=false }) {
     const highest=gameState.bossChallenges?.highestCleared?.[aspect]??0,difficulty=Math.min(bossDifficulty,highest+1,bossDifficultyCap)
     const eligibility=bossChallengeStatus(gameState,aspect,difficulty,now),stage=makeBossStage(aspect,difficulty),boss=enemyRoster.find(enemy=>enemy.id===stage.bossId)
     return <div className="building-stack"><SectionHeading title="Rotating Aspect challenges" detail="First clears unlock the next difficulty and grant triple farming rewards. Attempts are unlimited."/>
-    <Paper tone="soft" className="tower-preview environment-scene" data-aspect={aspect.toLowerCase()} style={environmentStyle('boss-'+aspect.toLowerCase(),getSpriteUrl('battlefields','boss-'+aspect.toLowerCase()))}><Sprite name={'enemies:'+enemySpriteKey(boss,'side')} size={150}/><h3 className="font-accent">{boss.name}</h3><span>{aspect} · Difficulty {difficulty}</span><UnitAbilityIcons unit={boss} size={42}/><p>{eligibility.remaining} / {dailyBossFarmLimit} repeat reward claims left today (UTC). {eligibility.firstClear?'First-clear reward available.':eligibility.canClaim?'Farming reward available.':'Practice only — daily repeat rewards exhausted.'}</p></Paper>
+    <Paper tone="soft" className="tower-preview boss-review environment-scene" data-aspect={aspect.toLowerCase()} style={environmentStyle('boss-'+aspect.toLowerCase(),getSpriteUrl('battlefields','boss-'+aspect.toLowerCase()))}><Sprite name={'enemies:'+enemySpriteKey(boss,'side')} size={200}/><div className="boss-review__detail"><h3 className="font-accent">{boss.name}</h3><span>{aspect} · Difficulty {difficulty}</span><UnitAbilityIcons unit={boss} size={42}/><p>{eligibility.remaining} / {dailyBossFarmLimit} repeat reward claims left today (UTC). {eligibility.firstClear?'First-clear reward available.':eligibility.canClaim?'Farming reward available.':'Practice only — daily repeat rewards exhausted.'}</p></div></Paper>
     <div className="gear-filters"><label>Aspect <select value={aspect} onChange={e=>{setBossAspect(e.target.value);setBossDifficulty(1)}}>{available.map(a=><option key={a}>{a}</option>)}</select></label><label>Difficulty <select value={difficulty} onChange={e=>setBossDifficulty(Number(e.target.value))}>{Array.from({length:Math.min(bossDifficultyCap,highest+1)},(_,i)=><option key={i+1} value={i+1}>{i+1}{i+1<=highest?' · Cleared':''}</option>)}</select></label><Badge>{activeTeam.length}/5 selected heroes</Badge><Button disabled={!activeTeam.length} onClick={()=>setBossBattle(stage)}>Challenge Boss</Button></div></div>
   }
   if (tab === 'Expeditions') {
-    const expedition = demoHarbourActivities.expeditions.find(item => item.id === selectedExpeditionId) ?? demoHarbourActivities.expeditions[0]
+    const expedition = selectedOffer
+    const capacity=expeditionOfferCount(gameState)
+    const availableHeroes=ownedHeroes.filter(hero=>!busyExpeditionHeroes.has(hero.id)&&!workforceHeroes.has(hero.id))
+    const invalidTeam=assignedHeroes.some(id=>!availableHeroes.some(hero=>hero.id===id))
     return (
       <div className="building-stack expedition-board">
-        <SectionHeading title="Expedition board" detail="Choose a reward package and duration. Every dispatch costs 1 Energy." />
-        <div className="expedition-board__layout"><div className="expedition-list"><img className="expedition-destination-art" src={getSpriteUrl("expeditions", expeditionArtworkAspect(expedition))} alt={expeditionArtworkAspect(expedition)+" expedition landscape"}/>
-          <label>Duration<select value={expedition.durationSeconds} onChange={e=>setSelectedExpeditionId(e.target.value/60+'-'+expedition.rewards[0].id)}>{[15,30,60,120,240,480].map(minutes=><option key={minutes} value={minutes*60}>{minutes<60?minutes+' min':minutes/60+' h'}</option>)}</select></label>
-          <label>Resource<select value={expedition.id} onChange={e=>setSelectedExpeditionId(e.target.value)}>{demoHarbourActivities.expeditions.filter(item=>item.durationSeconds===expedition.durationSeconds).map(item=><option key={item.id} value={item.id}>{item.rewardPreview}</option>)}</select></label>
-          <p>Rank {expedition.rank} · Guaranteed {['A','S'].includes(expedition.rank)?'Uncommon':'Common'} equipment</p><SectionHeading title="Guaranteed resource"/><RewardItems rewards={expeditionRewardItems(expedition.rewards.slice(0,1))} compact/><SectionHeading title="Possible additional resources (35% each)"/><RewardItems rewards={expeditionRewardItems(expedition.rewards.slice(1))} compact/>
+        <SectionHeading title="Expedition board" detail="Each dispatch costs 1 Energy. Offers are replaced when returning rewards are collected." />
+        <Paper tone="soft" className="expedition-board__status"><span><Sprite name="resources:expedition-energy" size={28}/> <strong>{gameState.resources.expeditionEnergy} / {gameState.resources.expeditionEnergyCap} Energy</strong></span><span>{offers.length} offers · {activeExpeditions.length} active · {capacity} slots</span><Button size="small" disabled={!offers.length||gameState.resources.starseal<expeditionRerollCost} onClick={()=>{dispatch({type:'expedition/reroll'});setSelectedOfferIndex(0);setAssignedHeroes([])}}><Sprite name="resources:starseal" size={20}/> Reroll · {expeditionRerollCost}</Button><small>{gameState.resources.starseal.toLocaleString()} Starseals owned</small></Paper>
+        <div className="expedition-board__layout"><div className="expedition-list">
+          {offers.length?offers.map((id,index)=>{const offer=expeditionDefinition(id);if(!offer)return null;return <button type="button" className={'expedition-offer'+(offerIndex===index?' is-selected':'')} aria-pressed={offerIndex===index} key={index+':'+id} onClick={()=>{setSelectedOfferIndex(index);setAssignedHeroes([])}}><img src={getSpriteUrl('expeditions',expeditionArtworkAspect(offer))} alt=""/><div><strong>{offer.name}</strong><small>{offer.rewardPreview} · {formatRemaining(offer.durationSeconds*1000)}</small><small>{offer.minHeroes}–{offer.maxHeroes} heroes</small></div><Sprite name={'ranks:'+offer.rank} size={34}/></button>}):<EmptyState icon={<Compass size={20}/>} title="All slots dispatched" description="Claim an expedition to receive a new offer." size="compact"/>}
         </div>
-        <Paper tone="ornate" className="expedition-assignment">
-          <SectionHeading title="Assign expedition team" detail={assignedHeroes.length + ' / '+expedition.maxHeroes+' selected · minimum '+expedition.minHeroes} />
-          <div className="trading-post-heroes">{ownedHeroes.map(hero=>{
- const busy=busyExpeditionHeroes.has(hero.id)||workforceHeroes.has(hero.id)
- const selected=assignedHeroes.includes(hero.id)
- return <div key={hero.id}><RosterHeroCard hero={hero} showProgress={false} selected={selected} onClick={()=>{if(!busy&&(selected||assignedHeroes.length<expedition.maxHeroes))toggleAssignedHero(hero.id)}}/><small>{busyExpeditionHeroes.has(hero.id)?'On expedition':workforceHeroes.has(hero.id)?'Assigned to workforce':selected?'Selected':'Available'}</small></div>
- })}</div>
-          <div className="expedition-selected-summary"><span><strong>{expedition.name}</strong><small>{expedition.durationSeconds/60} minutes · 1 Energy · {expedition.rewardPreview}</small></span><Button disabled={gameState.resources.expeditionEnergy<1 || assignedHeroes.length<expedition.minHeroes || assignedHeroes.length>expedition.maxHeroes || assignedHeroes.some(id=>busyExpeditionHeroes.has(id)||workforceHeroes.has(id))} onClick={dispatchExpedition}>Dispatch {assignedHeroes.length} hero(es)</Button></div>
-        </Paper></div>
+        {expedition&&<Paper tone="ornate" className="expedition-assignment">
+          <div className="expedition-detail-header"><img className="expedition-destination-art" src={getSpriteUrl('expeditions',expeditionArtworkAspect(expedition))} alt=""/><div><h3>{expedition.name}</h3><span>Rank {expedition.rank} · {formatRemaining(expedition.durationSeconds*1000)}</span><small>Guaranteed {['A','S'].includes(expedition.rank)?'Uncommon':'Common'} equipment</small></div></div>
+          <SectionHeading title="Guaranteed resource"/><RewardItems rewards={expeditionRewardItems(expedition.rewards.slice(0,1))} compact/><SectionHeading title="Possible additional resources (35% each)"/><RewardItems rewards={expeditionRewardItems(expedition.rewards.slice(1))} compact/>
+          <SectionHeading title="Assign expedition team" detail={assignedHeroes.length + ' / '+expedition.maxHeroes+' selected · minimum '+expedition.minHeroes+' · '+(expeditionBonusChance(gameState,expedition,assignedHeroes.length)*100).toFixed(1)+'% shared bonus chance'} />
+          <div className="trading-post-heroes expedition-roster">{ownedHeroes.map(hero=>{
+            const busy=busyExpeditionHeroes.has(hero.id)||workforceHeroes.has(hero.id)
+            const selected=assignedHeroes.includes(hero.id)
+            return <div key={hero.id} data-busy={busy}><RosterHeroCard hero={hero} showProgress={false} selected={selected} onClick={!selected&&(busy||assignedHeroes.length>=expedition.maxHeroes)?undefined:()=>toggleAssignedHero(hero.id)}/><small>{busyExpeditionHeroes.has(hero.id)?'On expedition':workforceHeroes.has(hero.id)?'Assigned to workforce':selected?'Selected':'Available'}</small></div>
+          })}</div>
+          <div className="expedition-selected-summary"><span><strong>{expedition.rewardPreview}</strong><small>{invalidTeam?'Remove unavailable heroes before dispatch.':'1 Energy · '+expedition.minHeroes+'–'+expedition.maxHeroes+' heroes'}</small></span><Button disabled={gameState.resources.expeditionEnergy<1 || assignedHeroes.length<expedition.minHeroes || assignedHeroes.length>expedition.maxHeroes || invalidTeam} onClick={dispatchExpedition}>Dispatch {assignedHeroes.length} hero(es)</Button></div>
+        </Paper>}</div>
         <SectionHeading title="Active expeditions" detail="Claim each return when its saved countdown finishes. Timers continue while away." />
-        {rewardReveal && <Modal isOpen onClose={()=>setRewardReveal(null)} title="Expedition returned" eyebrow="HARBOUR" accent="var(--building-harbour)" size="compact"><div className="expedition-reward-reveal"><Sprite name="interface_rewards:chest_silver" size={146}/><h3 className="font-accent">{rewardReveal.name}</h3><SectionHeading title="Guaranteed rewards"/><RewardItems rewards={expeditionRewardItems(rewardReveal.rewards.guaranteed)} note={rewardReveal.note}/><SectionHeading title="Equipment received"/><div><Sprite name={rewardReveal.gear.spriteId} size={56}/><strong>{rewardReveal.gear.name}</strong> · {rewardReveal.gear.rarity} · Lv. 1</div><SectionHeading title="Bonus materials"/>{rewardReveal.rewards.configured ? rewardReveal.rewards.bonus.length ? <RewardItems rewards={expeditionRewardItems(rewardReveal.rewards.bonus)}/> : <p>No bonus this expedition.</p> : <p className="building-note">One shared bonus roll per expedition. Chance and material amounts are not yet authored.</p>}<Button onClick={()=>setRewardReveal(null)}>Continue</Button></div></Modal>}
+        {rewardReveal && <Modal isOpen onClose={()=>setRewardReveal(null)} title="Expedition returned" eyebrow="HARBOUR" accent="var(--building-harbour)" size="compact"><div className="expedition-reward-reveal"><Sprite name="interface_rewards:chest_silver" size={146}/><h3 className="font-accent">{rewardReveal.name}</h3><SectionHeading title="Expedition rewards"/><RewardItems rewards={expeditionRewardItems(rewardReveal.rewards.guaranteed)} note={rewardReveal.note}/><SectionHeading title="Equipment received"/><div><Sprite name={rewardReveal.gear.spriteId} size={56}/><strong>{rewardReveal.gear.name}</strong> · {rewardReveal.gear.rarity} · Lv. 1</div><SectionHeading title="Bonus materials"/>{rewardReveal.rewards.configured ? rewardReveal.rewards.bonus.length ? <RewardItems rewards={expeditionRewardItems(rewardReveal.rewards.bonus)}/> : <p>No bonus this expedition.</p> : <p className="building-note">One shared bonus roll per expedition. Chance and material amounts are not yet authored.</p>}<Button onClick={()=>setRewardReveal(null)}>Continue</Button></div></Modal>}
         {activeExpeditions.length ? activeExpeditions.map(item => {
           const ready = now >= item.readyAt
           return <Paper tone="soft" className="active-activity-row" key={item.id}>
@@ -784,7 +795,8 @@ function Harbour({ tab, tutorialActive=false }) {
   }
 
   if (tab === 'Aspect Towers') {
-    const towerHeroes = demoHeroes.filter(hero => hero.aspect === tower)
+    const towerHeroes = ownedHeroes.filter(hero => hero.aspect === tower)
+    const towerOpen=availableBossAspects(now).includes(tower)
     const schedule = demoHarbourActivities.towers.find(item => item.aspect === tower)
     return (
       <div className="building-stack">
@@ -792,9 +804,9 @@ function Harbour({ tab, tutorialActive=false }) {
         <SegmentedControl value={tower} onChange={setTower} options={demoHarbourActivities.towers.map(item => item.aspect)} />
         <Paper tone="soft" className="tower-preview environment-scene" data-aspect={tower.toLowerCase()} style={environmentStyle('towers/'+tower.toLowerCase()+'-tower',getSpriteUrl('background','hero-preview/'+tower.toLowerCase()))}>
           <span className="building-eyebrow"><Sprite name={"aspects:"+tower} size={38}/> {tower.toUpperCase()} TOWER</span><h3 className="font-accent">Trial of {tower}</h3>
-          <p>{schedule.day} rotation · Weekend availability: all towers</p>
-          <div className="tower-hero-grid">{towerHeroes.map(hero => <span key={hero.id} className="tower-hero-chip"><span className={'hero-card__portrait aspect-' + hero.aspect.toLowerCase()}><Sprite name={'heroes:' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '/' + (hero.heroId ?? hero.id ?? hero.name.toLowerCase()) + '_portrait'} size="100%" /></span><strong>{hero.name}</strong><small>{hero.rank} Rank</small></span>)}</div>
-          <Button onClick={() => addToast({ title: tower + ' Tower selected', description: 'Only these five ' + tower + ' heroes are eligible for this tower preview.' })}>Preview eligible team</Button>
+          <p>{schedule.day} rotation · {towerOpen?'Open today (UTC)':'Closed today (UTC)'} · {towerHeroes.length} owned matching heroes</p>
+          <div className="tower-hero-grid">{towerHeroes.length?towerHeroes.map(hero=><RosterHeroCard key={hero.id} hero={hero} showProgress={false}/>):<p>No owned {tower} heroes yet.</p>}</div>
+          <p>Team preview only — tower combat is not connected.</p>
         </Paper>
         <div className="tower-week-schedule">{demoHarbourActivities.towers.map(item => <div key={item.aspect} data-aspect={item.aspect.toLowerCase()}><Sprite name={"aspects:"+item.aspect} size={30}/><span>{item.day.slice(0, 3)}</span><strong>{item.aspect}</strong></div>)}<div><span>Sat / Sun</span><strong>All towers</strong></div></div>
         <p className="building-note">Floor structure, weekly reset behaviour, attempt limits and rewards remain open design decisions.</p>
@@ -823,10 +835,12 @@ function Harbour({ tab, tutorialActive=false }) {
   const idleCampaign = gameState.campaign.idle
   const idleElapsedMs = Math.max(0, now - idleCampaign.lastCollectedAt)
   const idleElapsedMinutes = Math.floor(idleElapsedMs / 60000)
-  const pendingIdleAether = Math.min(720,idleElapsedMinutes) * idleCampaign.aetherPerMinute
+  const idleRate=economy.idleAetherPerMinute*1.25**(idleCampaign.chapter-1)*rewardBonus(gameState.account.level)
+  const pendingIdleAether = Math.round(Math.min(720,idleElapsedMinutes) * idleRate)
   const idleRewardReady = idleElapsedMinutes >= 15
   const stageInfo = { ...chapter.stages.find(item => item.stage === selectedStage), chapter }
   const waves = createEncounterWaves(stageInfo)
+  const activeWave=Math.min(selectedWave,Math.max(0,waves.length-1))
   const isBossStage = stageInfo.boss
   const canPreviewFormation = stageInfo.formationKnown
   if (battleOpen && !clearedStages.includes(selectedStage)) {
@@ -839,14 +853,14 @@ function Harbour({ tab, tutorialActive=false }) {
   }
   return (
     <div className="building-stack">
-      <SectionHeading title={<><Sprite name="actions:main-story-quest" size={28}/> Campaign</>} detail={`Chapter ${chapterNumber} · ${chapter.stages.length} stages · Three waves per stage.`} />
+      <SectionHeading title={<><Sprite name="actions:main-story-quest" size={28}/> Campaign</>} detail={`Chapter ${chapterNumber} · ${chapter.stages.length} stages · ${waves.length} ${waves.length===1?'wave':'waves'} per stage.`} />
       <section className="campaign-idle-section">
         <SectionHeading title="Offline campaign rewards" detail="Your campaign continues to gather Aether while you are away." />
         <Paper tone="soft" className="campaign-idle-card">
           <div className="campaign-idle-card__overview"><Sprite name="actions:offline-campaign-reward" size={84} className="campaign-idle-card__chest"/>
             <span className="building-eyebrow">ONGOING CAMPAIGN</span>
             <h3 className="font-accent">Chapter {idleCampaign.chapter}</h3>
-            <p>Currently idling in Chapter {idleCampaign.chapter}, earning <strong>{idleCampaign.aetherPerMinute.toLocaleString()} Aether / minute</strong>.</p>
+            <p>Currently idling in Chapter {idleCampaign.chapter}, earning <strong>{idleRate.toLocaleString(undefined,{maximumFractionDigits:2})} Aether / minute</strong>.</p>
           </div>
           <div className="campaign-idle-card__footer">
             <div className="campaign-idle-card__amount">
@@ -869,7 +883,7 @@ function Harbour({ tab, tutorialActive=false }) {
         <div><span className="building-eyebrow"><Sprite name={"aspects:"+chapter.aspect} size={26}/> CURRENT CHAPTER</span><h3 className="font-accent">Chapter {chapterNumber} — {chapter.name}</h3></div>
         <Badge>{clearedStages.length} / {chapter.stages.length} cleared</Badge>
       </div>
-      <label className="building-field">Chapter<select disabled value={chapterNumber}>{campaignChapters.map(c=><option key={c.number} value={c.number} disabled={!chapterAvailable(gameState.campaign,c.number)}>{c.number} · {c.aspect}</option>)}</select></label><div className="campaign-stages">{chapter.stages.map(item => (
+      <div className="campaign-stages">{chapter.stages.map(item => (
         <Button key={item.stage} size="small" variant={selectedStage === item.stage ? 'selected' : clearedStages.includes(item.stage) ? 'primary' : 'quiet'}
           disabled={item.stage!==selectedStage||clearedStages.includes(item.stage)} onClick={() => setSelectedWave(0)}>
           {item.stage}{item.stage > maxUnlockedStage ? <Sprite name="interface_rewards:lock" size={18}/> : item.boss ? ' ★' : ''}
@@ -878,11 +892,11 @@ function Harbour({ tab, tutorialActive=false }) {
       <Paper tone="ornate" className="stage-preview" data-aspect={chapter.aspect.toLowerCase()}>
         <span className="building-eyebrow">CHAPTER {chapterNumber} · STAGE {selectedStage}{isBossStage ? ' · ELITE MILESTONE' : ''}</span>
         <h3 className="font-accent">{isBossStage ? 'Elite at the Threshold' : chapter.name}</h3>
-        <p>{stageInfo.waves ? stageInfo.waves + ' waves · ' : 'Wave count not yet specified · '}{canPreviewFormation ? stageInfo.enemiesPerWave + ' enemies per wave' : 'Enemy formation not yet specified'}</p>
-        <SegmentedControl value={String(selectedWave)} onChange={value => setSelectedWave(Number(value))} options={waves.map((wave,index) => ({value:String(index),label:'Wave '+(index+1)+' · '+wave.length}))}/>
+        <p>{stageInfo.waves ? stageInfo.waves + (stageInfo.waves===1?' wave · ':' waves · ') : 'Wave count not yet specified · '}{canPreviewFormation ? stageInfo.enemiesPerWave + ' enemies per wave' : 'Enemy formation not yet specified'}</p>
+        <SegmentedControl value={String(activeWave)} onChange={value => setSelectedWave(Number(value))} options={waves.map((wave,index) => ({value:String(index),label:'Wave '+(index+1)+' · '+wave.length}))}/>
         <div className="stage-field" style={{'--stage-art': `url(${getSpriteUrl('battlefields',stageInfo.chapter.aspect)})`}}>
           {[['Front row',FORMATION_ORDER.slice(0,2)],['Back row',FORMATION_ORDER.slice(2)]].map(([label,positions])=><section key={label}><h4>{label}</h4><div className="stage-field__slots">{positions.map(position=>{
-            const unit=waves[selectedWave].find(entry=>entry.position===position)
+            const unit=waves[activeWave]?.find(entry=>entry.position===position)
             return <div key={position} className="stage-field__slot" data-aspect={unit?.hero.aspect.toLowerCase()} data-occupied={Boolean(unit)}>{unit ? <><Sprite name={'enemies:'+enemySpriteKey(unit.hero,'side')} size={100}/><strong>{unit.hero.name}</strong><small>{unit.hero.classification} · {unit.hero.aspect}</small><UnitAbilityIcons unit={unit.hero} size={24}/></> : <small>Empty</small>}<span>{position}</span></div>
           })}</div></section>)}
         </div>
@@ -890,17 +904,20 @@ function Harbour({ tab, tutorialActive=false }) {
         <Button className={tutorialActive?'tutorial-action':undefined} disabled={clearedStages.includes(selectedStage)||!canPreviewFormation || selectedStage > maxUnlockedStage || activeTeam.length === 0} onClick={() => setBattleOpen('campaign')}>{clearedStages.includes(selectedStage) ? 'Stage completed' : !canPreviewFormation ? 'Formation not authored' : activeTeam.length === 0 ? 'Assign a team in Hero Hall' : 'Enter battle'}</Button>
         {!tutorialActive&&<Button variant="quiet" disabled={activeTeam.length === 0} onClick={() => setBattleOpen('sandbox')}>5-enemy combat sandbox</Button>}
       </Paper>
-      <p className="building-note">All ten stages have three waves. Stages 9–10 use provisional four-enemy formations; every fifth stage features an Elite in the final wave. Enemy stats and rewards remain provisional. The sandbox never advances campaign progress.</p>
+      <p className="building-note">Chapter 1 has one wave, Chapter 2 has two, and later chapters have three. Every fifth stage features an Elite in the final wave. The sandbox never advances campaign progress.</p>
     </div>
   )
 }
 
-function Lighthouse() {
+function Lighthouse({tab}) {
   const {state}=useGame()
   const {now}=usePlaygroundClock()
-  const interval=energyInterval(state),full=state.resources.expeditionEnergy>=state.resources.expeditionEnergyCap
-  const seconds=Math.ceil(Math.max(0,interval-Math.max(0,now-(state.energyUpdatedAt??now)))/1000)
-  return <div className="building-stack"><Paper tone="soft"><Sprite name="resources:expedition-energy" size={48}/><h3>Expedition Energy</h3><strong>{state.resources.expeditionEnergy} / {state.resources.expeditionEnergyCap}</strong><progress max={state.resources.expeditionEnergyCap} value={state.resources.expeditionEnergy}/><p>{full?'Storage full':`Next Energy in ${Math.floor(seconds/60)}m ${String(seconds%60).padStart(2,'0')}s`}</p><p>Regenerates 1 Energy every {(interval/60000).toFixed(1)} minutes, including offline time up to capacity. Assign workers to improve the regeneration rate.</p></Paper></div>
+  const interval=energyInterval(state),energy=state.resources.expeditionEnergy,cap=state.resources.expeditionEnergyCap,full=energy>=cap
+  const elapsed=Math.max(0,now-(state.energyUpdatedAt??now))
+  const seconds=Math.ceil(Math.max(0,interval-elapsed)/1000)
+  const countdown=full?'Storage full':Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s'
+  if(tab==='Records')return <div className="building-stack"><SectionHeading title="Energy records" detail="Current stored energy and recharge state. Historical collection records are not tracked."/><div className="building-stat-grid"><StatCard label="Stored energy" value={energy} icon={<Sprite name="resources:expedition-energy" size={28}/>}/><StatCard label="Storage capacity" value={cap} icon={<Shield size={20}/>}/><StatCard label="Next recharge" value={countdown} icon={<Compass size={20}/>}/></div><Paper tone="soft"><p>Energy regenerates every {(interval/60000).toFixed(1)} minutes while below capacity, including offline time.</p><p>Harbour expeditions use one Energy per dispatch.</p></Paper></div>
+  return <div className="building-stack"><SectionHeading title="Expedition Energy" detail="The Lighthouse supplies energy for Harbour dispatches."/><Paper tone="soft" className="lighthouse-energy"><Sprite name="resources:expedition-energy" size={70}/><div><h3>{energy} / {cap} Energy</h3><ProgressBar value={energy} max={cap}/><p>{countdown}</p>{!full&&<ProgressBar value={Math.min(elapsed,interval)} max={interval}/>}<small>Regenerates 1 Energy every {(interval/60000).toFixed(1)} minutes · offline storage capped at {cap}.</small></div></Paper><p className="building-note">Assign Beacon Keepers in Workspaces to improve the regeneration rate.</p></div>
 }
 
 
@@ -1145,7 +1162,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     case 'summoning-hall': content=<SummoningHall tab={activeTab} onSummonRevealChange={onSummonRevealChange}/>; break
     case 'forge': content=<Forge tab={activeTab} visualStep={visualStep}/>; break
     case 'conservatory': content=<Conservatory tab={activeTab}/>; break
-    case 'harbour': content=<Harbour tab={activeTab} tutorialActive={tutorialActive}/>; break
+    case 'harbour': content=<Harbour tab={activeTab} tutorialActive={tutorialActive} visualStep={visualStep}/>; break
     case 'lighthouse': content=<Lighthouse tab={activeTab}/>; break
     case 'grand-archive': content=<Archive tab={activeTab}/>; break
     case 'alchemical-laboratory': content=<Alchemy tab={activeTab}/>; break

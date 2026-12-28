@@ -203,3 +203,5 @@
 .workspace-assignment__card { gap:10px; min-width:0; }
 .building-upgrade-panel__rate { display:flex; align-items:center; gap:8px; }
 .building-upgrade-panel__rate > div { display:grid; gap:2px; min-width:0; }
+.workspace-service-summary {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 12px;}
+.workspace-service-summary span {color:var(--text-muted,#a8b8c5);font-size:12px;}

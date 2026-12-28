@@ -67,6 +67,30 @@ export function createVisualFixture(step={}){
    marketUpdatedAt:VISUAL_FIXTURE_TIME-15*60000
   },VISUAL_FIXTURE_TIME)
  }
+ if(step.harbourReview){
+  const harbour=demo.sanctuary.buildings.find(b=>b.buildingId==='harbour')
+  harbour.level=step.tab==='Workspaces'?7:3
+  if(step.tab==='Workspaces')harbour.workspaces=[{...harbour.workspaces[0],assignedHeroId:'corin'},{id:'harbour-workspace-2',assignedHeroId:null},{id:'harbour-workspace-3',assignedHeroId:'tessa'}]
+  demo.account.level=20
+  demo.resources={...demo.resources,aether:80000,buildingSupplies:100,starseal:125,expeditionEnergy:7}
+  demo.campaign.idle.lastCollectedAt=VISUAL_FIXTURE_TIME-720*60000
+  if(step.tab==='Expeditions'){
+   demo.expeditions=[
+    {id:'visual-ready',expeditionId:'15-aether',heroIds:['dorian'],readyAt:VISUAL_FIXTURE_TIME-1000,rewardPackage:{guaranteed:[{id:'aether',quantity:300}],bonus:[],configured:true}},
+    {id:'visual-travelling',expeditionId:'30-equipment-alloy',heroIds:['serin'],readyAt:VISUAL_FIXTURE_TIME+17*60000,rewardPackage:{guaranteed:[{id:'equipment-alloy',quantity:7}],bonus:[],configured:true}}
+   ]
+   harbour.workspaces[0].assignedHeroId='solenne'
+   demo.expeditionOffers=['15-aether','B-90-equipment-alloy','480-aether']
+  }
+ }
+ if(step.lighthouseReview){
+  const lighthouse=demo.sanctuary.buildings.find(b=>b.buildingId==='lighthouse')
+  lighthouse.level=step.tab==='Lighthouse Upgrade'?6:7
+  lighthouse.workspaces=[{...lighthouse.workspaces[0],assignedHeroId:'corin'},{id:'lighthouse-workspace-2',assignedHeroId:null},...(lighthouse.level===7?[{id:'lighthouse-workspace-3',assignedHeroId:'tessa'}]:[])]
+  demo.account.level=35
+  demo.resources={...demo.resources,aether:100000,buildingSupplies:100,expeditionEnergy:6}
+  demo.energyUpdatedAt=VISUAL_FIXTURE_TIME-8*60000
+ }
  if(step.allHeroes){demo.heroes.ownedHeroIds=demoHeroes.map(hero=>hero.id);demo.heroes.levels=Object.fromEntries(demoHeroes.map(hero=>[hero.id,1]))}
  if(step.workspaceReview){const hall=demo.sanctuary.buildings.find(b=>b.buildingId==='hero-hall');hall.level=7;hall.workspaces=[{...hall.workspaces[0],assignedHeroId:'tessa'},{id:'hero-hall-workspace-2',assignedHeroId:null},{id:'hero-hall-workspace-3',assignedHeroId:'corin'}]}
  if(step.level)demo.heroes.levels.tessa=step.level
@@ -76,7 +100,7 @@ export function createVisualFixture(step={}){
  if(step.shopLevel){const building=demo.sanctuary.buildings.find(b=>b.buildingId==='trading-post');if(building)building.level=step.shopLevel}
  if(step.shopPoor){demo.resources.aether=0;demo.resources.starseal=0}
  if(step.shopSoldOut)demo.shopPurchases={...demo.shopPurchases,wisps:{period:shopPeriodKey('daily',Date.now()),quantity:5}}
- demo.expeditionOffers=normalizeExpeditionOffers(demo,seededRandom(42))
+ demo.expeditionOffers=normalizeExpeditionOffers({...demo,expeditionOffers:step.harbourReview&&step.tab==='Expeditions'?demo.expeditionOffers:[]},seededRandom(42))
  return demo
 }
 export function createVisualBoss(stage,state){

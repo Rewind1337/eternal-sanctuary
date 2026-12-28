@@ -6,7 +6,8 @@ import { unlockedFormationSlots, restrictFormation } from '../data/formationUnlo
 import { reduceGarden, accrueGarden, gardenSpeed } from '../data/conservatory.js'
 import { reduceSelectable, settleSelectable } from '../data/selectableProduction.js'
 import { expeditionDefinition, expeditionPackage, grantExpeditionPackage, grantExpeditionGear, normalizeExpeditionPackage } from '../data/expeditionRewards.js'
-import { actionFeatureAllowed } from '../data/featureUnlocks.js'
+import { expeditionOfferCount, normalizeExpeditionOffers, rerollExpeditionOffers } from '../data/expeditionOffers.js'
+import { actionFeatureAllowed, featureAccess } from '../data/featureUnlocks.js'
 import { regenerateEnergy, energyInterval } from '../data/expeditionEnergy.js'
 import { collectPassive, settlePassiveChanges } from '../data/passiveProduction.js'
 import {claimQuest,recordQuestProgress} from '../data/quests.js'
@@ -366,17 +367,22 @@ function reduceGameState(state, action, simulationPolicy) {
       }
     }
 
+    case 'expedition/reroll': return rerollExpeditionOffers(state,simulationPolicy?.rng)
+
     case 'expedition/dispatch': {
       if(state.resources.expeditionEnergy<1)return state
-      const { expeditionId, heroIds, now } = action.payload ?? {}
+      const { expeditionId, offerIndex, heroIds, now } = action.payload ?? {}
       const definition = expeditionDefinition(expeditionId)
       const active = state.expeditions ?? []
+      const offers = state.expeditionOffers ?? []
+      const index = offerIndex ?? offers.indexOf(expeditionId)
+      if (!Number.isInteger(index) || index<0 || offers[index]!==expeditionId || active.length>=expeditionOfferCount(state)) return state
       if (!definition || !Number.isSafeInteger(now) || now < 0 || !Array.isArray(heroIds) || heroIds.length < definition.minHeroes || heroIds.length > definition.maxHeroes || new Set(heroIds).size !== heroIds.length) return state
       const busy = new Set([...active.flatMap(item=>item.heroIds), ...state.sanctuary.buildings.flatMap(b=>b.workspaces.map(w=>w.assignedHeroId))])
       if (heroIds.some(id=>!state.heroes.ownedHeroIds.includes(id) || busy.has(id))) return state
       const id = expeditionId+':'+now+':'+heroIds.join(',')
       if (active.some(item=>item.id===id)) return state
-      return { ...state, resources:{...state.resources,expeditionEnergy:state.resources.expeditionEnergy-1}, expeditions: [...active,{id,expeditionId,heroIds:[...heroIds],rewardPackage:expeditionPackage(state,definition,heroIds.length,simulationPolicy?.rng),readyAt:now+definition.durationSeconds*1000}] }
+      return { ...state, resources:{...state.resources,expeditionEnergy:state.resources.expeditionEnergy-1}, expeditionOffers:offers.filter((_,i)=>i!==index), expeditions: [...active,{id,expeditionId,heroIds:[...heroIds],rewardPackage:expeditionPackage(state,definition,heroIds.length,simulationPolicy?.rng),readyAt:now+definition.durationSeconds*1000}] }
     }
 
     case 'expedition/claim-preview': {
@@ -389,7 +395,9 @@ function reduceGameState(state, action, simulationPolicy) {
       const multiplier=simulationPolicy?.expeditionMultiplier??1
       const scale=rows=>rows.map(r=>({...r,quantity:Math.floor(r.quantity*multiplier)}))
       const paid=grantExpeditionPackage(state,{...pkg,guaranteed:scale(pkg.guaranteed),bonus:scale(pkg.bonus)})
-      return paid===state?state:{...grantExpeditionGear(paid,definition,id),expeditions:state.expeditions.filter(item=>item.id!==id)}
+      if(paid===state)return state
+      const next={...grantExpeditionGear(paid,definition,id),expeditions:state.expeditions.filter(item=>item.id!==id)}
+      return {...next,expeditionOffers:normalizeExpeditionOffers(next,simulationPolicy?.rng)}
     }
 
     case 'campaign/collect-idle': {
@@ -476,6 +484,7 @@ function gameReducer(state, action, simulationPolicy) {
  if(action.type==='introduction/dismiss')return advanceIntroductions(state,state,action)
  if(['tutorial/team-intro','tutorial/combat-intro'].includes(action.type))return advanceTutorial(state,state,action)
  if(next===state)return original
+ if(featureAccess(next,'harbour','Expeditions').unlocked && (next.expeditionOffers?.length??0)!==Math.max(0,expeditionOfferCount(next)-(next.expeditions?.length??0)))next={...next,expeditionOffers:normalizeExpeditionOffers(next,simulationPolicy?.rng)}
  if(action.type==='playground/advance-time')next=regenerateEnergy(next,getTimestamp(next.playground.clockOffsetMs))
  if(!replacing&&state.resources.expeditionEnergy>=state.resources.expeditionEnergyCap&&next.resources.expeditionEnergy<next.resources.expeditionEnergyCap)next={...next,energyUpdatedAt:now}
  next=recordQuestProgress(state,next,action,getTimestamp(state.playground.clockOffsetMs))

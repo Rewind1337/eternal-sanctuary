@@ -34,6 +34,7 @@ const actionFeatures={
  'equipment/salvage-bulk':['forge','Salvage'],
  'equipment/equip':['hero-hall','Equipment'],
  'equipment/unequip':['hero-hall','Equipment'],
+ 'expedition/reroll':['harbour','Expeditions'],
  'expedition/dispatch':['harbour','Expeditions'],
  'boss/clear':['harbour','Boss Challenges'],
  'shrine/exchange':['shrine','Exchange'],

@@ -48,3 +48,51 @@ test('all expedition ranks grant deterministic equipment matching the reveal',()
   assert.deepEqual(grantExpeditionGear(s,d,id),paid)
  }
 })
+
+test('offers are persistent, indexed, consume on dispatch, and replace only on collection',()=>{
+ const now=Date.now(),base=createInitialGameState(now)
+ const s={...base,expeditionOffers:['15-aether','15-aether','30-equipment-alloy']}
+ const dispatch={type:'expedition/dispatch',payload:{expeditionId:'15-aether',offerIndex:1,heroIds:['tessa'],now}}
+ assert.equal(reduce(s,{...dispatch,payload:{...dispatch.payload,offerIndex:2}}),s)
+ assert.equal(reduce(s,{...dispatch,payload:{...dispatch.payload,expeditionId:'480-aether'}}),s)
+ const active=reduce(s,dispatch)
+ assert.deepEqual(active.expeditionOffers,['15-aether','30-equipment-alloy'])
+ assert.equal(active.expeditions.length,1)
+ const restored=parseGameSave(serializeGameSave(active))
+ assert.deepEqual(restored.expeditionOffers,active.expeditionOffers)
+ const entry=restored.expeditions[0]
+ assert.equal(reduce(restored,{type:'expedition/claim-preview',payload:{id:entry.id,now:entry.readyAt-1}}),restored)
+ const claimed=reduce(restored,{type:'expedition/claim-preview',payload:{id:entry.id,now:entry.readyAt}})
+ assert.equal(claimed.expeditionOffers.length,3)
+ assert.deepEqual(claimed.expeditionOffers.slice(0,2),active.expeditionOffers)
+ assert.equal(claimed.expeditions.length,0)
+})
+test('reroll costs 50 Starseals and leaves active missions intact',()=>{
+ const now=Date.now(),s=createInitialGameState(now)
+ assert.equal(reduce(s,{type:'expedition/reroll'}),s)
+ const active=reduce({...s,resources:{...s.resources,starseal:50}},{type:'expedition/dispatch',payload:{expeditionId:'15-aether',offerIndex:0,heroIds:['tessa'],now}})
+ const rerolled=reduce(active,{type:'expedition/reroll'},{rng:()=>.995})
+ assert.equal(rerolled.resources.starseal,0)
+ assert.deepEqual(rerolled.expeditions,active.expeditions)
+ assert.equal(rerolled.expeditionOffers.length,2)
+ assert.ok(rerolled.expeditionOffers.every(id=>expeditionDefinition(id).rank==='S'))
+})
+
+test('Harbour upgrade adds exactly one offer without replacing existing offers',()=>{
+ const s=createInitialGameState(Date.now())
+ const funded={...s,account:{...s.account,level:10},resources:{...s.resources,aether:100000,buildingSupplies:100}}
+ const upgraded=reduce(funded,{type:'sanctuary/upgrade-building',payload:'harbour'},{rng:()=>.1})
+ assert.equal(upgraded.sanctuary.buildings.find(b=>b.buildingId==='harbour').level,2)
+ assert.equal(upgraded.expeditionOffers.length,4)
+ assert.deepEqual(upgraded.expeditionOffers.slice(0,3),s.expeditionOffers)
+})
+test('offer rank boundaries and duplicate generation use approved distribution',async()=>{
+ const {rollExpeditionOffer,normalizeExpeditionOffers}=await import('../src/game/data/expeditionOffers.js')
+ for(const [roll,rank] of [[0,'C'],[.599,'C'],[.6,'B'],[.899,'B'],[.9,'A'],[.989,'A'],[.99,'S']]){
+  assert.equal(expeditionDefinition(rollExpeditionOffer(()=>roll)).rank,rank)
+ }
+ const s={...createInitialGameState(),expeditionOffers:[]}
+ const offers=normalizeExpeditionOffers(s,()=>0)
+ assert.equal(offers.length,3)
+ assert.equal(new Set(offers).size,1)
+})

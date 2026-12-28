@@ -99,7 +99,7 @@ export function simulateProgression(start,profile,seed=1,days=14,variant='baseli
   if(chapter>=3){
    const busy=new Set([...state.sanctuary.buildings.flatMap(b=>b.workspaces.map(w=>w.assignedHeroId)),...(state.expeditions??[]).flatMap(e=>e.heroIds)])
    const available=state.heroes.ownedHeroIds.filter(id=>!busy.has(id))
-   const definition=demoHarbourActivities.expeditions.filter(d=>d.minHeroes<=available.length&&d.durationSeconds<=hours*3600).sort((a,b)=>b.durationSeconds-a.durationSeconds)[0]
+   const definition=(state.expeditionOffers??[]).map(id=>demoHarbourActivities.expeditions.find(d=>d.id===id)).filter(d=>d&&d.minHeroes<=available.length&&d.durationSeconds<=hours*3600).sort((a,b)=>b.durationSeconds-a.durationSeconds)[0]
    if(definition)dispatch('expedition/dispatch',{expeditionId:definition.id,heroIds:available.slice(0,definition.maxHeroes),now})
   }
   const sessionStart=combatMs

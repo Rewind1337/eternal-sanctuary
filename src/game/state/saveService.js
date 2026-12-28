@@ -1,4 +1,5 @@
 import { migrateSummonPity } from '../data/summoning.js'
+import { featureAccess } from '../data/featureUnlocks.js'
 import { normalizeExpeditionOffers } from '../data/expeditionOffers.js'
 import { normalizeIntroductions } from '../data/buildingIntroductions.js'
 import { normalizeTutorial, tutorialStep, ensureTutorialExperience } from '../data/tutorial.js'
@@ -279,7 +280,7 @@ export function normalizeGameState(savedState) {
       normalized.tutorial.craftingRecovery=true
     }
   }
-  return ensureTutorialExperience({...normalized, ...(normalized.playground.scenario==='fresh'&&!normalized.sanctuary.unlockedBuildingIds.includes('harbour')&&!Array.isArray(savedState.expeditionOffers)?{}:{expeditionOffers:normalizeExpeditionOffers({...normalized,expeditionOffers:savedState.expeditionOffers})})})
+  return ensureTutorialExperience({...normalized, ...(!featureAccess(normalized,'harbour','Expeditions').unlocked?{expeditionOffers:[]}:{expeditionOffers:normalizeExpeditionOffers({...normalized,expeditionOffers:savedState.expeditionOffers})})})
 }
 
 export function loadGame() {
