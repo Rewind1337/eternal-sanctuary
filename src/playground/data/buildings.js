@@ -45,7 +45,7 @@ export const buildings = [
     unlock: 'Later',
     unlocked: true,
     landmark: true,
-    description: 'A separate coastal landmark reserved for a future sanctuary system.',
+    description: 'Regenerate Expedition Energy for Harbour dispatches.',
   },
   {
     id: 'forge',

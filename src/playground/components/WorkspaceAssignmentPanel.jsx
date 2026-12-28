@@ -4,7 +4,8 @@ import { CompactHero } from './HeroPresentation.jsx'
 import { deriveOwnedHeroStats } from '../../game/data/progression.js'
 import { gardenSpeed, gardenPlotCapacity } from '../../game/data/conservatory.js'
 import { expeditionOfferCount } from '../../game/data/expeditionOffers.js'
-import { energyInterval } from '../../game/data/expeditionEnergy.js'
+import { energySnapshot, formatEnergyDuration } from '../../game/data/expeditionEnergy.js'
+import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
 import { economy } from '../../game/data/prototypeEconomy.js'
 import Paper from '../../components/Paper.jsx'
 import { demoHeroes } from '../data/demoHeroes.js'
@@ -26,6 +27,8 @@ function findOtherAssignment(sanctuary, heroId, currentWorkspaceId) {
 function WorkspaceSlotCard({ building, buildingState, workspace, definition, workspaceIndex, state, dispatch }) {
   const assignedHero = demoHeroes.find(hero => hero.id === workspace.assignedHeroId)
   const ownedHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))
+  const preferred=preferredWorkplaceRole(assignedHero,building.name)
+  const showEfficiency=['lighthouse','grand-archive'].includes(building.id)
 
   function assignHero(heroId) {
     dispatch({
@@ -43,7 +46,7 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
       <div className="workspace-assignment__header" style={{'--facility-accent':building.color}}>
         <Sprite name={'jobs:' + building.id} size={48}/>
         <div className="workspace-assignment__heading">
-          <span className="workspace-assignment__eyebrow">WORKSPACE {workspaceIndex + 1} · BUILDING LEVEL {buildingState.level}</span>
+          <span className="workspace-assignment__eyebrow">WORKSPACE {workspaceIndex + 1} · UNLOCK LV. {economy.workforceLevels[workspaceIndex] ?? buildingState.level}</span>
           <h3>{definition.roleTitle}</h3>
           <p>{definition.description}</p>
         </div>
@@ -53,6 +56,7 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
       </div>
 
 
+      {showEfficiency&&<small className="workspace-assignment__efficiency">{assignedHero?(preferred?economy.preferredProductivity:1):economy.unstaffedProductivity}× slot productivity</small>}
       <label className="workspace-assignment__field">
         <span>Assign hero</span>
         <select value={workspace.assignedHeroId ?? ''} onChange={event => assignHero(event.target.value)}>
@@ -74,7 +78,7 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
         <div className="workspace-assignment__worker">
           <div>
             <CompactHero hero={{...deriveOwnedHeroStats(assignedHero,state),...state.heroes.upgradePreviews?.[assignedHero.id],level:state.heroes.levels[assignedHero.id]??1}}/>
-            <small>{preferredWorkplaceRole(assignedHero, building.name) ? 'Preferred role: ' + preferredWorkplaceRole(assignedHero, building.name) : 'Assigned as a general worker'}</small>
+            <small>{preferred ? 'Preferred role: ' + preferred : 'Assigned as a general worker'}</small>
           </div>
           <Button size="small" variant="quiet" onClick={() => assignHero('')}>Remove</Button>
         </div>
@@ -84,6 +88,11 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
   )
 }
 
+function LighthouseWorkforceSummary({state}){
+  const {now}=usePlaygroundClock()
+  const {energy,cap,interval,rateMultiplier}=energySnapshot(state,now)
+  return <Paper tone="soft" className="workspace-service-summary lighthouse-workforce-summary"><div><Sprite name="resources:expedition-energy" size={38}/><div><small>Recharge interval</small><strong>{formatEnergyDuration(interval)} / Energy</strong></div></div><div><small>Regeneration speed</small><strong>{rateMultiplier.toFixed(2)}× base</strong></div><div><small>Stored Energy</small><strong>{energy} / {cap}</strong></div></Paper>
+}
 function WorkspaceAssignmentPanel({ building, compact = false, children }) {
   const { state, dispatch } = useGame()
   const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
@@ -110,8 +119,9 @@ function WorkspaceAssignmentPanel({ building, compact = false, children }) {
       
       <BuildingProductionSummary buildingId={building.id}/>
       {children}
-      {!compact&&['harbour','lighthouse','conservatory'].includes(building.id)&&<Paper tone="soft" className="workspace-service-summary">
-        {building.id==='conservatory'?<><strong>{gardenSpeed(state).toFixed(2)}× crop growth</strong><span>{gardenPlotCapacity(buildingState.level)} / 6 garden plots</span></>:building.id==='harbour'?<><strong>{expeditionOfferCount(state)} expedition slots</strong><span>{state.expeditions.length} active · {state.expeditionOffers?.length??0} available offers</span></>:<><strong>{(energyInterval(state)/60000).toFixed(1)} min / Energy</strong><span>{state.resources.expeditionEnergy} / {state.resources.expeditionEnergyCap} stored</span></>}
+      {!compact&&building.id==='lighthouse'&&<LighthouseWorkforceSummary state={state}/>}
+      {!compact&&['harbour','conservatory'].includes(building.id)&&<Paper tone="soft" className="workspace-service-summary">
+        {building.id==='conservatory'?<><strong>{gardenSpeed(state).toFixed(2)}× crop growth</strong><span>{gardenPlotCapacity(buildingState.level)} / 6 garden plots</span></>:<><strong>{expeditionOfferCount(state)} expedition slots</strong><span>{state.expeditions.length} active · {state.expeditionOffers?.length??0} available offers</span></>}
       </Paper>}
       {!compact && <p className="workspace-assignment__note"><strong>{building.id==='forge'?'Tempering Dust, Alloy and Fibre':definition.productionLabel}</strong> · {definition.productionDescription}</p>}
 

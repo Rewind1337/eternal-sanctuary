@@ -169,7 +169,7 @@ function TownView({ isQuestsOpen, onOpenQuests, onCloseQuests, onOpenDeveloperTo
         accent={selectedBuilding?.color}
         headerActions={!tutorialActive&&<Button size="small" variant="quiet" onClick={onOpenDeveloperTools}>Developer tools</Button>}
         icon={selectedBuilding ? "buildings:"+selectedBuilding.id : undefined}
-        size={["hero-hall","summoning-hall","forge","harbour","lighthouse"].includes(selectedBuilding?.id) ? "screen" : "wide"}
+        size={["hero-hall","summoning-hall","forge","harbour","lighthouse","grand-archive"].includes(selectedBuilding?.id) ? "screen" : "wide"}
       >
         {selectedBuilding && <BuildingWorkspace key={selectedBuilding.id} building={selectedBuilding} initialTab={selectedBuildingTab} onSummonRevealChange={setSummonRevealPending} tutorialActive={tutorialActive} visualStep={visualStep} />}
       </Modal>

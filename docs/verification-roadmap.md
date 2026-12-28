@@ -173,8 +173,8 @@ VT06 shared layout closed: CI 52142274628 passed on 61fef49; all eleven supplied
 - [x] VT06.3 Forge / Armory — accepted under the user’s conditional visual approval of the reviewed seven screens from `2910a71`; archived. Final compact action-layout polish requires a routine recheck, not a balance change.
 - [x] VT06.4 Conservatory — five screenshots reviewed, layout and market interaction refined; archived regression suite. Fresh render/interaction check recommended.
 - [x] VT06.5 Harbour — eight screenshots reviewed, compact layouts and persistent expedition board connected; archived regression suite. Fresh render/interaction check recommended.
-- [ ] VT06.6 Lighthouse — first active suite: Beacon, Records, Workspaces, Upgrade (four deterministic review screenshots).
-- [ ] VT06.7 Grand Archive: Catalogue, Bestiary, Discoveries, Reference, Workspaces, Upgrade. Review detail panels.
+- [ ] VT06.6 Lighthouse — implementation revised; **awaiting explicit screenshot approval**. First active suite: Beacon, Records, Workspaces, Upgrade (four deterministic review screenshots).
+- [ ] VT06.7 Grand Archive — preliminary screenshot fixes implemented; remains open. Catalogue, Bestiary, Discoveries, Reference, Workspaces, Upgrade (six populated review screenshots).
 - [ ] VT06.8 Alchemical Laboratory: Conversion, Production, Workspaces, Upgrade. Review placeholder/duplicate content.
 - [ ] VT06.9 Spirit Sanctuary: Companions, Development, Workspaces, Upgrade. Review preview limitations.
 - [ ] VT06.10 Shrine: Exchange, Shard Shop, Workspaces, Upgrade. Review selection and transaction UI.
@@ -271,3 +271,12 @@ New suite execution and CI pending; no gameplay changes.
 - Completion refers to the supplied screenshot review and implementation pass, not unobserved post-change browser acceptance. Recheck Garden/Market actions, active expedition dispatch/claim/reroll and refreshed layouts on a local running build. CI verification of the implementation commit completed (see below).
 
 - Implementation commit `d66ea76`: [Quality checks #508](https://github.com/Rewind1337/eternal-sanctuary/actions/runs/52314306540) passed, job 161792495851; 286/286 tests passed, zero failures or skips, production build and lint succeeded. Local focused suite 46/46 passed. Existing bundle-size, dependency and runner-deprecation warnings are non-blocking. The incomplete scratch checkout could not validate the asset-dependent tests; full repository CI supersedes that limitation. Follow-up retains a valid Market quantity after partial sales; verify its CI separately.
+
+
+#### VT06.6 follow-up and VT06.7 preliminary review (2026-12-28)
+
+- Reviewed all four Lighthouse and six Grand Archive screenshots from `70bb961` (Quality checks #509 passed). Lighthouse now distinguishes stored Energy, next recharge and time to full; Records shows actual base interval, workforce-adjusted multiplier and current rate without inventing historical records. Workspace cards display actual slot productivity and unlock levels; the upgrade previews exact recharge duration, speed improvement and unchanged storage capacity.
+- Settle elapsed Energy at the previous regeneration rate before carrying fractional progress into a changed interval. Preserve automatic offline recharge, capped storage, one Energy per dispatch and all approved rates. No Lighthouse-specific preferred hero role exists in the canonical roster; no new preference was invented.
+- Grand Archive uses shared roster cards for known and concealed heroes, a compact independently scrolling list, larger canonical full hero art, base-stat tiles, shared ability cards/icons, a compact Aspect reference and clearer recorded counts. The category/search/filter controls no longer carry a stale selection between tabs. The Bleed reference uses the actual 3% combat value; Hemorrhage text describes the existing reapplication behaviour.
+- Populated deterministic Bestiary and manual-production fixtures, including known and concealed creatures, preferred/general/vacant/locked Archive slots and a level 3→4 manual-volume upgrade. Selected production reports the actual collectible/bankable state, and the upgrade previews real recipe unlocks and output rate. No live progression rules or sprite assets added.
+- VT06.6 must remain unchecked and first active until the user explicitly approves the four refreshed screenshots. VT06.7 remains unchecked and active for its six refreshed screenshots; do not advance to VT06.8 yet. No new sprites required; prompting.txt unchanged. CI and browser-review status reported separately.

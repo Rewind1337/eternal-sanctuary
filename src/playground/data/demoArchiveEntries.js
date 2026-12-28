@@ -121,14 +121,14 @@ export const demoArchiveEntries = {
     {
       "id": "status-bleed",
       "name": "Bleed",
-      "description": "At the start of the affected unit's Turn, before it acts, deals ordinary damage equal to 10% of its Max Health. It bypasses shields but is mitigated by Defence and other applicable non-Aspect modifiers.",
+      "description": "At the start of the affected unit's Turn, before it acts, deals ordinary damage equal to 3% of its Max Health. It bypasses shields but is mitigated by Defence and other applicable non-Aspect modifiers.",
       "discovered": true,
       "metadata": "Physical status · Guaranteed application"
     },
     {
       "id": "status-hemorrhage",
       "name": "Hemorrhage",
-      "description": "Bleed + Bleed creates 1-Turn Hemorrhage. At the start of the target's next Turn it deals 10% of Max Health as True Damage directly to Health, ignoring Defence, shields and all other modifiers.",
+      "description": "Bleed + Bleed creates 1-Turn Hemorrhage. At the start of the target's next Turn it deals 10% of Max Health as True Damage directly to Health, ignoring Defence, shields and all other modifiers. Applying Bleed again while Hemorrhage is active immediately deals 10% of Max Health and refreshes the duration.",
       "discovered": true,
       "metadata": "Bleed reaction · True Damage"
     }

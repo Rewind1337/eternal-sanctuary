@@ -76,8 +76,9 @@ export function HeroFragment({hero,amount,size=64}) {
   </span>
 }
 
-export function RosterHeroCard({hero, selected=false, onClick, onDragStart, onDragEnd, showProgress=true}) {
+export function RosterHeroCard({hero, selected=false, onClick, onDragStart, onDragEnd, showProgress=true, locked=false}) {
  const Tag=onClick?'button':'div'
+ if(locked)return <Tag className={'hero-card hero-card--locked'+(selected?' is-selected':'')} {...(onClick?{type:'button',onClick,'aria-pressed':selected}:{})}><span className="hero-card__art"><span className="hero-card__portrait"><Sprite name="interface_rewards:lock" size={62}/></span></span><strong>Undiscovered</strong><small className="hero-card__title">Not yet recorded</small></Tag>
  return <Tag className={'hero-card'+(selected?' is-selected':'')} {...(onClick?{type:'button',onClick,draggable:!!onDragStart,onDragStart,onDragEnd,'aria-pressed':selected}:{})}>
  <span className="hero-card__art" style={{'--preview-art':`url(${getSpriteUrl('background','hero-preview/'+hero.aspect.toLowerCase())})`}}><span className={'hero-card__portrait aspect-'+hero.aspect.toLowerCase()}><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size="100%"/></span><HeroOrb group="aspects" value={hero.aspect} position="aspect"/><HeroOrb group="attributes" value={hero.primary} position="primary"/><HeroOrb group="ranks" value={hero.rank} position="rank"/></span><strong>{hero.name}</strong><small className="hero-card__title">{hero.title}</small>{showProgress && <><BreakthroughStars count={hero.breakthroughs}/><small>Lv. {hero.level ?? 1}</small></>}</Tag>
 }

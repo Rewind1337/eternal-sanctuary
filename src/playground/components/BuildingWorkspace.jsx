@@ -7,7 +7,8 @@ import { featureTabs } from '../../game/data/featureUnlocks.js'
 import { formationUnlockMilestones, unlockedFormationSlots } from '../../game/data/formationUnlocks.js'
 import { expeditionOfferCount, expeditionRerollCost } from '../../game/data/expeditionOffers.js'
 import { economy, rewardBonus } from '../../game/data/prototypeEconomy.js'
-import { energyInterval } from '../../game/data/expeditionEnergy.js'
+import { energySnapshot, formatEnergyDuration } from '../../game/data/expeditionEnergy.js'
+import { workforceMultiplier } from '../../game/data/passiveProduction.js'
 import BuildingUpgradePanel from './BuildingUpgradePanel.jsx'
 import {availableBossAspects} from '../../game/data/prototypeEconomy.js'
 import {bossChallengeStatus,makeBossStage,bossDifficultyCap,dailyBossFarmLimit} from '../../game/data/bossChallenges.js'
@@ -913,12 +914,28 @@ function Harbour({ tab, tutorialActive=false, visualStep }) {
 function Lighthouse({tab}) {
   const {state}=useGame()
   const {now}=usePlaygroundClock()
-  const interval=energyInterval(state),energy=state.resources.expeditionEnergy,cap=state.resources.expeditionEnergyCap,full=energy>=cap
-  const elapsed=Math.max(0,now-(state.energyUpdatedAt??now))
-  const seconds=Math.ceil(Math.max(0,interval-elapsed)/1000)
-  const countdown=full?'Storage full':Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s'
-  if(tab==='Records')return <div className="building-stack"><SectionHeading title="Energy records" detail="Current stored energy and recharge state. Historical collection records are not tracked."/><div className="building-stat-grid"><StatCard label="Stored energy" value={energy} icon={<Sprite name="resources:expedition-energy" size={28}/>}/><StatCard label="Storage capacity" value={cap} icon={<Shield size={20}/>}/><StatCard label="Next recharge" value={countdown} icon={<Compass size={20}/>}/></div><Paper tone="soft"><p>Energy regenerates every {(interval/60000).toFixed(1)} minutes while below capacity, including offline time.</p><p>Harbour expeditions use one Energy per dispatch.</p></Paper></div>
-  return <div className="building-stack"><SectionHeading title="Expedition Energy" detail="The Lighthouse supplies energy for Harbour dispatches."/><Paper tone="soft" className="lighthouse-energy"><Sprite name="resources:expedition-energy" size={70}/><div><h3>{energy} / {cap} Energy</h3><ProgressBar value={energy} max={cap}/><p>{countdown}</p>{!full&&<ProgressBar value={Math.min(elapsed,interval)} max={interval}/>}<small>Regenerates 1 Energy every {(interval/60000).toFixed(1)} minutes · offline storage capped at {cap}.</small></div></Paper><p className="building-note">Assign Beacon Keepers in Workspaces to improve the regeneration rate.</p></div>
+  const {energy,cap,interval,full,elapsed,next,untilFull,rateMultiplier}=energySnapshot(state,now)
+  const lighthouse=state.sanctuary.buildings.find(b=>b.buildingId==='lighthouse')
+  const staffed=lighthouse.workspaces.filter(w=>w.assignedHeroId).length
+  const effectiveWorkforce=workforceMultiplier(state,'lighthouse','Lighthouse')
+  const countdown=full?'Storage full':formatEnergyDuration(next)
+  if(tab==='Records')return <div className="building-stack">
+    <SectionHeading title="Energy records" detail="Current recharge breakdown · historical collection records are not tracked."/>
+    <div className="building-stat-grid"><StatCard label="Stored Energy" value={energy+' / '+cap} icon={<Sprite name="resources:expedition-energy" size={32}/>}/><StatCard label="Next Energy" value={countdown} icon={<Compass size={22}/>}/><StatCard label="Time until full" value={full?'Full':formatEnergyDuration(untilFull)} icon={<Shield size={22}/>}/></div>
+    <Paper tone="soft" className="lighthouse-records">
+      <h3>Regeneration breakdown</h3>
+      <dl><div><dt>Base interval</dt><dd>{formatEnergyDuration(economy.energyRegenMinutes*60000)}</dd></div><div><dt>Beacon Keepers</dt><dd>{staffed} / {lighthouse.workspaces.length} staffed</dd></div><div><dt>Effective workforce (including building and account bonuses)</dt><dd>{effectiveWorkforce.toFixed(2)}×</dd></div><div><dt>Regeneration speed</dt><dd>{rateMultiplier.toFixed(2)}× base</dd></div><div className="lighthouse-records__total"><dt>Current interval per Energy</dt><dd>{formatEnergyDuration(interval)}</dd></div></dl>
+      <p className="building-note">Energy regenerates automatically, including offline time, up to {cap}. Each Harbour dispatch costs 1 Energy. Time spent at capacity is not banked.</p>
+    </Paper>
+  </div>
+  return <div className="building-stack"><SectionHeading title="Expedition Energy" detail="The Lighthouse supplies Energy for Harbour dispatches."/>
+    <Paper tone="soft" className="lighthouse-energy">
+      <div className="lighthouse-energy__storage"><Sprite name="resources:expedition-energy" size={80}/><div><span className="building-eyebrow">STORED ENERGY</span><h3>{energy} / {cap}</h3><span>{full?'Ready · storage full':cap-energy+' Energy to capacity'}</span><ProgressBar value={energy} max={cap} label="Stored Expedition Energy"/></div></div>
+      <div className="lighthouse-energy__recharge"><span className="building-eyebrow">NEXT ENERGY</span><h3>{countdown}</h3>{!full&&<ProgressBar value={elapsed} max={interval} label="Progress to next Energy"/>}<span>{full?'Recharge resumes after spending Energy':'Full in '+formatEnergyDuration(untilFull)}</span></div>
+    </Paper>
+    <div className="building-stat-grid"><StatCard label="Recharge interval" value={formatEnergyDuration(interval)} icon={<Compass size={22}/>}/><StatCard label="Regeneration speed" value={rateMultiplier.toFixed(2)+'×'} icon={<ArrowUpRight size={22}/>}/><StatCard label="Cost per dispatch" value="1 Energy" icon={<Sprite name="resources:expedition-energy" size={28}/>}/></div>
+    <p className="building-note">Assign Beacon Keepers in Workspaces to improve regeneration speed. Energy is stored automatically up to capacity, including offline.</p>
+  </div>
 }
 
 
@@ -961,11 +978,9 @@ function Archive({ tab }) {
       name: hero.name + ' — ' + hero.title,
       description: hero.role,
       metadata: hero.aspect + ' · ' + hero.rank + ' Rank · ' + hero.primary,
-      details: 'Power ' + hero.power + ' · Magic ' + hero.magic + ' · Focus ' + hero.focus + ' · Health ' + hero.health + ' · Defence ' + hero.defence + ' · Speed ' + hero.speed,
-      skills: hero.basicSkill.name + ' · ' + hero.ultimateSkill.name,
       discovered: tab !== 'Discoveries' || gameState.heroes.ownedHeroIds.includes(hero.id),
     })),
-    Enemies: enemyRoster.map(enemy => ({...enemy, description: enemy.role, metadata: enemy.aspect+' · '+enemy.classification, details: 'Power '+enemy.power+' · Magic '+enemy.magic+' · Focus '+enemy.focus+' · Health '+enemy.health+' · Defence '+enemy.defence+' · Speed '+enemy.speed, skills: [enemy.skills.basic?.name, enemy.skills.ultimate?.name, enemy.passive?.name].filter(Boolean).join(' · '), discovered: (gameState.campaign.discoveredEnemyIds ?? []).includes(enemy.id)})),
+    Enemies: enemyRoster.map(enemy => ({...enemy, description: enemy.role, metadata: enemy.aspect+' · '+enemy.classification, discovered: (gameState.campaign.discoveredEnemyIds ?? []).includes(enemy.id)})),
     Equipment: equipmentRoster.map(item=>({ id:item.id,name:item.name,description:item.type+' equipment',metadata:item.slot+' · '+item.primary+' · '+item.baseRarity+'–'+item.maxRarity,details:equipmentWeaponEffects[item.weaponEffectId]?.name??('Main stat: '+item.mainStat),sprite:item.spriteId,discovered:(gameState.equipment?.discoveredDefinitionIds??[]).includes(item.id) })),
     Companions: demoCompanions.map(companion=>({...companion,metadata:companion.aspect+' · '+companion.role,discovered:tab!=='Discoveries'})),
     Aspects: demoArchiveEntries.aspects,
@@ -981,11 +996,16 @@ function Archive({ tab }) {
     })),
   }
 
-  const entries = (categories[activeCategory] ?? []).filter(entry =>
-    (filterMode === 'All' || (filterMode === 'Discovered' ? entry.discovered : !entry.discovered)) &&
-    (entry.discovered ? entry.name + ' ' + (entry.metadata ?? '') : 'Undiscovered entry').toLowerCase().includes(query.toLowerCase())
+  const categoryEntries=categories[activeCategory]??[]
+  const recorded=categoryEntries.filter(entry=>entry.discovered).length
+  const entries = categoryEntries.filter(entry =>
+    (tab!=='Discoveries'||filterMode === 'All' || (filterMode === 'Discovered' ? entry.discovered : !entry.discovered)) &&
+    (entry.discovered ? entry.name + ' ' + (entry.metadata ?? '') : 'Undiscovered entry').toLowerCase().includes(query.trim().toLowerCase())
   )
+  if(activeCategory!=='Heroes')entries.sort((a,b)=>Number(b.discovered)-Number(a.discovered))
   const selectedEntry = entries.find(entry => entry.id === selectedId) ?? entries[0]
+  const selectedHero=activeCategory==='Heroes'&&selectedEntry?.discovered?demoHeroes.find(hero=>hero.id===selectedEntry.id):null
+  const selectedUnit=selectedHero??(activeCategory==='Enemies'&&selectedEntry?.discovered?selectedEntry:null)
   const detail = tab === 'Bestiary' ? 'Encounter creatures in combat to reveal their complete entries.' : tab === 'Discoveries'
     ? 'Browse recorded entries and silhouettes that have not yet been discovered.'
     : tab === 'Reference'
@@ -996,35 +1016,38 @@ function Archive({ tab }) {
     <div className="building-stack">
       <SectionHeading title={tab === 'Bestiary' ? 'Bestiary' : tab === 'Discoveries' ? 'Discoveries' : tab === 'Reference' ? 'Field reference' : 'World catalogue'} detail={detail} />
       <div className="archive-toolbar">
-        <SegmentedControl value={activeCategory} onChange={setCategory} options={allowedCategories} size="small" />
+        {allowedCategories.length>1&&<SegmentedControl value={activeCategory} onChange={value=>{setCategory(value);setQuery('');setSelectedId(null)}} options={allowedCategories} size="small" />}
         {tab === 'Discoveries' && <SegmentedControl value={filterMode} onChange={setFilterMode} options={['All', 'Discovered', 'Undiscovered']} size="small" />}
+        <small className="archive-count">{tab==='Catalogue'&&activeCategory==='Heroes'?categoryEntries.length+' hero entries':recorded+' / '+categoryEntries.length+' recorded'}{query.trim()?' · '+entries.length+' matches':''}</small>
       </div>
-      {activeCategory === 'Aspects' && <Paper tone="soft" className="archive-aspect-diagram"><a href={findAssetUrl('aspect-advantages-768x512')} target="_blank" rel="noreferrer"><img src={findAssetUrl('aspect-advantages-256x171')} alt="Aspect advantage diagram · open full size"/></a><span>Aspect relationships · open the diagram for a larger view.</span></Paper>}
-      <label className="building-search"><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} placeholder={'Search ' + activeCategory.toLowerCase()} /></label>
-      <div className="archive-layout">
+      <label className="building-search"><Search size={16} /><input value={query} onChange={event => setQuery(event.target.value)} aria-label={'Search '+activeCategory.toLowerCase()} placeholder={'Search ' + activeCategory.toLowerCase()} /></label>
+      <div className="archive-layout" data-category={activeCategory.toLowerCase()}>
         <div className={activeCategory==='Heroes'?'archive-list archive-hero-grid hero-roster-grid':'archive-list'}>
-          {entries.length ? entries.map(entry => activeCategory==='Heroes' && entry.discovered ? <RosterHeroCard key={entry.id} hero={demoHeroes.find(hero=>hero.id===entry.id)} showProgress={false} selected={selectedEntry?.id===entry.id} onClick={()=>setSelectedId(entry.id)}/> : (
-            <button type="button" className={selectedEntry?.id === entry.id ? 'archive-entry is-selected' : 'archive-entry'} key={entry.id} onClick={() => setSelectedId(entry.id)}>
+          {entries.length ? entries.map(entry => activeCategory==='Heroes' ? <RosterHeroCard key={entry.id} hero={entry.discovered?demoHeroes.find(hero=>hero.id===entry.id):undefined} locked={!entry.discovered} showProgress={false} selected={selectedEntry?.id===entry.id} onClick={()=>setSelectedId(entry.id)}/> : (
+            <button type="button" className={selectedEntry?.id === entry.id ? 'archive-entry is-selected' : 'archive-entry'} key={entry.id} aria-pressed={selectedEntry?.id===entry.id} onClick={() => setSelectedId(entry.id)}>
               <span className="archive-entry__icon"><ArchiveArt entry={entry} category={activeCategory} size={38}/></span>
-              <span><strong>{entry.discovered ? entry.name : "Undiscovered entry"}</strong><small>{entry.discovered ? entry.metadata : "Unknown"}</small></span>
-              <Badge variant={entry.discovered ? 'neutral' : 'gold'}>{entry.discovered ? 'Recorded' : 'Unknown'}</Badge>
+              <span><strong>{entry.discovered ? entry.name : "Undiscovered entry"}</strong>{entry.discovered&&<small>{entry.metadata}</small>}</span>
+              {entry.discovered&&<Badge variant="neutral">Recorded</Badge>}
             </button>
           )) : <EmptyState icon={<Search size={18} />} title="No entries found" description="Try another search or category filter." size="compact" />}
         </div>
+        <div className="archive-detail-column">
         {selectedEntry && <Paper tone="soft" className="archive-detail" data-aspect={selectedEntry.discovered?(selectedEntry.aspect??(activeCategory==="Aspects"?selectedEntry.name:undefined))?.toLowerCase():undefined}>
-          <div className="archive-detail__header">
-            <span className="building-eyebrow">{activeCategory.toUpperCase()}</span>
-            <Badge variant={selectedEntry.discovered ? 'neutral' : 'gold'}>{selectedEntry.discovered ? 'Recorded' : 'Undiscovered'}</Badge>
+          <div className="archive-detail__header"><span className="building-eyebrow">{activeCategory.toUpperCase()}</span><Badge variant={selectedEntry.discovered ? 'neutral' : 'gold'}>{selectedEntry.discovered ? 'Recorded' : 'Undiscovered'}</Badge></div>
+          <div className={'archive-detail__identity'+(selectedHero?' archive-detail__identity--hero':'')}>
+            <div className="archive-detail__art">{selectedHero?<Sprite name={'heroes:'+selectedHero.id+'/'+selectedHero.id+'_full'} size={184}/>:<ArchiveArt entry={selectedEntry} category={activeCategory} size={128}/>}</div>
+            <div className="archive-detail__copy"><h3 className="font-accent">{selectedHero?selectedHero.name:selectedEntry.discovered?selectedEntry.name:'Undiscovered entry'}</h3>
+            {selectedHero&&<strong>{selectedHero.title}</strong>}
+            {selectedUnit&&<div className="archive-detail__tags"><span><Sprite name={'aspects:'+selectedUnit.aspect} size={26}/>{selectedUnit.aspect}</span>{selectedHero&&<span><Sprite name={'ranks:'+selectedHero.rank} size={26}/>{selectedHero.rank} rank</span>}<span><Sprite name={'attributes:'+selectedUnit.primary} size={26}/>{selectedUnit.primary}</span>{!selectedHero&&<span>{selectedUnit.classification}</span>}</div>}
+            <p>{selectedEntry.discovered ? selectedEntry.description : "Discover this entry in the game to reveal its information."}</p>
+            {selectedEntry.discovered && !selectedUnit && selectedEntry.metadata && <small>{selectedEntry.metadata}</small>}</div>
           </div>
-          <div className="archive-detail__art"><ArchiveArt entry={selectedEntry} category={activeCategory} size={128}/></div><h3 className="font-accent">{selectedEntry.discovered ? selectedEntry.name : 'Undiscovered silhouette'}</h3>
-          <p>{selectedEntry.discovered ? selectedEntry.description : "Discover this entry to reveal its information."}</p>
-          {selectedEntry.discovered && selectedEntry.metadata && <small>{selectedEntry.metadata}</small>}
+          {selectedUnit&&<><h4>Base combat attributes</h4><div className="archive-base-stats">{['Power','Magic','Focus','Health','Defence','Speed'].map(label=><StatCard key={label} label={label} value={selectedUnit[label.toLowerCase()].toLocaleString()} icon={<Sprite name={( ['Power','Magic','Focus'].includes(label)?'attributes:':'stats:')+label.toLowerCase()} size={28}/>}/>)}</div><h4>Abilities</h4>{selectedHero?<div className="archive-skills"><HeroSkillCard hero={selectedHero} skill={selectedHero.basicSkill} label="Basic Attack"/><HeroSkillCard hero={selectedHero} skill={selectedHero.ultimateSkill} label="Ultimate"/></div>:<UnitAbilityIcons unit={selectedUnit} size={44} showLabels/>}</>}
           {selectedEntry.discovered && selectedEntry.details && <div className="archive-detail__facts">{selectedEntry.details}</div>}
-          {selectedEntry.discovered && selectedEntry.skills && <div className="archive-detail__facts"><strong>Skills</strong>{activeCategory==='Enemies'?<UnitAbilityIcons unit={enemyRoster.find(enemy=>enemy.id===selectedEntry.id)} size={40} showLabels/>:selectedEntry.skills}</div>}
-          {!selectedEntry.discovered && <p className="building-note">This entry will reveal its full details when the player discovers it in the game.</p>}
         </Paper>}
+        {activeCategory === 'Aspects' && <Paper tone="soft" className="archive-aspect-diagram"><a href={findAssetUrl('aspect-advantages-768x512')} target="_blank" rel="noreferrer"><img src={findAssetUrl('aspect-advantages-256x171')} alt="Aspect advantage diagram · open full size"/></a><div><h4>Aspect advantages</h4><p>Verdant → Tidal → Machine → Verdant. Hollow and Radiant oppose one another.</p><small>Select the diagram to enlarge it.</small></div></Paper>}
+        </div>
       </div>
-      <p className="building-note">The Archive is an information-first compendium. Unknown enemy and companion entries are generic silhouettes, not invented content.</p>
     </div>
   )
 }
@@ -1165,7 +1188,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     case 'conservatory': content=<Conservatory tab={activeTab}/>; break
     case 'harbour': content=<Harbour tab={activeTab} tutorialActive={tutorialActive} visualStep={visualStep}/>; break
     case 'lighthouse': content=<Lighthouse tab={activeTab}/>; break
-    case 'grand-archive': content=<Archive tab={activeTab}/>; break
+    case 'grand-archive': content=<Archive key={activeTab} tab={activeTab}/>; break
     case 'alchemical-laboratory': content=<Alchemy tab={activeTab}/>; break
     case 'spirit-sanctuary': content=<Spirits tab={activeTab}/>; break
     case 'shrine': content=<Shrine tab={activeTab}/>; break

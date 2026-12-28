@@ -1,11 +1,12 @@
-import { buildingProductionRates, formatProductionAmount } from '../data/productionPresentation.js'
+import { buildingProductionRates, formatProductionAmount, selectableProductionRate } from '../data/productionPresentation.js'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import ResourceRequirements from '../../components/ResourceRequirements.jsx'
 import { getResource } from '../../data/resources.js'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import { expeditionOfferCount } from '../../game/data/expeditionOffers.js'
-import { energyInterval } from '../../game/data/expeditionEnergy.js'
+import { energyInterval, formatEnergyDuration } from '../../game/data/expeditionEnergy.js'
+import { productionOptions } from '../../game/data/selectableProduction.js'
 import { gardenPlotCapacity, gardenSpeed } from '../../game/data/conservatory.js'
 import { buildingAccess } from '../../game/data/buildingWorkspaces.js'
 import { buildingUpgradeRequirements, economy } from '../../game/data/prototypeEconomy.js'
@@ -23,6 +24,10 @@ export default function BuildingUpgradePanel({ buildingId }) {
   const projectedState=cost&&{...state,sanctuary:{...state.sanctuary,buildings:state.sanctuary.buildings.map(b=>b===building?{...b,level:nextLevel,workspaces:[...b.workspaces,...Array.from({length:Math.max(0,nextWorkspaceCount-b.workspaces.length)},()=>({assignedHeroId:null}))]}:b)}}
   const outputs=buildingProductionRates(state,buildingId)
   const nextOutputs=cost?buildingProductionRates(projectedState,buildingId):[]
+  const archiveOptions=buildingId==='grand-archive'?productionOptions(state,buildingId):[]
+  const archiveTarget=archiveOptions.find(o=>o.id===state.selectableProduction?.[buildingId]?.selected)
+  const newArchiveOptions=cost&&buildingId==='grand-archive'?productionOptions(projectedState,buildingId).filter(o=>!archiveOptions.some(previous=>previous.id===o.id)):[]
+
   return <Paper tone="soft" className="workspace-assignment__card building-upgrade-panel">
     <div className="workspace-assignment__header">
       <Sprite name="resources:building-supplies" size={48}/>
@@ -44,7 +49,8 @@ export default function BuildingUpgradePanel({ buildingId }) {
             <div className="building-upgrade-panel__benefit"><small>Crop growth speed</small><strong>{formatProductionAmount(gardenSpeed(state))}× → {formatProductionAmount(gardenSpeed(projectedState))}×</strong></div>
           </>}
           {buildingId==='harbour'&&<div className="building-upgrade-panel__benefit"><small>Expedition board slots</small><strong>{expeditionOfferCount(state)} → {expeditionOfferCount(projectedState)}</strong></div>}
-          {buildingId==='lighthouse'&&<div className="building-upgrade-panel__benefit"><small>Minutes per Energy</small><strong>{formatProductionAmount(energyInterval(state)/60000)} → {formatProductionAmount(energyInterval(projectedState)/60000)}</strong></div>}
+          {buildingId==='lighthouse'&&<><div className="building-upgrade-panel__benefit"><small>Recharge interval per Energy</small><strong>{formatEnergyDuration(energyInterval(state))} → {formatEnergyDuration(energyInterval(projectedState))}</strong><small>{Math.round((energyInterval(state)/energyInterval(projectedState)-1)*100)}% faster regeneration at current account level</small></div><div className="building-upgrade-panel__benefit"><small>Storage capacity</small><strong>{state.resources.expeditionEnergyCap} (unchanged)</strong></div></>}
+          {buildingId==='grand-archive'&&<><div className="building-upgrade-panel__benefit"><small>Available manual recipes</small><strong>{archiveOptions.length} → {archiveOptions.length+newArchiveOptions.length}</strong>{newArchiveOptions.length>0&&<small>Unlocks {newArchiveOptions.map(o=>getResource(o.id)?.name??o.name).join(' · ')}</small>}</div>{archiveTarget&&<div className="building-upgrade-panel__benefit building-upgrade-panel__rate"><Sprite name={getResource(archiveTarget.id)?.sprite} size={28}/><div><small>{getResource(archiveTarget.id)?.name??archiveTarget.name} / hour</small><strong>{formatProductionAmount(selectableProductionRate(state,buildingId,archiveTarget))} → {formatProductionAmount(selectableProductionRate(projectedState,buildingId,archiveTarget))}</strong></div></div>}</>}
           {buildingId === 'forge' && <p>Item-level cap increases to {nextLevel * 10}.</p>}
           <p>Account experience: +{economy.accountBuildingXp}</p>
         </section>

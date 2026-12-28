@@ -150,3 +150,31 @@ test('VT06.4 workforce and upgrade fixtures show real growth and capacity benefi
  assert.equal(b.level,6)
  assert.ok(upgrade.resources.aether>=cost.aether && upgrade.resources.buildingSupplies>=cost.buildingSupplies && upgrade.account.level>=cost.accountLevel)
  })
+
+import {productionOptions,accrueSelectable,reduceSelectable} from '../src/game/data/selectableProduction.js'
+import {enemyRoster} from '../src/game/data/enemyRoster.js'
+import {preferredWorkplaceRole} from '../src/game/data/buildingWorkspaces.js'
+import {demoHeroes} from '../src/playground/data/demoHeroes.js'
+test('VT06.7 remains active with six isolated populated fixtures and real manual recipes',()=>{
+ const suite=visualSuites[1]
+ assert.equal(suite.id,'vt06-7')
+ assert.deepEqual(suite.steps.map(s=>s.tab),['Catalogue','Bestiary','Discoveries','Reference','Workspaces','Grand Archive Upgrade'])
+ assert.ok(suite.steps.every(s=>s.archiveReview))
+ const bestiary=createVisualFixture(suite.steps[1])
+ assert.ok(bestiary.campaign.discoveredEnemyIds.length>0&&bestiary.campaign.discoveredEnemyIds.length<enemyRoster.length)
+ assert.ok(bestiary.campaign.discoveredEnemyIds.every(id=>enemyRoster.some(e=>e.id===id)))
+ const workspace=createVisualFixture(suite.steps[4]),upgrade=createVisualFixture(suite.steps[5])
+ const b=s=>s.sanctuary.buildings.find(b=>b.buildingId==='grand-archive')
+ assert.deepEqual(b(workspace).workspaces.map(w=>w.assignedHeroId),['elowen','corin',null])
+ assert.ok(preferredWorkplaceRole(demoHeroes.find(h=>h.id==='elowen'),'Grand Archive'))
+ const output=accrueSelectable(workspace,'grand-archive',VISUAL_FIXTURE_TIME)
+ assert.equal(output.selected,'magicSkillManualVol2')
+ assert.ok(output.bank[output.selected]>2.5)
+ const collected=reduceSelectable(workspace,'grand-archive',VISUAL_FIXTURE_TIME,null,true)
+ assert.equal(collected.resources[output.selected]-workspace.resources[output.selected],Math.floor(output.bank[output.selected]))
+ assert.equal(b(upgrade).level,3)
+ assert.equal(productionOptions(upgrade,'grand-archive').length,3)
+ b(upgrade).level=4
+ assert.equal(productionOptions(upgrade,'grand-archive').length,6)
+ assert.deepEqual(createVisualFixture().campaign.discoveredEnemyIds,[])
+})

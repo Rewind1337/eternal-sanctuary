@@ -5,6 +5,7 @@ import {createInitialGameState} from '../../game/state/initialGameState.js'
 import {compatibleEquipment,seededRandom,reduceEquipment} from '../../game/data/equipment.js'
 import {normalizeExpeditionOffers} from '../../game/data/expeditionOffers.js'
 import {demoHeroes} from './demoHeroes.js'
+import {enemyRoster} from '../../game/data/enemyRoster.js'
 import {normalizeGarden} from '../../game/data/conservatory.js'
 import {demoPlants} from './demoPlants.js'
 import {buildingUpgradeRequirements,economy} from '../../game/data/prototypeEconomy.js'
@@ -90,6 +91,22 @@ export function createVisualFixture(step={}){
   demo.account.level=35
   demo.resources={...demo.resources,aether:100000,buildingSupplies:100,expeditionEnergy:6}
   demo.energyUpdatedAt=VISUAL_FIXTURE_TIME-8*60000
+ }
+ if(step.archiveReview){
+  // Use only canonical entries, with a mix of recorded and concealed enemies.
+  demo.campaign.discoveredEnemyIds=enemyRoster.filter(e=>e.aspect==='Verdant').slice(0,3).map(e=>e.id)
+  demo.buildingIntroductions['grand-archive']='completed'
+  if(step.tab==='Workspaces'||step.tab==='Grand Archive Upgrade'){
+   const archive=demo.sanctuary.buildings.find(b=>b.buildingId==='grand-archive')
+   archive.level=step.tab==='Workspaces'?7:3
+   demo.heroes.ownedHeroIds.push('elowen')
+   demo.heroes.levels.elowen=1
+   archive.workspaces=[{...archive.workspaces[0],assignedHeroId:'elowen'},...(archive.level===7?[{id:'grand-archive-workspace-2',assignedHeroId:'corin'},{id:'grand-archive-workspace-3',assignedHeroId:null}]:[])]
+   demo.account.level=35
+   demo.resources={...demo.resources,aether:100000,buildingSupplies:100}
+   const target=archive.level===7?'magicSkillManualVol2':'magicSkillManualVol1'
+   demo.selectableProduction['grand-archive']={...demo.selectableProduction['grand-archive'],selected:target,bank:{[target]:2.5},lastUpdatedAt:VISUAL_FIXTURE_TIME-7200000}
+  }
  }
  if(step.allHeroes){demo.heroes.ownedHeroIds=demoHeroes.map(hero=>hero.id);demo.heroes.levels=Object.fromEntries(demoHeroes.map(hero=>[hero.id,1]))}
  if(step.workspaceReview){const hall=demo.sanctuary.buildings.find(b=>b.buildingId==='hero-hall');hall.level=7;hall.workspaces=[{...hall.workspaces[0],assignedHeroId:'tessa'},{id:'hero-hall-workspace-2',assignedHeroId:null},{id:'hero-hall-workspace-3',assignedHeroId:'corin'}]}

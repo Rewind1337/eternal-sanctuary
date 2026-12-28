@@ -49,3 +49,8 @@
 /* VT02: restrained Aspect accents behind readable text. */
 .compact-hero {background:linear-gradient(110deg,color-mix(in srgb,var(--hero-aspect,#bba16b) 18%,#152333),#142031 75%)!important;color:#f5f0e5;}
 .compact-hero small {color:#c3d0db!important;}
+
+/* Generic concealed roster slot: no identifying artwork or metadata. */
+.hero-card--locked .hero-card__art {background:radial-gradient(ellipse,#34405266,#101b29aa 70%);}
+.hero-card--locked .hero-card__portrait {background:#162433;border-color:#aebdd333;}
+.hero-card--locked .hero-card__portrait img {border-radius:0;}

@@ -369,37 +369,43 @@ const buildingVisualSuites=Object.freeze([
         "id": "vt06-7-1",
         "label": "Catalogue",
         "building": "grand-archive",
-        "tab": "Catalogue"
+        "tab": "Catalogue",
+        "archiveReview": true
       },
       {
         "id": "vt06-7-2",
         "label": "Bestiary",
         "building": "grand-archive",
-        "tab": "Bestiary"
+        "tab": "Bestiary",
+        "archiveReview": true
       },
       {
         "id": "vt06-7-3",
         "label": "Discoveries",
         "building": "grand-archive",
-        "tab": "Discoveries"
+        "tab": "Discoveries",
+        "archiveReview": true
       },
       {
         "id": "vt06-7-4",
         "label": "Reference",
         "building": "grand-archive",
-        "tab": "Reference"
+        "tab": "Reference",
+        "archiveReview": true
       },
       {
         "id": "vt06-7-5",
         "label": "Workspaces",
         "building": "grand-archive",
-        "tab": "Workspaces"
+        "tab": "Workspaces",
+        "archiveReview": true
       },
       {
         "id": "vt06-7-6",
         "label": "Grand Archive Upgrade",
         "building": "grand-archive",
-        "tab": "Grand Archive Upgrade"
+        "tab": "Grand Archive Upgrade",
+        "archiveReview": true
       }
     ]
   },

@@ -8,7 +8,7 @@ import { reduceSelectable, settleSelectable } from '../data/selectableProduction
 import { expeditionDefinition, expeditionPackage, grantExpeditionPackage, grantExpeditionGear, normalizeExpeditionPackage } from '../data/expeditionRewards.js'
 import { expeditionOfferCount, normalizeExpeditionOffers, rerollExpeditionOffers } from '../data/expeditionOffers.js'
 import { actionFeatureAllowed, featureAccess } from '../data/featureUnlocks.js'
-import { regenerateEnergy, energyInterval } from '../data/expeditionEnergy.js'
+import { regenerateEnergy, settleEnergyRateChange } from '../data/expeditionEnergy.js'
 import { collectPassive, settlePassiveChanges } from '../data/passiveProduction.js'
 import {claimQuest,recordQuestProgress} from '../data/quests.js'
 import {grantBossVictory} from '../data/bossChallenges.js'
@@ -475,7 +475,7 @@ function reduceGameState(state, action, simulationPolicy) {
 function gameReducer(state, action, simulationPolicy) {
  const now=getTimestamp(state.playground.clockOffsetMs)
  const replacing=['game/replace','game/reset','playground/load-scenario'].includes(action.type)
- if(action.type==='energy/tick')return regenerateEnergy(state,now)
+ if(action.type==='energy/tick')return state.resources.expeditionEnergy>=state.resources.expeditionEnergyCap?state:regenerateEnergy(state,now)
  const original=state
  if(action.type==='expedition/dispatch')state=regenerateEnergy(state,now)
  let next=action.type.startsWith('garden/')?reduceGarden(state,action,now):reduceGameState(state,action,simulationPolicy)
@@ -491,10 +491,10 @@ function gameReducer(state, action, simulationPolicy) {
  if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type)&&next.forgeProduction===state.forgeProduction&&forgeDustRate(next)!==forgeDustRate(state))next={...next,forgeProduction:accruedForgeDust(state,getTimestamp(state.playground.clockOffsetMs))}
  if(!['game/replace','game/reset','playground/load-scenario'].includes(action.type))next=settleSelectable(state,settlePassiveChanges(state,next,getTimestamp(state.playground.clockOffsetMs)),getTimestamp(state.playground.clockOffsetMs))
  if(!replacing&&gardenSpeed(state)!==gardenSpeed(next))next={...next,garden:accrueGarden(state,now)}
- if(!replacing&&energyInterval(next)!==energyInterval(state))next={...next,energyUpdatedAt:now-Math.max(0,now-state.energyUpdatedAt)/energyInterval(state)*energyInterval(next)}
  if(!replacing)next=advanceTutorial(state,next,action)
  if(!replacing)next=ensureTutorialExperience(next)
  if(!replacing)next=advanceIntroductions(state,next,action)
+ if(!replacing&&action.type!=='playground/advance-time')next=settleEnergyRateChange(state,next,now)
  const prior=['game/reset','game/replace','playground/load-scenario'].includes(action.type)?[]:[...(state.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>state.resources[key]>0)]
  return {...next,acquiredResources:[...new Set([...prior,...(next.acquiredResources??[]),...resources.map(item=>item.resourceKey).filter(key=>next.resources[key]>0)])]}
 }
