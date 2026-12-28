@@ -169,8 +169,8 @@ VT05.1.2 closed: corrected screenshots #9/#10 show readable centered choices wit
 ### VT06 closure and detailed building verification
 VT06 shared layout closed: CI 52142274628 passed on 61fef49; all eleven supplied screenshots show distinct interior banners and clean workspaces. Feature-specific summoning and expedition artwork retained. Detailed suites replace completed overview in active registry (d9d5a1c). For every tab below verify correct navigation, readable layout, controls, empty/locked states and gameplay preservation; capture screenshots and resolve defects before closing each suite.
 - [x] VT06.1 Hero Hall: Roster, Teams, Workspaces, Upgrade, hero Overview, Skills, Training, Equipment, plus mailbox regression. Visual review complete; automated gameplay checks passed.
-- [ ] VT06.2 Summoning Hall (active visual review): five core screens plus four-pull and permanent-banner regression screens.
-- [ ] VT06.3 Forge (prepared for parallel screenshot collection, not complete): Inventory, Crafting, Enhancement, Rarity Upgrade, Salvage, Workspaces, Upgrade. Review filters and item controls.
+- [ ] VT06.2 Summoning Hall (screenshots reviewed; awaiting explicit visual approval): five core screens plus four-pull and permanent-banner regression screens.
+- [ ] VT06.3 Forge (screenshots reviewed; shared production and workbench refinements awaiting visual approval): Inventory, Crafting, Enhancement, Rarity Upgrade, Salvage, Workspaces, Upgrade. Review filters and item controls.
 - [ ] VT06.4 Conservatory: Garden, Market, Stock, Workspaces, Upgrade. Review six-plot layout.
 - [ ] VT06.5 Harbour: Campaign, Expeditions, Boss Challenges, Endless Descent, Aspect Towers, Events, Workspaces, Upgrade. Investigate legacy expedition presentation.
 - [ ] VT06.6 Lighthouse: Beacon, Records, Workspaces, Upgrade. Review sparse layout, stale description and countdown.
@@ -239,3 +239,12 @@ New suite execution and CI pending; no gameplay changes.
 - Focused tests: 55/55 passed (including exact batch cost, boundary rejection, save roundtrip, permanent pulls, and fixture validity). Full repository CI required before delivery; no user screenshots yet; do not close VT06.2 or VT06.3 pending visual approval.
 
 - Implementation commit `a9a729a`: GitHub Quality checks run 52179401682, job 161352977863, PASS — 273/273 tests, zero failures or skips, production build and lint successful. Expanded local tutorial/equipment/summoning/fixture/workforce regressions: 114/114 passed. Existing runner deprecation and bundle-size warnings are non-blocking. Both seven-screen suites are ready for user screenshots; VT06.2 remains open and VT06.3 prepared, not accepted. No assets generated or modified.
+
+
+#### VT06.2 / VT06.3 screenshot review and shared production refinement (2026-12-28)
+
+- Reviewed all fourteen user-supplied screenshots from main `7783593`. Summoning Hall shows the dedicated pool button, history using shared hero cards, live base/next-pull rates, fractional Scroll banking, compact upgrade, remaining four-pull button and permanent 100-S pity. Improve banner status contrast and distinguish new-hero badges. Keep both seven-screen suites active; no explicit visual acceptance yet.
+- Forge screenshots expose oversized separate production rows, ambiguous filters, recipe selection outside the visible list, controls below the fold, an empty bulk-salvage fixture, incomplete production summaries and excessive upgrade dialog space.
+- Use one shared responsive production summary in Forge, normal workforce panels and selectable production panels (Shrine, Archive, Laboratory). Display stored output and hourly/12-hour production; keep existing Dust and Alloy/Fibre collection actions separate and preserve fractional progress. Show all three Forge outputs in workspace and upgrade previews. Consolidate repeated workspace focus text and use compact common workspace/upgrade shells.
+- Forge: labelled filters, starter recipes first, clear exact/random/slot crafting and costs, shared item/requirement display, side-by-side level/enhancement controls where space permits, compact bulk salvage with a populated review-only selection and existing eligibility/confirmation rules.
+- Focused local regression: 56/56 passed (52 existing + four production presentation tests). The complete GitHub checkout is required for build, lint and full tests; the recovered partial local checkout lacks assets and contains older unrelated files. No gameplay engine, balance, save-schema or asset changes. CI pending. Both milestones remain OPEN pending a fresh rendered review and live interactions; keep all fourteen screenshot definitions.

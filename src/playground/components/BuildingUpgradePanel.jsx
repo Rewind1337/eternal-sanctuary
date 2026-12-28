@@ -1,8 +1,7 @@
-import { formatProductionAmount } from '../data/productionPresentation.js'
+import { buildingProductionRates, formatProductionAmount } from '../data/productionPresentation.js'
 import Button from '../../components/Button.jsx'
 import Paper from '../../components/Paper.jsx'
 import ResourceRequirements from '../../components/ResourceRequirements.jsx'
-import { passiveOutputs, passiveRate } from '../../game/data/passiveProduction.js'
 import { getResource } from '../../data/resources.js'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import { buildingAccess } from '../../game/data/buildingWorkspaces.js'
@@ -19,7 +18,8 @@ export default function BuildingUpgradePanel({ buildingId }) {
   const ready = cost && state.account.level >= cost.accountLevel && state.resources.aether >= cost.aether && (state.resources.buildingSupplies ?? 0) >= cost.buildingSupplies
   const nextWorkspaceCount=economy.workforceLevels.filter(level=>level<=nextLevel).length
   const projectedState=cost&&{...state,sanctuary:{...state.sanctuary,buildings:state.sanctuary.buildings.map(b=>b===building?{...b,level:nextLevel,workspaces:[...b.workspaces,...Array.from({length:Math.max(0,nextWorkspaceCount-b.workspaces.length)},()=>({assignedHeroId:null}))]}:b)}}
-  const output=passiveOutputs[buildingId]
+  const outputs=buildingProductionRates(state,buildingId)
+  const nextOutputs=cost?buildingProductionRates(projectedState,buildingId):[]
   return <Paper tone="soft" className="workspace-assignment__card building-upgrade-panel">
     <div className="workspace-assignment__header">
       <Sprite name="resources:building-supplies" size={48}/>
@@ -33,7 +33,8 @@ export default function BuildingUpgradePanel({ buildingId }) {
         <section><h4>Upgrade requirements</h4><ResourceRequirements requirements={[{id:'aether',amount:cost.aether},{id:'building-supplies',amount:cost.buildingSupplies}]} balances={state.resources}/><p className="building-upgrade-panel__gate" data-ready={state.account.level>=cost.accountLevel}>Account level {state.account.level} / {cost.accountLevel} · {state.account.level>=cost.accountLevel?'Ready':'Required level not reached'}</p></section>
         <section><h4>Level {nextLevel} benefits</h4>
           <div className="building-upgrade-panel__benefit"><small>Workspaces</small><strong>{building.workspaces.length === nextWorkspaceCount ? nextWorkspaceCount + " (unchanged)" : building.workspaces.length + " → " + nextWorkspaceCount}</strong></div>
-          {output&&<div className="building-upgrade-panel__benefit"><small>{getResource(output.resource)?.name} generation / hour (current account level)</small><strong>{formatProductionAmount(passiveRate(state,buildingId))} → {formatProductionAmount(passiveRate(projectedState,buildingId))}</strong></div>}
+          {outputs.length>0&&<small>Production at current account level</small>}
+          {outputs.map((output,index)=><div key={output.id} className="building-upgrade-panel__benefit building-upgrade-panel__rate"><Sprite name={getResource(output.resourceId)?.sprite} size={26}/><div><small>{getResource(output.resourceId)?.name} / hour</small><strong>{formatProductionAmount(output.rate)} → {formatProductionAmount(nextOutputs[index].rate)}</strong></div></div>)}
           {economy.workforceLevels.includes(nextLevel) && <p>Unlocks one additional workforce slot.</p>}
           {buildingId === 'forge' && <p>Item-level cap increases to {nextLevel * 10}.</p>}
           <p>Account experience: +{economy.accountBuildingXp}</p>

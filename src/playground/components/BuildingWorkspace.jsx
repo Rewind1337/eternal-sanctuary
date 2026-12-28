@@ -439,7 +439,7 @@ function SummoningHall({ tab, onSummonRevealChange }) {
           const hero=demoHeroes.find(entry=>entry.id===item.heroId)
           return <div className="summon-history-entry" key={item.id}>
             {hero ? <RosterHeroCard hero={{...hero,rank:item.rank}} showProgress={false}/> : <Paper tone="soft">{item.name} · {item.rank}</Paper>}
-            <small>{item.banner} · Pull {item.pullNumber}</small><Badge>{item.isNew?'New hero':'Duplicate'}</Badge>
+            <small>{item.banner} · Pull {item.pullNumber}</small><Badge variant={item.isNew?'gold':undefined}>{item.isNew?'New hero':'Duplicate'}</Badge>
           </div>
         })}</div> : <EmptyState icon={<Sparkles size={20} />} title="No summons yet" description="Your recent summon results will appear here." size="compact" />}
 
@@ -1135,7 +1135,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
   const title = building.name
   let content
   if (!activeTab) { content=<p>Unlock this building first.</p> } else if (activeTab === 'Workspaces') {
-    content = <><WorkspaceAssignmentPanel building={building} />{['shrine','grand-archive','alchemical-laboratory'].includes(building.id)&&<SelectableProductionPanel id={building.id}/>}</>
+    content = <WorkspaceAssignmentPanel building={building}>{['shrine','grand-archive','alchemical-laboratory'].includes(building.id)&&<SelectableProductionPanel id={building.id}/>}</WorkspaceAssignmentPanel>
   } else if (activeTab === upgradeTab) {
     content = <BuildingUpgradePanel buildingId={building.id}/>
   } else {
@@ -1143,7 +1143,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     case 'trading-post': content=<TradingPost key={activeTab} tab={activeTab} visualStep={visualStep}/>; break
     case 'hero-hall': content=<HeroHall tab={activeTab} initialDetailTab={visualStep?.detailTab} visualStep={visualStep}/>; break
     case 'summoning-hall': content=<SummoningHall tab={activeTab} onSummonRevealChange={onSummonRevealChange}/>; break
-    case 'forge': content=<Forge tab={activeTab}/>; break
+    case 'forge': content=<Forge tab={activeTab} visualStep={visualStep}/>; break
     case 'conservatory': content=<Conservatory tab={activeTab}/>; break
     case 'harbour': content=<Harbour tab={activeTab} tutorialActive={tutorialActive}/>; break
     case 'lighthouse': content=<Lighthouse tab={activeTab}/>; break

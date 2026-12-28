@@ -1118,3 +1118,18 @@
 @media(max-width:850px) { .summon-rate-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:680px) { .summon-banner { padding:14px; } .summon-pity-grid,.summon-pool-layer .summon-pool-layout { grid-template-columns:1fr; } .summon-pool-layer .summon-hero-preview { position:static; } .summon-pool-layer .ui-modal--screen { width:98vw; height:98vh; } }
 @media(max-width:380px) { .summon-rate-grid { grid-template-columns:1fr; } }
+/* The same compact shell used for Summoning Hall now covers Forge and common upgrade screens. */
+.building-workspace[data-building="forge"] { gap:12px; min-height:0; padding:8px; }
+.building-workspace[data-building="forge"] .building-workspace__intro { min-height:78px; padding:8px 12px; }
+.building-workspace[data-building="forge"] .building-workspace__decoration { width:64px; height:64px; }
+.building-workspace[data-building="forge"] > .ornate-separator { margin-block:0; }
+.building-workspace:has(.building-upgrade-panel), .building-workspace:has([data-tab="Workspaces"]) { min-height:0; gap:12px; padding:8px; }
+.building-workspace:has(.building-upgrade-panel) .building-workspace__intro, .building-workspace:has([data-tab="Workspaces"]) .building-workspace__intro { min-height:78px; padding:8px 12px; }
+.building-workspace:has(.building-upgrade-panel) > .ornate-separator, .building-workspace:has([data-tab="Workspaces"]) > .ornate-separator { margin-block:0; }
+.building-workspace .building-upgrade-panel { max-width:none; }
+@media (min-width:701px) {
+  .ui-modal--screen:has(.building-workspace[data-building="forge"] .gear-forge) { width:min(1520px,95vw); height:auto; }
+  .ui-modal--screen:has(.building-workspace [data-tab="Workspaces"]) { width:min(1660px,95vw); height:auto; }
+  .ui-modal--screen:has(.building-workspace .building-upgrade-panel) { width:min(1040px,95vw); height:auto; }
+}
+.summon-banner__heading > :last-child { background:#111e2eea; color:#f5dd9a; border:1px solid #e8c77d66; }

@@ -64,3 +64,29 @@
 .hero-detail-layer .hero-equipment-layout { max-width: none; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
 .hero-detail-layer .gear-empty { padding-block: 10px; }
 @media (max-width:850px) { .hero-detail-layer .hero-equipment-layout { grid-template-columns: minmax(0,1fr); } }
+/* Compact Forge workbench: production and filters should not push the actual actions below the fold. */
+.gear-forge { gap:9px; }
+.gear-resources { padding:7px 10px; gap:8px 14px; }
+.gear-forge .gear-filters { gap:7px; }
+.gear-forge .gear-filters > input { flex:1 1 190px; }
+.gear-forge .gear-layout { grid-template-columns:minmax(230px,.8fr) minmax(0,1.3fr); gap:12px; }
+.gear-forge .gear-card { padding:7px 9px; }
+.gear-forge .gear-workbench { gap:9px; min-width:0; }
+.gear-forge .gear-workbench > p { margin:0; }
+.gear-forge .gear-identity { padding:4px 0 8px; }
+.gear-forge .gear-art img { width:76px; height:76px; object-fit:contain; }
+.gear-forge .gear-costs .resource-requirement { flex:0 1 180px; }
+.gear-forge .gear-bulk-toolbar { flex-direction:row; align-items:center; flex-wrap:wrap; gap:8px 12px; }
+.gear-bulk-toolbar > .gear-costs { flex:1 0 100%; }
+.gear-bulk-toolbar > p { flex:1 1 190px; font-size:12px; }
+.gear-bulk-toolbar > .gear-filters { flex:0 1 auto; }
+@media (max-width:760px) { .gear-forge .gear-layout { grid-template-columns:minmax(0,1fr); } .gear-forge .gear-costs .resource-requirement { flex:1 1 120px; } }
+.gear-forge .gear-workbench:not(.gear-bulk-toolbar) { container-type:inline-size; }
+.gear-development-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; }
+.gear-development-grid > section { display:flex; flex-direction:column; gap:8px; min-width:0; border:1px solid var(--gear-line); border-radius:8px; padding:10px; }
+.gear-development-grid > section > p { margin:0; font-size:12px; line-height:1.45; }
+@container (min-width:630px) {
+  .gear-development-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .gear-development-grid .gear-enhancement { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .gear-development-grid > section > .ui-button { margin-top:auto; }
+}

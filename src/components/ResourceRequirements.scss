@@ -4,7 +4,7 @@
   padding:7px; border:1px solid #aebdd322; border-radius:7px; background:#0f1b2980;
   font-size:12px; line-height:1.35;
 }
-.resource-requirement > img, .resource-requirement > .hero-fragment { flex-shrink:0; }
+.resource-requirement > img, .resource-requirement > .hero-fragment, .resource-requirement > .ui-tooltip { flex-shrink:0; }
 .resource-requirement > div { min-width:0; display:grid; gap:2px; }
 .resource-requirement__name { color:#c8d4e2; overflow-wrap:anywhere; }
 .resource-requirement strong { font-variant-numeric:tabular-nums; color:#f1dfae; overflow-wrap:anywhere; }

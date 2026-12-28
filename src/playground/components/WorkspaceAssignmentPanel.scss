@@ -160,28 +160,6 @@
   line-height: 1.4;
 }
 
-.workspace-assignment__production {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 12px;
-  border-left: 2px solid rgba(192, 167, 112, 0.55);
-  border-radius: 0 7px 7px 0;
-  background: rgba(192, 167, 112, 0.07);
-}
-
-.workspace-assignment__production strong {
-  color: #e8dcbf;
-  font-size: 12px;
-}
-
-.workspace-assignment__production p {
-  margin: 0;
-  color: #91a69a;
-  font-size: 10px;
-  line-height: 1.5;
-}
-
 .workspace-assignment--compact .workspace-assignment__card {
   padding: 13px;
 }
@@ -200,11 +178,6 @@
   }
 }
 
-.workspace-production-summary {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;}
-.workspace-production-summary > div {display:grid;gap:4px;}
-.workspace-production-summary small {display:block;color:#a6b6c8;font-size:12px;}
-.workspace-production-summary strong {font-variant-numeric:tabular-nums;}
-.workspace-production-summary .workspace-production-summary__amount {display:flex;align-items:center;gap:10px;}
 .workspace-assignment:not(.workspace-assignment--compact) .workspace-assignment__slots {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));align-items:start;}
 .workspace-assignment__locked {display:flex;align-items:center;gap:10px;opacity:.72;}
 .workspace-assignment__locked small {display:block;color:#a6b6c8;margin-top:3px;}
@@ -223,4 +196,10 @@
 .building-upgrade-panel__benefit {display:grid;gap:3px;margin-bottom:10px;}
 .building-upgrade-panel__benefit small {color:#b7c5d5;}
 .building-upgrade-panel > .ui-button {align-self:flex-end;}
-@media(max-width:630px){.building-upgrade-panel__grid{grid-template-columns:minmax(0,1fr);}.workspace-production-summary .ui-button{width:100%;}}
+@media(max-width:630px){.building-upgrade-panel__grid{grid-template-columns:minmax(0,1fr);}}
+/* One shared description for all slots instead of repeating it in every worker card. */
+.workspace-assignment { gap:10px; }
+.workspace-assignment__note strong { color:#e4eaf3; }
+.workspace-assignment__card { gap:10px; min-width:0; }
+.building-upgrade-panel__rate { display:flex; align-items:center; gap:8px; }
+.building-upgrade-panel__rate > div { display:grid; gap:2px; min-width:0; }

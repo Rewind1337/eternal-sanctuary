@@ -1,7 +1,4 @@
-import { formatProductionAmount, passiveCollectionPresentation } from '../data/productionPresentation.js'
-import { passiveOutputs, passiveRate, accruedPassive } from '../../game/data/passiveProduction.js'
-import { usePlaygroundClock } from '../../game/state/usePlaygroundClock.js'
-import { getResource } from '../../data/resources.js'
+import BuildingProductionSummary from './ProductionSummary.jsx'
 import Button from '../../components/Button.jsx'
 import { CompactHero } from './HeroPresentation.jsx'
 import { deriveOwnedHeroStats } from '../../game/data/progression.js'
@@ -80,29 +77,12 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
         </div>
       )}
 
-      <div className="workspace-assignment__production">
-        <span className="workspace-assignment__eyebrow">{
-          definition.outputType === 'service' ? 'SERVICE FOCUS'
-            : definition.outputType === 'harvest' ? 'HARVEST FOCUS'
-              : definition.outputType === 'manual-exchange' ? 'MANUAL EXCHANGE'
-                : definition.outputType === 'undecided' ? 'FUTURE ROLE'
-                  : 'PRODUCTION FOCUS'
-        }</span>
-        <strong>{assignedHero || definition.outputType === 'passive-resource' ? definition.productionLabel : 'Vacant'}</strong>
-        <p>{definition.productionDescription}</p>
-      </div>
     </Paper>
   )
 }
 
-function WorkspaceAssignmentPanel({ building, compact = false }) {
+function WorkspaceAssignmentPanel({ building, compact = false, children }) {
   const { state, dispatch } = useGame()
-  const {now}=usePlaygroundClock()
-  const output=passiveOutputs[building.id]
-  const accrued=output?accruedPassive(state,building.id,now):{pending:0}
-  const resource=output?getResource(output.resource):null
-  const rate=output?passiveRate(state,building.id):0
-  const collection=passiveCollectionPresentation(accrued,state.passiveProduction?.[building.id],rate)
   const buildingState = state.sanctuary?.buildings?.find(entry => entry.buildingId === building.id)
   const definition = workspaceDefinitionFor(building.id)
   const workspaceCards = (buildingState?.workspaces ?? []).map(workspace => ({ workspace, definition }))
@@ -125,7 +105,9 @@ function WorkspaceAssignmentPanel({ building, compact = false }) {
       )}
 
       
-      {output&&<><Paper tone="soft" className="workspace-production-summary"><div className="workspace-production-summary__amount"><Sprite name={resource?.sprite} size={44}/><div><small>Stored {resource?.name}</small><strong>{collection.fractional?formatProductionAmount(accrued.pending):collection.whole.toLocaleString()}</strong></div></div><div><small>Generation rate</small><strong>{formatProductionAmount(rate)} / hour</strong></div><div><small>{collection.fractional?'12-hour production':'12-hour storage at current rate'}</small><strong>{formatProductionAmount(rate*12)} {resource?.name}</strong></div><Button disabled={!collection.canCollect} onClick={()=>dispatch({type:'production/collect-passive',payload:building.id})}>{collection.label}</Button></Paper>{collection.fractional&&<p className="workspace-assignment__note">Bank fractional progress before storage fills. Once at least one full unit is stored, collect it into your inventory; the remainder is retained.</p>}</>}
+      <BuildingProductionSummary buildingId={building.id}/>
+      {children}
+      {!compact && <p className="workspace-assignment__note"><strong>{building.id==='forge'?'Tempering Dust, Alloy and Fibre':definition.productionLabel}</strong> · {definition.productionDescription}</p>}
 
       <div className="workspace-assignment__slots">
         {workspaceCards.map(({ workspace, definition }, index) => (
