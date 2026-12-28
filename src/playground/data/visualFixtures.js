@@ -121,6 +121,26 @@ export function createVisualFixture(step={}){
   if(step.labReview)demo.selectableProduction[id]={...demo.selectableProduction[id],selected:'equipmentAlloy',bank:{equipmentAlloy:8.5,enchantedFibre:2},lastUpdatedAt:VISUAL_FIXTURE_TIME-7200000}
   else demo.passiveProduction[id]={...demo.passiveProduction[id],pending:5.5,lastUpdatedAt:VISUAL_FIXTURE_TIME-7200000}
  }
+ if(step.shrineReview){
+  const b=demo.sanctuary.buildings.find(b=>b.buildingId==='shrine')
+  b.level=step.tab==='Shrine Upgrade'?6:7
+  if(!demo.heroes.ownedHeroIds.includes('lumi'))demo.heroes.ownedHeroIds.push('lumi')
+  demo.heroes.levels.lumi=1
+  b.workspaces=[{...b.workspaces[0],assignedHeroId:'lumi'},{id:'shrine-workspace-2',assignedHeroId:'corin'},...(b.level===7?[{id:'shrine-workspace-3',assignedHeroId:null}]:[])]
+  demo.account.level=35
+  demo.resources={...demo.resources,aether:100000,buildingSupplies:100,remembranceSigil:86}
+  demo.heroes.fragments={...demo.heroes.fragments,tessa:38,lumi:12}
+  demo.selectableProduction.shrine={...demo.selectableProduction.shrine,selected:'tessa',bank:{tessa:4.5,lumi:2},lastUpdatedAt:VISUAL_FIXTURE_TIME-7200000}
+ }
+ if(step.shopReview){
+  const b=demo.sanctuary.buildings.find(b=>b.buildingId==='trading-post')
+  b.level=step.shopLevel
+  demo.account.level=35
+  demo.resources={...demo.resources,aether:100000,buildingSupplies:100,starseal:1250}
+  for(const id of ['elowen','vaela']){if(!demo.heroes.ownedHeroIds.includes(id))demo.heroes.ownedHeroIds.push(id);demo.heroes.levels[id]=1}
+  b.workspaces=economy.workforceLevels.filter(l=>l<=b.level).map((_,i)=>({id:'trading-post-workspace-'+(i+1),assignedHeroId:step.tab==='Workspaces'?['tessa','corin',null][i]??null:null}))
+  if(step.tab==='Daily')demo.shopPurchases={wisps:{period:shopPeriodKey('daily',VISUAL_FIXTURE_TIME),quantity:5},alloy:{period:shopPeriodKey('daily',VISUAL_FIXTURE_TIME),quantity:1}}
+ }
  if(step.allHeroes){demo.heroes.ownedHeroIds=demoHeroes.map(hero=>hero.id);demo.heroes.levels=Object.fromEntries(demoHeroes.map(hero=>[hero.id,1]))}
  if(step.workspaceReview){const hall=demo.sanctuary.buildings.find(b=>b.buildingId==='hero-hall');hall.level=7;hall.workspaces=[{...hall.workspaces[0],assignedHeroId:'tessa'},{id:'hero-hall-workspace-2',assignedHeroId:null},{id:'hero-hall-workspace-3',assignedHeroId:'corin'}]}
  if(step.level)demo.heroes.levels.tessa=step.level
@@ -129,7 +149,7 @@ export function createVisualFixture(step={}){
  if(step.equipment||step.equipped){const hero=demoHeroes.find(h=>h.id==='tessa');const choices=compatibleEquipment(demo.equipment.instances,hero,'Weapon');if(choices.length<2)throw Error('Missing compatible preview weapons');choices[0].equippedHeroId=hero.id}
  if(step.shopLevel){const building=demo.sanctuary.buildings.find(b=>b.buildingId==='trading-post');if(building)building.level=step.shopLevel}
  if(step.shopPoor){demo.resources.aether=0;demo.resources.starseal=0}
- if(step.shopSoldOut)demo.shopPurchases={...demo.shopPurchases,wisps:{period:shopPeriodKey('daily',Date.now()),quantity:5}}
+ if(step.shopSoldOut)demo.shopPurchases={...demo.shopPurchases,wisps:{period:shopPeriodKey('daily',VISUAL_FIXTURE_TIME),quantity:5}}
  demo.expeditionOffers=normalizeExpeditionOffers({...demo,expeditionOffers:step.harbourReview&&step.tab==='Expeditions'?demo.expeditionOffers:[]},seededRandom(42))
  return demo
 }

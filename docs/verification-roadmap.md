@@ -174,11 +174,11 @@ VT06 shared layout closed: CI 52142274628 passed on 61fef49; all eleven supplied
 - [x] VT06.4 Conservatory — five screenshots reviewed, layout and market interaction refined; archived regression suite. Fresh render/interaction check recommended.
 - [x] VT06.5 Harbour — eight screenshots reviewed, compact layouts and persistent expedition board connected; archived regression suite. Fresh render/interaction check recommended.
 - [x] VT06.6 Lighthouse — explicitly approved by the user on 2026-12-28; four review screens archived.
-- [ ] VT06.7 Grand Archive — all eight Catalogue categories reviewed and revised; thirteen deterministic review screens active (eight categories and five separate tabs). Await updated visual review of all tabs.
-- [ ] VT06.8 Alchemical Laboratory — initial repair and four populated review fixtures prepared alongside VT06.9; conversion is clearly future, production and upgrade previews use existing rules.
-- [ ] VT06.9 Spirit Sanctuary — initial collection/development fixes and four populated review fixtures prepared; actual acquisition, persistent development and abilities remain outside this visual pass.
-- [ ] VT06.10 Shrine: Exchange, Shard Shop, Workspaces, Upgrade. Review selection and transaction UI.
-- [ ] VT06.11 Trading Post: Daily, Weekly, Monthly, Workspaces, Upgrade. Preserve verified material selectors and economy.
+- [ ] VT06.7 Grand Archive — user reviewed 13 refreshed screenshots; previous fixes visually confirmed. Reactions added to Reference, compact hero detail and matching filters; 14 deterministic screens. Targeted screenshots pending.
+- [ ] VT06.8 Alchemical Laboratory — four screenshots reviewed; workspace grid/productivity, paused-material visibility and conversion wording refined. Targeted screenshots pending.
+- [ ] VT06.9 Spirit Sanctuary — four populated review fixtures prepared; shared workspace presentation refined. User screenshots forthcoming; acquisition, persistent development and abilities remain outside this visual pass.
+- [ ] VT06.10 Shrine — prepared four populated fixtures; canonical exchange/purchase rates, confirmation, quantity limits, daily production and upgrade preview. Await visual review.
+- [ ] VT06.11 Trading Post — prepared five populated fixtures, mixed stock and lock states, funded next-level offer unlocks. Await visual review; material selectors and economy unchanged.
 New suite execution and CI pending; no gameplay changes.
 
 
@@ -292,3 +292,11 @@ New suite execution and CI pending; no gameplay changes.
 - No new sprites or gameplay balancing changes; prompting.txt unchanged. Focused fixture and privacy tests run locally; GitHub CI and actual fresh screenshot review tracked separately.
 
 - Implementation commit `b431ef1`: [Quality checks #512](https://github.com/Rewind1337/eternal-sanctuary/actions/runs/52368731596) passed (job 161979100343): 293/293 automated tests, zero failures, production build and lint successful. Focused local regression checks: 73/73. Fresh browser renders and screenshot approval for VT06.7–VT06.9 are still pending.
+
+
+#### VT06.7 / VT06.8 screenshot follow-up and VT06.10 / VT06.11 preparation (2026-12-28)
+
+- Reviewed all 13 Archive captures and four Laboratory captures. Archive hero/enemy illustrations and shared ability cards, discovery concealment, aspect diagram, filters, staffing and recipe/rate upgrade previews are visibly present. Added Reference → Reactions using the exact Statuses list/detail layout, canonical combat trigger pairs and the 21 existing status-icon sprites; no new sprites or combat values. Hero details and dropdowns compacted while retaining independent scrolling.
+- Laboratory: confirmed honest unavailable Conversion, selected production and real upgrade benefits. Corrected banner wording, shared four-column workspace layout and productivity labels, and expose paused outputs with stored amounts in Production. Spirit Sanctuary inherits workspace polishing; no VT06.9 screenshots received yet.
+- Shrine: prepare actual held fragments and Sigils, shared resource presentation, reset confirmation when changing tabs/quantity/hero, maximum affordable quantity, daily generation and collection counters, selected-hero rate projection. Trading Post: deterministic mixed stock including sold-out/partially purchased/locked offers, owned original-rank choices, mixed workforce, next-level offer unlocks and unchanged purchase validation.
+- Review fixtures remain isolated and non-persistent; gameplay, prices, caps, combat calculations and progression unchanged. VT06.6 remains approved; VT06.7–VT06.11 remain open pending targeted screenshot review. CI verification follows implementation.

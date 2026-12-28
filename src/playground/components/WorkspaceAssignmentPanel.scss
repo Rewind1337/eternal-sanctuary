@@ -212,7 +212,7 @@
 .lighthouse-workforce-summary>div:first-child {display:flex;align-items:center;gap:9px;}
 .lighthouse-workforce-summary>div:first-child>div{display:grid;gap:4px;}
 .lighthouse-workforce-summary small{color:#b8c8d6;font-size:11px;}
-.building-workspace:is([data-building="lighthouse"],[data-building="grand-archive"]) .workspace-assignment__slots{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;}
-.building-workspace:is([data-building="lighthouse"],[data-building="grand-archive"]) .workspace-assignment__locked{min-height:110px;align-items:center;justify-content:center;text-align:left;}
-@media(min-width:1320px){.building-workspace:is([data-building="lighthouse"],[data-building="grand-archive"]) .workspace-assignment__slots{grid-template-columns:repeat(4,minmax(0,1fr));}}
-@media(max-width:620px){.building-workspace:is([data-building="lighthouse"],[data-building="grand-archive"]) .workspace-assignment__slots,.lighthouse-workforce-summary{grid-template-columns:1fr;}}
+.building-workspace:is([data-building="lighthouse"],[data-building="grand-archive"],[data-building="alchemical-laboratory"],[data-building="spirit-sanctuary"],[data-building="shrine"],[data-building="trading-post"]) .workspace-assignment__slots{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;}
+.building-workspace:is([data-building="lighthouse"],[data-building="grand-archive"],[data-building="alchemical-laboratory"],[data-building="spirit-sanctuary"],[data-building="shrine"],[data-building="trading-post"]) .workspace-assignment__locked{min-height:110px;align-items:center;justify-content:center;text-align:left;}
+@media(min-width:1320px){.building-workspace:is([data-building="lighthouse"],[data-building="grand-archive"],[data-building="alchemical-laboratory"],[data-building="spirit-sanctuary"],[data-building="shrine"],[data-building="trading-post"]) .workspace-assignment__slots{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(max-width:620px){.building-workspace:is([data-building="lighthouse"],[data-building="grand-archive"],[data-building="alchemical-laboratory"],[data-building="spirit-sanctuary"],[data-building="shrine"],[data-building="trading-post"]) .workspace-assignment__slots,.lighthouse-workforce-summary{grid-template-columns:1fr;}}

@@ -56,6 +56,7 @@ import { unitAbilities } from '../../data/skillArtwork.js'
 import { demoPlants, plantSpriteIds } from '../data/demoPlants.js'
 import { demoHarbourActivities, campaignChapters, chapterClears, chapterAvailable, chapterStageLimit } from '../data/demoHarbourActivities.js'
 import { demoArchiveEntries } from '../data/demoArchiveEntries.js'
+import { reactionReference } from '../data/reactionReference.js'
 import { archiveMatches, previewCompanionOwnedIds } from '../data/archivePresentation.js'
 import SelectableProductionPanel from './SelectableProductionPanel.jsx'
 import { demoCompanions } from '../data/demoCompanions.js'
@@ -94,7 +95,7 @@ const descriptions = {
   harbour: 'Set out from the coast. Campaign stages, expeditions and special activities begin here.',
   lighthouse: 'Manage Expedition Energy, storage and regeneration for Harbour dispatches.',
   'grand-archive': 'A growing catalogue of the people, creatures and materials discovered beyond the sanctuary.',
-  'alchemical-laboratory': 'Convert materials and choose one resource to produce passively.',
+  'alchemical-laboratory': 'Choose and collect one passive production output. Material conversion is planned.',
   'spirit-sanctuary': 'Discover companions, care for their growth and develop their abilities.',
   shrine: 'Turn Hero Shards into Remembrance Sigils and exchange them for chosen shards.',
 }
@@ -951,6 +952,7 @@ function archiveArtwork(category, entry) {
     case 'Buildings': return 'buildings:'+entry.id
     case 'Aspects': return 'aspects:'+entry.name
     case 'Statuses': return 'status-icons:'+entry.name
+    case 'Reactions': return entry.sprite
     case 'Materials': return entry.sprite ?? 'resources:'+entry.id.replace(/^material-/,'')
     case 'Equipment': return entry.sprite
     case 'Companions': return 'companions:'+entry.aspect?.toLowerCase()+'_circle'
@@ -971,7 +973,7 @@ function Archive({ tab,visualStep }) {
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState('tessa')
   const allowedCategories = tab === 'Bestiary' ? ['Enemies'] : tab === 'Reference'
-    ? ['Aspects', 'Statuses', 'Materials']
+    ? ['Aspects', 'Statuses', 'Reactions', 'Materials']
     : ['Heroes', 'Enemies', 'Equipment', 'Companions', 'Aspects', 'Statuses', 'Materials', 'Buildings']
 
   const activeCategory = allowedCategories.includes(category) ? category : allowedCategories[0]
@@ -990,6 +992,7 @@ function Archive({ tab,visualStep }) {
     Companions: demoCompanions.map(companion=>({...companion,metadata:companion.aspect+' · '+companion.role,discovered:tab!=='Discoveries'||previewCompanionOwnedIds(gameState).includes(companion.id)})),
     Aspects: demoArchiveEntries.aspects,
     Statuses: demoArchiveEntries.statuses,
+    Reactions: reactionReference,
     Materials: resources.map(resource=>({id:'material-'+resource.id,name:resource.name,description:resource.description,metadata:resource.category,group:resource.category,sources:resource.sources,uses:resource.uses,sprite:resource.sprite,discovered:true})),
     Buildings: buildings.map(building => {const access=buildingAccess(gameState,building.id),rule=buildingUnlockRules[building.id];return ({
       id: building.id,
@@ -1012,7 +1015,7 @@ function Archive({ tab,visualStep }) {
   const detail = tab === 'Bestiary' ? 'Encounter creatures in combat to reveal their complete entries.' : tab === 'Discoveries'
     ? 'Browse recorded entries and concealed discoveries.'
     : tab === 'Reference'
-      ? 'A quick reference for Aspects, status effects and important materials.'
+      ? 'A quick reference for Aspects, status effects, reactions and important materials.'
       : 'An informative catalogue of the sanctuary and the world beyond it.'
 
   return (
@@ -1038,12 +1041,12 @@ function Archive({ tab,visualStep }) {
         {selectedEntry && <Paper tone="soft" className="archive-detail" data-aspect={selectedEntry.discovered?(selectedEntry.aspect??(activeCategory==="Aspects"?selectedEntry.name:undefined))?.toLowerCase():undefined}>
           <div className="archive-detail__header"><span className="building-eyebrow">{activeCategory.toUpperCase()}</span><Badge variant={selectedEntry.discovered ? 'neutral' : 'gold'}>{selectedEntry.discovered ? (tracksDiscovery?'Recorded':'Reference') : 'Undiscovered'}</Badge></div>
           <div className={'archive-detail__identity'+(selectedHero?' archive-detail__identity--hero':'')}>
-            <div className="archive-detail__art">{selectedHero?<Sprite name={'heroes:'+selectedHero.id+'/'+selectedHero.id+'_full'} size={184}/>:<ArchiveArt entry={selectedEntry} category={activeCategory} size={128}/>}</div>
+            <div className="archive-detail__art">{selectedHero?<Sprite name={'heroes:'+selectedHero.id+'/'+selectedHero.id+'_full'} size={164}/>:<ArchiveArt entry={selectedEntry} category={activeCategory} size={128}/>}</div>
             <div className="archive-detail__copy"><h3 className="font-accent">{selectedHero?selectedHero.name:selectedEntry.discovered?selectedEntry.name:selectedEntry.count?selectedEntry.count+' undiscovered entries':'Undiscovered entry'}</h3>
             {selectedHero&&<strong>{selectedHero.title}</strong>}
             {selectedUnit&&<div className="archive-detail__tags"><span><Sprite name={'aspects:'+selectedUnit.aspect} size={26}/>{selectedUnit.aspect}</span>{selectedHero&&<span><Sprite name={'ranks:'+selectedHero.rank} size={26}/>{selectedHero.rank} rank</span>}<span><Sprite name={'attributes:'+selectedUnit.primary} size={26}/>{selectedUnit.primary}</span>{!selectedHero&&<span>{selectedUnit.classification}</span>}</div>}
             <p>{selectedEntry.discovered ? <SkillDescription text={selectedEntry.description}/> : "Discover entries in the game to reveal their information."}</p>
-            {selectedEntry.discovered && !selectedUnit && selectedEntry.metadata && <small>{selectedEntry.metadata}</small>}</div>
+            {selectedEntry.discovered && !selectedUnit && selectedEntry.metadata && <small>{activeCategory==='Reactions'?<SkillDescription text={selectedEntry.metadata}/>:selectedEntry.metadata}</small>}</div>
           </div>
           {selectedUnit&&<><h4>Base combat attributes</h4><div className="archive-base-stats">{['Power','Magic','Focus','Health','Defence','Speed'].map(label=><StatCard key={label} label={label} value={selectedUnit[label.toLowerCase()].toLocaleString()} icon={<Sprite name={( ['Power','Magic','Focus'].includes(label)?'attributes:':'stats:')+label.toLowerCase()} size={28}/>}/>)}</div><h4>Abilities</h4>{<div className="archive-skills">{unitAbilities(selectedUnit).map(({skill,slot})=><HeroSkillCard key={slot} hero={selectedUnit} skill={skill} slot={slot} artworkSize={56} label={slot==='basic'?'Basic Attack':slot==='ultimate'?'Ultimate':'Passive'}/>)}</div>}</>}
           {selectedEntry.discovered&&selectedEntry.definition&&<><h4>Equipment properties</h4><div className="archive-detail__facts"><strong><Sprite name={statSprite(selectedEntry.definition.mainStat)} size={24}/> {statLabel(selectedEntry.definition.mainStat)} · Main stat</strong><div className="archive-detail__tags"><RarityMark rarity={selectedEntry.definition.baseRarity}/><span>to</span><RarityMark rarity={selectedEntry.definition.maxRarity}/></div></div>{selectedEntry.definition.weaponEffectId&&<><WeaponEffectText definition={selectedEntry.definition} rarity={selectedEntry.definition.baseRarity}/><small>Base rarity proc chance shown. At {selectedEntry.definition.maxRarity}: {getEquipmentWeaponProcChance(selectedEntry.id,selectedEntry.definition.maxRarity)}% before applicable modifiers.</small></>}{selectedEntry.definition.setId&&<div className="archive-detail__facts"><strong>{equipmentSets[selectedEntry.definition.setId]?.name}</strong><p>2 pieces: +5% primary attribute. 4 pieces: +5% Health and Defence.</p></div>}{selectedEntry.definition.family==='starter'&&<small>Starter equipment · stats only</small>}</>}
@@ -1059,7 +1062,7 @@ function Archive({ tab,visualStep }) {
 
 function Alchemy({tab}) {
   if(tab==='Conversion')return <div className="building-stack"><SectionHeading title="Material conversion" detail="Future feature · recipes and exchange costs are not yet defined."/><Paper tone="soft" className="alchemy-conversion-preview"><Sprite name="buildings:alchemical-laboratory" size={108}/><div><h3>Conversion is not available</h3><p>Use Production or Workspaces to select and collect passive materials. No resources are consumed here.</p></div></Paper></div>
-  return <div className="building-stack"><SectionHeading title="Material production" detail="Choose one unlocked output. Stored production is retained separately for each material."/><SelectableProductionPanel id="alchemical-laboratory"/></div>
+  return <div className="building-stack"><SectionHeading title="Material production" detail="Choose one unlocked output. Stored production is retained separately for each material."/><SelectableProductionPanel id="alchemical-laboratory" showStoredOutputs/></div>
 }
 
 function CompanionPreviewCard({companion,selected,level,onClick}) {
@@ -1130,14 +1133,18 @@ function Shrine({ tab }) {
   const held=gameState.heroes.fragments?.[heroId]??0
   const sigils=gameState.resources.remembranceSigil??0
   const purchase=tab==='Shard Shop'
-  const valid=Number.isSafeInteger(quantity)&&quantity>0&&(purchase?sigils>=quantity*2:held>=quantity)
+  const maxQuantity=purchase?Math.floor(sigils/economy.shrinePurchase):held
+  const valid=Number.isSafeInteger(quantity)&&quantity>0&&quantity<=maxQuantity
+  const sigilAmount=quantity*(purchase?economy.shrinePurchase:economy.shrineExchange)
   return <div className="building-stack">
-    <SectionHeading title={purchase?'Selected-hero shard shop':'Remembrance exchange'} detail="Hero-specific fragments. No automatic reservation."/>
+    <SectionHeading title={purchase?'Selected-hero shard shop':'Remembrance exchange'} detail={purchase?'Purchase fragments for any hero using Remembrance Sigils.':'Exchange hero-specific fragments for Remembrance Sigils. Fragments are not automatically reserved for promotion.'}/>
     <label className="building-field">Choose hero<select value={heroId} onChange={e=>{setHeroId(e.target.value);setConfirm(false)}}>{demoHeroes.map(h=><option key={h.id} value={h.id}>{h.name} — {h.title}</option>)}</select></label>
-    <Paper tone="soft" className="shrine-hero-preview"><HeroFragment hero={hero} amount={held} size={64}/><strong>{hero.name}</strong></Paper>
-    <div className="building-stat-grid"><StatCard label="Hero fragments" value={held}/><StatCard label="Remembrance Sigils" value={sigils}/></div>
-    <label className="building-field">Quantity<input type="number" min="1" step="1" value={quantity} onChange={e=>{setQuantity(Number(e.target.value));setConfirm(false)}}/></label>
-    <p>{purchase?quantity*2+' Sigils for '+quantity+' fragments':quantity+' fragments for '+quantity+' Sigils'}</p>
+    <Paper tone="soft" className="shrine-hero-preview"><HeroFragment hero={hero} amount={held} size={64}/><div><strong>{hero.name} — {hero.title}</strong><small>{gameState.heroes.ownedHeroIds.includes(heroId)?'Owned hero':'Not yet owned'}</small></div></Paper>
+    <div className="building-stat-grid"><StatCard label="Hero fragments" value={held} icon={<Sprite name="resources:hero-shard" size={30}/>}/><StatCard label="Remembrance Sigils" value={sigils} icon={<Sprite name="resources:remembrance-sigil" size={30}/>}/></div>
+    <div className="shrine-quantity"><label className="building-field">Quantity<input type="number" min="1" max={maxQuantity} step="1" value={quantity} onChange={e=>{setQuantity(Number(e.target.value));setConfirm(false)}}/></label><Button disabled={!maxQuantity} variant="quiet" onClick={()=>{setQuantity(maxQuantity);setConfirm(false)}}>Max · {maxQuantity}</Button></div>
+    <Paper tone="soft" className="shrine-transaction"><span><Sprite name={purchase?"resources:remembrance-sigil":"resources:hero-shard"} size={36}/><div><small>Spend</small><strong>{purchase?sigilAmount:quantity} {purchase?"Sigils":"fragments"}</strong></div></span><ArrowUpRight size={20}/><span><Sprite name={purchase?"resources:hero-shard":"resources:remembrance-sigil"} size={36}/><div><small>Receive</small><strong>{purchase?quantity:sigilAmount} {purchase?"fragments":"Sigils"}</strong></div></span></Paper>
+    {!valid&&<p className="building-note">{maxQuantity>0?'Enter a whole quantity from 1 to '+maxQuantity+'.':purchase?'Not enough Remembrance Sigils.':'No fragments available for this hero.'}</p>}
+    {confirm&&valid&&<p className="building-note">Confirm the exchange for {hero.name}. <Button variant="quiet" size="small" onClick={()=>setConfirm(false)}>Cancel</Button></p>}
     <Button disabled={!valid} onClick={()=>{if(!confirm){setConfirm(true);return}dispatch({type:purchase?'shrine/purchase':'shrine/exchange',payload:{heroId,quantity}});setConfirm(false)}}>{confirm?'Confirm transaction':purchase?'Purchase fragments':'Exchange fragments'}</Button>
   </div>
 }
@@ -1158,7 +1165,7 @@ function TradingPost({tab,visualStep}){
  <small>{level<o.minBuildingLevel?'Requires building level '+o.minBuildingLevel:a.remaining===0?'Sold out':a.remaining+' / '+o.limit+' purchases remaining'+(!a.affordable?' · Insufficient currency':'')}</small>
  {o.selection&&<Button variant="quiet" onClick={()=>setSelecting(o)}>Change material</Button>}
  {o.rank&&<Button variant="quiet" disabled={!heroes.length} onClick={()=>setSelecting(o)}>{hero?<><Sprite name={'heroes:'+hero.id+'/'+hero.id+'_circle'} size={48}/> {hero.name} · Change hero</>:'No eligible owned heroes'}</Button>}
- <Button disabled={!a.affordable||(o.rank&&!hero)} onClick={()=>dispatch({type:'shop/purchase',payload:{offerId:o.id,heroId:hero?.id,resourceId:item?.id}})}><Sprite name={'resources:'+o.currency} size={20}/> {o.price.toLocaleString()}</Button></Paper>
+ <Button className="shop-purchase-button" disabled={!a.affordable||(o.rank&&!hero)} onClick={()=>dispatch({type:'shop/purchase',payload:{offerId:o.id,heroId:hero?.id,resourceId:item?.id}})}><Sprite name={'resources:'+o.currency} size={20}/> {o.price.toLocaleString()}</Button></Paper>
  })}</div>
  {selecting?.selection&&<Modal isOpen onClose={()=>setSelecting(null)} title={selecting.selection==='aspects'?'Choose breakthrough material':'Choose skill manual'} description="Stock is shared across all choices. Selecting does not purchase." size="medium"><div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(min(100%, 112px), 1fr))",gap:12}}>{shopResourceChoices(selecting).map(r=><Button key={r.id} variant="quiet" style={{display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:8,minWidth:0,minHeight:104,whiteSpace:"normal",textAlign:"center"}} aria-pressed={(targets[selecting.id]??shopResourceChoices(selecting)[0]?.id)===r.id} onClick={()=>{setTargets(old=>({...old,[selecting.id]:r.id}));setSelecting(null)}}><Sprite name={r.sprite} size={48}/><span style={{display:"block",maxWidth:"100%",overflowWrap:"anywhere",lineHeight:1.3}}>{r.name}</span></Button>)}</div></Modal>}
  {selecting&&tab==='Monthly'&&<Paper tone="ornate" className="trading-post-selector"><SectionHeading title={'Choose '+selecting.rank+'-rank hero'} detail="Stock is shared across heroes of this original rank." action={<Button onClick={()=>setSelecting(null)}>Cancel</Button>}/><div className="trading-post-heroes">{eligible(selecting).map(h=><RosterHeroCard key={h.id} hero={h} showProgress={false} selected={(targets[selecting.id]??eligible(selecting)[0]?.id)===h.id} onClick={()=>{setTargets(old=>({...old,[selecting.id]:h.id}));setSelecting(null)}}/>)}</div></Paper>}
@@ -1196,12 +1203,12 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     case 'grand-archive': content=<Archive key={activeTab} tab={activeTab} visualStep={visualStep}/>; break
     case 'alchemical-laboratory': content=<Alchemy tab={activeTab}/>; break
     case 'spirit-sanctuary': content=<Spirits tab={activeTab}/>; break
-    case 'shrine': content=<Shrine tab={activeTab}/>; break
+    case 'shrine': content=<Shrine key={activeTab} tab={activeTab}/>; break
     default: content=<p>Building content is being prepared.</p>
     }
   }
   return <div className="building-workspace" data-building={building.id} style={{'--facility-accent':building.color}}>
-    <Paper tone="ornate" className="building-workspace__intro" style={environmentStyle('buildings/'+(building.id==='forge'?'forge-armory':building.id))}><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={88}/></Paper>
+    <Paper tone="ornate" className="building-workspace__intro" style={environmentStyle('buildings/'+(building.id==='forge'?'forge-armory':building.id))}><div><span className="building-eyebrow">{building.name}</span><p>{descriptions[building.id] ?? building.description}</p></div><Sprite name={"buildings:"+building.id} className="building-workspace__decoration" size={building.id==='grand-archive'&&['Catalogue','Bestiary','Discoveries','Reference'].includes(activeTab)?56:88}/></Paper>
     <hr className="ornate-separator" />
     {introduction&&<Paper tone="soft" className="building-contextual-intro"><h3>Sanctuary Keepers · Getting started</h3><p>{building.id==='conservatory'?(introduction==='start'?'Choose an empty Garden plot and plant a seed.':'When your plant is ready, harvest it from the Garden.'):(introduction==='start'?'Open Workspaces and choose a passive production output.':'Return when production has accumulated and select Collect production.')}</p><Button size="small" onClick={()=>setActiveTab(building.id==='conservatory'?'Garden':'Workspaces')}>Show me</Button> <Button size="small" variant="quiet" onClick={()=>dispatch({type:'introduction/dismiss',payload:{id:building.id}})}>Dismiss</Button></Paper>}
     {building.id==='hero-hall'&&activeTab==='Teams'&&tutorialStep(gameState)==='team-intro'&&<Paper tone="soft"><h3>Choose your champion</h3><p>You can replace your deployed hero with another owned hero. Keep your current hero if you prefer.</p><Button onClick={()=>dispatch({type:'tutorial/team-intro'})}>Continue with this team</Button></Paper>}

@@ -28,7 +28,7 @@ function WorkspaceSlotCard({ building, buildingState, workspace, definition, wor
   const assignedHero = demoHeroes.find(hero => hero.id === workspace.assignedHeroId)
   const ownedHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))
   const preferred=preferredWorkplaceRole(assignedHero,building.name)
-  const showEfficiency=['lighthouse','grand-archive'].includes(building.id)
+  const showEfficiency=['lighthouse','grand-archive','alchemical-laboratory','spirit-sanctuary','shrine'].includes(building.id)
 
   function assignHero(heroId) {
     dispatch({

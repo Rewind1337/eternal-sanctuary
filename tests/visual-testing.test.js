@@ -18,7 +18,7 @@ test('visual fixtures are deterministic and isolated',()=>{const a=createVisualF
 import {nextBattleActor} from '../src/game/combat/combatEngine.js'
 test('manual visual fixture stops on a friendly decision',()=>{const p=createVisualCombat('targeting',createVisualFixture());assert.ok(p);assert.equal(p.plan,null);assert.equal(nextBattleActor(p.session.battle).side,'ally')})
 
- test('VT06 screenshot suite has unique available fixtures',()=>{for(const suite of visualSuites){assert.equal(suite.steps.length,[13,4,4,4,5][visualSuites.indexOf(suite)]);assert.ok(suite.steps.some(s=>s.tab==='Workspaces'));assert.ok(suite.steps.some(s=>s.tab?.endsWith(' Upgrade')));assert.equal(new Set(suite.steps.map(s=>s.id)).size,suite.steps.length);assert.ok(suite.steps.every(s=>!s.unavailable))}})
+ test('VT06 screenshot suite has unique available fixtures',()=>{for(const suite of visualSuites){assert.equal(suite.steps.length,[14,4,4,4,5][visualSuites.indexOf(suite)]);assert.ok(suite.steps.some(s=>s.tab==='Workspaces'));assert.ok(suite.steps.some(s=>s.tab?.endsWith(' Upgrade')));assert.equal(new Set(suite.steps.map(s=>s.id)).size,suite.steps.length);assert.ok(suite.steps.every(s=>!s.unavailable))}})
 
 test('VT06.1 retains eight Hero Hall screens and a mailbox regression',()=>{const {steps}=archivedHeroHallSuite;assert.equal(steps.filter(s=>s.building==='hero-hall').length,8);assert.equal(steps.at(-1).mailbox,true);assert.equal(visualSuites[0].id,'vt06-7');assert.ok(!visualSuites.some(s=>s.id===archivedHeroHallSuite.id));assert.equal(steps.length,9)})
 
@@ -155,11 +155,11 @@ import {productionOptions,accrueSelectable,reduceSelectable} from '../src/game/d
 import {enemyRoster} from '../src/game/data/enemyRoster.js'
 import {preferredWorkplaceRole} from '../src/game/data/buildingWorkspaces.js'
 import {demoHeroes} from '../src/playground/data/demoHeroes.js'
-test('VT06.7 remains active with thirteen isolated populated fixtures and real manual recipes',()=>{
+test('VT06.7 remains active with fourteen isolated populated fixtures and real manual recipes',()=>{
  const suite=visualSuites[0]
  assert.equal(suite.id,'vt06-7')
  assert.deepEqual(suite.steps.slice(0,8).map(s=>s.archiveCategory),['Heroes','Enemies','Equipment','Companions','Aspects','Buildings','Materials','Statuses'])
- assert.deepEqual(suite.steps.slice(8).map(s=>s.tab),['Bestiary','Discoveries','Reference','Workspaces','Grand Archive Upgrade'])
+ assert.deepEqual(suite.steps.slice(8).map(s=>s.tab),['Bestiary','Discoveries','Reference','Workspaces','Grand Archive Upgrade','Reference'])
  assert.ok(suite.steps.every(s=>s.archiveReview))
  const bestiary=createVisualFixture(suite.steps.find(s=>s.tab==='Bestiary'))
  assert.ok(bestiary.campaign.discoveredEnemyIds.length>0&&bestiary.campaign.discoveredEnemyIds.length<enemyRoster.length)
@@ -221,4 +221,36 @@ test('Archive search and filters do not disclose the identity or category of con
  assert.equal(archiveMatches(entries,{category:'Heroes',mode:'Undiscovered'}).visible.length,2)
  assert.deepEqual(previewCompanionOwnedIds(createVisualFixture()),['mossling','tidekit'])
  assert.deepEqual(previewCompanionOwnedIds({playground:{scenario:'fresh'}}),[])
+})
+
+import {REACTION_NAMES} from '../src/game/combat/combatEngine.js'
+import {reactionReference} from '../src/playground/data/reactionReference.js'
+import {townShopOffers,shopOfferAvailability} from '../src/game/data/townShop.js'
+test('reaction reference covers every canonical pair and is fully searchable without discoveries',()=>{
+ assert.equal(reactionReference.length,21)
+ assert.deepEqual(reactionReference.map(r=>r.name),Object.values(REACTION_NAMES))
+ assert.ok(reactionReference.every(r=>r.discovered&&r.description&&r.sprite==='status-icons:'+r.name))
+ assert.equal(new Set(reactionReference.map(r=>r.id)).size,21)
+ assert.equal(archiveMatches(reactionReference,{category:'Reactions',query:'Mirebloom'}).matches.length,1)
+ assert.equal(archiveMatches(reactionReference,{category:'Reactions',query:'Bleed'}).matches.length,6)
+ assert.equal(visualSuites[0].steps.at(-1).archiveCategory,'Reactions')
+})
+test('Shrine and Trading Post review states are isolated, funded and use real production/stock rules',()=>{
+ const shrine=visualSuites[3],shop=visualSuites[4],b=(state,id)=>state.sanctuary.buildings.find(b=>b.buildingId===id)
+ const work=createVisualFixture(shrine.steps.find(s=>s.tab==='Workspaces'))
+ assert.deepEqual(b(work,'shrine').workspaces.map(w=>w.assignedHeroId),['lumi','corin',null])
+ assert.ok(preferredWorkplaceRole(demoHeroes.find(h=>h.id==='lumi'),'Shrine'))
+ const stored=accrueSelectable(work,'shrine',VISUAL_FIXTURE_TIME)
+ assert.equal(stored.selected,'tessa')
+ assert.ok(stored.bank.tessa>4.5)
+ assert.equal(reduceSelectable(work,'shrine',VISUAL_FIXTURE_TIME,null,true).heroes.fragments.tessa-work.heroes.fragments.tessa,Math.floor(stored.bank.tessa))
+ const daily=createVisualFixture(shop.steps[0])
+ const offers=townShopOffers.filter(o=>o.period==='daily')
+ const available=id=>shopOfferAvailability(offers.find(o=>o.id===id),daily.resources,daily.shopPurchases,VISUAL_FIXTURE_TIME,b(daily,'trading-post').level)
+ assert.equal(available('wisps').remaining,0)
+ assert.equal(available('alloy').remaining,2)
+ assert.equal(available('feed').affordable,false)
+ assert.deepEqual(daily,createVisualFixture(shop.steps[0]))
+ assert.equal(b(createVisualFixture(), 'shrine').level,1)
+ assert.equal(b(createVisualFixture(), 'trading-post').level,1)
 })

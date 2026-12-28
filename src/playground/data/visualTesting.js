@@ -463,6 +463,14 @@ const buildingVisualSuites=Object.freeze([
         "building": "grand-archive",
         "tab": "Grand Archive Upgrade",
         "archiveReview": true
+      },
+      {
+        "id": "vt06-7-14",
+        "label": "Reference · Reactions",
+        "building": "grand-archive",
+        "tab": "Reference",
+        "archiveCategory": "Reactions",
+        "archiveReview": true
       }
     ]
   },
@@ -542,25 +550,29 @@ const buildingVisualSuites=Object.freeze([
         "id": "vt06-10-1",
         "label": "Exchange",
         "building": "shrine",
-        "tab": "Exchange"
+        "tab": "Exchange",
+        "shrineReview": true
       },
       {
         "id": "vt06-10-2",
         "label": "Shard Shop",
         "building": "shrine",
-        "tab": "Shard Shop"
+        "tab": "Shard Shop",
+        "shrineReview": true
       },
       {
         "id": "vt06-10-3",
         "label": "Workspaces",
         "building": "shrine",
-        "tab": "Workspaces"
+        "tab": "Workspaces",
+        "shrineReview": true
       },
       {
         "id": "vt06-10-4",
         "label": "Shrine Upgrade",
         "building": "shrine",
-        "tab": "Shrine Upgrade"
+        "tab": "Shrine Upgrade",
+        "shrineReview": true
       }
     ]
   },
@@ -573,8 +585,8 @@ const buildingVisualSuites=Object.freeze([
         "label": "Daily",
         "building": "trading-post",
         "tab": "Daily",
-        "shopLevel": 4,
-        "funded": true
+        "shopLevel": 2,
+        "shopReview": true
       },
       {
         "id": "vt06-11-2",
@@ -582,7 +594,7 @@ const buildingVisualSuites=Object.freeze([
         "building": "trading-post",
         "tab": "Weekly",
         "shopLevel": 4,
-        "funded": true
+        "shopReview": true
       },
       {
         "id": "vt06-11-3",
@@ -590,23 +602,23 @@ const buildingVisualSuites=Object.freeze([
         "building": "trading-post",
         "tab": "Monthly",
         "shopLevel": 4,
-        "funded": true
+        "shopReview": true
       },
       {
         "id": "vt06-11-4",
         "label": "Workspaces",
         "building": "trading-post",
         "tab": "Workspaces",
-        "shopLevel": 4,
-        "funded": true
+        "shopLevel": 7,
+        "shopReview": true
       },
       {
         "id": "vt06-11-5",
         "label": "Trading Post Upgrade",
         "building": "trading-post",
         "tab": "Trading Post Upgrade",
-        "shopLevel": 4,
-        "funded": true
+        "shopLevel": 2,
+        "shopReview": true
       }
     ]
   }

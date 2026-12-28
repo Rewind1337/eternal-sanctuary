@@ -1220,7 +1220,7 @@
 }
 @media(min-width:801px){
   .ui-modal--screen:has(.archive-screen) {width:min(1480px,95vw);height:auto;}
-  .ui-modal--screen:has(.building-workspace:is([data-building="grand-archive"],[data-building="lighthouse"]) [data-tab="Workspaces"]) {width:min(1520px,95vw);height:auto;}
+  .ui-modal--screen:has(.building-workspace:is([data-building="grand-archive"],[data-building="lighthouse"],[data-building="alchemical-laboratory"],[data-building="spirit-sanctuary"],[data-building="shrine"],[data-building="trading-post"]) [data-tab="Workspaces"]) {width:min(1520px,95vw);height:auto;}
 }
 .lighthouse-energy {display:grid;grid-template-columns:1.15fr 1fr;gap:16px;padding:16px;}
 .lighthouse-energy .lighthouse-energy__storage {display:flex;align-items:center;gap:16px;min-width:0;}
@@ -1312,3 +1312,28 @@
 .archive-search-row .building-search {flex:1;min-width:0;}
 .archive-search-row select {max-width:230px;min-width:0;}
 @media(max-width:540px){.archive-search-row{flex-direction:column;}.archive-search-row select{max-width:none;}}
+
+/* VT06.7–VT06.11: keep reference controls and production/transaction panels consistent. */
+.archive-search-row select {color:#edf2f7;background:#101b29;border:1px solid rgba(183,203,224,.15);border-radius:7px;padding:8px 10px;font:inherit;}
+.archive-search-row select:focus-visible {outline:1px solid var(--facility-accent);}
+@media(min-width:901px) and (min-height:650px){
+  .building-workspace[data-building="grand-archive"]:has(.archive-screen) .building-workspace__intro {min-height:62px;padding:5px 12px;}
+  .building-workspace[data-building="grand-archive"]:has(.archive-screen) .building-workspace__decoration {width:56px;height:56px;}
+  .archive-screen .archive-detail {gap:9px;}
+  .archive-detail__identity--hero .archive-detail__art {min-height:166px;}
+  .archive-screen .archive-base-stats .building-stat {min-height:0;padding:7px;}
+}
+.shrine-hero-preview strong {font-size:15px;}
+.shrine-hero-preview small {font-size:12px;}
+.shrine-quantity {display:flex;align-items:end;gap:12px;flex-wrap:wrap;}
+.shrine-quantity .building-field {flex:1;min-width:120px;}
+.shrine-transaction {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.shrine-transaction>span {display:flex;align-items:center;gap:10px;}
+.shrine-transaction>span>div {display:grid;gap:4px;}
+.shrine-transaction small {color:#bac9d8;}
+.trading-post-offer .shop-purchase-button {margin-top:auto;}
+.stored-output-list {display:grid;gap:8px;}
+.stored-output-list h4 {margin:0;font-size:14px;}
+.stored-output-list>div {display:flex;align-items:center;gap:10px;}
+.stored-output-list>div>span {display:grid;gap:4px;flex:1;min-width:0;}
+.stored-output-list small {color:#bac9d8;}

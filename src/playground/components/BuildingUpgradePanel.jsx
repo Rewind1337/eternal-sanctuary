@@ -6,6 +6,7 @@ import { getResource } from '../../data/resources.js'
 import { Sprite } from '../../data/spriteDatabase.jsx'
 import { expeditionOfferCount } from '../../game/data/expeditionOffers.js'
 import { energyInterval, formatEnergyDuration } from '../../game/data/expeditionEnergy.js'
+import { townShopOffers } from '../../game/data/townShop.js'
 import { productionOptions } from '../../game/data/selectableProduction.js'
 import { gardenPlotCapacity, gardenSpeed } from '../../game/data/conservatory.js'
 import { buildingAccess } from '../../game/data/buildingWorkspaces.js'
@@ -24,9 +25,11 @@ export default function BuildingUpgradePanel({ buildingId }) {
   const projectedState=cost&&{...state,sanctuary:{...state.sanctuary,buildings:state.sanctuary.buildings.map(b=>b===building?{...b,level:nextLevel,workspaces:[...b.workspaces,...Array.from({length:Math.max(0,nextWorkspaceCount-b.workspaces.length)},()=>({assignedHeroId:null}))]}:b)}}
   const outputs=buildingProductionRates(state,buildingId)
   const nextOutputs=cost?buildingProductionRates(projectedState,buildingId):[]
-  const selectable=['grand-archive','alchemical-laboratory'].includes(buildingId)
+  const selectable=['grand-archive','alchemical-laboratory','shrine'].includes(buildingId)
   const archiveOptions=selectable?productionOptions(state,buildingId):[]
   const archiveTarget=archiveOptions.find(o=>o.id===state.selectableProduction?.[buildingId]?.selected)
+  const shopBefore=townShopOffers.filter(o=>o.minBuildingLevel<=building.level),shopAfter=townShopOffers.filter(o=>o.minBuildingLevel<=nextLevel)
+  const newShopOffers=shopAfter.filter(o=>!shopBefore.includes(o))
   const newArchiveOptions=cost&&selectable?productionOptions(projectedState,buildingId).filter(o=>!archiveOptions.some(previous=>previous.id===o.id)):[]
 
   return <Paper tone="soft" className="workspace-assignment__card building-upgrade-panel">
@@ -51,7 +54,9 @@ export default function BuildingUpgradePanel({ buildingId }) {
           </>}
           {buildingId==='harbour'&&<div className="building-upgrade-panel__benefit"><small>Expedition board slots</small><strong>{expeditionOfferCount(state)} → {expeditionOfferCount(projectedState)}</strong></div>}
           {buildingId==='lighthouse'&&<><div className="building-upgrade-panel__benefit"><small>Recharge interval per Energy</small><strong>{formatEnergyDuration(energyInterval(state))} → {formatEnergyDuration(energyInterval(projectedState))}</strong><small>{Math.round((energyInterval(state)/energyInterval(projectedState)-1)*100)}% faster regeneration at current account level</small></div><div className="building-upgrade-panel__benefit"><small>Storage capacity</small><strong>{state.resources.expeditionEnergyCap} (unchanged)</strong></div></>}
-          {selectable&&<><div className="building-upgrade-panel__benefit"><small>{buildingId==='grand-archive'?'Available manual recipes':'Available production outputs'}</small><strong>{archiveOptions.length} → {archiveOptions.length+newArchiveOptions.length}</strong>{newArchiveOptions.length>0&&<small>Unlocks {newArchiveOptions.map(o=>getResource(o.id)?.name??o.name).join(' · ')}</small>}</div>{archiveTarget&&<div className="building-upgrade-panel__benefit building-upgrade-panel__rate"><Sprite name={getResource(archiveTarget.id)?.sprite} size={28}/><div><small>{getResource(archiveTarget.id)?.name??archiveTarget.name} / hour</small><strong>{formatProductionAmount(selectableProductionRate(state,buildingId,archiveTarget))} → {formatProductionAmount(selectableProductionRate(projectedState,buildingId,archiveTarget))}</strong></div></div>}</>}
+          {buildingId==='trading-post'&&<div className="building-upgrade-panel__benefit"><small>Available stock offers</small><strong>{shopBefore.length} → {shopAfter.length}</strong><small>{newShopOffers.length?newShopOffers.map(o=>o.rank?o.rank+'-rank hero fragments':o.selection==='aspects'?'Breakthrough materials':o.selection==='manuals'?'Skill manuals':getResource(o.resource)?.name??o.id).join(' · '):'No additional stock at this level.'}</small></div>}
+          {buildingId==='shrine'&&<p>Daily fragment cap: 100 (unchanged).</p>}
+          {selectable&&<><div className="building-upgrade-panel__benefit"><small>{buildingId==='grand-archive'?'Available manual recipes':buildingId==='shrine'?'Eligible owned heroes':'Available production outputs'}</small><strong>{archiveOptions.length} → {archiveOptions.length+newArchiveOptions.length}</strong>{newArchiveOptions.length>0&&<small>Unlocks {newArchiveOptions.map(o=>getResource(o.id)?.name??o.name).join(' · ')}</small>}</div>{archiveTarget&&<div className="building-upgrade-panel__benefit building-upgrade-panel__rate"><Sprite name={buildingId==='shrine'?'resources:hero-shard':getResource(archiveTarget.id)?.sprite} size={28}/><div><small>{buildingId==='shrine'?archiveTarget.name+' fragments':getResource(archiveTarget.id)?.name??archiveTarget.name} / hour</small><strong>{formatProductionAmount(selectableProductionRate(state,buildingId,archiveTarget))} → {formatProductionAmount(selectableProductionRate(projectedState,buildingId,archiveTarget))}</strong></div></div>}</>}
           {buildingId === 'forge' && <p>Item-level cap increases to {nextLevel * 10}.</p>}
           <p>Account experience: +{economy.accountBuildingXp}</p>
         </section>

@@ -24,7 +24,7 @@ export const DEFAULT_BASE_ACTION_INTERVAL = 10000
 const PRIMARY_STATUSES = ['Rooted', 'Soaked', 'Jammed', 'Unravelled', 'Soulmarked', 'Bleed']
 const ALLY_PATTERNS = new Set(['all-allies', 'lowest-health-ally', 'random-ally', 'self'])
 
-const REACTION_NAMES = {
+export const REACTION_NAMES = Object.freeze({
   'Rooted+Soaked': 'Mirebloom',
   'Jammed+Rooted': 'Rootbreaker',
   'Rooted+Unravelled': 'Nightbloom',
@@ -46,7 +46,7 @@ const REACTION_NAMES = {
   'Unravelled+Unravelled': 'Veil Alignment',
   'Soulmarked+Soulmarked': "Dawn's Favor",
   'Bleed+Bleed': 'Hemorrhage',
-}
+})
 
 function clamp(value, minimum, maximum) {
   return Math.min(maximum, Math.max(minimum, value))
