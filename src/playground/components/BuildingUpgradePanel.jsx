@@ -4,6 +4,7 @@ import Paper from '../../components/Paper.jsx'
 import ResourceRequirements from '../../components/ResourceRequirements.jsx'
 import { getResource } from '../../data/resources.js'
 import { Sprite } from '../../data/spriteDatabase.jsx'
+import { gardenPlotCapacity, gardenSpeed } from '../../game/data/conservatory.js'
 import { buildingAccess } from '../../game/data/buildingWorkspaces.js'
 import { buildingUpgradeRequirements, economy } from '../../game/data/prototypeEconomy.js'
 import { useGame } from '../../game/state/GameContext.js'
@@ -36,6 +37,10 @@ export default function BuildingUpgradePanel({ buildingId }) {
           {outputs.length>0&&<small>Production at current account level</small>}
           {outputs.map((output,index)=><div key={output.id} className="building-upgrade-panel__benefit building-upgrade-panel__rate"><Sprite name={getResource(output.resourceId)?.sprite} size={26}/><div><small>{getResource(output.resourceId)?.name} / hour</small><strong>{formatProductionAmount(output.rate)} → {formatProductionAmount(nextOutputs[index].rate)}</strong></div></div>)}
           {economy.workforceLevels.includes(nextLevel) && <p>Unlocks one additional workforce slot.</p>}
+          {buildingId === 'conservatory' && <>
+            <div className="building-upgrade-panel__benefit"><small>Garden plots</small><strong>{gardenPlotCapacity(building.level) === gardenPlotCapacity(nextLevel) ? gardenPlotCapacity(nextLevel) + ' (unchanged)' : gardenPlotCapacity(building.level) + ' → ' + gardenPlotCapacity(nextLevel)}</strong></div>
+            <div className="building-upgrade-panel__benefit"><small>Crop growth speed</small><strong>{formatProductionAmount(gardenSpeed(state))}× → {formatProductionAmount(gardenSpeed(projectedState))}×</strong></div>
+          </>}
           {buildingId === 'forge' && <p>Item-level cap increases to {nextLevel * 10}.</p>}
           <p>Account experience: +{economy.accountBuildingXp}</p>
         </section>

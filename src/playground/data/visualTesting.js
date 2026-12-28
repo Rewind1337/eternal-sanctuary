@@ -111,7 +111,7 @@ export const archivedHeroHallSuite=Object.freeze({
       }
     ]
   })
-export const visualSuites=Object.freeze([
+const buildingVisualSuites=Object.freeze([
   {
     "id": "vt06-2",
     "label": "VT06.2 — Summoning Hall",
@@ -231,31 +231,37 @@ export const visualSuites=Object.freeze([
         "id": "vt06-4-1",
         "label": "Garden",
         "building": "conservatory",
-        "tab": "Garden"
+        "tab": "Garden",
+        "conservatoryReview": true
       },
       {
         "id": "vt06-4-2",
         "label": "Market",
         "building": "conservatory",
-        "tab": "Market"
+        "tab": "Market",
+        "conservatoryReview": true
       },
       {
         "id": "vt06-4-3",
         "label": "Stock",
         "building": "conservatory",
-        "tab": "Stock"
+        "tab": "Stock",
+        "conservatoryReview": true
       },
       {
         "id": "vt06-4-4",
         "label": "Workspaces",
         "building": "conservatory",
-        "tab": "Workspaces"
+        "tab": "Workspaces",
+        "conservatoryReview": true
       },
       {
         "id": "vt06-4-5",
         "label": "Conservatory Upgrade",
         "building": "conservatory",
-        "tab": "Conservatory Upgrade"
+        "tab": "Conservatory Upgrade",
+        "conservatoryReview": true,
+        "conservatoryUpgradeReview": true
       }
     ]
   },
@@ -522,6 +528,10 @@ export const visualSuites=Object.freeze([
     ]
   }
 ])
+// Completed reviews remain reproducible through their archived fixture definitions.
+export const archivedSummoningHallSuite=buildingVisualSuites[0]
+export const archivedForgeSuite=buildingVisualSuites[1]
+export const visualSuites=Object.freeze(buildingVisualSuites.slice(2))
 export function visualStepIndex(index,delta,length=latestVisualFeedback.length){
  return Math.max(0,Math.min(length,index+delta))
 }

@@ -73,20 +73,26 @@
 .gear-forge .gear-card { padding:7px 9px; }
 .gear-forge .gear-workbench { gap:9px; min-width:0; }
 .gear-forge .gear-workbench > p { margin:0; }
-.gear-forge .gear-identity { padding:4px 0 8px; }
-.gear-forge .gear-art img { width:76px; height:76px; object-fit:contain; }
+.gear-forge .gear-identity { padding:2px 0 6px; }
+.gear-forge .gear-detail { gap:6px; }
+.gear-forge .gear-art img { width:76px; height:76px; max-width:76px; max-height:76px; object-fit:contain; }
 .gear-forge .gear-costs .resource-requirement { flex:0 1 180px; }
 .gear-forge .gear-bulk-toolbar { flex-direction:row; align-items:center; flex-wrap:wrap; gap:8px 12px; }
-.gear-bulk-toolbar > .gear-costs { flex:1 0 100%; }
+.gear-bulk-return { display:flex; flex:1 0 100%; flex-wrap:wrap; align-items:center; gap:8px 12px; min-width:0; }
+.gear-bulk-return > .gear-costs { flex:1 1 400px; }
+.gear-bulk-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.gear-bulk-actions > p { margin:0; font-size:12px; }
 .gear-bulk-toolbar > p { flex:1 1 190px; font-size:12px; }
 .gear-bulk-toolbar > .gear-filters { flex:0 1 auto; }
 @media (max-width:760px) { .gear-forge .gear-layout { grid-template-columns:minmax(0,1fr); } .gear-forge .gear-costs .resource-requirement { flex:1 1 120px; } }
 .gear-forge .gear-workbench:not(.gear-bulk-toolbar) { container-type:inline-size; }
 .gear-development-grid { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; }
-.gear-development-grid > section { display:flex; flex-direction:column; gap:8px; min-width:0; border:1px solid var(--gear-line); border-radius:8px; padding:10px; }
+.gear-development-grid > section { display:flex; flex-direction:column; gap:6px; min-width:0; border:1px solid var(--gear-line); border-radius:8px; padding:8px; }
 .gear-development-grid > section > p { margin:0; font-size:12px; line-height:1.45; }
 @container (min-width:630px) {
   .gear-development-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .gear-development-grid .gear-enhancement { grid-template-columns:repeat(5,minmax(0,1fr)); }
+  .gear-development-grid .gear-enhancement span { min-height:22px; }
+  .gear-forge .gear-development-grid .resource-requirement { flex:1 1 132px; padding:6px; }
   .gear-development-grid > section > .ui-button { margin-top:auto; }
 }

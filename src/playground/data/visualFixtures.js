@@ -5,12 +5,15 @@ import {createInitialGameState} from '../../game/state/initialGameState.js'
 import {compatibleEquipment,seededRandom,reduceEquipment} from '../../game/data/equipment.js'
 import {normalizeExpeditionOffers} from '../../game/data/expeditionOffers.js'
 import {demoHeroes} from './demoHeroes.js'
-import {economy} from '../../game/data/prototypeEconomy.js'
+import {normalizeGarden} from '../../game/data/conservatory.js'
+import {demoPlants} from './demoPlants.js'
+import {buildingUpgradeRequirements,economy} from '../../game/data/prototypeEconomy.js'
 import {demoHarbourActivities} from './demoHarbourActivities.js'
 import {createRosterEncounter,createCombatSession,createEncounterWaves} from '../../game/combat/battleSession.js'
 import {advancePlaybackPhase,createPlaybackState,currentPlaybackFrame,playbackDuration} from '../combat/combatPlayback.js'
+export const VISUAL_FIXTURE_TIME=1767225600000
 export function createVisualFixture(step={}){
- let demo=createInitialGameState(1767225600000)
+ let demo=createInitialGameState(VISUAL_FIXTURE_TIME)
  // Review-only legal summon history, including late-intro and permanent banner checkpoints.
  if(step.summonReview){
   const owned=new Set(demo.heroes.ownedHeroIds)
@@ -46,6 +49,23 @@ export function createVisualFixture(step={}){
   demo=reduceEquipment(demo,{type:'equipment/level-up',payload:{id:first,itemLevel:8}})
   demo=reduceEquipment(demo,{type:'equipment/equip',payload:{id:demo.equipment.instances.find(i=>i.definitionId==='apprentice-staff').id,heroId:'tessa'}})
   demo=reduceEquipment(demo,{type:'equipment/lock',payload:{id:demo.equipment.instances.find(i=>i.definitionId==='hunters-bow').id}})
+ }
+ if(step.conservatoryReview){
+  const garden=demo.sanctuary.buildings.find(b=>b.buildingId==='conservatory')
+  garden.level=step.conservatoryUpgradeReview?9:8
+  garden.workspaces=[{...garden.workspaces[0],assignedHeroId:'tessa'},{id:'conservatory-workspace-2',assignedHeroId:'corin'},{id:'conservatory-workspace-3',assignedHeroId:null}]
+  const cost=buildingUpgradeRequirements(garden.level)
+  demo.account.level=Math.max(45,cost.accountLevel)
+  demo.resources={...demo.resources,aether:cost.aether+25000,buildingSupplies:cost.buildingSupplies+15}
+  demo.buildingIntroductions.conservatory='completed'
+  // Review only: display every crop-art stage, an empty replantable plot and a locked plot.
+  const plot=(id,plantId,fraction)=>({id,plantId,progress:demoPlants.find(p=>p.id===plantId).growthSeconds*1000*fraction,updatedAt:VISUAL_FIXTURE_TIME})
+  demo.garden=normalizeGarden({
+   plots:[plot(1,'moonleaf',1),plot(2,'glass-orchid',.45),plot(3,'sunroot',.75),{id:4,lastPlantId:'tide-reed'},plot(5,'tide-reed',.12)],
+   stock:{moonleaf:12,'glass-orchid':8,sunroot:0,'tide-reed':4},
+   marketFactors:{moonleaf:1.65,'glass-orchid':.7,sunroot:1.1,'tide-reed':1.25},
+   marketUpdatedAt:VISUAL_FIXTURE_TIME-15*60000
+  },VISUAL_FIXTURE_TIME)
  }
  if(step.allHeroes){demo.heroes.ownedHeroIds=demoHeroes.map(hero=>hero.id);demo.heroes.levels=Object.fromEntries(demoHeroes.map(hero=>[hero.id,1]))}
  if(step.workspaceReview){const hall=demo.sanctuary.buildings.find(b=>b.buildingId==='hero-hall');hall.level=7;hall.workspaces=[{...hall.workspaces[0],assignedHeroId:'tessa'},{id:'hero-hall-workspace-2',assignedHeroId:null},{id:'hero-hall-workspace-3',assignedHeroId:'corin'}]}

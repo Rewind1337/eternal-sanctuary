@@ -1,7 +1,7 @@
 import { useEffect,useMemo,useState } from 'react'
 import { createPortal } from 'react-dom'
 import { GameContext } from '../../game/state/GameContext.js'
-import {createVisualFixture,createVisualCombat,createVisualBoss,visualCombatStage} from '../data/visualFixtures.js'
+import {createVisualFixture,createVisualCombat,createVisualBoss,visualCombatStage,VISUAL_FIXTURE_TIME} from '../data/visualFixtures.js'
 import { makeBossStage } from '../../game/data/bossChallenges.js'
 import { visualSuites,visualStepIndex } from '../data/visualTesting.js'
 import TownView from './TownView.jsx'
@@ -16,7 +16,7 @@ export default function VisualTesting({onClose,suiteId='latest'}){
  const step=steps[index]
  const state=useMemo(()=>createVisualFixture(step),[step])
  const combat=useMemo(()=>step?.combat?createVisualCombat(step.combat,state):null,[step,state])
- const context=useMemo(()=>({state,dispatch:()=>{},saveStatus:'Preview only',lastSavedAt:null,resetGame:()=>{}}),[state])
+ const context=useMemo(()=>({state,dispatch:()=>{},saveStatus:'Preview only',lastSavedAt:null,previewNow:step?.conservatoryReview?VISUAL_FIXTURE_TIME:undefined,resetGame:()=>{}}),[state,step])
  function move(delta){setIndex(i=>visualStepIndex(i,delta,steps.length))}
  useEffect(()=>{
   const key=e=>{
