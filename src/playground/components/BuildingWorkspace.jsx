@@ -72,6 +72,7 @@ import WorkspaceAssignmentPanel from './WorkspaceAssignmentPanel.jsx'
 import HeroOverviewPanel from './HeroOverviewPanel.jsx'
 import SkillUpgradeTrack from './SkillUpgradeTrack.jsx'
 import { CompactHero, BreakthroughStars, HeroFragment } from './HeroPresentation.jsx'
+import BuildingResourceStrip from './BuildingResourceStrip.jsx'
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
@@ -1076,7 +1077,8 @@ function Spirits({ tab }) {
   const ownedIds = previewCompanionOwnedIds(gameState)
   const [selectedId, setSelectedId] = useState('mossling')
   const [feedSpent, setFeedSpent] = useState(0)
-  const feed = Math.max(0, gameState.resources.companionFeed - feedSpent)
+  const feed = Math.max(0, (gameState.resources.companionFeed ?? 0) - feedSpent)
+  const balanceStrip = <BuildingResourceStrip buildingId="spirit-sanctuary" resources={gameState.resources} overrides={{companionFeed:feed}} preview={feedSpent>0}/>
   const [levels, setLevels] = useState(() => gameState.playground.scenario === 'fresh' ? {} : { mossling: 12, tidekit: 4, 'clockwork-mote': 1 })
   const owned = demoCompanions.filter(companion => ownedIds.includes(companion.id))
   const choices=tab==='Development'?owned:demoCompanions
@@ -1091,15 +1093,16 @@ function Spirits({ tab }) {
   }
 
   if (tab === 'Development') {
-    if(!selected)return <EmptyState icon={<PawPrint size={26}/>} title="No companions available to develop" description="Companion acquisition is not implemented yet."/>
+    if(!selected)return <div className="building-stack">{balanceStrip}<EmptyState icon={<PawPrint size={26}/>} title="No companions available to develop" description="Companion acquisition is not implemented yet."/></div>
     return (
       <div className="building-stack spirit-screen">
+        {balanceStrip}
         <SectionHeading title="Companion development" detail="Companions can be developed with Companion Feed. They do not have hunger or maintenance timers." />
         <div className="companion-grid">{owned.map(card)}</div>
         <Paper tone="soft" className="companion-development-panel" data-aspect={selected.aspect.toLowerCase()}>
           <div className="hero-selected-panel__header"><div><span className="building-eyebrow">{selected.aspect.toUpperCase()} · {selected.role.toUpperCase()}</span><h3 className="font-accent">{selected.name}</h3></div><Badge variant="gold">{ownedIds.includes(selected.id) ? 'Lv. '+(levels[selected.id] ?? 1) : 'Locked'}</Badge></div>
           <div className="companion-showcase"><Sprite name={"companions:"+selected.aspect.toLowerCase()+"_full"} size={144}/><p>{selected.description}</p></div>
-          <div className="companion-development-actions"><StatCard label="Companion Feed" value={feed.toLocaleString()} icon={<Sprite name="resources:companion-feed" size={26}/>} /><Button disabled={feed < 25 || !ownedIds.includes(selected.id)} onClick={levelUp}>Preview level up · 25 Feed</Button></div>
+          <div className="companion-development-actions"><Button disabled={feed < 25 || !ownedIds.includes(selected.id)} onClick={levelUp}>Preview level up · 25 Feed</Button></div>
           <div className="companion-abilities">
             <SectionHeading title="Abilities" detail="Ability management structure; final companion abilities are not designed yet." />
             {!selected.abilities.length && <span className="building-note">Ability details are not defined yet.</span>}{selected.abilities.map((ability,index) => <Paper tone="raised" key={ability.name} className="companion-ability-row"><span>{index+1}</span><div><strong>{ability.name}</strong><small>{ability.description}</small></div><Badge>Preview</Badge></Paper>)}
@@ -1112,6 +1115,7 @@ function Spirits({ tab }) {
 
   return (
     <div className="building-stack spirit-screen">
+      {balanceStrip}
       <SectionHeading title="Companion collection" detail={owned.length + ' preview-owned / '+demoCompanions.length+' profiles · acquisition is not implemented.'} />
       <div className="companion-grid">{demoCompanions.map(card)}</div>
       <Paper tone="soft" className="companion-development-panel" data-aspect={selected.aspect.toLowerCase()}>
@@ -1141,8 +1145,7 @@ function Shrine({ tab }) {
   return <div className="building-stack">
     <SectionHeading title={purchase?'Selected-hero shard shop':'Remembrance exchange'} detail={purchase?'Purchase fragments for any hero using Remembrance Sigils.':'Exchange hero-specific fragments for Remembrance Sigils. Fragments are not automatically reserved for promotion.'}/>
     <label className="building-field">Choose hero<select value={heroId} onChange={e=>{setHeroId(e.target.value);setConfirm(false)}}>{demoHeroes.map(h=><option key={h.id} value={h.id}>{h.name} — {h.title}</option>)}</select></label>
-    <Paper tone="soft" className="shrine-hero-preview"><HeroFragment hero={hero} amount={held} size={64}/><div><strong>{hero.name} — {hero.title}</strong><small>{gameState.heroes.ownedHeroIds.includes(heroId)?'Owned hero':'Not yet owned'}</small></div></Paper>
-    <div className="building-stat-grid"><StatCard label={hero.name+' fragments'} value={held} icon={<HeroFragment hero={hero} size={32}/>}/><StatCard label="Remembrance Sigils" value={sigils} icon={<Sprite name="resources:remembrance-sigil" size={30}/>}/></div>
+    <Paper tone="soft" className="shrine-hero-preview"><HeroFragment hero={hero} size={64}/><div><strong>{hero.name} — {hero.title}</strong><small>{gameState.heroes.ownedHeroIds.includes(heroId)?'Owned hero':'Not yet owned'} · {held.toLocaleString()} {held===1?'fragment':'fragments'} held</small></div></Paper>
     <div className="shrine-quantity"><label className="building-field">Quantity<input type="number" min="1" max={maxQuantity} step="1" value={quantity} onChange={e=>{setQuantity(Number(e.target.value));setConfirm(false)}}/></label><Button disabled={!maxQuantity} variant="quiet" onClick={()=>{setQuantity(maxQuantity);setConfirm(false)}}>Max · {maxQuantity}</Button></div>
     <ResourceExchangePreview spend={purchase?sigil:fragments} receive={purchase?fragments:sigil}/>
     {!valid&&<p className="building-note">{maxQuantity>0?'Enter a whole quantity from 1 to '+maxQuantity+'.':purchase?'Not enough Remembrance Sigils.':'No fragments available for this hero.'}</p>}
@@ -1158,11 +1161,11 @@ function TradingPost({tab,visualStep}){
  const [selecting,setSelecting]=useState(()=>townShopOffers.find(o=>o.id===visualStep?.shopSelector)??null)
  const level=state.sanctuary.buildings.find(b=>b.buildingId==='trading-post')?.level??1
  const eligible=o=>demoHeroes.filter(h=>h.rank===o.rank&&state.heroes.ownedHeroIds.includes(h.id))
- return <div className="building-stack trading-post-stock"><SectionHeading title={tab+' stock'} detail={"Resets in "+shopResetCountdown(tab.toLowerCase(),now)+" · 00:00 UTC"} action={<div className="shop-balances">{['aether','starseal'].map(id=><span key={id}><Sprite name={'resources:'+id} size={24}/> {(state.resources[id]??0).toLocaleString()}</span>)}</div>}/>
+ return <div className="building-stack trading-post-stock"><SectionHeading title={tab+' stock'} detail={"Resets in "+shopResetCountdown(tab.toLowerCase(),now)+" · 00:00 UTC"}/>
  <div className="trading-post-grid">{townShopOffers.filter(o=>o.period===tab.toLowerCase()).map(o=>{
  const choices=shopResourceChoices(o),item=choices.find(r=>r.id===targets[o.id])??choices[0]??resources.find(r=>r.resourceKey===o.resource),heroes=eligible(o),hero=heroes.find(h=>h.id===targets[o.id])??heroes[0]
  const a=shopOfferAvailability(o,state.resources,state.shopPurchases,now,level)
- return <Paper key={o.id} tone="soft" className="trading-post-offer"><div className="shop-offer-art">{hero&&o.rank?<HeroFragment hero={hero} size={72}/>:<Sprite name={item?.sprite??'resources:hero-shard'} size={72}/>}<span>×{o.quantity}</span></div><strong>{item?.name??o.rank+' hero shards'}</strong>
+ return <Paper key={o.id} tone="soft" className="trading-post-offer"><div className="shop-offer-art">{o.rank?(hero?<HeroFragment hero={hero} size={72}/>:<Sprite name={'ranks:'+o.rank} size={72}/>):<Sprite name={item?.sprite} size={72}/>}<span>×{o.quantity}</span></div><strong>{item?.name??o.rank+' hero shards'}</strong>
  <small>{level<o.minBuildingLevel?'Requires building level '+o.minBuildingLevel:a.remaining===0?'Sold out':a.remaining+' / '+o.limit+' purchases remaining'+(!a.affordable?' · Insufficient currency':'')}</small>
  {o.selection&&<Button variant="quiet" onClick={()=>setSelecting(o)}>Change material</Button>}
  {o.rank&&<Button variant="quiet" disabled={!heroes.length} onClick={()=>setSelecting(o)}>{hero?hero.name+' · Change hero':'No eligible owned heroes'}</Button>}
@@ -1214,7 +1217,7 @@ function BuildingWorkspace({ building, initialTab, onSummonRevealChange, tutoria
     {introduction&&<Paper tone="soft" className="building-contextual-intro"><h3>Sanctuary Keepers · Getting started</h3><p>{building.id==='conservatory'?(introduction==='start'?'Choose an empty Garden plot and plant a seed.':'When your plant is ready, harvest it from the Garden.'):(introduction==='start'?'Open Workspaces and choose a passive production output.':'Return when production has accumulated and select Collect production.')}</p><Button size="small" onClick={()=>setActiveTab(building.id==='conservatory'?'Garden':'Workspaces')}>Show me</Button> <Button size="small" variant="quiet" onClick={()=>dispatch({type:'introduction/dismiss',payload:{id:building.id}})}>Dismiss</Button></Paper>}
     {building.id==='hero-hall'&&activeTab==='Teams'&&tutorialStep(gameState)==='team-intro'&&<Paper tone="soft"><h3>Choose your champion</h3><p>You can replace your deployed hero with another owned hero. Keep your current hero if you prefer.</p><Button onClick={()=>dispatch({type:'tutorial/team-intro'})}>Continue with this team</Button></Paper>}
     <Tabs tabs={availableTabs} value={activeTab} onChange={setActiveTab} ariaLabel={title+' sections'}/>
-    <div className="building-workspace__content" data-tab={activeTab} role="tabpanel">{content}</div>
+    <div className="building-workspace__content" data-tab={activeTab} role="tabpanel">{activeTab&&!(building.id==='spirit-sanctuary'&&['Companions','Development'].includes(activeTab))&&<BuildingResourceStrip buildingId={building.id} resources={gameState.resources}/>}{content}</div>
     
   </div>
 }

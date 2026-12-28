@@ -964,8 +964,6 @@
 .trading-post-stock .trading-post-offer { padding: 16px !important; min-height: 220px; }
 .shop-offer-art { display:flex; align-items:center; justify-content:center; gap:8px; min-height:80px; }
 .shop-offer-art span { font-weight:700; }
-.shop-balances { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:16px; }
-.shop-balances span { display:inline-flex; align-items:center; gap:6px; }
 .trading-post-stock .trading-post-selector { max-height: 50vh; }
 
 /* VT06.1: scoped Hero Hall layout, retaining shared components. */
@@ -1344,11 +1342,12 @@
 .spirit-screen .companion-card__orb {width:64px;height:64px;}
 .spirit-screen .companion-showcase {min-height:0;padding:4px 10px;}
 .spirit-screen .companion-development-panel {gap:8px;}
-.companion-development-actions {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:10px;}
+.companion-development-actions {display:flex;justify-content:flex-end;align-items:center;gap:10px;}
 .spirit-screen .companion-abilities {margin-top:0;}
-.shop-balances {gap:9px 16px;}
 .trading-post-stock .building-section-heading {flex-wrap:wrap;align-items:center;}
 .trading-post-stock .trading-post-offer {min-height:205px;}
 .trading-post-stock .shop-purchase-button {white-space:normal;}
-@media(max-width:560px){.companion-development-actions{grid-template-columns:1fr;}.spirit-screen .companion-showcase{flex-direction:row;flex-wrap:wrap;}.trading-post-stock .trading-post-grid{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))!important;}.trading-post-stock .trading-post-offer{padding:10px!important;}}
+@media(max-width:560px){.companion-development-actions>button{width:100%;}.spirit-screen .companion-showcase{flex-direction:row;flex-wrap:wrap;}.trading-post-stock .trading-post-grid{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))!important;}.trading-post-stock .trading-post-offer{padding:10px!important;}}
 
+
+.building-workspace__content > .building-resource-strip { margin-bottom:12px; }

@@ -1,0 +1,19 @@
+.building-resource-strip {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:8px 14px;
+  padding:7px 10px;
+  min-width:0;
+  background:rgba(10,18,28,.55);
+  border:1px solid rgba(184,198,219,.16);
+  border-radius:8px;
+}
+.building-resource-strip__entry {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+.building-resource-strip__entry strong { font-variant-numeric:tabular-nums; white-space:nowrap; }
+.building-resource-strip > small { color:#bac9d8; margin-inline-start:auto; }

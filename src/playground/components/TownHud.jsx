@@ -8,6 +8,7 @@ import QuestsWidget from './QuestsWidget.jsx'
 import SanctuaryWidget from './SanctuaryWidget.jsx'
 import SettingsWidget from './SettingsWidget.jsx'
 import { useGame } from '../../game/state/GameContext.js'
+import { visualInventoryItemId } from '../data/visualTesting.js'
 import './TownHud.scss'
 
 function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, tutorialActive=false, tutorialMailbox=false, visualMailbox=false, visualStep }) {
@@ -36,8 +37,8 @@ function TownHud({ isQuestsOpen, onOpenQuests, onCloseQuests, tutorialActive=fal
       </section>
 
       <nav className="town-hud__actions" aria-label="Town shortcuts">
-        <div inert={tutorialActive?true:undefined}><InventoryWidget initiallyOpen={panel==='inventory'} initialFilter={panel==='inventory'?visualStep.globalTab:undefined} initialView={visualStep?.inventoryView}/></div>
-        <div inert={tutorialActive&&!tutorialMailbox?true:undefined}><MailboxWidget tutorialTarget={tutorialMailbox} initiallyOpen={visualMailbox}/></div>
+        <div inert={tutorialActive?true:undefined}><InventoryWidget initiallyOpen={panel==='inventory'} initialFilter={panel==='inventory'?visualStep.globalTab:undefined} initialView={visualStep?.inventoryView} initialItemId={panel==='inventory'?visualInventoryItemId(visualStep,state):undefined}/></div>
+        <div inert={tutorialActive&&!tutorialMailbox?true:undefined}><MailboxWidget tutorialTarget={tutorialMailbox} initiallyOpen={visualMailbox||panel==='mailbox'}/></div>
         <div inert={tutorialActive?true:undefined}><EventsWidget initiallyOpen={panel==='events'}/></div>
       </nav>
 

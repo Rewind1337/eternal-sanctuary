@@ -31,7 +31,7 @@ const filters = [
 ]
 
 
-function InventoryWidget({initiallyOpen=false,initialFilter='all',initialView='grid'}={}) {
+function InventoryWidget({initiallyOpen=false,initialFilter='all',initialView='grid',initialItemId='aether'}={}) {
   const [isOpen, setIsOpen] = useState(initiallyOpen)
   const { state, dispatch } = useGame()
   const availableHeroes = demoHeroes.filter(hero => state.heroes.ownedHeroIds.includes(hero.id))
@@ -40,7 +40,7 @@ function InventoryWidget({initiallyOpen=false,initialFilter='all',initialView='g
   const [activeFilter, setActiveFilter] = useState(initialFilter)
   const [search, setSearch] = useState('')
   const [sortBy, setSortBy] = useState('Name')
-  const [selectedId, setSelectedId] = useState('aether')
+  const [selectedId, setSelectedId] = useState(initialItemId)
   const [targetHeroId, setTargetHeroId] = useState(demoHeroes[0].id)
   const targetHero = availableHeroes.find(hero => hero.id === targetHeroId) ?? availableHeroes[0]
   const addToast = useToast()

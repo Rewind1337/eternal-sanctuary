@@ -633,8 +633,8 @@ const globalVisualSuites=[
  {id:'vt06-12',label:'VT06.12 — Profile, inventory, mailbox and settings',steps:[
   {id:'vt06-12-profile',label:'Keeper Profile',globalPanel:'profile'},
   {id:'vt06-12-inventory',label:'Inventory · grid',globalPanel:'inventory'},
-  {id:'vt06-12-shards',label:'Inventory · hero shards',globalPanel:'inventory',globalTab:'hero-shards'},
-  {id:'vt06-12-equipment',label:'Inventory · equipment list',globalPanel:'inventory',globalTab:'equipment',inventoryView:'list'},
+  {id:'vt06-12-shards',label:'Inventory · hero shards',globalPanel:'inventory',globalTab:'hero-shards',inventoryItem:'hero-shard:tessa'},
+  {id:'vt06-12-equipment',label:'Inventory · equipment list',globalPanel:'inventory',globalTab:'equipment',inventoryView:'list',inventoryGear:'militia-greatsword'},
   {id:'vt06-12-mailbox',label:'Mailbox · unclaimed welcome gift',globalPanel:'mailbox',mailbox:true},
   {id:'vt06-12-mailbox-claimed',label:'Mailbox · claimed gift',globalPanel:'mailbox',mailbox:true,mailClaimed:true},
   ...['General','Audio','Gameplay','Data'].map(tab=>({id:'vt06-12-settings-'+tab.toLowerCase(),label:'Settings · '+tab,globalPanel:'settings',globalTab:tab}))
@@ -647,8 +647,15 @@ const globalVisualSuites=[
   {id:'vt06-13-events',label:'Events · planned features',globalPanel:'events'}
  ]}
 ]
-export const allVisualSuites=Object.freeze([archivedHeroHallSuite,...buildingVisualSuites,...globalVisualSuites].map((suite,index)=>({...suite,status:index<8?'done':index<11?'pending final review from user':'prepared for review'})))
+export const allVisualSuites=Object.freeze([archivedHeroHallSuite,...buildingVisualSuites,...globalVisualSuites].map((suite,index)=>({...suite,status:index<11?'done':'prepared for review'})))
 export const visualSuites=Object.freeze(allVisualSuites.filter(suite=>suite.status!=='done'))
+// Resolve both active reviews and completed suites; mobile review uses the same IDs.
+export function resolveVisualSuite(suiteId='latest'){
+ return allVisualSuites.find(suite=>suite.id===suiteId)??visualSuites[0]??allVisualSuites[0]
+}
+export function visualInventoryItemId(step,state){
+ return step?.inventoryItem??state.equipment?.instances.find(item=>item.definitionId===step?.inventoryGear)?.id
+}
 export function visualStepIndex(index,delta,length=latestVisualFeedback.length){
  return Math.max(0,Math.min(length,index+delta))
 }

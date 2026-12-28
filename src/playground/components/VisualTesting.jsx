@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { GameContext } from '../../game/state/GameContext.js'
 import {createVisualFixture,createVisualCombat,createVisualBoss,visualCombatStage,VISUAL_FIXTURE_TIME} from '../data/visualFixtures.js'
 import { makeBossStage } from '../../game/data/bossChallenges.js'
-import { allVisualSuites,visualSuites,visualStepIndex } from '../data/visualTesting.js'
+import { resolveVisualSuite,visualStepIndex } from '../data/visualTesting.js'
 import TownView from './TownView.jsx'
 import SummonReveal from './SummonReveal.jsx'
 import BattlePreview from './BattlePreview.jsx'
@@ -12,7 +12,7 @@ import './VisualTesting.scss'
 export default function VisualTesting({onClose,suiteId='latest'}){
  const [index,setIndex]=useState(0)
  const [hidden,setHidden]=useState(false)
- const steps=(allVisualSuites.find(s=>s.id===suiteId)??visualSuites[0]).steps
+ const steps=resolveVisualSuite(suiteId).steps
  const step=steps[index]
  const state=useMemo(()=>createVisualFixture(step),[step])
  const combat=useMemo(()=>step?.combat?createVisualCombat(step.combat,state):null,[step,state])

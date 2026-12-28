@@ -1,7 +1,6 @@
 .gear-forge,.gear-detail {--gear-line:rgba(184,198,219,.16)}
-.gear-resources,.gear-filters,.gear-rarity-flow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.gear-resources{padding:12px;background:rgba(10,18,28,.55);border:1px solid var(--gear-line);border-radius:8px}
-.gear-resources>span,.gear-rarity,.gear-identity span,.gear-stat-list span{display:inline-flex;align-items:center;gap:6px}
+.gear-filters,.gear-rarity-flow{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.gear-rarity,.gear-identity span,.gear-stat-list span{display:inline-flex;align-items:center;gap:6px}
 .gear-filters input,.gear-filters select{padding:8px 10px;background:#172434;border:1px solid var(--gear-line);border-radius:6px;color:inherit;min-width:0}
 .gear-filters input{flex:1}
 .gear-layout{display:grid;grid-template-columns:minmax(230px,1fr) minmax(280px,1.25fr);gap:16px;align-items:start}
@@ -66,7 +65,6 @@
 @media (max-width:850px) { .hero-detail-layer .hero-equipment-layout { grid-template-columns: minmax(0,1fr); } }
 /* Compact Forge workbench: production and filters should not push the actual actions below the fold. */
 .gear-forge { gap:9px; }
-.gear-resources { padding:7px 10px; gap:8px 14px; }
 .gear-forge .gear-filters { gap:7px; }
 .gear-forge .gear-filters > input { flex:1 1 190px; }
 .gear-forge .gear-layout { grid-template-columns:minmax(230px,.8fr) minmax(0,1.3fr); gap:12px; }
