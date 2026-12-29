@@ -2,8 +2,8 @@
 .progression-path {
   --path-link: url('../assets/ui/connectors/connector-straight-horizontal-silver.webp');
   --path-link-complete: url('../assets/ui/connectors/connector-straight-horizontal-gold.webp');
-  --path-gap: 16px;
-  --path-link-height: 28px;
+  --path-gap: 24px;
+  --path-link-height: 36px;
   --path-link-y: 50%;
   column-gap: var(--path-gap);
 }
@@ -18,7 +18,7 @@
   width:var(--path-gap);
   height:var(--path-link-height);
   background:var(--path-link) center / 100% 100% no-repeat;
-  opacity:.75;
+  opacity:.92;
 }
 .progression-path > .progression-step[data-path-complete="true"]:has(+ .progression-step[data-path-complete="true"])::after {
   background-image:var(--path-link-complete);
@@ -27,32 +27,32 @@
 
 /* Hero skill cards retain their existing breakpoint column counts. */
 .progression-path--skills {--path-link-y:30px;}
-@media(max-width:1000px){.progression-path--skills > .progression-step:nth-child(4n)::after{display:none;}}
+@media(max-width:1000px){.progression-path--skills{--path-gap:16px;} .progression-path--skills > .progression-step:nth-child(4n)::after{display:none;}}
 @media(max-width:480px){.progression-path--skills > .progression-step:nth-child(2n)::after{display:none;}}
 
 /* Summary tracks are always eight nodes in one line; links use smaller artwork. */
-.progression-path--summary {--path-gap:9px;--path-link-height:16px;}
+.progression-path--summary {--path-gap:14px;--path-link-height:24px;}
 
 /* Training cards need room for the original resource requirements. Container
    breakpoints keep row endings free of misleading links at every width. */
 .hero-enhancement-track {container-name:hero-enhancement;container-type:inline-size;}
 .hero-training-screen .hero-enhancement-list.progression-path--training {
-  --path-gap:16px;
+  --path-gap:24px;
   --path-link-y:30px;
   grid-template-columns:minmax(0,1fr);
   column-gap:var(--path-gap);
 }
 .progression-path--training > .progression-step::after{display:none;}
-@container hero-enhancement (min-width:480px){
+@container hero-enhancement (min-width:472px){
   .hero-training-screen .hero-enhancement-list.progression-path--training{grid-template-columns:repeat(2,minmax(0,1fr));}
   .progression-path--training > .progression-step:not(:last-child):not(:nth-child(2n))::after{display:block;}
 }
-@container hero-enhancement (min-width:944px){
+@container hero-enhancement (min-width:968px){
   .hero-training-screen .hero-enhancement-list.progression-path--training{grid-template-columns:repeat(4,minmax(0,1fr));}
   .progression-path--training > .progression-step:not(:last-child):not(:nth-child(4n))::after{display:block;}
   .progression-path--training > .progression-step:nth-child(4n)::after{display:none;}
 }
-@container hero-enhancement (min-width:1904px){
+@container hero-enhancement (min-width:1960px){
   .hero-training-screen .hero-enhancement-list.progression-path--training{grid-template-columns:repeat(8,minmax(0,1fr));}
   .progression-path--training > .progression-step:not(:last-child)::after{display:block;}
 }
@@ -60,16 +60,33 @@
 /* Equipment milestones use a supplied gold/silver node ornament, with the
    numeral and completion state still readable and distinct. */
 .gear-enhancement.progression-path--forge {
-  --path-gap:10px;
-  --path-link-height:18px;
+  --path-gap:14px;
+  --path-link-height:26px;
+  --path-row-gap:14px;
+  --path-link-vertical:url('../assets/ui/connectors/connector-straight-vertical-silver.webp');
+  --path-link-vertical-complete:url('../assets/ui/connectors/connector-straight-vertical-gold.webp');
   grid-template-columns:repeat(5,minmax(0,1fr));
   column-gap:var(--path-gap);
-  row-gap:7px;
+  row-gap:var(--path-row-gap);
 }
-.progression-path--forge > .progression-step:nth-child(5n)::after{display:none;}
+/* The middle row runs right-to-left so the path never jumps across rows.
+   DOM order and the actual enhancement sequence remain 1 through 15. */
+.progression-path--forge > .progression-step:nth-child(6){grid-row:2;grid-column:5;}
+.progression-path--forge > .progression-step:nth-child(7){grid-row:2;grid-column:4;}
+.progression-path--forge > .progression-step:nth-child(8){grid-row:2;grid-column:3;}
+.progression-path--forge > .progression-step:nth-child(9){grid-row:2;grid-column:2;}
+.progression-path--forge > .progression-step:nth-child(10){grid-row:2;grid-column:1;}
+.progression-path--forge > .progression-step:nth-child(n+6):nth-child(-n+9)::after{left:auto;right:100%;}
+.progression-path--forge > .progression-step:is(:nth-child(5),:nth-child(10))::after{
+  left:50%;top:100%;width:26px;height:var(--path-row-gap);
+  transform:translateX(-50%);background-image:var(--path-link-vertical);
+}
+.progression-path--forge > .progression-step:is(:nth-child(5),:nth-child(10))[data-path-complete="true"]:has(+ .progression-step[data-path-complete="true"])::after{
+  background-image:var(--path-link-vertical-complete);
+}
 .gear-enhancement.progression-path--forge > .progression-step.milestone::before{
-  content:"";width:20px;height:20px;
-  background:url('../assets/ui/connectors/connector-node-milestone-silver.webp') center / 28px no-repeat;
+  content:"";width:24px;height:24px;
+  background:url('../assets/ui/connectors/connector-node-milestone-silver.webp') center / 32px no-repeat;
 }
 .gear-enhancement.progression-path--forge > .progression-step.milestone.is-done::before{
   background-image:url('../assets/ui/connectors/connector-node-milestone-gold.webp');

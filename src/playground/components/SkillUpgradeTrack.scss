@@ -160,7 +160,7 @@
 .skill-upgrade-track .skill-upgrade-node>.ui-button {margin-top:auto;}
 
 /* A compact, connected path rather than sixteen repeated description panels. */
-.skill-upgrade-track .skill-upgrade-track__grid {grid-template-columns:repeat(8,minmax(0,1fr));gap:10px 16px;}
+.skill-upgrade-track .skill-upgrade-track__grid {grid-template-columns:repeat(8,minmax(0,1fr));gap:10px var(--path-gap);}
 .skill-upgrade-track .skill-upgrade-node.hero-overview-skill {position:relative;align-items:center;text-align:center;padding:8px 4px;gap:5px;min-height:0;}
 .skill-upgrade-node__orb {position:relative;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#102131;border:1px solid #aebdd344;}
 .skill-upgrade-node__state {position:absolute;right:-3px;bottom:-3px;display:grid;place-items:center;width:19px;height:19px;background:#142031;border:1px solid #aebdd344;border-radius:50%;}

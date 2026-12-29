@@ -33,12 +33,20 @@
 /* An existing section boundary, not a decoration between every card. */
 .ornate-separator {
   border:0;
-  height:20px;
+  height:32px;
   width:100%;
   flex-shrink:0;
   background:
-    url('../assets/ui/divider-512.webp') center / auto 24px no-repeat,
+    url('../assets/ui/divider-1024.webp') center / min(100%,480px) auto no-repeat,
     linear-gradient(90deg,transparent,#a68a5544,transparent) center / 100% 1px no-repeat;
-  opacity:.8;
+  opacity:.92;
   margin:4px 0;
+}
+
+/* Secondary transition inside a feature panel, intentionally smaller than building banners. */
+.ornate-separator--compact {
+  height:28px;
+  margin:0;
+  background-image:url('../assets/ui/divider-512.webp'),linear-gradient(90deg,transparent,#a68a5544,transparent);
+  background-size:min(100%,224px) auto,100% 1px;
 }

@@ -46,6 +46,7 @@ function SettingsWidget({initiallyOpen=false,initialTab='General',preview=false}
 
   useEffect(() => {
     if(preview)return
+    document.documentElement.dataset.reducedMotion = String(Boolean(settings.reducedMotion))
     try {
       window.localStorage.setItem('eternal-sanctuary-settings', JSON.stringify(settings))
     } catch {

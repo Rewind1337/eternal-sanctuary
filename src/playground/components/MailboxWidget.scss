@@ -110,13 +110,26 @@
   backdrop-filter: blur(4px);
 }
 .mailbox-layer .side-drawer {
-  background: linear-gradient(155deg, #1a2a3d, #101b29 70%);
+  background: linear-gradient(155deg,#1a2a3de8,#101b29ed 70%),
+    url('../../assets/ui/panel-texture.webp') center / 320px repeat,#101b29;
 }
 .mailbox-layer .side-drawer__header {
   align-items: center;
   gap: 12px;
   background: linear-gradient(110deg, #c8a86a15, transparent 75%);
   border-bottom-color: #a68a5555;
+  position:relative;
+}
+.mailbox-layer .side-drawer__header::after {
+  content:"";
+  position:absolute;
+  left:50%;
+  bottom:-14px;
+  transform:translateX(-50%);
+  width:min(224px,55%);
+  height:28px;
+  background:url('../../assets/ui/divider-512.webp') center / 100% auto no-repeat;
+  pointer-events:none;
 }
 .mailbox-layer .side-drawer__header-icon {
   width: 58px;

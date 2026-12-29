@@ -36,3 +36,10 @@
 .summon-reveal__grid[data-partial="true"] {display:flex;flex-wrap:wrap;justify-content:center;max-width:1800px;}
 .summon-reveal__grid[data-partial="true"] > .summon-reveal__card {flex:0 1 176px;min-width:0;}
 @media(max-width:560px){.summon-reveal__grid[data-partial="true"] > .summon-reveal__card {flex-basis:calc((100% - 8px)/2);}}
+
+/* Reward reveal gets one decorative separator and texture, not the ritual art. */
+.summon-reveal[data-ritual="false"] {
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--rank-color) 20%,#101827e3),#09101be8 75%),
+    url('../../assets/ui/panel-texture.webp') center / 360px repeat,#09101b;
+}
+.summon-reveal > .ornate-separator {margin-block:-10px;}

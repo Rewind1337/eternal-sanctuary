@@ -142,6 +142,7 @@ function ProfileModal({
         </section>
       )}
 
+      {showcaseHero && <hr className="ornate-separator ornate-separator--compact"/>}
       <section className="profile-modal__section">
         <div className="profile-modal__section-heading">
           <h3>Journey overview</h3>

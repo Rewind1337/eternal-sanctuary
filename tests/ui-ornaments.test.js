@@ -8,6 +8,8 @@ test('shared ornament styles reference existing WebP artwork', () => {
     '../src/components/Paper.scss',
     '../src/components/ProgressionPath.scss',
     '../src/playground/components/HeroPresentation.scss',
+    '../src/playground/components/MailboxWidget.scss',
+    '../src/playground/components/SummonReveal.scss',
   ]
   const assets = new Set()
   for (const sheet of sheets) {
@@ -21,5 +23,17 @@ test('shared ornament styles reference existing WebP artwork', () => {
       assets.add(asset.href)
     }
   }
-  assert.equal(assets.size, 9)
+  assert.deepEqual([...assets].map(asset => asset.split('/').pop()).sort(), [
+    'connector-node-milestone-gold.webp',
+    'connector-node-milestone-silver.webp',
+    'connector-straight-horizontal-gold.webp',
+    'connector-straight-horizontal-silver.webp',
+    'connector-straight-vertical-gold.webp',
+    'connector-straight-vertical-silver.webp',
+    'corner-256.webp',
+    'divider-1024.webp',
+    'divider-512.webp',
+    'gloss-texture.webp',
+    'panel-texture.webp',
+  ].sort())
 })
