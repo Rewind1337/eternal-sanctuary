@@ -1852,3 +1852,95 @@ Proposed generation batch (prioritize corners and horizontal dividers):
 Keep transparent artwork genuinely transparent (alpha=0 outside the
 silhouette); no backgrounds, labels, mock UI or duplicated frames. Discuss
 and approve asset batch before any generation.
+
+
+====================================================================
+VT06.2 — APPROVED UI ART PROMPTS — GENERATION NOT REQUESTED
+====================================================================
+Supersedes VT06.1 proposals for corners, dividers, connectors and panel
+textures. Apply Global Negative Prompt and existing artwork references.
+No images generated. Empty slots remain CSS; vertical dividers reuse
+rotated horizontal artwork. Mailbox art remains deferred.
+UI ART MASTER: premium restrained fantasy sanctuary ornamentation,
+antique brushed brass and warm pale gold, subtle blue-grey enamel,
+clean cel-shaded contours, precise symmetrical geometry where appropriate,
+one or two hard-edged highlights, restrained engraved leaf/star motifs.
+Elegant rather than bulky; no text, UI mockups, characters, watermarks,
+opaque backing on ornaments, baked shadows or excessive glow. Genuine
+RGBA alpha outside ornaments. Texture prompts explicitly allow a filled
+tile. Keep artwork readable at actual UI size and use existing UI palette.
+
+299. Corner ornament — one top-left L-shaped flourish, 512x512 RGBA.
+Slim antique gold rails following top and left edges, small celestial
+diamond at their junction, restrained engraved leaf curls, tapering ends.
+Open interior, generous clear space, no complete frame. Mirror/rotate
+at runtime. Export master 512x512 and antialiased 256x256 and 128x128
+versions from the same artwork; do not generate separate variants.
+Proposed paths ui/corner-{512,256,128}.webp.
+
+300–303. Horizontal divider family — four independently composed lengths.
+Use a shared 64px-high canvas, same rail thickness, terminal motifs,
+central diamond and palette. Center vertically, keep approximately 8px
+horizontal safety margins, thin rails and small ornaments; transparent
+above and below. Do not stretch one source to create the other lengths.
+300. 1024x64: long symmetrical rail, central diamond, four small evenly
+spaced engraved accents on each side (roughly 100px rhythm).
+301. 512x64: same central diamond, two small accents on each side.
+302. 256x64: same central diamond, one small accent on each side.
+303. 128x64: compact central diamond and tapered terminals, no extra
+intermediate accents. Keep motif size consistent across lengths.
+Generate four independent wide strips or one aligned strip atlas with
+adequate separation; crop and normalize each to exact target dimensions
+without distorting ornament geometry. Proposed ui/divider-{width}.webp.
+Vertical use: rotate 90 degrees in CSS, no separate generation.
+
+304. Progression connector atlas — 1536x1536, 6x6 equal 256px cells.
+One sheet, row-major, no grid lines or labels. Each row has six distinct
+geometry pieces, each column is a separate piece, not a joined diagram.
+Rows 1–3 neutral muted bronze; rows 4–6 identical geometry in active
+warm gold with subtle teal highlight. Match corresponding geometry
+pixel-for-pixel as closely as possible; derive active tint from neutral
+in postprocessing if necessary. Shared centerlines, stroke width,
+junction geometry and edge ports; straight runs meet at exact edge
+midpoints, diagonals at corners; no end caps at connecting ports.
+Keep decorative details away from seams. Transparent internal gaps.
+Row 1: horizontal straight, vertical straight, NE elbow, NW elbow,
+SE elbow, SW elbow.
+Row 2: T junction open north/east/west, T open south/east/west,
+T open north/south/east, T open north/south/west, four-way cross,
+diagonal NW-SE.
+Row 3: diagonal NE-SW, horizontal terminal cap (port west), vertical
+terminal cap (port north), small circular junction node, diamond
+junction node, larger ornamental milestone node.
+Rows 4–6 repeat rows 1–3 in active state, same order.
+Use rotations for opposite terminals; CSS supplies locked/selected
+states, arbitrary lengths, branching layout and hit areas. No arrows
+that imply mandatory progression direction. Export individual 256x256
+RGBA WebP cells with stable geometry/state names under ui/connectors/.
+Inspect seams and correct alignment after cropping; do not assume
+generated atlas is pixel-perfect. Prefer CSS for long straight runs.
+
+305. Seamless panel texture — 512x512 opaque WebP.
+Quiet dark slate-blue sanctuary surface, very fine subtle engraved
+geometric lattice and faint brushed material grain, low contrast,
+uniform brightness, no focal point, border, vignette or directional
+lighting. Seamlessly tile on both axes, including corners. Designed
+behind text, stats and inventory cards. No large motifs or visible seams.
+Proposed ui/panel-texture.webp.
+
+306. Seamless gloss overlay — 512x512 RGBA WebP.
+Neutral white/silver translucent micro-sheen, extremely subtle soft
+diagonal satin reflections and fine smooth highlights, evenly distributed,
+no opaque base, colored tint, hard bands, glitter, text, frame or vignette.
+True alpha with mostly transparent pixels; seamless on both axes and
+corners. Intended as a low-opacity CSS overlay on arbitrary panel,
+button or rarity colors; do not bake the underlying surface. Test over
+dark and light backgrounds. Proposed ui/gloss-texture.webp.
+
+Status icon decision pending user confirmation: Twin Tempo and
+Disorienting Cut are named equipment passives granting ordinary removable
+Critical Rate Up and Effect Accuracy Down modifiers (item-roster.md);
+Aric's Dawnwall grants temporary Damage Reduction. Recommend existing
+stat/shield artwork plus CSS direction indicators instead of bespoke
+status icons 271–273. No new reaction-capable status or gameplay change.
+Keep 274 generalized passive icon and 275 Account XP separate.
