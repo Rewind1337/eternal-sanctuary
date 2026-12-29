@@ -33,6 +33,8 @@ function Modal({
 
   if (!isOpen) return null
 
+  const ornamented = ['large','wide','screen'].includes(size)
+
   return createPortal(
     <div ref={layerRef} className={cx("ui-modal-layer", layerClassName)} data-town-ui>
       <button
@@ -43,12 +45,13 @@ function Modal({
       />
 
       <section
-        className={cx('ui-modal', 'ui-modal--' + size)}
+        className={cx('ui-modal', 'ui-modal--' + size, ornamented && 'ui-modal--ornamented')}
         style={accent ? { '--dialog-accent': accent } : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
       >
+        {ornamented && <span className="ui-modal__corners" aria-hidden="true"><span/><span/><span/><span/></span>}
         <header className="ui-modal__header">
           <div className="ui-modal__heading">
             {icon && <IconOrb name={icon} tone="gold" size={48} iconSize={34}/>}

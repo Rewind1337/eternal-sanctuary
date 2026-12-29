@@ -4,6 +4,7 @@ import Paper from '../../components/Paper.jsx'
 import Tooltip from '../../components/Tooltip.jsx'
 import { getUpgradeNode } from '../data/heroUpgradePresentation.js'
 import IconOrb from '../../components/IconOrb.jsx'
+import '../../components/ProgressionPath.scss'
 import './HeroPresentation.scss'
 
 const effects = {
@@ -105,15 +106,15 @@ export function HeroUpgradeSummary({hero}) {
         </Tooltip>
         <div className="hero-upgrade-summary__track">
           <div className="hero-upgrade-summary__heading"><strong>{label}</strong><small>{nodes.length}/8</small></div>
-          <div className="hero-upgrade-summary__orbs">
+          <div className="hero-upgrade-summary__orbs progression-path progression-path--summary">
             {Array.from({length:8},(_,index)=>{
               const node=getUpgradeNode(track,index)
               const unlocked=nodes.includes(index)
               const available=hero.level>=node.level&&(index===0||nodes.includes(index-1))
               const status=unlocked?'Previewed':available?'Available':'Locked'
-              return <Tooltip key={index} content={<><strong>{label} · {index+1}: {node.name}</strong><span className="hero-upgrade-summary__description">{node.effect}</span><small>Level {node.level} · {status}</small></>} placement="top">
+              return <span key={index} className="progression-step" data-path-complete={unlocked}><Tooltip content={<><strong>{label} · {index+1}: {node.name}</strong><span className="hero-upgrade-summary__description">{node.effect}</span><small>Level {node.level} · {status}</small></>} placement="top">
                 <span tabIndex={0} className="hero-upgrade-orb" data-status={status.toLowerCase()} aria-label={label+' node '+(index+1)+' · '+status}>{unlocked?'✓':index+1}</span>
-              </Tooltip>
+              </Tooltip></span>
             })}
           </div>
         </div>

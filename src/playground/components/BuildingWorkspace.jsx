@@ -73,6 +73,7 @@ import HeroOverviewPanel from './HeroOverviewPanel.jsx'
 import SkillUpgradeTrack from './SkillUpgradeTrack.jsx'
 import { CompactHero, BreakthroughStars, HeroFragment } from './HeroPresentation.jsx'
 import BuildingResourceStrip from './BuildingResourceStrip.jsx'
+import '../../components/ProgressionPath.scss'
 import './BuildingWorkspace.scss'
 
 const tabDefinitions = {
@@ -337,12 +338,12 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
           </div>
           <div className="hero-enhancement-track">
             <SectionHeading title={<><Sprite name="actions:hero-enhancement" size={28}/> Hero enhancement</>} detail="Eight shared nodes in a fixed progression path. One node unlocks every 20 levels." />
-            <div className="hero-enhancement-list">
+            <div className="hero-enhancement-list progression-path progression-path--training">
               {enhancementNodes.map((node, index) => {
                 const unlocked = selectedHero.enhancements.includes(index)
                 const requirements=heroUpgradeRequirements(selectedHero,'enhancements',index)
                 const available = affordable(requirements) && selectedHero.level >= node.level && (index === 0 || selectedHero.enhancements.includes(index - 1))
-                return <Paper tone="soft" className={'hero-enhancement-node hero-overview-skill'+(unlocked?' is-unlocked':available?' is-available':'')} key={node.name}>
+                return <Paper tone="soft" className={'hero-enhancement-node hero-overview-skill progression-step'+(unlocked?' is-unlocked':available?' is-available':'')} key={node.name} data-path-complete={unlocked}>
                   <span className="hero-enhancement-node__number"><Sprite name="actions:hero-enhancement" size={24}/>{index + 1}</span>
                   <div><strong>{node.name}</strong><p>{node.effect}</p><small>Unlocks at Level {node.level}</small></div>{!unlocked&&<ResourceRequirements requirements={requirements} balances={gameState.resources}/>}
                   <Button size="small" variant={unlocked ? 'quiet' : 'secondary'} disabled={unlocked || !available}

@@ -6,6 +6,7 @@ import Button from '../../components/Button.jsx'
 import Badge from '../../components/Badge.jsx'
 import Tooltip from '../../components/Tooltip.jsx'
 import { getUpgradeNode, upgradeLevels } from '../data/heroUpgradePresentation.js'
+import '../../components/ProgressionPath.scss'
 import './SkillUpgradeTrack.scss'
 
 function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
@@ -22,16 +23,16 @@ function SkillUpgradeTrack({ hero, skill, trackType, onPreviewNode }) {
         </div>
         <Badge>{unlockedNodes.length} / {upgradeLevels.length} previewed</Badge>
       </div>
-      <div className="skill-upgrade-track__grid">
+      <div className="skill-upgrade-track__grid progression-path progression-path--skills">
         {upgradeLevels.map((level, index) => {
           const unlocked = unlockedNodes.includes(index)
           const available = hero.level >= level && (index === 0 || unlockedNodes.includes(index - 1))
           return (
             <div className={[
-              'skill-upgrade-node hero-overview-skill',
+              'skill-upgrade-node hero-overview-skill progression-step',
               unlocked ? 'is-previewed' : '',
               available && !unlocked ? 'is-available' : '',
-            ].filter(Boolean).join(' ')} key={index}>
+            ].filter(Boolean).join(' ')} key={index} data-path-complete={unlocked}>
               <Tooltip content={<><strong>{getUpgradeNode(trackType,index).name}</strong><span>{getUpgradeNode(trackType,index).effect}</span><small>Level {level} · {unlocked?'Previewed':available?'Available':'Locked'}</small></>}>
                 <span className="skill-upgrade-node__orb" tabIndex={0} aria-label={getUpgradeNode(trackType,index).effect}>
                   <Sprite name={isBasic ? "actions:basic-skill-upgrade" : "actions:ultimate-skill-upgrade"} size={32}/>
