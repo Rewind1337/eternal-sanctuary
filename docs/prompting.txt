@@ -1814,53 +1814,45 @@ completed entries remain unchanged. Do not generate until explicitly requested.
 REPOSITORY ARTWORK CHECKPOINT — 2026-12-26
 Uploaded: 269, 276–298 and summoning chamber. Actual paths: actions/ for 283–292 (promotion hero-promotion_version_2.webp), battlefields/boss-{aspect}.webp, banners/permanent_banner.png, background/environments/buildings/summoning_chamber.png and summoning_portal.png. Banner uses full canvas, no reserved UI area. Remaining generation: 270 (design pending), 271–274 optional, 275 Account XP. Returning-player emblem reserved for future actual returning-player reward flow.
 
-VT06.1 — Proposed reusable UI artwork (discussion only; not generated)
+VT06.1 — Remaining optional UI artwork (discussion only; not generated)
 ====================================================================
-Existing inventory audit: building interiors, hero preview backdrops, rank,
-Aspect and attribute icons, fragment borders, avatar borders, resource icons,
-and read/unread mail sprites exist. No dedicated correspondence backdrop,
-ornamental corners, UI dividers or progression connectors were found in the
-current asset tree. Keep the existing cel-shaded fantasy art direction, gold
-and blue-grey UI palette and established global negative prompt.
-
-Proposed generation batch (prioritize corners and horizontal dividers):
-- UI corner ornament: 128x128 WebP, actual RGBA transparency, one restrained
-  antique brass corner flourish, top-left orientation; mirror/rotate for
-  other corners. Reuse in building modals, hero details and major panels.
-- Horizontal divider: 512x64 WebP, RGBA transparent, slim symmetrical antique
-  gold line and central abstract star/leaf ornament, no letters or numbers.
-  Reuse between content groups, dialogue and upgrade sections.
-- Vertical divider: 64x512 transparent WebP, restrained matching metal line,
-  optional, for split formation/inventory and comparison layouts.
-- Progression connectors: 256x32 transparent WebP, neutral and active
-  gold-toned horizontal segments with subtle node ends, tileable or
-  stretchable; reuse for enhancement and skill progression. CSS connectors
-  are sufficient for the current implementation.
-- Optional panel texture: 512x512 seamless WebP, very subtle slate-blue
-  patterned surface, opaque texture (no lettering), suitable for repeating
-  behind content; avoid busy high-contrast elements.
-- Optional empty slot frame: 256x256 RGBA transparent WebP, restrained
-  neutral gold border with clear centre, reusable for formation, equipment
-  and future inventory states; no locked/selected text baked into the sprite.
 - Mailbox correspondence banner: 1024x384 WebP, opaque landscape interior
   showing a warm sanctuary writing desk, sealed letters, pigeonholes and
   subtle lantern light; focal detail on the right, left readable under a
   gradient. No text, characters or UI. Use the existing mail sprite and a
   neutral CSS header until dedicated artwork is approved; do not reuse
   the unrelated Grand Archive interior.
-
-Keep transparent artwork genuinely transparent (alpha=0 outside the
-silhouette); no backgrounds, labels, mock UI or duplicated frames. Discuss
-and approve asset batch before any generation.
-
+- Empty slot frames remain CSS. Vertical dividers reuse rotated horizontal
+  artwork. No additional generation is needed for either.
 
 ====================================================================
-VT06.2 — APPROVED UI ART PROMPTS — GENERATION NOT REQUESTED
+VT06.2 — UI ARTWORK — GENERATION COMPLETE (2026-12-29)
 ====================================================================
-Supersedes VT06.1 proposals for corners, dividers, connectors and panel
-textures. Apply Global Negative Prompt and existing artwork references.
-No images generated. Empty slots remain CSS; vertical dividers reuse
-rotated horizontal artwork. Mailbox art remains deferred.
+Status: SOLVED for artwork generation and export. Repository asset import
+and live UI integration/visual QA remain pending. Do not regenerate.
+All completed generation prompts 299–306 have been removed from the
+pending list; their completed asset inventory is retained here.
+Deliverable: Eternal_Sanctuary_VT06_2_Complete_UI_Assets.zip (46 WebP files).
+
+299: Corner ornament master and matching downscaled variants: 512x512,
+256x256, 128x128. ui/corner-{512,256,128}.webp.
+300–303: Four matching independently composed horizontal dividers:
+1024x64, 512x64, 256x64, 128x64. ui/divider-{width}.webp.
+Longest divider features three intermediate diamond ornaments per side
+plus engraved leaf accents. Vertical dividers use CSS rotation.
+304: Progression connector atlas: ui/connector-atlas.webp (1536x1536,
+6x6 cells) and 36 individual 256x256 RGBA WebP cells under ui/connectors/.
+18 geometries in neutral and active states; exact matching alpha masks.
+Row order: horizontal, vertical, elbow-ne, elbow-nw, elbow-se, elbow-sw;
+t-new, t-sew, t-nse, t-nsw, cross, diagonal-nw-se;
+diagonal-ne-sw, terminal-w, terminal-n, node-circle, node-diamond,
+node-milestone. Rows 4–6 repeat those geometries in active state.
+File convention: {geometry}-{neutral,active}.webp. Cardinal ports verified.
+305: ui/panel-texture.webp (512x512, deliberately opaque, tileable).
+306: ui/gloss-texture.webp (512x512, genuine alpha, neutral silver satin
+reflections, visible highlight peaks around 60% alpha). Both textures'
+opposite boundary pixels match on both axes. Test CSS overlay intensity in UI.
+
 UI ART MASTER: premium restrained fantasy sanctuary ornamentation,
 antique brushed brass and warm pale gold, subtle blue-grey enamel,
 clean cel-shaded contours, precise symmetrical geometry where appropriate,
@@ -1869,73 +1861,6 @@ Elegant rather than bulky; no text, UI mockups, characters, watermarks,
 opaque backing on ornaments, baked shadows or excessive glow. Genuine
 RGBA alpha outside ornaments. Texture prompts explicitly allow a filled
 tile. Keep artwork readable at actual UI size and use existing UI palette.
-
-299. Corner ornament — one top-left L-shaped flourish, 512x512 RGBA.
-Slim antique gold rails following top and left edges, small celestial
-diamond at their junction, restrained engraved leaf curls, tapering ends.
-Open interior, generous clear space, no complete frame. Mirror/rotate
-at runtime. Export master 512x512 and antialiased 256x256 and 128x128
-versions from the same artwork; do not generate separate variants.
-Proposed paths ui/corner-{512,256,128}.webp.
-
-300–303. Horizontal divider family — four independently composed lengths.
-Use a shared 64px-high canvas, same rail thickness, terminal motifs,
-central diamond and palette. Center vertically, keep approximately 8px
-horizontal safety margins, thin rails and small ornaments; transparent
-above and below. Do not stretch one source to create the other lengths.
-300. 1024x64: long symmetrical rail, central diamond, four small evenly
-spaced engraved accents on each side (roughly 100px rhythm).
-301. 512x64: same central diamond, two small accents on each side.
-302. 256x64: same central diamond, one small accent on each side.
-303. 128x64: compact central diamond and tapered terminals, no extra
-intermediate accents. Keep motif size consistent across lengths.
-Generate four independent wide strips or one aligned strip atlas with
-adequate separation; crop and normalize each to exact target dimensions
-without distorting ornament geometry. Proposed ui/divider-{width}.webp.
-Vertical use: rotate 90 degrees in CSS, no separate generation.
-
-304. Progression connector atlas — 1536x1536, 6x6 equal 256px cells.
-One sheet, row-major, no grid lines or labels. Each row has six distinct
-geometry pieces, each column is a separate piece, not a joined diagram.
-Rows 1–3 neutral muted bronze; rows 4–6 identical geometry in active
-warm gold with subtle teal highlight. Match corresponding geometry
-pixel-for-pixel as closely as possible; derive active tint from neutral
-in postprocessing if necessary. Shared centerlines, stroke width,
-junction geometry and edge ports; straight runs meet at exact edge
-midpoints, diagonals at corners; no end caps at connecting ports.
-Keep decorative details away from seams. Transparent internal gaps.
-Row 1: horizontal straight, vertical straight, NE elbow, NW elbow,
-SE elbow, SW elbow.
-Row 2: T junction open north/east/west, T open south/east/west,
-T open north/south/east, T open north/south/west, four-way cross,
-diagonal NW-SE.
-Row 3: diagonal NE-SW, horizontal terminal cap (port west), vertical
-terminal cap (port north), small circular junction node, diamond
-junction node, larger ornamental milestone node.
-Rows 4–6 repeat rows 1–3 in active state, same order.
-Use rotations for opposite terminals; CSS supplies locked/selected
-states, arbitrary lengths, branching layout and hit areas. No arrows
-that imply mandatory progression direction. Export individual 256x256
-RGBA WebP cells with stable geometry/state names under ui/connectors/.
-Inspect seams and correct alignment after cropping; do not assume
-generated atlas is pixel-perfect. Prefer CSS for long straight runs.
-
-305. Seamless panel texture — 512x512 opaque WebP.
-Quiet dark slate-blue sanctuary surface, very fine subtle engraved
-geometric lattice and faint brushed material grain, low contrast,
-uniform brightness, no focal point, border, vignette or directional
-lighting. Seamlessly tile on both axes, including corners. Designed
-behind text, stats and inventory cards. No large motifs or visible seams.
-Proposed ui/panel-texture.webp.
-
-306. Seamless gloss overlay — 512x512 RGBA WebP.
-Neutral white/silver translucent micro-sheen, extremely subtle soft
-diagonal satin reflections and fine smooth highlights, evenly distributed,
-no opaque base, colored tint, hard bands, glitter, text, frame or vignette.
-True alpha with mostly transparent pixels; seamless on both axes and
-corners. Intended as a low-opacity CSS overlay on arbitrary panel,
-button or rarity colors; do not bake the underlying surface. Test over
-dark and light backgrounds. Proposed ui/gloss-texture.webp.
 
 Status icon decision pending user confirmation: Twin Tempo and
 Disorienting Cut are named equipment passives granting ordinary removable
