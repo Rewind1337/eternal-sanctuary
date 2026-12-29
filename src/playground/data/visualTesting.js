@@ -673,7 +673,63 @@ export const ornamentVisualSuite=Object.freeze({
   {id:'ornament-defeat',label:'Battle defeat · quieter result frame and divider',combat:'defeat'}
  ]
 })
-export const allVisualSuites=Object.freeze([...([archivedHeroHallSuite,...buildingVisualSuites,...globalVisualSuites].map(suite=>({...suite,status:'done'}))),ornamentVisualSuite])
+const desktopVisualSuites=[archivedHeroHallSuite,...buildingVisualSuites,...globalVisualSuites]
+const portraitSourceSteps=[...desktopVisualSuites.flatMap(suite=>suite.steps),...ornamentVisualSuite.steps,...combatFeedback.filter(step=>step.combat==='targeting')]
+// A first-pass portrait review of distinct layout patterns on a real phone.
+// Keep the original desktop and ornament fixtures intact for deeper regression.
+export const mobilePortraitSuite=Object.freeze({
+ id:'vt06-mobile-portrait',label:'VT06 — Mobile portrait review',status:'review',
+ steps:[
+  ['vt06-13-town','Town · HUD and navigation'],
+  ['ornament-roster-idle','Hero Hall · full roster'],
+  ['vt06-1-2','Hero Hall · teams'],
+  ['vt06-1-overview','Hero · overview'],
+  ['ornament-training','Hero · training and progression'],
+  ['ornament-skills','Hero · skills and upgrade tracks'],
+  ['vt06-1-equipment','Hero · equipment'],
+  ['vt06-2-permanent','Summoning Hall · permanent banner'],
+  ['vt06-2-2','Summoning Hall · history'],
+  ['ornament-summon-batch','Summoning · ten-pull results'],
+  ['vt06-3-1','Forge · inventory'],
+  ['ornament-forge-mixed','Forge · enhancement'],
+  ['vt06-4-1','Conservatory · garden'],
+  ['vt06-5-1','Harbour · campaign'],
+  ['vt06-5-2','Harbour · expeditions'],
+  ['vt06-6-1','Lighthouse · beacon'],
+  ['ornament-archive','Grand Archive · hero catalogue'],
+  ['vt06-8-2','Laboratory · production'],
+  ['vt06-9-2','Spirit Sanctuary · companion development'],
+  ['vt06-10-1','Shrine · exchange'],
+  ['vt06-10-3','Shrine · staffed, vacant and locked workspaces'],
+  ['vt06-11-2','Trading Post · weekly stock'],
+  ['vt06-11-3','Trading Post · monthly stock'],
+  ['ornament-building-upgrade','Spirit Sanctuary · building upgrade'],
+  ['ornament-profile','Keeper Profile'],
+  ['vt06-12-inventory','Inventory · grid'],
+  ['vt06-12-equipment','Inventory · equipment list'],
+  ['vt06-12-mailbox','Mailbox · unclaimed reward'],
+  ['vt06-12-settings-audio','Settings · audio'],
+  ['vt06-12-settings-gameplay','Settings · gameplay'],
+  ['vt06-12-settings-data','Settings · data'],
+  ['vt06-13-sanctuary','Sanctuary · workforce overview'],
+  ['vt06-13-sanctuary-shrine','Sanctuary · targeted production'],
+  ['vt06-13-quests-daily','Quests · daily milestones'],
+  ['vt06-13-quests-achievements','Quests · achievements'],
+  ['vt06-13-events','Events'],
+  ['targeting','Combat · manual targeting'],
+  ['ornament-victory','Combat · victory results'],
+ ].map(([sourceFixtureId,label])=>{
+  const source=portraitSourceSteps.find(step=>step.id===sourceFixtureId)
+  return {...source,id:'mobile-'+sourceFixtureId,label,sourceFixtureId}
+ })
+})
+// The CSS layout viewport is what drives responsive styles. The visual viewport
+// may be smaller when browser chrome, the keyboard or pinch zoom is active.
+export function visualViewportReadout({width,height,visibleWidth=width,visibleHeight=height,dpr=1}){
+ const w=Math.round(width),h=Math.round(height),vw=Math.round(visibleWidth),vh=Math.round(visibleHeight)
+ return {layout:w+' × '+h+' CSS px',visible:vw!==w||vh!==h?vw+' × '+vh+' visible':null,dpr:'DPR '+Number(dpr.toFixed(2))}
+}
+export const allVisualSuites=Object.freeze([...desktopVisualSuites.map(suite=>({...suite,status:'done'})),mobilePortraitSuite,ornamentVisualSuite])
 export const visualSuites=Object.freeze(allVisualSuites.filter(suite=>suite.status!=='done'))
 // Resolve both active reviews and completed suites; mobile review uses the same IDs.
 export function resolveVisualSuite(suiteId='latest'){

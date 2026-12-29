@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {latestVisualFeedback,artworkFeedback,archivedHeroHallSuite,archivedSummoningHallSuite,archivedForgeSuite,archivedConservatorySuite,archivedHarbourSuite,archivedLighthouseSuite,allVisualSuites,ornamentVisualSuite,visualSuites,visualStepIndex,resolveVisualSuite,visualInventoryItemId} from '../src/playground/data/visualTesting.js'
+import {latestVisualFeedback,artworkFeedback,archivedHeroHallSuite,archivedSummoningHallSuite,archivedForgeSuite,archivedConservatorySuite,archivedHarbourSuite,archivedLighthouseSuite,allVisualSuites,ornamentVisualSuite,mobilePortraitSuite,combatFeedback,visualViewportReadout,visualSuites,visualStepIndex,resolveVisualSuite,visualInventoryItemId} from '../src/playground/data/visualTesting.js'
 test('visual feedback sequence has unique steps and bounded navigation',()=>{
  assert.equal(latestVisualFeedback.length,13)
  assert.equal(new Set(latestVisualFeedback.map(s=>s.id)).size,13)
@@ -10,7 +10,7 @@ test('visual feedback sequence has unique steps and bounded navigation',()=>{
  assert.equal(visualStepIndex(13,-1),12)
 })
 
-test('archived artwork suite retains six screens',()=>{assert.equal(artworkFeedback.length,6);assert.deepEqual(visualSuites,[ornamentVisualSuite]);assert.equal(visualStepIndex(5,1,6),6)})
+test('archived artwork suite retains six screens',()=>{assert.equal(artworkFeedback.length,6);assert.deepEqual(visualSuites,[mobilePortraitSuite,ornamentVisualSuite]);assert.equal(visualStepIndex(5,1,6),6)})
 
 import {createVisualFixture,createVisualCombat,VISUAL_FIXTURE_TIME} from '../src/playground/data/visualFixtures.js'
 test('visual fixtures are deterministic and isolated',()=>{const a=createVisualFixture(),b=createVisualFixture();assert.deepEqual(a,b);a.resources.aether=0;assert.notEqual(a.resources.aether,b.resources.aether);assert.equal(createVisualCombat('formation',b).session.battle.units.length,10)})
@@ -20,7 +20,7 @@ test('manual visual fixture stops on a friendly decision',()=>{const p=createVis
 
  test('VT06 screenshot suite has unique available fixtures',()=>{for(const suite of allVisualSuites.slice(1,11)){assert.equal(suite.steps.length,[7,7,5,8,4,14,4,4,4,5][allVisualSuites.indexOf(suite)-1]);assert.ok(suite.steps.some(s=>s.tab==='Workspaces'));assert.ok(suite.steps.some(s=>s.tab?.endsWith(' Upgrade')));assert.equal(new Set(suite.steps.map(s=>s.id)).size,suite.steps.length);assert.ok(suite.steps.every(s=>!s.unavailable))}})
 
-test('VT06.1 retains eight Hero Hall screens and a mailbox regression',()=>{const {steps}=archivedHeroHallSuite;assert.equal(steps.filter(s=>s.building==='hero-hall').length,8);assert.equal(steps.at(-1).mailbox,true);assert.equal(visualSuites.length,1);assert.ok(!visualSuites.some(s=>s.id===archivedHeroHallSuite.id));assert.equal(steps.length,9)})
+test('VT06.1 retains eight Hero Hall screens and a mailbox regression',()=>{const {steps}=archivedHeroHallSuite;assert.equal(steps.filter(s=>s.building==='hero-hall').length,8);assert.equal(steps.at(-1).mailbox,true);assert.equal(visualSuites.length,2);assert.ok(!visualSuites.some(s=>s.id===archivedHeroHallSuite.id));assert.equal(steps.length,9)})
 
 test('VT06.1 populated visual fixtures do not mutate a normal preview',()=>{const {steps}=archivedHeroHallSuite;const teams=createVisualFixture(steps.find(s=>s.allHeroes));assert.equal(teams.heroes.ownedHeroIds.length,25);const hall=createVisualFixture(steps.find(s=>s.workspaceReview)).sanctuary.buildings.find(b=>b.buildingId==='hero-hall');assert.equal(hall.workspaces.length,3);assert.equal(hall.workspaces.filter(w=>w.assignedHeroId).length,2);const equipped=createVisualFixture(steps.find(s=>s.equipped));assert.ok(equipped.equipment.instances.some(i=>i.equippedHeroId==='tessa'));assert.equal(createVisualFixture().heroes.ownedHeroIds.length,5)})
 
@@ -256,7 +256,7 @@ test('Shrine and Trading Post review states are isolated, funded and use real pr
 })
 
 test('all VT06 suites remain selectable and have distinct stable step IDs',()=>{
- assert.equal(allVisualSuites.length,14)
+ assert.equal(allVisualSuites.length,15)
  assert.deepEqual(allVisualSuites.filter(s=>s.status==='done').map(s=>s.steps.length),[9,7,7,5,8,4,14,4,4,4,5,10,7])
  assert.equal(allVisualSuites.filter(s=>s.status==='done').length,13)
  const steps=allVisualSuites.filter(s=>s.status==='done').flatMap(s=>s.steps)
@@ -278,7 +278,7 @@ test('global VT06 fixtures are deterministic, contain real items and isolate cla
 })
 
 test('VT06.12 and VT06.13 open the intended global panel and preserve archived navigation',()=>{
- assert.equal(resolveVisualSuite().id,'vt02-ornaments')
+ assert.equal(resolveVisualSuite().id,'vt06-mobile-portrait')
  for(const suite of allVisualSuites)assert.equal(resolveVisualSuite(suite.id),suite)
  const [global,overview]=allVisualSuites.slice(11,13)
  assert.deepEqual(global.steps.map(s=>[s.globalPanel,s.globalTab??null]),[
@@ -298,7 +298,7 @@ test('ornament review is selectable and additive to all 88 desktop fixtures',()=
  assert.equal(resolveVisualSuite(ornamentVisualSuite.id),ornamentVisualSuite)
  assert.equal(ornamentVisualSuite.steps.length,19)
  const allSteps=allVisualSuites.flatMap(s=>s.steps)
- assert.equal(new Set(allSteps.map(s=>s.id)).size,107)
+ assert.equal(new Set(allSteps.map(s=>s.id)).size,145)
  assert.ok(allSteps.every(s=>!s.unavailable))
  const state=createVisualFixture()
  for(const step of ornamentVisualSuite.steps){
@@ -319,4 +319,36 @@ test('ornament review is selectable and additive to all 88 desktop fixtures',()=
   if(step.combat)assert.equal(createVisualCombat(step.combat,fixture)?.session.status,step.combat)
  }
  assert.deepEqual(createVisualFixture(),state)
+})
+
+test('portrait review covers each building, global UI and combat without changing source fixtures',()=>{
+ assert.equal(resolveVisualSuite(mobilePortraitSuite.id),mobilePortraitSuite)
+ const steps=mobilePortraitSuite.steps
+ assert.equal(steps.length,38)
+ assert.equal(new Set(steps.map(s=>s.id)).size,38)
+ assert.equal(new Set(steps.filter(s=>s.building).map(s=>s.building)).size,11)
+ assert.deepEqual(new Set(steps.filter(s=>s.globalPanel).map(s=>s.globalPanel)),new Set(['town','profile','inventory','mailbox','settings','sanctuary','quests','events']))
+ assert.equal(steps[0].globalPanel,'town')
+ assert.equal(steps.at(-1).combat,'victory')
+ const sources=[...allVisualSuites.filter(s=>s!==mobilePortraitSuite).flatMap(s=>s.steps),...combatFeedback]
+ const baseline=createVisualFixture()
+ for(const step of steps){
+  const source=sources.find(s=>s.id===step.sourceFixtureId)
+  assert.ok(source,step.id)
+  const {id,label,sourceFixtureId,...parameters}=step
+  const {id:sourceId,label:sourceLabel,...sourceParameters}=source
+  assert.equal(id,'mobile-'+sourceId)
+  assert.ok(label)
+  assert.equal(sourceFixtureId,sourceId)
+  assert.ok(sourceLabel)
+  assert.deepEqual(parameters,sourceParameters)
+  assert.deepEqual(createVisualFixture(step),createVisualFixture(source),step.id)
+  if(step.combat)assert.ok(createVisualCombat(step.combat,createVisualFixture(step)))
+ }
+ assert.deepEqual(createVisualFixture(),baseline)
+})
+test('viewport metadata distinguishes CSS viewport, visual viewport and device pixel ratio',()=>{
+ assert.deepEqual(visualViewportReadout({width:393,height:873,dpr:2.75}),{layout:'393 × 873 CSS px',visible:null,dpr:'DPR 2.75'})
+ assert.deepEqual(visualViewportReadout({width:393,height:873,visibleWidth:392.8,visibleHeight:725.4,dpr:2.75}),{layout:'393 × 873 CSS px',visible:'393 × 725 visible',dpr:'DPR 2.75'})
+ assert.deepEqual(visualViewportReadout({width:873,height:393,dpr:3}),{layout:'873 × 393 CSS px',visible:null,dpr:'DPR 3'})
 })
