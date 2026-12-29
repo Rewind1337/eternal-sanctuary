@@ -46,7 +46,7 @@ export function createVisualFixture(step={}){
   demo.account.level=20
   demo.resources={...demo.resources,aether:100000,buildingSupplies:100,equipmentAlloy:500,enchantedFibre:500,temperingDust:1000,temperingDust2:500,temperingDust3:200,temperingDust4:100}
   const first=demo.equipment.instances[0].id
-  for(let i=0;i<4;i++)demo=reduceEquipment(demo,{type:'equipment/enhance',payload:{id:first,seed:42+i}})
+  for(let i=0;i<(step.forgeEnhancementCount??4);i++)demo=reduceEquipment(demo,{type:'equipment/enhance',payload:{id:first,seed:42+i}})
   demo=reduceEquipment(demo,{type:'equipment/level-up',payload:{id:first,itemLevel:8}})
   demo=reduceEquipment(demo,{type:'equipment/equip',payload:{id:demo.equipment.instances.find(i=>i.definitionId==='apprentice-staff').id,heroId:'tessa'}})
   demo=reduceEquipment(demo,{type:'equipment/lock',payload:{id:demo.equipment.instances.find(i=>i.definitionId==='hunters-bow').id}})
@@ -166,6 +166,7 @@ export function createVisualFixture(step={}){
  }
  if(step.allHeroes){demo.heroes.ownedHeroIds=demoHeroes.map(hero=>hero.id);demo.heroes.levels=Object.fromEntries(demoHeroes.map(hero=>[hero.id,1]))}
  if(step.workspaceReview){const hall=demo.sanctuary.buildings.find(b=>b.buildingId==='hero-hall');hall.level=7;hall.workspaces=[{...hall.workspaces[0],assignedHeroId:'tessa'},{id:'hero-hall-workspace-2',assignedHeroId:null},{id:'hero-hall-workspace-3',assignedHeroId:'corin'}]}
+ if(step.profileHero&&demo.heroes.ownedHeroIds.includes(step.profileHero))demo.profile.showcaseHeroId=step.profileHero
  if(step.level)demo.heroes.levels.tessa=step.level
  demo.heroes.upgradePreviews.tessa={breakthroughs:step.breakthroughs??0,enhancements:step.enhancements??[],basicSkillUpgrades:step.basicSkillUpgrades??[],ultimateSkillUpgrades:step.ultimateSkillUpgrades??[]}
  if(step.funded){for(const key of Object.keys(demo.resources))if(!key.startsWith('expeditionEnergy'))demo.resources[key]=1000000;demo.heroes.fragments.tessa=500}

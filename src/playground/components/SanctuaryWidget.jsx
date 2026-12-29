@@ -92,7 +92,7 @@ function SanctuaryWidget({initiallyOpen=false,initialTab='overview'}={}) {
               </div>
 
               <div className="sanctuary-overview__columns">
-              <Paper tone="soft" className="sanctuary-overview__stored"><h3>Stored production</h3><div className="sanctuary-overview__production">{buildingSummaries.filter(entry=>entry.access.unlocked).map(({building})=>selectableBuildings.includes(building.id)?<SelectableProductionPanel key={building.id} id={building.id} title={building.name}/>:<BuildingProductionSummary key={building.id} buildingId={building.id} title={building.name}/>)}</div></Paper>
+              <Paper tone="ornate" className="sanctuary-overview__stored"><h3>Stored production</h3><div className="sanctuary-overview__production">{buildingSummaries.filter(entry=>entry.access.unlocked).map(({building})=>selectableBuildings.includes(building.id)?<SelectableProductionPanel key={building.id} id={building.id} title={building.name}/>:<BuildingProductionSummary key={building.id} buildingId={building.id} title={building.name}/>)}</div></Paper>
               <div className="sanctuary-overview__grid">
                 {buildingSummaries.map(({ building, buildingState, slots, access }) => (
                   <button

@@ -71,7 +71,7 @@ function QuestsWidget({ isOpen, onOpen, onClose, initialTab='daily' }) {
             </strong>
           </div>
 
-          {activeTab!=='achievements'&&<Paper tone="soft"><ProgressBar value={quests[activeTab].filter(q=>q.progress>=q.goal).length} max={quests[activeTab].length}/><div className="quest-completion-track">{completionRewards(state,activeTab,now).map(r=><div key={r.id}><strong>{r.percent}%</strong><ItemSlot view="compact" item={{...getResource(r.resource),amount:r.amount}}/><RewardClaim ready={r.ready} claimed={r.claimed} onClaim={()=>claimQuest(r.id)}/></div>)}</div></Paper>}
+          {activeTab!=='achievements'&&<><Paper tone="ornate"><ProgressBar value={quests[activeTab].filter(q=>q.progress>=q.goal).length} max={quests[activeTab].length}/><div className="quest-completion-track">{completionRewards(state,activeTab,now).map(r=><div key={r.id}><strong>{r.percent}%</strong><ItemSlot view="compact" item={{...getResource(r.resource),amount:r.amount}}/><RewardClaim ready={r.ready} claimed={r.claimed} onClaim={()=>claimQuest(r.id)}/></div>)}</div></Paper><hr className="ornate-separator ornate-separator--compact"/></>}
           <div className="quests-modal__list">
             {quests[activeTab].map((quest) => {
               const isComplete = quest.progress >= quest.goal

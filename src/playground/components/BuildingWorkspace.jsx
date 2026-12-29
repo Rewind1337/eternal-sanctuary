@@ -206,7 +206,7 @@ function HeroHall({ tab: hallTab,initialDetailTab,visualStep }) {
         {filteredHeroes.length ? (
           <div className="hero-roster-grid">
             {filteredHeroes.map(hero => (
-              <div key={hero.id} className="hero-hall-roster__entry"><RosterHeroCard hero={hero} selected={team ? team.includes(hero.id) : detailTab!==null&&selectedId===hero.id} onClick={()=>{if(team && selectedSlot!==null){updateTeamSlot(selectedSlot,hero.id)}else{setSelectedId(hero.id);setDetailTab('Overview')}}} onDragStart={()=>setDraggedHero(hero.id)} onDragEnd={()=>setDraggedHero(null)}/>{team && team.includes(hero.id) && <small className="hero-hall-roster__assignment">Assigned · {['F1','F2','B1','B2','B3'][team.indexOf(hero.id)]}</small>}</div>
+              <div key={hero.id} className="hero-hall-roster__entry"><RosterHeroCard hero={hero} glossPreview={hero.id===visualStep?.glossHero?visualStep.glossPreview:undefined} selected={team ? team.includes(hero.id) : detailTab!==null&&selectedId===hero.id} onClick={()=>{if(team && selectedSlot!==null){updateTeamSlot(selectedSlot,hero.id)}else{setSelectedId(hero.id);setDetailTab('Overview')}}} onDragStart={()=>setDraggedHero(hero.id)} onDragEnd={()=>setDraggedHero(null)}/>{team && team.includes(hero.id) && <small className="hero-hall-roster__assignment">Assigned · {['F1','F2','B1','B2','B3'][team.indexOf(hero.id)]}</small>}</div>
             ))}
           </div>
         ) : <EmptyState icon={<Search size={20} />} title="No heroes found" description="Try a different name, Rank or Aspect filter." size="compact" action={<Button size="small" variant="quiet" onClick={() => { setSearch(''); setRank('All'); setAspect('All') }}>Clear filters</Button>} />}

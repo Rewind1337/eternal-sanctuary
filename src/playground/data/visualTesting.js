@@ -647,7 +647,33 @@ const globalVisualSuites=[
   {id:'vt06-13-events',label:'Events · planned features',globalPanel:'events'}
  ]}
 ]
-export const allVisualSuites=Object.freeze([archivedHeroHallSuite,...buildingVisualSuites,...globalVisualSuites].map(suite=>({...suite,status:'done'})))
+// Targeted follow-up to the approved desktop treatment. Existing 88 fixtures
+// are retained verbatim; these steps use isolated data and the real renderers.
+export const ornamentVisualSuite=Object.freeze({
+ id:'vt02-ornaments',label:'VT02.1 — Ornament, texture and gloss review',status:'review',
+ steps:[
+  {id:'ornament-roster-idle',label:'Roster · ordinary cards, large corners and header divider (hover any hero to check motion)',building:'hero-hall',tab:'Roster',allHeroes:true},
+  {id:'ornament-gloss-start',label:'Roster · Corin gloss, first static phase',building:'hero-hall',tab:'Roster',allHeroes:true,glossHero:'corin',glossPreview:'start'},
+  {id:'ornament-gloss-end',label:'Roster · Corin gloss, opposite static phase',building:'hero-hall',tab:'Roster',allHeroes:true,glossHero:'corin',glossPreview:'end'},
+  heroStep('ornament-training','Training · gold and silver links, wide header divider','Training',{level:60,breakthroughs:5,enhancements:[0,1]}),
+  heroStep('ornament-skills','Skills · completed, available and locked connectors','Skills',{level:60,breakthroughs:5,basicSkillUpgrades:[0,1],ultimateSkillUpgrades:[0]}),
+  {id:'ornament-forge-pending',label:'Forge · all silver links and pending milestones',building:'forge',tab:'Enhancement',forgeReview:true,forgeEnhancementCount:0},
+  {id:'ornament-forge-mixed',label:'Forge · completed vertical link, pending row turn and milestones',building:'forge',tab:'Enhancement',forgeReview:true,forgeEnhancementCount:8},
+  {id:'ornament-profile',label:'Keeper Profile · compact divider and mixed orb links',globalPanel:'profile',profileHero:'tessa',level:60,breakthroughs:5,enhancements:[0,1],basicSkillUpgrades:[0,1],ultimateSkillUpgrades:[0]},
+  {id:'ornament-archive',label:'Archive · discovered and locked hero cards',building:'grand-archive',tab:'Catalogue',archiveReview:true,archiveCategory:'Heroes'},
+  {id:'ornament-building-upgrade',label:'Spirit Sanctuary · accent-color frame and textured upgrade panel',building:'spirit-sanctuary',tab:'Spirit Sanctuary Upgrade',spiritReview:true},
+  {id:'ornament-sanctuary',label:'Sanctuary · prominent textured production panel',globalPanel:'sanctuary',globalTab:'overview'},
+  {id:'ornament-mailbox-unclaimed',label:'Mailbox · drawer divider, unclaimed rewards',globalPanel:'mailbox',mailbox:true},
+  {id:'ornament-mailbox-claimed',label:'Mailbox · drawer divider, claimed rewards',globalPanel:'mailbox',mailbox:true,mailClaimed:true},
+  {id:'ornament-quests-daily',label:'Daily quests · reward milestone texture and divider',globalPanel:'quests',globalTab:'daily'},
+  {id:'ornament-quests-weekly',label:'Weekly quests · waiting rewards and divider',globalPanel:'quests',globalTab:'weekly'},
+  {id:'ornament-summon-single',label:'Summoning · single S-rank result, textured stage and large divider',summonReview:true,summonCount:25,summonResultCount:1},
+  {id:'ornament-summon-batch',label:'Summoning · ten mixed results, hover gloss on any result',summonReview:true,summonCount:10,summonResultCount:10},
+  {id:'ornament-victory',label:'Battle victory · ceremonial result frame and compact divider',combat:'victory'},
+  {id:'ornament-defeat',label:'Battle defeat · quieter result frame and divider',combat:'defeat'}
+ ]
+})
+export const allVisualSuites=Object.freeze([...([archivedHeroHallSuite,...buildingVisualSuites,...globalVisualSuites].map(suite=>({...suite,status:'done'}))),ornamentVisualSuite])
 export const visualSuites=Object.freeze(allVisualSuites.filter(suite=>suite.status!=='done'))
 // Resolve both active reviews and completed suites; mobile review uses the same IDs.
 export function resolveVisualSuite(suiteId='latest'){

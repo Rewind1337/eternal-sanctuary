@@ -55,8 +55,9 @@
 .hero-card--locked .hero-card__portrait {background:#162433;border-color:#aebdd333;}
 .hero-card--locked .hero-card__portrait img {border-radius:0;}
 
-/* The gloss layer respects the existing portrait and emblem z-order. */
-.hero-card:not(.hero-card--locked) .hero-card__art::after {
+/* Shared gloss: revealed hero and summon-result portraits only. */
+.hero-card:not(.hero-card--locked) .hero-card__art::after,
+.summon-reveal__card .summon-reveal__art::after {
   content:"";
   position:absolute;
   inset:0;
@@ -71,15 +72,19 @@
   animation-play-state:paused;
 }
 @media (hover:hover) {
-  .hero-card:not(.hero-card--locked):hover .hero-card__art::after{opacity:.24;animation-play-state:running;}
+  .hero-card:not(.hero-card--locked):hover .hero-card__art::after,
+  .summon-reveal__card:hover .summon-reveal__art::after {opacity:.24;animation-play-state:running;}
 }
 .hero-card:not(.hero-card--locked):focus-visible .hero-card__art::after{opacity:.24;animation-play-state:running;}
 @keyframes hero-card-gloss-drift {
   0%,100% {background-position:0% 40%;}
   50% {background-position:100% 60%;}
 }
-:root[data-reduced-motion="true"] .hero-card__art::after{animation:none!important;transition:none!important;}
-@media(prefers-reduced-motion:reduce){.hero-card__art::after{animation:none!important;transition:none!important;}}
+:root[data-reduced-motion="true"] :is(.hero-card__art,.summon-reveal__art)::after{animation:none!important;transition:none!important;}
+@media(prefers-reduced-motion:reduce){:is(.hero-card__art,.summon-reveal__art)::after{animation:none!important;transition:none!important;}}
+/* Visual fixture only: capture both endpoints without depending on hover timing. */
+.hero-card[data-gloss-preview] .hero-card__art::after{opacity:.24;animation:none!important;transition:none!important;}
+.hero-card[data-gloss-preview="end"] .hero-card__art::after{background-position:100% 60%;}
 .hero-upgrade-summary__orbs.progression-path{column-gap:var(--path-gap);}
 .hero-upgrade-summary__orbs > .progression-step > .ui-tooltip{width:100%;}
 @media(max-width:480px){.hero-upgrade-summary__orbs.progression-path{--path-gap:6px;}}

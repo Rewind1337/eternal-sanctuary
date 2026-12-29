@@ -34,7 +34,7 @@ export default function BuildingUpgradePanel({ buildingId }) {
   const newShopOffers=shopAfter.filter(o=>!shopBefore.includes(o))
   const newArchiveOptions=cost&&selectable?productionOptions(projectedState,buildingId).filter(o=>!archiveOptions.some(previous=>previous.id===o.id)):[]
 
-  return <Paper tone="soft" className="workspace-assignment__card building-upgrade-panel">
+  return <Paper tone="ornate" className="workspace-assignment__card building-upgrade-panel">
     <div className="workspace-assignment__header">
       <Sprite name="resources:building-supplies" size={48}/>
       <div className="workspace-assignment__heading">

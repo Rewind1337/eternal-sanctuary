@@ -21,9 +21,10 @@ export function SummonResultCard({result}) {
   </article>
 }
 
-export default function SummonReveal({ results, onClose,holdRitual=false }) {
+export default function SummonReveal({ results, onClose,holdRitual=false,initialRevealed=false }) {
   const [revealed, setRevealed] = useState(() => {
     if(holdRitual)return false
+    if(initialRevealed)return true
     try { return Boolean(JSON.parse(window.localStorage.getItem('eternal-sanctuary-settings') ?? '{}').reducedMotion) || window.matchMedia('(prefers-reduced-motion: reduce)').matches } catch { return window.matchMedia('(prefers-reduced-motion: reduce)').matches }
   })
   useEffect(() => {

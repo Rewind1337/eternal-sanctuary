@@ -289,3 +289,17 @@
 
 .battle-unit[data-boss="true"] .battle-unit__hud {width:75%;min-width:0;max-width:100%;}
 @media(min-width:1000px){.battle-preview[data-boss-challenge="true"] .battle-preview__arena > .battle-roster-rail[data-side="enemy"]{top:12%;transform:none;max-height:30%;}}
+
+/* Result card is a single ceremonial surface; non-victory outcomes stay restrained. */
+.battle-result > .ornate-separator {margin-block:-4px;}
+.battle-result[data-outcome]:not([data-outcome="victory"]) {
+  border-color:#8794a64d;
+}
+.battle-results-layer:has(.battle-result[data-outcome]:not([data-outcome="victory"])) :is(.ui-modal__corners,.ornate-separator),
+.battle-results-layer:has(.battle-result[data-outcome]:not([data-outcome="victory"])) .ui-modal__header::after {
+  filter:saturate(.2);
+  opacity:.72;
+}
+.battle-result[data-outcome]:not([data-outcome="victory"]) .battle-result__crest:has(img) {
+  filter:drop-shadow(0 0 12px #a4b0bf33);
+}
